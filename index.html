@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projeto Evolução</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0e0f0d">
+<meta name="description" content="Treinos, cardio, alimentação e progresso em um só lugar.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Evolução">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!--APP-START-->
+<div id="app" class="app">
+  <header class="topbar" id="topbar">
+    <div class="brand" aria-label="Projeto Evolução">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="14" width="4.5" height="7" rx="1"/><rect x="9.75" y="9.5" width="4.5" height="11.5" rx="1"/><rect class="hi" x="16.5" y="4" width="4.5" height="17" rx="1"/></svg>
+      <span>PROJETO <b>EVOLUÇÃO</b></span>
+    </div>
+    <span class="topbar-date" id="topDate"></span>
+  </header>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <!-- Barra de descanso entre séries -->
+  <div class="restbar" id="restbar" hidden>
+    <div class="rest-ring"><span id="restTime">1:15</span></div>
+    <div class="rest-info"><b>Descanso</b><small>Respire e beba água</small></div>
+    <button class="chip" data-act="rest-add" data-v="-15" aria-label="Menos 15 segundos">−15s</button>
+    <button class="chip" data-act="rest-add" data-v="15" aria-label="Mais 15 segundos">+15s</button>
+    <button class="chip strong" data-act="rest-stop">Pular</button>
+  </div>
+
+  <nav class="tabbar" id="tabbar" aria-label="Navegação principal">
+    <button data-tab="inicio" class="tab"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg><span>Início</span></button>
+    <button data-tab="treinos" class="tab"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Treinos</span></button>
+    <button data-tab="alimentacao" class="tab"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5"/><path d="M17 21V3c-2.2 1.4-3 4-3 7v4h3"/></svg><span>Alimentação</span></button>
+    <button data-tab="progresso" class="tab"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progresso</span></button>
+    <button data-tab="perfil" class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Perfil</span></button>
+  </nav>
+
+  <div class="sheet-wrap" id="sheet" hidden>
+    <div class="sheet-backdrop" data-act="sheet-close"></div>
+    <div class="sheet" role="dialog" aria-modal="true" id="sheetBody"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+<!--APP-END-->
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
