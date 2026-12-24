@@ -68,7 +68,7 @@ node kit3d/render.cjs t/ --quadros 60,95,254 --w 540    # teste rápido, olhe an
 node kit3d/render.cjs q/ --de 0 --ate 195 &   # vídeo inteiro: divida em partes paralelas
 node kit3d/render.cjs q/ --de 195 --ate 390 & wait
 python3 kit3d/som.py som.wav
-ffmpeg -framerate 30 -i q/%05d.jpg -i som.wav -c:v libx264 -crf 17 -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:a aac -shortest video.mp4
+ffmpeg -framerate 30 -i q/%05d.jpg -i som.wav -vf eq=gamma=1.07:saturation=1.03 -c:v libx264 -crf 17 -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:a aac -shortest video.mp4
 ```
 Os personagens do kit são um exemplo original. Para outra história, mude cores, cabelo e bicho; não repita Nina e o javali em todo vídeo.
 
