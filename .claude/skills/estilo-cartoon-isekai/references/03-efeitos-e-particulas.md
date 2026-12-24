@@ -55,4 +55,19 @@ Há **11** nos 16.698 quadros; no máximo 6 por vídeo **[M]**. V2 e V3 não usa
 - **E23 [O]** Poeira grande também é transição: cobre a tela toda e revela outro plano (V4:1568–1592).
 - **E24 [O]** Brilho e desfoque de luz são locais, em volta da fonte; não lave a tela inteira, salvo em transição branca.
 
-Código pronto: `scripts/efeitos.js` (`impacto`, `estrela`, `anel`, `poeira`, `brasas`, `chama`, `luz`, `tremor`). Cena de teste: `assets/cena-exemplo.html`.
+## Achados da segunda passada (todos os quadros olhados)
+- **E25 [O]** **Segundo tipo de impacto:** silhueta creme sobre quase preto por 1 quadro, laranja sobre o mesmo preto por 1 quadro, depois o normal com raios dourados saindo do contato. Fundo e detalhes somem por completo (V4:321–323). Serve para close de punho.
+- **E26 [O]** Monstro de fogo respira: a chama quase apaga e reacende um instante antes do ataque (V5:1627–1651).
+- **E27 [O]** A cauda de fogo chega atrasada ao pouso e encolhe em 4 quadros (V5:1621–1625).
+- **E28 [O]** Poder entrando no corpo **viaja por dentro**: palma, punho, cotovelo, ombro, peito, ~25 quadros, como mancha amarela de borda laranja sob a roupa (V5:884–911).
+- **E29 [O]** Luz que some apaga de fora para dentro e sobra no ponto que importa (V5:2161–2171).
+- **E30 [O]** Poder acabando pisca em intervalos desiguais; pele e rosto mudam junto (V1:1169–1203).
+- **E31 [O]** Estouro máximo: névoa clara 3 quadros, creme cheio 9, dissolve 3; a legenda continua legível (V1:3075–3091). Não repita o clarão em sequência.
+- **E32 [O]** Morte de monstro de madeira: amarelo, laranja, brasa, carvão, em ~25 quadros (V1:3416–3443).
+- **E33 [O]** XP sai em 4 a 6 riscos curvos, saídos do corpo e chegando na barra; inimigo fraco dá risco fino (V5:2005–2015, V1:1867–1880).
+- **E34 [O]** Som visível: anéis finos a cada 5–6 quadros; o tamanho do anel diz a força, e o eco volta encolhendo e se soma (V2:382–475, 1741–1919).
+- **E35 [O]** Onda forte deforma o próprio cenário onde passa: lençol, tijolo, muro (V2:677–765, 921–1012).
+- **E36 [O]** Falha digital: colunas de pixel derretem para baixo por ~12 quadros e voltam (V3:1283–1297).
+- **E37 [O]** Quem foi cegado: creme cheio, veias da retina, mancha roxa, pálpebra vermelha fechando (V4:1300–1339).
+
+Código pronto: `scripts/efeitos.js` (`impacto`, `estrela`, `anel`, `poeira`, `brasas`, `chama`, `luz`, `tremor`). Cenas de teste: `kit3d/` (completa) e `assets/cena-exemplo.html` (simples).

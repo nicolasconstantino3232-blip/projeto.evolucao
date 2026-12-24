@@ -30,6 +30,17 @@ O áudio foi **medido, não ouvido**. Voz, música e tipos de efeito não foram 
 - **H20 [M]** Volume final: −14,1 a −14,2 LUFS nos cinco. Faixa dinâmica (LRA) 2,5–3,8 em quatro; 7,7 em V4, que tem cenas quietas.
 - **H21 [M]** Pico entre −0,6 e +0,3 dBFS. No seu, limite a −1 dBTP.
 - **H22 [M]** ~1,7–1,9 ataque sonoro forte por segundo, contando sílabas.
-- **H23 [M]** Em 5 dos 11 quadros de impacto há um ataque forte a menos de 1 quadro (V5:147 e 1548, V1:2462, V4:244 e 3860). Nos demais o detector não achou; pode estar coberto pela voz.
+- **H23 [M]** Em 5 dos 11 impactos achados pelo programa há um ataque forte a menos de 1 quadro (V5:147 e 1548, V1:2462, V4:244 e 3860). Nos demais o detector não achou; pode estar coberto pela voz.
 - **H24 [H]** Cada efeito visual tem som de material: folha, madeira, corrente, vidro, fogo, e um toque curto para painel. Coloque o som no quadro do contato, não no início do movimento.
 - **H25 [H]** Um instante de silêncio antes do golpe grande aumenta o peso.
+
+## Achados da segunda passada (todos os quadros olhados)
+- **H26 [O]** Relógio na placa do inimigo mostra o tempo até o golpe; ao zerar, ele ataca (V5:1867–1894).
+- **H27 [O]** O HUD pode sair do lugar: o coração cai da barra girando e o herói olha para ela (V5:1735–1751).
+- **H28 [O]** Regra de escolha se demonstra no objeto: o cartão recusado encolhe em retângulo, fica cinza ou quebra em cacos (V5:2253–2281, V1:267–272).
+- **H29 [O]** Cartão tem vida: imagem que pulsa, reflexo diagonal, verso com símbolo, e palavra que acende quando é dita (V5:2320–2405, V1:1513–1532).
+- **H30 [O]** Subir ponto é um caminho: o ponto desce pela lista até a linha, a linha acende, o rosto ganha luz dourada (V1:3248–3300).
+- **H31 [O]** Poder riscado da lista some do corpo no mesmo instante (V4:2711–2830).
+- **H32 [O]** Balão branco de letra a letra é só para personagem de jogo antigo; o mundo vivo usa placa escura (V3:1201–1361).
+- **H33 [O]** Traço amarelo feito à mão circula o ponto fraco em ~10 quadros (V1:2656–2669).
+- **H34 [O]** A placa do inimigo fecha quando o assunto muda (V1:1612–1617). Texto para ler pede ~60 quadros de câmera parada (V3:2683–2767).

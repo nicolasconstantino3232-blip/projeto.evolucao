@@ -1,6 +1,6 @@
 ---
 name: estilo-cartoon-isekai
-description: Cria, roteiriza, anima e revisa vídeos verticais no estilo cartoon isekai/RPG, com personagens 2D de traço escuro dentro de mundos pintados em profundidade, floresta detalhada, monstros, fogo e faíscas, quadros de impacto de anime, HUD de jogo, cartões de magia e legenda com palavra âmbar. Traz um livro de regras medido em 5 vídeos (16.698 quadros) e código pronto dos efeitos. Use sempre que o usuário pedir vídeo "nesse estilo", isekai, "acordou dentro do jogo", RPG animado, luta cartoon, chute ou soco com impacto, monstro na floresta, escola de poderes, arena, efeito de faísca, fogo, poeira ou onda de choque para cartoon, prompt de cena desse tipo, ou quando quiser comparar ou analisar um vídeo com esse padrão, mesmo sem citar o nome da skill.
+description: Cria, roteiriza, anima e revisa vídeos verticais no estilo cartoon isekai/RPG, com personagens 2D de traço escuro dentro de mundos pintados em profundidade, floresta detalhada, monstros, fogo e faíscas, quadros de impacto de anime, HUD de jogo, cartões de magia e legenda com palavra âmbar. Traz um livro de regras medido em 5 vídeos (16.698 quadros) e código pronto dos efeitos, da floresta, de personagem e de monstro em 3D. Use sempre que o usuário pedir vídeo "nesse estilo", isekai, "acordou dentro do jogo", RPG animado, luta cartoon, chute ou soco com impacto, monstro na floresta, escola de poderes, arena, efeito de faísca, fogo, poeira ou onda de choque para cartoon, prompt de cena desse tipo, ou quando quiser comparar ou analisar um vídeo com esse padrão, mesmo sem citar o nome da skill.
 ---
 
 # Estilo cartoon isekai
@@ -23,15 +23,16 @@ Esta skill diz *como deve parecer e se mover*. Para o motor 3D com esqueleto, vo
 | fazer HUD, cartão, legenda, som | `08-hud-legendas-som.md` |
 | achar um exemplo na referência | `10-mapa-dos-videos.md` |
 | saber quão certa é uma regra | `11-cobertura-e-limites.md` |
+| achar o tempo exato de um movimento | `13-diario-quadro-a-quadro.md` |
 | revisar ou escrever prompt para gerador | `12-checklists-e-prompts.md` |
 
-Os 12 capítulos são o **livro de regras**. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
+Os 13 capítulos são o **livro de regras**, com 248 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
 
 ## As 12 regras que fazem o estilo
 1. Cabeça-bola grande, rosto pequeno, corpo-tábua, contorno escuro (P1–P4).
 2. Personagem plano recebe luz, sombra e filete do cenário (P7, L4).
 3. Carga 25–30 quadros, golpe até 8, consequência 20–30 (F0).
-4. Golpe principal: quadro vinho com figura creme → invertido claro com figura laranja → meio a meio. 3 quadros (E1).
+4. Golpe principal: quadro vinho com figura creme → invertido claro com figura laranja → meio a meio. 3 quadros (E1). Em close de punho, silhueta sobre preto (E25).
 5. Depois: estrela 3–6, anel 5–6, tremor ~7, poeira 20–30, barra 20–25.
 6. Corrida em ciclo de 10 quadros; o mundo corre, o corpo fica no lugar da tela (F6).
 7. Floresta em 3–5 fileiras com névoa; troncos saem pelo topo; chão de folhas individuais (C1–C8).
@@ -53,7 +54,23 @@ Os 12 capítulos são o **livro de regras**. Cada regra tem número (F6, E1, C5�
 
 ## Código incluído
 - `scripts/efeitos.js`: `impacto`, `estrela`, `anel`, `poeira`, `brasas`, `chama`, `luz`, `tremor`, `painel`, `barra`, `legenda`. Canvas 2D sem dependências; `k` é o número de quadros desde o evento. Em Remotion, desenhe num `<canvas>` com `useCurrentFrame()`; em three.js, use como camada por cima. Só `impacto` precisa de cenário e figuras em camadas separadas.
-- `assets/cena-exemplo.html`: floresta, heroína, monstro e chutão completos, com 96 quadros. Abra no navegador ou renderize com `node scripts/render_exemplo.cjs saida/`. Copie e adapte; é ponto de partida, menos rico que a referência.
+- `kit3d/`: cena completa em três dimensões, 13 s, 5 planos, com som. **Comece por ela** quando o pedido for vídeo pronto.
+  - `floresta.js`: `criarFloresta(cena, {semente, troncos})`; `mover(metros, quadro)` faz a mata correr.
+  - `boneco.js`: `new Boneco({pele, roupa, faixa, calca, bota, cabelo})`, `.pose({...})` e `correr(f)`. Mão de cinco dedos, rosto por parâmetros (olho, pupila, sobrancelha, boca), saia e trança com atraso.
+  - `javali.js`: monstro com rachaduras de brasa, chama no lombo, galope, tombo e olhos `X X`.
+  - `cena.js`: linha do tempo, câmera, borrão por subquadros, impacto, HUD e legenda. Troque aqui história e tempos.
+  - `som.py`: efeitos sintetizados nos mesmos quadros. Não há voz; ponha a narração antes de publicar.
+- `assets/cena-exemplo.html`: versão simples só em Canvas 2D, sem dependências, para testar um efeito rápido. Renderize com `node scripts/render_exemplo.cjs saida/`.
+
+```bash
+npm i three                                   # e playwright com Chromium, ffmpeg, numpy
+node kit3d/render.cjs t/ --quadros 60,95,254 --w 540    # teste rápido, olhe antes de seguir
+node kit3d/render.cjs q/ --de 0 --ate 195 &   # vídeo inteiro: divida em partes paralelas
+node kit3d/render.cjs q/ --de 195 --ate 390 & wait
+python3 kit3d/som.py som.wav
+ffmpeg -framerate 30 -i q/%05d.jpg -i som.wav -c:v libx264 -crf 17 -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:a aac -shortest video.mp4
+```
+Os personagens do kit são um exemplo original. Para outra história, mude cores, cabelo e bicho; não repita Nina e o javali em todo vídeo.
 
 ## Medir uma referência ou o próprio vídeo
 ```bash

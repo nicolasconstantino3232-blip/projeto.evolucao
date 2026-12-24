@@ -56,3 +56,14 @@
 - **K11 [O]** Tela dividida compara: jogo/realidade, pixel/pintura, mina/penhasco. A linha some deslizando e um dos lados vence (V1:2820–2830).
 - **K12 [M]** Os cortes **não** seguem o som: só 45% caem a até 3 quadros de um ataque sonoro forte, perto do que o acaso daria (~42%). Corte pela frase e pelo olhar.
 - **K13 [O]** Final prepara a próxima parte: herói pequeno, ameaça grande, escurece no fim (V1, V3).
+
+## Achados da segunda passada (todos os quadros olhados)
+- **K14 [O]** Mais transições tiradas da cena: cabelo que varre a lente em 4 quadros (V5:608–611); madeira rasgada que fecha em 3 e abre num corte interno (V1:2563–2621); página de livro em 6 (V3:2019–2032); rachadura que vira barra de luz (V2:658–676); nuvem de ~20 quadros que abre já em outro lugar (V4:3304–3341); entrar num monitor ou no peito (V5:262–281, 1475–1485).
+- **K15 [O]** Encaixe de forma: a onda achatada vira o horizonte (V2:917–930); a mesma mão, noite e dia, em 4 quadros (V4:599–613).
+- **K16 [O]** Um plano longo substitui vários cortes: ~300 quadros de órbita lenta com objetos surgindo conforme a narração (V4:1757–2060).
+- **K17 [O]** Do close ao macro do olho sem corte; o olho muda no meio do caminho (V4:1136–1198).
+- **K18 [O]** A câmera pode trocar de dono: recua do rosto de um e inclui a reação do outro (V1:790–805).
+- **K19 [O]** Primeiro plano em movimento com fundo parado cria perigo sem golpe: a maca passa e o rival só olha (V4:3979–4022).
+- **K20 [O]** Chicote final até o herói e ~22 quadros de pose: gancho (V4:4131–4169).
+- **K21 [O]** Escala contada por um mostrador: a câmera corre pelos números em 24 quadros (V4:3520–3599).
+- **K22 [O]** Momento triste: enquadre pelo ombro ou braço imóvel de quem ouve, por ~74 quadros (V4:3103–3244).

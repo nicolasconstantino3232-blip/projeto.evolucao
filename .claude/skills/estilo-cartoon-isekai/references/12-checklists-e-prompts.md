@@ -40,6 +40,9 @@ Olho humano: silhueta lida em 0,3 s? mãos encostam no que seguram? pés escorre
 | Fogo parece fumaça | Partícula borrada | E8 |
 | Tela confusa | Tudo brilha ao mesmo tempo | Uma fonte quente, uma ação |
 | Impacto cansa | Uso demais | Máximo ~1 a cada 15 s, em grupos justificados |
+| Fantasma no corte | Borrão somou quadros de dois planos | Limite os subquadros ao início do plano (`cena.js` já faz) |
+| Olhos duplos na virada | Poucos subquadros de borrão | 5 ou 6 subquadros, só nos quadros rápidos |
+| Não se vê em que bateu | Herói na frente do contato | Leve o herói para o lado; alvo e batida livres na tela |
 | Movimento duro | Membros param juntos | Tronco, cabeça, braço, roupa em sequência |
 
 ## Prompt de imagem (quando o usuário usar gerador)

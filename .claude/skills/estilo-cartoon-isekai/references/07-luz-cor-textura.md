@@ -20,6 +20,14 @@
 - **L9 [O]** Vinheta leve. Escurece cantos, não o rosto.
 - **L10 [O]** Bruma separa as fileiras de profundidade melhor que contorno.
 
+## Achados da segunda passada (todos os quadros olhados)
+- **L11 [O]** Tempo passa trocando só a luz do quarto a cada ~10 quadros, com a mesma pose (V5:355–391).
+- **L12 [O]** A morte ou a virada pode ser contada pela luz: a cor muda em 3 quadros **depois** da pose (V5:46–49).
+- **L13 [O]** Na aproximação do fogo, a pele vai de fria a rosada e a laranja; quando ele sai, volta ao azul (V5:1486–1517, 1699–1719).
+- **L14 [O]** Luz forte atrás da mão passa vermelha entre os dedos (V4:1208–1247).
+- **L15 [O]** Diante de farol, as pessoas viram silhueta com sombra comprida na direção da câmera (V4:1249–1305).
+- **L16 [O]** Faísca no escuro ilumina a sala por ~25 quadros e deixa marcas acesas (V3:2543–2590).
+
 ## Paletas medidas (5 cores dominantes, da maior para a menor área) **[M]**
 | Ambiente | Cores | Trecho |
 |---|---|---|

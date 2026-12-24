@@ -31,6 +31,19 @@ Marcas: **[M]** medido por programa · **[O]** visto nos quadros · **[E]** esti
 - **P22 [O]** Diferença de tamanho conta a relação: gigante de macacão ao lado do garoto, deusa miniatura ao lado do rosto do herói.
 - **P23 [O]** Cena triste usa pouco movimento e silêncio de efeitos (V4:2982–3234). O contraste dá peso às lutas.
 
+## Achados da segunda passada (todos os quadros olhados)
+- **P24 [O]** O olho e a sobrancelha chegam antes: a sobrancelha desce 3 quadros antes da fala decidida (V1:859–862) e o olhar vai de lado antes do corpo (V5:13–23).
+- **P25 [O]** Dúvida: só a cabeça gira, 5 quadros por lado, corpo parado (V5:2281–2303).
+- **P26 [O]** Reação forte muda de desenho a cada ~10 quadros: olhos, punhos, boca, `^^` (V1:682–761).
+- **P27 [O]** O personagem percebe antes de cair: olhos arregalam em 4 quadros, o objeto cai, ele cai 8 quadros depois (V1:1659–1697).
+- **P28 [O]** Decepção desce em degraus: sorriso, meio sorriso, sobrancelha, suspiro; o corpo baixa um pouco e a luz quente apaga junto (V1:1435–1511).
+- **P29 [O]** Figurante conta quem é o herói: a plateia se abaixa em onda enquanto ela sorri (V2:31–53).
+- **P30 [O]** Humor por contraste de energia: a atendente escreve sem olhar; só mão e boca mexem (V3:1893–1933).
+- **P31 [O]** Personagem mudo "fala" por placa; o texto troca junto com a expressão (V2:43, 354–381, 1171).
+- **P32 [O]** Barba ou papel pode cobrir a boca: a fala passa para cabeça, sobrancelha e mão (V3:1339–1361, 2437–2492).
+- **P33 [O]** Vergonha: esconde o braço e vira de costas (V4:2197–2251). Tristeza: esconde o rosto e volta 25 quadros depois (V4:3057–3089).
+- **P34 [O]** Quem carrega peso ou sente dor muda o caminhar inteiro: mão na costela, passo manco (V1:3870–3945); equilíbrio num pé só segurando o outro (V5:2023–2057).
+
 ## Quatro papéis que se repetem
 | Papel | Como é | Função |
 |---|---|---|

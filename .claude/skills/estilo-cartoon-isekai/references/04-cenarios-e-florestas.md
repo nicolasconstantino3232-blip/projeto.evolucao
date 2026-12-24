@@ -45,7 +45,15 @@ Princípio **C0 [O]**: mundo cheio de detalhe pintado, com **um** caminho claro 
 - **C20 [O]** Dano fica: vidro quebrado, areia, rachadura e papel no chão continuam nas cenas seguintes.
 - **C21 [O]** O chão ao redor do herói é mais simples que o fundo. Silhueta primeiro.
 
+## Achados da segunda passada (todos os quadros olhados)
+- **C22 [O]** Galhos e folhas grandes cruzam a lente a cada ~25 quadros numa corrida e dão velocidade (V3:587–691).
+- **C23 [O]** Folha enorme desfocada cai rente à lente em ~20 quadros para dar respiro a uma pausa (V1:1829–1846).
+- **C24 [O]** Fila de lugares numa subida: cada andar tem uma cor e muda a luz do rosto (V4:3395–3519).
+- **C25 [O]** Hipótese ou passado ganha outro mundo gráfico: pergaminho bege de traço marrom; dissolve por blocos para voltar (V3:2033–2113, 2533–2620).
+- **C26 [O]** Tamanho se compara colocando um volume translúcido do lugar antigo dentro do novo (V4:3601–3669).
+- **C27 [O]** O herói minúsculo num geral frio logo depois do triunfo mede a queda (V1:1226–1276).
+
 ## Ordem de montagem de uma floresta
 1. Céu ou névoa em degradê. 2. Fileiras distantes sem textura. 3. Névoa. 4. Fileira média. 5. Fachos. 6. Ramos verdes. 7. Samambaias na linha do chão. 8. Chão escuro e folhas de trás para frente, crescendo. 9. Tronco principal com placas e musgo. 10. Personagens com sombra. 11. Luz quente local. 12. Folhas desfocadas perto da lente. 13. Vinheta leve.
 
-A função `cenario()` de `assets/cena-exemplo.html` faz quase toda essa ordem em Canvas 2D (faltam as folhas desfocadas perto da lente). Em 3D, use as mesmas fileiras como planos com paralaxe.
+A função `cenario()` de `assets/cena-exemplo.html` faz quase toda essa ordem em Canvas 2D (faltam as folhas desfocadas perto da lente). Em 3D, `kit3d/floresta.js` traz a floresta pronta: troncos com placas e raízes, 15 mil folhas soltas, ramos, samambaias, névoa e fachos, em trechos de 24 m que se emendam para a corrida.

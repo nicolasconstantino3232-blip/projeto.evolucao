@@ -15,6 +15,16 @@
 - **N13 [O]** Final com escolha de verdade entre duas perdas, e a pergunta vai para os comentários. O último plano mostra a ameaça ou o destino.
 - **N14 [O]** Palavrão aparece raramente em V1. Só use se o público e a plataforma permitirem.
 
+## Achados da segunda passada (todos os quadros olhados)
+- **N15 [O]** Explique a ciência encenando: eixo dourado e rabo em diagrama para equilíbrio (V3:587–691); anéis dentro da pedra para ressonância (V2:1521–1574).
+- **N16 [O]** Tela dividida opõe o jogo simplificado ao narrador preso no mundo real (V1:2765–2819).
+- **N17 [O]** Escolha final com um mundo de cada lado; cada lado acende quando é citado (V3:2955–3021).
+- **N18 [O]** O clímax pode ser contido: ~100 quadros sem corte e um fio de luz, depois de muito barulho (V2:2119–2231).
+- **N19 [O]** A solução nasce de um detalhe pequeno visto na hora do fracasso: o anel fraco que volta (V2:1741–1802).
+- **N20 [O]** Vencer não cura: o nível sobe e ele tenta levantar e cai (V1:3445–3488).
+- **N21 [O]** Silêncio com um objeto banal rolando é piada (V3:2170–2212).
+- **N22 [O]** Laço: o último quadro volta à pose do primeiro (V2:2701–2794).
+
 ## Esqueleto (90–135 s)
 | Tempo | Função |
 |---|---|

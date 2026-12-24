@@ -26,5 +26,14 @@
 - **M11 [O]** Derrota deixa recompensa e preço: a magia entra, o corpo do bicho some, a ferida fica.
 - **M12 [O]** Bicho pequeno também sofre com graça, sem sangue explícito. Dano aparece como fumaça, fuligem, `X X`.
 
+## Achados da segunda passada (todos os quadros olhados)
+- **M13 [O]** **A luz anuncia o monstro.** Chão ou tronco fica laranja antes de ele aparecer (V5:1411–1422, 1575–1579, 1753).
+- **M14 [O]** Escondido, ele é só luz e ponta de chama atrás do tronco, enquanto o rosto do herói segue frio (V5:1753–1820).
+- **M15 [O]** Ameaça crescendo no fundo, atrás do ombro, sem o herói notar: suspense e piada no mesmo plano (V5:1339–1366).
+- **M16 [O]** Monstro disfarçado de cenário: a placa abre, ~60 quadros sem ação, uma fresta já brilha (V1:2233–2434).
+- **M17 [O]** Olho grande abre em etapas: pálpebra treme 7 quadros, abre em 5, pupila contrai, o reflexo do herói aparece nela (V1:2401–2434).
+- **M18 [O]** Horda se revela em ondas: um par, muitos, e por fim o gigante que era parte do cenário (V1:3703–3835).
+- **M19 [O]** Entre o ataque e o próximo, dê ~20 quadros de quietude (V5:1580–1604).
+
 ## Criar um monstro novo
 Preencha: animal ou objeto base · poder visível · material (3 palavras) · única cor acesa · som · golpe (carga/golpe/pausa em quadros) · fraqueza que a ciência explica · o que o herói ganha · o que isso custa.

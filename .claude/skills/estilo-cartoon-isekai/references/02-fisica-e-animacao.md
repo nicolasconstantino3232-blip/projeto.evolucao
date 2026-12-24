@@ -51,3 +51,18 @@ Regra-mãe **F0 [O]**: *carga longa, golpe curtíssimo, consequência longa*. O 
 | Câmera de conversa | suave nas duas pontas | `suave` |
 
 - **F24 [O]** Erro visto na referência: em V1:3388 a pose e a luz saltam por um único quadro. Procure isso no seu render com `eventos.py`.
+
+## Achados da segunda passada (todos os quadros olhados)
+- **F25 [O]** Bicho que ataca em série acelera e engrossa: golpes em 1653, 1669 e 1683, intervalos de 16 e 14 quadros (V5).
+- **F26 [O]** Solavanco de esforço ou dano: o quadro inteiro borra numa direção por 1 quadro e volta (V3:134, 273; V1:3188).
+- **F27 [O]** Levantar do chão tem etapas: mão no apoio, tronco à frente, estica; ~16 quadros (V5:611–629). Sentar: cotovelo, mão, tronco; ~12 (V5:1721–1735).
+- **F28 [O]** Rabo ou braço de contrapeso responde ao corpo para o lado oposto com 6–8 quadros de atraso (V3:587–691).
+- **F29 [O]** Pendurado, o corpo é um pêndulo que perde amplitude; cabelo e braços apontam para baixo (V1:2621–2645).
+- **F30 [O]** Objeto entorta antes de quebrar, cada vez mais, por ~15 quadros (V2:556–573).
+- **F31 [O]** Coisa quebrada cai e pode se juntar em outra coisa: lascas viram esfera em ~25 quadros (V1:590–617).
+- **F32 [O]** Roer: a cabeça vibra a cada 3 quadros e solta lascas; mastigar é um ciclo de ~12 (V1:1637–1658, V3:989–1055).
+- **F33 [O]** Golpe que não funciona **afunda e para**: contato preso por 60 quadros com só a câmera derivando (V4:3725–3787).
+- **F34 [O]** Braço ferido balança mole, com atraso e dobras a mais (V4:3788–3835).
+- **F35 [O]** Material pesado ganha peso no ar: primeiro a festa, depois o braço puxa o corpo para o chão em ~12 quadros (V4:266–302).
+- **F36 [O]** Pisão que age longe: joelho 6 quadros, batida 3, anel, linha correndo no chão, espera, e só então a raiz irrompe (V3:895–969).
+- **F37 [O]** Reação de multidão nunca é junta: cada um pula ou se abaixa em um tempo (V2:2451–2506).
