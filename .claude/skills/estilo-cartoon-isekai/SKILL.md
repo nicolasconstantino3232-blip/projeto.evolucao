@@ -1,0 +1,74 @@
+---
+name: estilo-cartoon-isekai
+description: Cria, roteiriza, anima e revisa vídeos verticais no estilo cartoon isekai/RPG, com personagens 2D de traço escuro dentro de mundos pintados em profundidade, floresta detalhada, monstros, fogo e faíscas, quadros de impacto de anime, HUD de jogo, cartões de magia e legenda com palavra âmbar. Traz um livro de regras medido em 5 vídeos (16.698 quadros) e código pronto dos efeitos. Use sempre que o usuário pedir vídeo "nesse estilo", isekai, "acordou dentro do jogo", RPG animado, luta cartoon, chute ou soco com impacto, monstro na floresta, escola de poderes, arena, efeito de faísca, fogo, poeira ou onda de choque para cartoon, prompt de cena desse tipo, ou quando quiser comparar ou analisar um vídeo com esse padrão, mesmo sem citar o nome da skill.
+---
+
+# Estilo cartoon isekai
+
+O estilo em uma linha: **gente simples e plana, mundo rico e profundo, golpe curtíssimo com consequência longa, ciência real vencendo a luta.**
+
+Esta skill diz *como deve parecer e se mover*. Para o motor 3D com esqueleto, voz e som, use também `cartoon-shorts-kit`, se estiver disponível. Quando as duas discordarem, vale esta: aqui há HUD, quadro de impacto, vinheta leve, cenas roxas e pergunta final.
+
+## Leia só o que a etapa pede
+| Vou… | Leia em `references/` |
+|---|---|
+| escrever a história | `09-narrativa.md` |
+| desenhar ou atuar personagem | `01-personagens-e-atuacao.md` |
+| animar golpe, corrida, queda, objeto | `02-fisica-e-animacao.md` |
+| fazer fogo, faísca, impacto, magia, onda | `03-efeitos-e-particulas.md` |
+| montar floresta ou outro lugar | `04-cenarios-e-florestas.md` |
+| criar monstro | `05-monstros-e-criaturas.md` |
+| planejar câmera e transição | `06-camera-cortes-transicoes.md` |
+| escolher luz e paleta | `07-luz-cor-textura.md` |
+| fazer HUD, cartão, legenda, som | `08-hud-legendas-som.md` |
+| achar um exemplo na referência | `10-mapa-dos-videos.md` |
+| saber quão certa é uma regra | `11-cobertura-e-limites.md` |
+| revisar ou escrever prompt para gerador | `12-checklists-e-prompts.md` |
+
+Os 12 capítulos são o **livro de regras**. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
+
+## As 12 regras que fazem o estilo
+1. Cabeça-bola grande, rosto pequeno, corpo-tábua, contorno escuro (P1–P4).
+2. Personagem plano recebe luz, sombra e filete do cenário (P7, L4).
+3. Carga 25–30 quadros, golpe até 8, consequência 20–30 (F0).
+4. Golpe principal: quadro vinho com figura creme → invertido claro com figura laranja → meio a meio. 3 quadros (E1).
+5. Depois: estrela 3–6, anel 5–6, tremor ~7, poeira 20–30, barra 20–25.
+6. Corrida em ciclo de 10 quadros; o mundo corre, o corpo fica no lugar da tela (F6).
+7. Floresta em 3–5 fileiras com névoa; troncos saem pelo topo; chão de folhas individuais (C1–C8).
+8. Base fria + uma luz quente de origem visível (L2).
+9. Câmera quase sempre andando devagar; reenquadrar antes de cortar (K1, K3).
+10. Transição feita de algo da cena: fogo, nuvem, roupa, poeira (K10).
+11. Painel abre como linha → caixa → texto; HUD conta a verdade da história (H4, H7).
+12. Legenda de 1–4 palavras, branca, uma palavra âmbar, sem quique e sem efeito por cima (H14–H19).
+
+## Fluxo
+1. **Combine o essencial.** Tema, duração, série ou avulso, como será feito (código, gerador de imagem/vídeo ou só roteiro). Se o pedido já responde, siga.
+2. **Roteiro** pelo esqueleto do capítulo 9. Confira os fatos científicos. Mostre antes de produzir quando o vídeo for longo.
+3. **Ficha por frase:** ação completa, expressão, câmera, luz, efeito com quadro, HUD, som, transição.
+4. **Uma imagem parada** do cenário com personagem. Compare com P1–P7, C1–C10 e L1–L6. Só então anime.
+5. **Animação** com função do quadro: mesmo quadro, mesma imagem. Contatos e efeitos usam a mesma constante de tempo; não digite o momento duas vezes.
+6. **Teste os trechos difíceis primeiro** em baixa resolução: golpe principal, corrida, transição.
+7. **Revise medindo** (abaixo) e olhando folhas de quadros. Corrija, renderize, meça de novo.
+8. **Entregue** o vídeo e diga o que passou, o que não passou e o que não foi verificado.
+
+## Código incluído
+- `scripts/efeitos.js`: `impacto`, `estrela`, `anel`, `poeira`, `brasas`, `chama`, `luz`, `tremor`, `painel`, `barra`, `legenda`. Canvas 2D sem dependências; `k` é o número de quadros desde o evento. Em Remotion, desenhe num `<canvas>` com `useCurrentFrame()`; em three.js, use como camada por cima. Só `impacto` precisa de cenário e figuras em camadas separadas.
+- `assets/cena-exemplo.html`: floresta, heroína, monstro e chutão completos, com 96 quadros. Abra no navegador ou renderize com `node scripts/render_exemplo.cjs saida/`. Copie e adapte; é ponto de partida, menos rico que a referência.
+
+## Medir uma referência ou o próprio vídeo
+```bash
+pip install opencv-python-headless numpy librosa     # e ffmpeg
+python3 scripts/medir.py dados/ v1.mp4 v2.mp4        # todos os quadros; cria dados/v1.csv e dados/frames/v1/
+python3 scripts/stats.py dados/ v1 v2                # resumo
+ffmpeg -i v1.mp4 -ac 1 -ar 22050 dados/v1.wav        # opcional, para sincronia
+python3 scripts/eventos.py dados/ v1 v2              # impactos, cortes, paletas
+python3 scripts/folha.py dados/ v1 6 13 5 120 folhas/          # 1 em cada 6
+python3 scripts/folha.py dados/ v1 1 10 4 156 folhas/ 800 840  # trecho seguido
+```
+Compare com as faixas do capítulo 12.
+
+## Cuidados
+- **Estilo sim, cópia não.** Não reproduza personagens, nomes, roteiros, cenas ou marcas dos vídeos analisados. As citações de quadro servem para estudar o princípio.
+- **Diga a cobertura real.** Medir todos os quadros não é o mesmo que olhar todos. Informe os dois números.
+- **Clarões:** no máximo 3 por segundo.
+- **Não prometa resultado idêntico** ao da referência com a cena de exemplo; diga o que ainda falta de desenho, cenário ou voz.

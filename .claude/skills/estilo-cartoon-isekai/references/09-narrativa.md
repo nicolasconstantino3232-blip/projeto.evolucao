@@ -1,0 +1,30 @@
+# 9. Narrativa e humor
+
+- **N1 [O]** Gancho em 1–5 s: pergunta impossível ("e se…") ou fato absurdo sobre alguém. A imagem já mostra o absurdo.
+- **N2 [O]** Em série, as partes 2 e 3 repetem a premissa em uma frase, cada vez com **imagem nova**, e entram na ação em ~5 s.
+- **N3 [O]** Vinheta com logo só na parte 1, ~1,2 s, feita com o elemento do mundo.
+- **N4 [O]** Motor: **no jogo era fácil × aqui dói**. O herói sabe a regra, mas o corpo paga.
+- **N5 [O]** Ciclo que se repete a cada 15–25 s **[E]**: regra → teste → custo → uso inesperado.
+- **N6 [O]** Ciência real resolve a luta e é **mostrada**, não só dita: madeira verde tem água; dente de roedor tem ferro no esmalte; rabo serve de contrapeso; som na nota certa racha o vidro; duas ondas opostas se cancelam.
+- **N7** Confira cada fato em fonte confiável antes de roteirizar. Se não se sustenta, troque.
+- **N8 [O]** Plantar e colher: o poder "inútil" do começo salva a vida no fim.
+- **N9 [O]** Limite claro para o poder: gasta energia, só uma por vez, sai pela mão errada, some se não for usada.
+- **N10 [O]** Piada curta logo após tensão: comentário de jogador, vergonha física, placa no momento errado.
+- **N11 [O]** Narrador conta; personagens têm falas de poucas palavras. Frase curta, passado, fala regional do Sul ("tu").
+- **N12 [O]** Emoção entra por objeto: caderno, moeda, corda, bilhete. Rosto quieto e câmera lenta.
+- **N13 [O]** Final com escolha de verdade entre duas perdas, e a pergunta vai para os comentários. O último plano mostra a ameaça ou o destino.
+- **N14 [O]** Palavrão aparece raramente em V1. Só use se o público e a plataforma permitirem.
+
+## Esqueleto (90–135 s)
+| Tempo | Função |
+|---|---|
+| 0–5 s | Gancho e premissa com 3–5 planos rápidos |
+| 5–25 s | Regra do mundo, com guia ou cartão |
+| 25–45 s | Primeiro teste fácil e engraçado |
+| 45–75 s | Problema maior; o plano óbvio falha |
+| 75–105 s | Explicação visual e uso inesperado; impacto principal |
+| 105–125 s | Recompensa, custo, novo lugar ou ameaça |
+| Fim | Escolha + pergunta + imagem da próxima parte |
+
+## Ficha de produção por frase
+`tempo | narração | ação completa | expressão e palavra da virada | câmera | luz | efeito e quadro | HUD | som | transição`

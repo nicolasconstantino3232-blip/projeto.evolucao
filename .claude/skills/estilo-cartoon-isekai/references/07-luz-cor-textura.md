@@ -1,0 +1,41 @@
+# 7. Luz, cor e textura
+
+## Números **[M]**
+| | V1 | V2 | V3 | V4 | V5 |
+|---|---|---|---|---|---|
+| Brilho médio (0–255) | 83 | 103 | 96 | 108 | 92 |
+| Preto, percentil 1 | 19 | 30 | 22 | 30 | 15 |
+| Branco, percentil 99 | 198 | 232 | 203 | 215 | 205 |
+| Contraste (desvio) | 48 | 49 | 45 | 47 | 45 |
+| Saturação média (0–255) | 115 | 100 | 135 | 105 | 98 |
+
+- **L1 [M]** Meio-escuro, saturado, sem preto nem branco puros por longos períodos.
+- **L2 [O]** Uma base fria (azul, violeta) + **uma** luz quente com origem visível. Ou o contrário em interiores: base âmbar com sombra vinho.
+- **L3 [O]** Uma família de cor por lugar. Trocar de família avisa que começou outro capítulo.
+- **L4 [O]** Personagem recebe a luz do lugar: pele laranja perto do fogo, rosada no pântano, fria no escuro. Dois tons com limite visível, mais um filete claro na borda.
+- **L5 [O]** Sombra projetada é usada como atuação: a sombra do guindaste sai do corpo de baixo para cima enquanto eles andam, em ~35 quadros (V4:684–723).
+- **L6 [O]** Sombra no chão sempre presente, violeta ou marrom, nunca cinza.
+- **L7 [O]** Desfoque só no que está muito perto ou muito longe. O personagem é nítido, exceto em golpe.
+- **L8 [O]** Textura de pincel no cenário, casca, pedra, madeira. Pele e roupa ficam quase lisas.
+- **L9 [O]** Vinheta leve. Escurece cantos, não o rosto.
+- **L10 [O]** Bruma separa as fileiras de profundidade melhor que contorno.
+
+## Paletas medidas (5 cores dominantes, da maior para a menor área) **[M]**
+| Ambiente | Cores | Trecho |
+|---|---|---|
+| Floresta de dia | `#5F4E34 #88755D #37341E #C59E75 #9AA827` | V5:979–1132 |
+| Floresta à noite com fogo | `#241E22 #38353E #7A584A #B48C6F #46667F` | V5:1523–2625 |
+| Herói em chamas | `#29232E #F0AF8A #524341 #AE7D69 #BD5A24` | V1:192–762 |
+| Pântano roxo | `#36182C #59324A #9078C0 #6C5391 #B26A4E` | V1:2435–2621 |
+| Selo e horda | `#4F2A45 #341627 #963E4A #654575 #C38C94` | V1:3513–4010 |
+| Carmesim em fuga | `#34182B #483157 #712836 #9E5F5C #D19483` | V3:102–786 |
+| Vazio branco | `#C4B9C0 #998FA2 #E3DDDC #863340 #32333C` | V5:611–949 |
+| Quarto gamer | `#1E1025 #56182A #493363 #983E49 #7A5A92` | V5:27–62 |
+| Guilda | `#703522 #964F2D #BC7744 #411E1C #E5AB74` | V3:1668–1991 |
+| Tempestade | `#33326F #52569A #191639 #C4A97F #7F88D4` | V3:2608–2677 |
+| Cidade ao entardecer | `#9C566D #74366C #AF80AF #EDC3B2 #C5796F` | V4:0–144 |
+| Doca | `#514340 #956C41 #73707C #DEB588 #C2C5C8` | V4:1658–2317 |
+| Ginásio de pedra | `#6D5E6A #513A3F #8C7D8D #BB8557 #E5C39C` | V2:1209–1412 |
+| Quarto à noite | `#1B1427 #332D49 #414F89 #906454 #D2BA8C` | V2:664–921 |
+
+As cores incluem a pele do personagem e a legenda. Use como direção, não como código fixo.

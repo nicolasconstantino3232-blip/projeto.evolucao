@@ -1,0 +1,58 @@
+# 6. Câmera, cortes e transições
+
+## Números **[M]**
+| | V1 | V2 | V3 | V4 | V5 |
+|---|---|---|---|---|---|
+| Duração (s) | 133,8 | 93,1 | 103,1 | 139,0 | 87,5 |
+| Trocas bruscas de imagem ¹ | 21 | 22 | 30 | 27 | 20 |
+| Plano mediano (s) | 4,6 | 3,2 | 2,6 | 3,8 | 1,8 |
+| Plano mais longo (s) | 20,4 | 12,9 | 11,0 | 19,8 | 21,2 |
+| Câmera parada (% dos quadros) | 11 | 12 | 18 | 10 | 16 |
+| Chicote, acima de 4% da tela por quadro (%) | 2,4 | 6,1 | 6,2 | 3,9 | 8,3 |
+| Aproximando / afastando (%) | 35/21 | 43/22 | 29/24 | 42/27 | 39/21 |
+
+¹ O detector também conta clarões e passagens de tela cheia; trate como teto de cortes.
+
+- **K1 [M]** A câmera está em movimento em 82–90% do tempo, mas devagar: mediana de 0,07 a 0,12% da largura por quadro. Os 10% mais rápidos passam de 1,2–3,1%.
+- **K2 [M]** Aproximar é bem mais comum que afastar. Afastar serve para revelar lugar, plateia ou solidão.
+- **K3 [O]** Dentro de um lugar, **reenquadre em vez de cortar**. Um plano pode durar 20 s porque muda de tamanho e de assunto.
+- **K4 [O]** Abertura usa cortes rápidos (V5: 27, 62, 94, 146, 160). Depois o ritmo respira.
+
+## Enquadramentos
+- **K5 [O]** Rosto e gesto no centro vertical; cabeça entre 15 e 45% da altura; legenda logo abaixo da ação.
+- **K6 [O]** Nuca enorme e desfocada à frente ao olhar um cartão, uma cidade ou um inimigo.
+- **K7 [O]** Ângulo baixo para monstro e valentão. Ângulo alto para herói pequeno e lugar grande.
+- **K8 [O]** Close extremo em detalhe que explica: dente, corda, mão, elo, ponteiro.
+- **K9 [O]** Algo cruza a frente às vezes: galho, folha, poste, maca. Dá velocidade e profundidade.
+
+## Movimentos com contagem
+| Movimento | Quadros | Fonte |
+|---|---|---|
+| Entrar no detalhe do dente, acelerando | ~24; detalhe 20; volta 10 | V1:2884–2938 |
+| Atravessar parede (pedra → 2 quadros escuros → dentro) | ~14 | V2:1950–1964 |
+| Mergulho das nuvens à rua, com nuvem escondendo a troca | ~60 | V4:104–170 |
+| Grito: recua de meio corpo a plano geral | ~10 | V2:1293–1303 |
+| Chicote entre três reações | 5–7 cada | V2:1339–1371 |
+| Girar e revelar a cidade atrás do herói | ~18 | V3:1117–1135 |
+| Susto: entra no peito, escurece, já está caindo em outro lugar | ~16 | V5:1373–1389 |
+| Tela do jogo recua e vira monitor do quarto | ~8 | V5:343–351 |
+
+## Transições
+- **K10 [O]** A transição nasce da cena. Escolha pelo assunto:
+
+| Transição | Contagem | Uso |
+|---|---|---|
+| Parede de fogo horizontal | 3–4 | corrida, perigo |
+| Faixas onduladas amarelo-laranja | ~13 | subir de nível |
+| Nuvem ou névoa cobre tudo | 4 cobre, 3 cheio, 4 revela | mudar de lugar |
+| Brilho branco a partir da tela | 3 abre, 5 cheio, 3 revela | morrer e acordar |
+| Roupa puxada por cima da lente | ~15 | trocar de situação com piada (V5:964–979) |
+| Folhas passando | 6–10 | viajar |
+| Poeira do golpe | ~14 | esconder consequência |
+| Papel ou cartaz que ganha vida | 10–15 | flashback, missão |
+| Página de livro | 10–15 | contar passado |
+| Mão ou objeto na mesma posição | corte seco | ligar dois tempos |
+
+- **K11 [O]** Tela dividida compara: jogo/realidade, pixel/pintura, mina/penhasco. A linha some deslizando e um dos lados vence (V1:2820–2830).
+- **K12 [M]** Os cortes **não** seguem o som: só 45% caem a até 3 quadros de um ataque sonoro forte, perto do que o acaso daria (~42%). Corte pela frase e pelo olhar.
+- **K13 [O]** Final prepara a próxima parte: herói pequeno, ameaça grande, escurece no fim (V1, V3).
