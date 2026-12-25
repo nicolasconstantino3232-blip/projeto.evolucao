@@ -9,6 +9,9 @@ O estilo em uma linha: **gente simples e plana, mundo rico e profundo, golpe cur
 
 Esta skill diz *como deve parecer e se mover*. Para o motor 3D com esqueleto, voz e som, use também `cartoon-shorts-kit`, se estiver disponível. Quando as duas discordarem, vale esta: aqui há HUD, quadro de impacto, vinheta leve, cenas roxas e pergunta final.
 
+## Padrão aprovado pelo usuário
+A corrida de `assets/padrao-corrida-tarde.mp4` e `assets/padrao-corrida-noite.mp4` foi aprovada como padrão. Toda corrida nova parte de `blender/cena_corrida.py` com `corre()` de `movimento.py`, sem mudar o ciclo. Personagem, árvores, luz, poças e folhas dessas cenas são a referência de acabamento.
+
 ## Leia só o que a etapa pede
 | Vou… | Leia em `references/` |
 |---|---|
