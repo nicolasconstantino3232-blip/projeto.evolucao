@@ -1,13 +1,13 @@
 """Som sintetizado dos 16 poderes. python som_poderes.py saida.wav poder1 poder2 ... (2,5 s cada, na ordem do vídeo)"""
 import os, sys; src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'som_luta.py')).read(); exec(src[:src.index('poe(0, ru(13')])
-L = sys.argv[2:]; B = 75; N = int(R*2.5*len(L)); o = np.zeros((N, 2)); sn = lambda f, d, k: np.sin(2*np.pi*f*T(d))*np.exp(-T(d)*k)
+L = sys.argv[2:]; B = 75; DUR = lambda n: 120 if n == 'animais' else 75; N = int(R/30*sum(map(DUR, L))); o = np.zeros((N, 2)); sn = lambda f, d, k: np.sin(2*np.pi*f*T(d))*np.exp(-T(d)*k)
 def cai(d, f0, f1): t = T(d); u = t/d; return som(f0*(f1/f0)**u)*(1-u)**1.5
 def treme_(d, f, v, p): t = T(d); return som(f+p*np.sin(2*np.pi*v*t))*np.sin(np.pi*np.clip(t/d, 0, 1))**.6
 def sino(f, d=1.4): return sn(f, d, 3.5)+.5*sn(f*2.01, d, 5)+.25*sn(f*3.02, d, 8)
 def grito(d): t = T(d); f = 330*(1+.04*np.sin(2*np.pi*6*t))*(1.25-.25*np.minimum(1, t*8)); x = sum(som(f*k)*a for k, a in ((1, .6), (2, 1.), (3, .8), (4, .35), (5, .25), (7, .15))); return np.tanh(1.6*x)*np.minimum(1, t*30)*np.minimum(1, (d-t)*7)
 def estala(): return ru(.05, 1500, 7000)*np.exp(-T(.05)*90)+sn(1900, .05, 90)*.6
 for i, n in enumerate(L):
-    q = i*B; P = lambda f, s, v=1., p=0.: poe(q+f, s, v, p)
+    q = sum(map(DUR, L[:i])); P = lambda f, s, v=1., p=0.: poe(q+f, s, v, p)
     if i: P(-3, sopro(.35, 300, 4000), .28)
     P(8, sn(784, .5, 9)+.5*sn(1175, .5, 9), .10)
     if n == 'invisibilidade': P(18, estala(), .8); P(18, cai(.8, 2600, 300)*.5+ru(.8, 3000, 9000)*np.exp(-T(.8)*4)*.4, .35); P(50, sobe(.45, 300, 2400), .30); P(62, sino(1568, .8), .14); [P(k, sn(g.uniform(2500, 5000), .05, 80), .10, g.uniform(-.5, .5)) for k in range(28, 50, 2)]
@@ -25,6 +25,9 @@ for i, n in enumerate(L):
     elif n == 'teleporte': P(17, estala(), .7); [P(k, cai(.22, 2800, 200), .35, p) or P(k, boom(.3, 200, 60), .4, p) for k, p in ((19, 0), (33, -.6), (47, .6))]; [P(k-2, sobe(.14, 300, 3000), .35, p) for k, p in ((22, -.6), (36, .6), (50, 0))]
     elif n == 'sombras': t = T(2.3); P(3, np.tanh(2*(som(49+0*t)+som(51.5+0*t)*.7))*np.minimum(1, t*1.2)*np.minimum(1, (2.3-t)*4), .28); P(14, ru(1.4, 400, 2500)*np.sin(np.pi*T(1.4)/1.4)*(.6+.4*np.sin(T(1.4)*40)), .16); P(58, np.tanh(3*(som(58-20*T(.6))+ru(.6, 60, 900)))*np.exp(-T(.6)*3), .55); P(58, boom(.7, 90, 28), .6)
     elif n == 'portal': P(9, ru(1.1, 1800, 9000)*(.6+.4*g.random(int(1.1*R)//300+1).repeat(300)[:int(1.1*R)]), .20); P(9, treme_(1.1, 180, 9, 20), .12); P(36, boom(1., 130, 40), .7); P(36, sino(784)+sino(1175), .12); P(40, ru(1.15, 40, 300), .3)
+    elif n == 'animais':
+        P(3, sobe(.6, 160, 900), .32); [P(k, sino(f_, .9), .16) or P(k, boom(.6, 180, 60), .6) or P(k, sopro(.3, 400, 4000), .4) for k, f_ in ((23, 784), (65, 988), (97, 1175))]; [P(k, sn(95, .09, 34)+ru(.09, 200, 1500)*np.exp(-T(.09)*40)*.5, .5, .2) for j in range(3) for k in (27+10*j, 29+10*j, 33+10*j)]; t = T(.5); P(43, np.tanh(2.5*(som(140+18*np.sin(t*90))+.6*ru(.5, 200, 1800)))*np.sin(np.pi*t/.5), .22, .4); [P(k, sopro(.24, 150, 1400), .5) for k in (69, 76, 83)]; t = T(.45); P(73, som(2600+500*np.sin(t*9)-900*t)*np.sin(np.pi*t/.45)**.5, .14, -.3); P(88, sopro(.4, 300, 4000), .5)
+        t = T(.62); P(103, np.tanh(5*(som(88+14*np.sin(t*62)-24*t)+.9*ru(.62, 90, 1300)))*np.minimum(1, t*22)*np.minimum(1, (.62-t)*5), .55); P(104, boom(.7, 80, 30), .5)
     elif n == 'voo': P(8, sobe(.4, 120, 500), .3); P(20, boom(1., 140, 36), .9); P(20, sopro(1.4, 200, 2600), .55); P(62, sobe(.15, 200, 1200), .3); P(63, boom(.55, 200, 45), .9); P(63, sopro(.45, 500, 7000), .7)
 for d, v in ((2900, .15), (5600, .08)): e = np.zeros_like(o); e[d:] = o[:-d]; o = o+e*v
 o = np.tanh(o*1.15)*.90; o[-int(.25*R):] *= np.linspace(1, 0, int(.25*R))[:, None]

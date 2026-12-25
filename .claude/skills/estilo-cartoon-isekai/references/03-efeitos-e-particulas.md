@@ -89,13 +89,16 @@ Há **11** nos 16.698 quadros; no máximo 6 por vídeo **[M]**. V2 e V3 não usa
 | Supervelocidade | corrida padrão com rastro de imagens em três distâncias | rajadas |
 | Telecinese | pedras flutuam e voam na câmera; olhos acesos | tremor grave |
 | Parar o tempo | relógio mágico, mundo sem cor, partículas paradas | tique-taque que para |
-| Clones, Teleporte, Controle da água, Portal, Rei das sombras, Armadura de lava, Voo | ver a função de mesmo nome no código | `som_poderes.py` |
+| Forma animal | a pessoa vira lobo que galopa, depois águia, depois leão que ruge (`efeitos/animais.py`) | patas, asas, rugido |
+| Rei das sombras | a sombra vira poça, sobe como gigante que copia os gestos e solta lanças do chão | grave que cresce |
+| Clones, Teleporte, Controle da água, Portal, Armadura de lava, Voo | ver a função de mesmo nome no código | `som_poderes.py` |
 
 - **E43** Todo poder muda três coisas: o corpo, o ar e o cenário. Se só o corpo muda, parece adesivo.
 - **E44** Poder que esconde deixa uma pista: contorno de vidro, olhos, pingos que batem no vazio, reflexo na água.
 - **E45** Transformação passa por silhueta de luz lisa. A troca de forma nunca aparece com textura.
 - **E46** Nuvem e fumaça são massas fundidas com luz de cima. Bolinhas separadas com contorno ficam com cara de pipoca.
 - **E47** O poder termina com o personagem reagindo (sorriso, susto, pose) por pelo menos 10 quadros.
+- **E48** Animal é boneco articulado: cada parte tem cor lisa, uma sombra de borda dura e contorno escuro, igual aos personagens. Lobo galopa em 10 quadros com a coluna dobrando; na águia a ponta da asa atrasa em relação ao ombro; no rugido a juba treme e o ar entorta.
 
 Ordem para montar: `blender/cena_poderes.py` (fundo, besouro, lia, forma) → `efeitos/simula.py` → `efeitos/luta.py` → `efeitos/som_luta.py`.
 
