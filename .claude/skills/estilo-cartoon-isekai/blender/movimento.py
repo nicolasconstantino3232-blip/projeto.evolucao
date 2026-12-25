@@ -50,16 +50,27 @@ def pisca(p, f, em):
 def fala(f, seq='afoaefasofa'):
     """boca troca a cada 3 quadros"""
     return {'a': 'fala', 'f': 'traco', 'o': 'o', 'e': 'riso', 's': 'dentes'}[seq[(f//3) % len(seq)]]
-def corre(f, ciclo=10, passo=.42, rosto=None):
-    """ciclo de 10 quadros: contato, esmaga, passa, voo. Tronco torce contra o quadril."""
-    ph = (f/ciclo) % 1; p = {}; h = .80+.045*math.cos(4*math.pi*(ph-.50)+.6); p['quadril'] = (.012*math.sin(2*math.pi*ph), 0, h); p['inclina'] = .26+.04*math.sin(4*math.pi*ph); p['torce'] = .30*math.cos(2*math.pi*ph)
-    for c, d in (('E', 0.), ('D', .5)):
-        u = (ph+d) % 1; l = -1 if c == 'E' else 1
-        if u < .36: t = u/.36; y = mix(-passo*.75, passo, t); z = 0.; e = -.30*(1-suave(t*4))+.75*suave((t-.55)/.45)
-        else: t = (u-.36)/.64; s = suave(t); y = mix(passo, -passo*.75, s)-.16*math.sin(math.pi*t); z = .46*math.sin(math.pi*t**.72)**1.1; e = mix(.75, -.30, s)+.55*math.sin(math.pi*t)*(1-t)
-        p['pe'+c] = (l*.055, y, z+max(0, math.sin(max(0, e)))*.10); p['bico'+c] = e; p['virap'+c] = l*.05
-        a = math.cos(2*math.pi*(u-.06)); p['mao'+c] = (l*(.20-.06*max(0, a)), -.12-.0*a+.30*a*(1 if a > 0 else .75)*-1*-1-.10, h+.20-.10*a+.06*abs(a)); p['cot'+c] = (l*.55, 1, -.25); p['dedos'+c] = .85
-    p['queixo'] = -.16+.04*math.sin(4*math.pi*ph+1); p['cabeca'] = .03*math.sin(2*math.pi*ph); p['rosto'] = rosto or dict(boca='grito', olho=1.15, sobr=-.6, sobry=.6); return {**PADRAO, **p}
+# CORRIDA medida em V5:1526-1536. Graus a partir da vertical para baixo, positivo = para a frente. Um valor por quadro, ciclo de 10.
+COXA =  (64, 43, 33, 13, -10, -27, -25, 10, 62, 85)
+CANELA = (13, 3, -17, -39, -45, -64, -84, -92, -68, -27)
+BRACO = (15, 15, 3, -15, -50, -68, -68, -55, -25, 6)       # braço do lado oposto à perna da frente
+ANTEB = (114, 113, 90, 72, 27, 8, 5, 27, 54, 90)
+PE =    (-.20, .0, .0, .35, .85, 1.25, 1.55, 1.45, 1.0, .35)
+ALTURA = (.795, .785, .750, .735, .775)                    # quadril: mais baixo no apoio, mais alto no voo (repete a cada passo)
+INCL =  (.13, .14, .17, .20, .16)
+def ciclo(T, u):
+    n = len(T); u = u % n; i = int(u); t = u-i; a, b, c, d = [T[(i+k) % n] for k in (-1, 0, 1, 2)]; return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)
+def corre(f, rosto=None, vel=1., camera=.62):
+    """f em quadros (aceita fração, para o borrão). O pé de apoio fica no chão e anda para trás na velocidade do mundo: VEL_CORRIDA por quadro."""
+    f = f*vel; r = math.radians; p = dict(PADRAO); h = ciclo(ALTURA, f); p['quadril'] = (0, 0, h); p['inclina'] = ciclo(INCL, f); bE, bD = ciclo(BRACO, f), ciclo(BRACO, f+5); p['torce'] = .36*(bE-bD)/83; p['tomba'] = .03*(bE-bD)/83
+    Q = Matrix.Rotation(p['torce'], 3, 'Z')@Matrix.Rotation(p['tomba'], 3, 'Y')@Matrix.Rotation(p['inclina'], 3, 'X'); osso = lambda g, c: V((0, -math.sin(r(g))*c, -math.cos(r(g))*c))
+    for c, l, u in (('E', -1, f+5), ('D', 1, f)):
+        a, b = ciclo(COXA, u), ciclo(CANELA, u); e = ciclo(PE, u); k = V((l*.055, 0, h-.055))+osso(a, .39); t = k+osso(b, .40); q = u % 10
+        chao = {1: .078, 2: .078, 3: .092, 4: .150}; peso = lim(1-max(0, 1-q, q-4.0)/1.); z = mix(chao[max(1, min(4, int(q)))], chao[max(1, min(4, int(q)+1))], q % 1 if 1 <= q < 4 else 0); t.z = mix(max(t.z, .10), z, suave(peso))
+        t.y = mix(t.y, .185*(q-2.55), suave(peso)); Rp = Matrix.Rotation(e, 3, 'X'); p['pe'+c] = tuple(t-Rp@V((0, .012, .075))); p['bico'+c] = e; p['virap'+c] = 0.
+        a, b = (bE, ciclo(ANTEB, f)) if c == 'E' else (bD, ciclo(ANTEB, f+5)); om = V((0, 0, h))+Q@V((l*.142, -.006, .398)); co = om+osso(a, .276)+V((l*.03, 0, 0)); m = co+osso(b, .258)+V((-l*(.05+.05*lim(b/110)), 0, 0)); p['mao'+c] = tuple(m); p['cot'+c] = tuple(Q.transposed()@(co-om.lerp(m, .5))); p['dedos'+c] = (.92, .97, 1., 1., .85); p['palma'+c] = -l*1.2
+    p['queixo'] = -p['inclina']*.75; p['olhar'] = camera; p['rosto'] = rosto or dict(boca='o', olho=1.1, sobr=-.5, sobry=.5); return p
+VEL_CORRIDA = .185
 class Punhos:
     """o punho é um eixo solto: a mão fica para trás do antebraço, passa do ponto e assenta"""
     def __init__(s): s.a = {c: [0., 0., 0., 0.] for c in 'ED'}; s.m = {}

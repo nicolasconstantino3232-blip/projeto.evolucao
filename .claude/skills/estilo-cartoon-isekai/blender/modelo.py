@@ -84,9 +84,9 @@ def casco_cabelo(ondas=(10, .21), alto=(.06, .10), franja=.36, bico=.05, semente
 PADRAO = dict(quadril=(0, 0, .885), inclina=0., tomba=0., torce=0., giro=0., pos=(0, 0, 0), maoE=(-.25, -.02, .82), maoD=(.25, -.02, .82), peE=(-.078, 0, 0), peD=(.078, 0, 0), bicoE=0., bicoD=0., virapE=-.30, virapD=.30, dedosE=.25, dedosD=.25, palmaE=0., palmaD=0., punhoE=(0, 0), punhoD=(0, 0), abreE=0., abreD=0., cotE=(-1, .4, -.1), cotD=(1, .4, -.1), olhar=0., queixo=0., cabeca=0., rosto={}, pano=(0, 0, 0), aponta='')
 class Personagem:
     """JUNTAS QUE GIRAM (tamanho dos ossos nunca muda): pescoço (queixo, cabeca, olhar), ombro e cotovelo (mao + cot), punho (punho, palma), quadril e joelho (pe), tornozelo (bico, virap), cintura (torce, tomba, inclina)."""
-    def __init__(s, nome, pele='#dfb482', sombra='#d3b0a2', cabelo='#140e20', iris='#4a2c1c', risco='#5b5468', tronco=None, saia=None, cinto='#4a2f2a', cab={}, extra=None, roupa={}):
+    def __init__(s, nome, pele='#dfb482', sombra='#d3b0a2', cabelo='#140e20', iris='#4a2c1c', risco='#5b5468', tronco=None, saia=None, cinto='#4a2f2a', cab={}, extra=None, roupa={}, calcao='#7d5226'):
         """roupa: dict(tronco, manga, calca, pe) com cores. Roupa é a MESMA tábua pintada, sem malha solta."""
-        s.nome, s.pele, s.cab, s.iris, s.cache = nome, pele, cabelo, iris, {}; col = bpy.context.scene.collection; vazio = lambda n, p=None: (lambda o: (col.objects.link(o), setattr(o, 'parent', p), o)[2])(bpy.data.objects.new(nome+n, None)); E = s.raiz = vazio(''); mt = s.mt = bpy.data.materials.get('traco') or tinta(cor=TRACO); ln = tuple((hx(pele)*(.66, .56, .52)).astype(int))
+        s.coxa = [V((0, 0, -1))]*2; s.anca = [V((0, 0, 0))]*2; s.nome, s.pele, s.cab, s.iris, s.cache = nome, pele, cabelo, iris, {}; col = bpy.context.scene.collection; vazio = lambda n, p=None: (lambda o: (col.objects.link(o), setattr(o, 'parent', p), o)[2])(bpy.data.objects.new(nome+n, None)); E = s.raiz = vazio(''); mt = s.mt = bpy.data.materials.get('traco') or tinta(cor=TRACO); ln = tuple((hx(pele)*(.66, .56, .52)).astype(int))
         def tor(d, w, h):
             X = lambda x: (x*.5+.5)*w*.5; Y = lambda y: (1-y)*h; f = lambda P, e=9: linha(d, [(X(a), Y(b)) for a, b in P], ln, e)
             f([(-.62, .875), (-.34, .850), (-.13, .815)]); f([(.62, .875), (.34, .850), (.13, .815)]); f([(-.70, .60), (-.48, .575), (-.24, .585)], 6); f([(.70, .60), (.48, .575), (.24, .585)], 6); f([(.02, .17), (.0, .13), (-.05, .125)], 7); B = lambda x: w*.5+(.5-x*.5)*w*.5
@@ -128,7 +128,7 @@ class Personagem:
             o = esferas([(V((l*.80, -.60, .19))*R*1.01, R*.175), (V((l*.94, -.36, .10))*R, R*.17), (V((l*.99, -.16, -.10))*R, R*.10)], .006, 2, nome+'cacho', mh); o.parent = C
         q = No(nome+'risco'); mm = q.fim(q.n('ShaderNodeEmission', {0: srgb(risco)}).outputs[0]); t = Peca(nome+'risco', mm, None, 20, 10, 2, pai=C); P = []; bpy.context.view_layer.update()
         for a, e in zip(np.linspace(-.52, -.12, 7), (.60, .70, .77, .82, .85, .87, .875)): dr = V((math.sin(a)*1.05, -.62, e)).normalized(); ok, h, n, _ = s.cabelo.ray_cast(dr*.6, -dr); P.append((h if ok else dr*R*1.2)+dr*.004)
-        t.mover(P, [(.0015, .001), (.005, .002), (.005, .002), (.0015, .001)], (0, -1, .7)); s.saia = saia and saia(s, E, mt); s.cinto = Peca(nome+'cinto', chapado(nome+'cinto', cinto, pil_img(nome+'cinto', s._corda(cinto)), '#a58fae'), mt, 48, 14, 3, .003, E) if saia else None; s.extra = extra and extra(s, C, E, mt)
+        t.mover(P, [(.0015, .001), (.005, .002), (.005, .002), (.0015, .001)], (0, -1, .7)); s.saia = saia and saia(s, E, mt); s.cinto = Peca(nome+'cinto', chapado(nome+'cinto', cinto, pil_img(nome+'cinto', s._corda(cinto)), '#a58fae'), mt, 48, 14, 3, .003, E) if saia else None; s.calcao = [Peca(nome+'cc%d' % i, chapado(nome+'cc%d' % i, calcao, None, '#b3a6c4'), mt, 14, 32, 3, .0045, E) for i in range(3)] if saia else None; s.extra = extra and extra(s, C, E, mt)
     def _corda(s, c):
         def f(d, w, h):
             for y in range(-40, h, 40): d.line((0, y, w, y+60), tuple((hx(c)*.6).astype(int)), 9); d.line((0, y+12, w, y+72), tuple((hx(c)*1.35).clip(0, 255).astype(int)), 5)
@@ -155,9 +155,9 @@ class Personagem:
                     for gi, cp in zip((1.35, 1.65, .95), (.034, .027, .021)): an += w*gi; q = q+V((math.sin(g)*math.cos(an), -math.sin(an), math.cos(g)*math.cos(an)))*cp*e; P.append(q)
                     r = (.0113, .0116, .0112, .0102)[k]
                 t.mover(P, [(r, r), (r, r), (r*.97, r*.97), (r*.86, r*.86)], (0, -1, .01), .65)
-            f = V(p['pe'+c]); e = p['bico'+c]; vr = p['virap'+c]; Rp = Matrix.Rotation(vr, 3, 'Z')@Matrix.Rotation(e, 3, 'X'); tz = f+Rp@V((0, .012, .075)); qd = h+Matrix.Rotation(p['torce']*.4, 3, 'Z')@V((l*.070, 0, -.01)); j, tz = junta(qd, tz, .415, .40, V((l*.10, -1, .1)))
-            s.pn[i].mover(dobra(qd+V((0, 0, .035)), j, tz, .07), [(.069, .066), (.067, .064), (.062, .060), (.057, .056), (.055, .055), (.050, .050), (.044, .044), (.039, .040)], (l*.06, -1, 0), .85); s.pes[i].location = tz-Rp@V((0, .012, .075)); s.pes[i].rotation_euler = (e, 0, vr)
-        if s.cinto: s.cinto.mover([L(.153*math.sin(a), -.089*math.cos(a), .012) for a in np.linspace(0, 2*math.pi, 25)], [(.010, .021)]*2, (0, 0, 1), 1); s.saia(p)
+            f = V(p['pe'+c]); e = p['bico'+c]; vr = p['virap'+c]; Rp = Matrix.Rotation(vr, 3, 'Z')@Matrix.Rotation(e, 3, 'X'); tz = f+Rp@V((0, .012, .075)); qd = h+Matrix.Rotation(p['torce']*.4, 3, 'Z')@V((l*.070, 0, -.055)); j, tz = junta(qd, tz, .39, .40, V((l*.10, -1, .1))); s.coxa[i] = (j-qd)/.39; s.anca[i] = qd
+            s.pn[i].mover(dobra(qd+V((0, 0, .035)), j, tz, .10), [(.069, .066), (.067, .064), (.062, .060), (.057, .056), (.055, .055), (.050, .050), (.044, .044), (.039, .040)], (l*.06, -1, 0), .85); s.pes[i].location = tz-Rp@V((0, .012, .075)); s.pes[i].rotation_euler = (e, 0, vr)
+        if s.cinto: s.cinto.mover([L(.153*math.sin(a), -.089*math.cos(a), .012) for a in np.linspace(0, 2*math.pi, 25)], [(.010, .021)]*2, (0, 0, 1), 1); s.saia(p); s.calcao[0].mover([L(0, 0, -.085), L(0, 0, -.03), L(0, 0, .02)], [(.142, .080), (.156, .091), (.156, .090)], fr, .8); [s.calcao[1+i].mover([s.anca[i]-s.coxa[i]*.03, s.anca[i]+s.coxa[i]*.06, s.anca[i]+s.coxa[i]*.15], [(.074, .072), (.077, .075), (.080, .078)], (0, -1, .01), .9) for i in (0, 1)]
         s.extra and s.extra(p); s.cb.location = L(0, -.012, .492)+Euler((p['inclina']*.3+p['queixo']*.5, p['cabeca'], 0)).to_matrix()@V((0, 0, R*.985)); s.cb.rotation_euler = Euler((p['queixo'], p['cabeca'], p['olhar']), 'YXZ'); k = repr(sorted(p['rosto'].items()))
         if k not in s.cache: s.cache[k] = pil_img(s.nome+'f%d' % len(s.cache), rosto(s.pele, s.cab, iris=s.iris, **p['rosto']))
         s.tx.image = s.cache[k]; return s
@@ -172,8 +172,7 @@ def saia_pontas(cores=('#c08a35', '#a9742a', '#cf9b45'), comp=.235, larg=.088, n
                 for y in range(-60, h, 74): [linha(d, [(m, h-y-40), (m+l*w*.24, h-y-150)], cl, 8) for l in (-1, 1)]
             F.append((Peca(s.nome+'sa%d' % i, chapado(s.nome+'sa%d' % i, c, pil_img(s.nome+'sa%d' % i, folha(c, 512, 1024, f if veio else None).transpose(1)), '#c4b8c8'), mt, 18, 16, 3, .0034, E), i/n*2*math.pi, comp*(1+.13*math.sin(i*2.4+.8))))
         def anda(p):
-            pn = V(p['pano'])
-            for i, (t, a, cp) in enumerate(F): d = s.Q@V((math.sin(a), -math.cos(a), 0)); k = .004*(i % 2); o = s.L((.148+k)*math.sin(a), -(.086+k)*math.cos(a), .012); t.mover([o, o+d*(.014+k)+V((0, 0, -cp*.38))+pn*.3, o+d*(.026+k)+V((0, 0, -cp*.74))+pn*.7, o+d*.032+V((0, 0, -cp))+pn], [(larg*.72, .004), (larg, .005), (larg*.62, .004), (.004, .003)], d, .8)
+            for i, (t, a, cp) in enumerate(F): d = s.Q@V((math.sin(a), -math.cos(a), 0)); cx = s.coxa[1 if math.sin(a) >= 0 else 0]; fr = cx.y*(-math.cos(a)); sobe = max(0, fr)*lim(1.4-abs(math.sin(a))*.55); u = V((0, cx.y, 0))*sobe*.95; pn = V(p['pano'])*(1-.8*sobe)+u*cp+V((0, 0, cp*.62*sobe*abs(cx.y))); k = .004*(i % 2); o = s.L((.148+k)*math.sin(a), -(.086+k)*math.cos(a), .012); t.mover([o, o+d*(.014+k)+V((0, -.045*sobe, -cp*.38))+pn*.3, o+d*(.026+k)+V((0, -.03*sobe, .03*sobe-cp*.74))+pn*.7, o+d*.032+V((0, 0, -cp))+pn], [(larg*.72, .004), (larg, .005), (larg*.62, .004), (.004, .003)], d, .8)
         return anda
     return cria
 

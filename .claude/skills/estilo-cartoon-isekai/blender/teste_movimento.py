@@ -52,8 +52,8 @@ if __name__ == '__main__':
         P[k].pose(**p)
         for n, x in P.items():
             if n != k: x.raiz.location = (50, 0, 0)
-        an = p['giro']; dx = -corr*.204 if corr else 0
+        an = p['giro']; dx = -corr*VEL_CORRIDA if corr else 0
         for i, z in enumerate(ri): z.location.x = (i*1.2+dx) % 16.8-8.4
         a = Matrix.Rotation(an, 3, 'Z')@V((h.x, h.y, 0)); so.location = (a.x, a.y, 0); s = lim(1.25-(h.z-.85)*.9, .45, 1.2); so.scale = (s, s, 1)
-        perto = f >= 308; o.location = (.17, -6.4, 1.38) if perto else (0, -6.4, 1.05); o.rotation_euler = (math.radians(90 if perto else 89.3), 0, 0); c.lens = 140 if perto else 58
+        perto = f >= 308; o.location = (.17, -6.4, 1.38) if perto else (0, -6.4, 1.05); o.rotation_euler = (math.radians(90 if perto else 89.3), 0, 0); c.lens = 140 if perto else 54
         r.filepath = f'{D}/{f:05d}.jpg'; bpy.ops.render.render(write_still=True)

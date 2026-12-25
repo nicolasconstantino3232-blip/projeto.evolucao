@@ -26,7 +26,7 @@ Esta skill diz *como deve parecer e se mover*. Para o motor 3D com esqueleto, vo
 | achar o tempo exato de um movimento | `13-diario-quadro-a-quadro.md` |
 | revisar ou escrever prompt para gerador | `12-checklists-e-prompts.md` |
 
-Os 13 capítulos são o **livro de regras**, com 255 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
+Os 13 capítulos são o **livro de regras**, com 256 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
 
 ## As 12 regras que fazem o estilo
 1. Cabeça-bola grande, rosto pequeno, corpo-tábua, contorno escuro (P1–P4).
@@ -58,7 +58,8 @@ Os 13 capítulos são o **livro de regras**, com 255 regras numeradas. Cada regr
   - `modelo.py`: `Personagem(...)`, `.pose(**q)`, rosto por parâmetros, `saia_pontas()`, e dois exemplos originais, `teo()` e `lia()`. Crie outros mudando pele, cabelo, `cab` e `roupa`; não mude as proporções (P35–P40).
   - `movimento.py`: `anima(chaves, f)` com atraso por junta, `corre(f)`, `respira`, `pisca`, `fala`, `Punhos`, `Dedos` (com os gestos de `MAO`: contar, apontar, joinha, punho, pinça) e `Mola` para pano.
   - `floresta.py`: `montar()`, `nevoa()`, `coracao()`.
-  - `teste_modelo.py` (4 vistas), `teste_movimento.py` (fala, corrida, chute, pulo, dedos), `teste_cena.py` (os dois na floresta).
+  - `teste_modelo.py` (4 vistas), `teste_movimento.py` (fala, corrida, chute, pulo, dedos), `teste_cena.py` (os dois na floresta), `teste_corrida.py` (ciclo de lado).
+  - `cena_corrida.py`: corrida na floresta em duas camadas, `fundo` e `gente`, juntadas com `junta`. Renderize em segundo plano: o fundo leva perto de 15 s por quadro em 4 núcleos.
 - `kit3d/`: versão antiga em three.js, com som. O visual do personagem foi reprovado (boneco liso); aproveite só `som.py`, HUD, legenda e linha do tempo.
   - `floresta.js`: `criarFloresta(cena, {semente, troncos})`; `mover(metros, quadro)` faz a mata correr.
   - `boneco.js`: `new Boneco({pele, roupa, faixa, calca, bota, cabelo})`, `.pose({...})` e `correr(f)`. Mão de cinco dedos, rosto por parâmetros (olho, pupila, sobrancelha, boca), saia e trança com atraso.

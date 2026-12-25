@@ -32,12 +32,10 @@ def mat_casca(s=1):
     return q.fim(com_nevoa(q, q.n('ShaderNodeBsdfDiffuse', {0: c, 'Normal': b}).outputs[0]))
 def tronco(x, y, r, s, mat, H=13., raiz=1., toco=True):
     """cilindro torto que abre em raízes; cor.r = quanto de musgo cabe ali"""
-    g = np.random.default_rng(int(s*97)+3); A, B = 90, 72; k = 5+int(g.random()*3); fa = g.random(k)*.5+np.arange(k)/k*6.283; fo = .7+g.random(k)*.7; tx, ty = (g.random(2)-.5)*.5; vs, uv, co = [], [], []; esp = max(1, round(r*2.4))
-    for i in range(A+1):
-        z = H*(i/A)**1.75
-        for j in range(B+1):
-            a = j/B*6.283; base = math.exp(-z*1.9/(r+.35)); lob = sum(f*math.exp(-(((a-q+3.1416) % 6.283-3.1416)/.30)**2) for q, f in zip(fa, fo)); rr = r*(1-.028*z)*(1+.05*math.sin(a*3+z*.7+s)+.03*math.sin(a*5-z*1.3))+raiz*r*base*(.22+1.9*lob*math.exp(-z*.8)); zz = z-.10-.12*base*(1-min(1, lob))
-            vs.append((x+math.cos(a)*rr+tx*(z/H)**2*2+.06*math.sin(z*.8+s), y+math.sin(a)*rr+ty*(z/H)**2*2, zz)); uv.append((j/B*esp, z/(r*5.2)*.5*esp*.55)); m = max(math.exp(-z*.9/(r+.2))*1.15, .30*math.exp(-z*.18)*(.5+.5*math.sin(a+s))); co.append((m, 0, 0, 1))
+    g = np.random.default_rng(int(s*97)+3); A, B = (90, 72) if toco else (36, 30); k = 5+int(g.random()*3); fa = g.random(k)*.5+np.arange(k)/k*6.283; fo = .7+g.random(k)*.7; tx, ty = (g.random(2)-.5)*.5; vs, uv, co = [], [], []; esp = max(1, round(r*2.4))
+    z = (H*(np.arange(A+1)/A)**1.75)[:, None]; a = (np.arange(B+1)/B*2*np.pi)[None]; base = np.exp(-z*1.9/(r+.35)); lob = sum(f*np.exp(-(((a-q+np.pi) % (2*np.pi)-np.pi)/.30)**2) for q, f in zip(fa, fo))
+    rr = r*(1-.028*z)*(1+.05*np.sin(a*3+z*.7+s)+.03*np.sin(a*5-z*1.3))+raiz*r*base*(.22+1.9*lob*np.exp(-z*.8)); zz = z-.10-.12*base*(1-np.minimum(1, lob)); X = x+np.cos(a)*rr+tx*(z/H)**2*2+.06*np.sin(z*.8+s); Y = y+np.sin(a)*rr+ty*(z/H)**2*2
+    m = np.maximum(np.exp(-z*.9/(r+.2))*1.15, .30*np.exp(-z*.18)*(.5+.5*np.sin(a+s))); vs = np.stack([X, Y, zz], -1).reshape(-1, 3).tolist(); uv = np.stack(np.broadcast_arrays(a/(2*np.pi)*esp, z/(r*5.2)*.5*esp*.55), -1).reshape(-1, 2); co = np.stack([m, 0*m, 0*m, 0*m+1], -1).reshape(-1, 4)
     C = B+1; o = malha('tronco', vs, [(i*C+j, i*C+j+1, (i+1)*C+j+1, (i+1)*C+j) for i in range(A) for j in range(B)], mat, uv, cor=co)
     if toco: # galhos secos quebrados
         for q in range(3):
@@ -105,23 +103,23 @@ def ceu(cor='#7fa0da'):
 def fachos(g, n=7):
     q = No('facho'); u = q.n('ShaderNodeSeparateXYZ', {0: q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); f = q.conta('MULTIPLY', q.conta('SINE', q.conta('MULTIPLY', u.outputs[0], 3.1416)), q.conta('POWER', u.outputs[1], 1.3)); m = q.fim(q.n('ShaderNodeMixShader', {0: q.conta('MULTIPLY', f, .17), 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: srgb('#b9d0ff'), 1: 1.}).outputs[0]}).outputs[0])
     for i in range(n): x = -6+12*i/(n-1)+g.normal(0, .5); y = 5+g.random()*8; w = .35+.6*g.random(); o = malha('facho', [(x-w-2, y, 0), (x+w-2, y, 0), (x+w+1.6, y, 11), (x-w+1.6, y, 11)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False; o.visible_diffuse = False
-def montar(semente=3, perto=(), folhas_n=26000, livre=1.7):
+def montar(semente=3, perto=(), folhas_n=26000, livre=1.7, largura=1., area=(-7, 7, -5, 16)):
     g = np.random.default_rng(semente); ms = [mat_casca(i) for i in (1, 2)]; pos = []
     for x, y, r in perto: tronco(x, y, r, x*3+y+7, ms[len(pos) % 2]); pos.append((x, y, r))
-    for i in range(400):
-        y = 2.5+g.random()**1.1*26; x = g.uniform(-1, 1)*(3.2+y*.55); r = g.uniform(.20, .50)
-        if abs(x) < livre*(1 if y < 9 else .25) or any(math.hypot(x-a, y-b) < 1.0+r+c for a, b, c in pos) or len(pos) > 46: continue
+    for i in range(int(400*largura)):
+        y = 2.5+g.random()**1.1*26; x = g.uniform(-1, 1)*(3.2+y*.55+7*(largura-1)); r = g.uniform(.20, .50)
+        if abs(x) < livre*(1 if y < 9 else .25) or any(math.hypot(x-a, y-b) < 1.0+r+c for a, b, c in pos) or len(pos) > 46*largura: continue
         tronco(x, y, r, i, ms[i % 2], toco=y < 12); pos.append((x, y, r))
-    for i in range(150): # fundo: troncos finos até fechar o horizonte
-        y = 13+g.random()*20; x = g.uniform(-1, 1)*(2+y*.42); r = g.uniform(.10, .26)
+    for i in range(int(150*largura)): # fundo: troncos finos até fechar o horizonte
+        y = 13+g.random()*20; x = g.uniform(-1, 1)*(2+y*.42+7*(largura-1)); r = g.uniform(.10, .26)
         if all(math.hypot(x-a, y-b) > .5+r+c for a, b, c in pos): tronco(x, y, r, i+500, ms[i % 2], H=16., raiz=.5, toco=False); pos.append((x, y, r))
     B = []
-    for i in range(46): # moitas no horizonte
-        x = g.uniform(-7, 7); y = g.uniform(8, 17)
+    for i in range(int(46*largura)): # moitas no horizonte
+        x = g.uniform(-7, 7)*largura; y = g.uniform(8, 17)
         for k in range(5): B.append((x, y, g.uniform(.15, 1.3), k*1.26+i, g.uniform(.6, 1.2)))
-    for i in range(16): # mudas finas com ramos em andares
-        x = g.choice([-1, 1])*g.uniform(1.5, 4.5); y = g.uniform(2.2, 9); h = g.uniform(2.2, 4.4); Tabua('muda', ms[0], None, 12, 8, 2).mover([(x, y, 0), (x+.05, y, h*.5), (x, y, h)], [(.035, .035), (.012, .012)], (.1, -1, 0))
+    for i in range(int(16*largura)): # mudas finas com ramos em andares
+        x = g.choice([-1, 1])*g.uniform(1.5 if largura == 1 else 0, 4.5+7*(largura-1)); y = g.uniform(2.2, 9); h = g.uniform(2.2, 4.4); Tabua('muda', ms[0], None, 12, 8, 2).mover([(x, y, 0), (x+.05, y, h*.5), (x, y, h)], [(.035, .035), (.012, .012)], (.1, -1, 0))
         for k in range(8): B.append((x, y, h*(.30+.70*k/8), k*2.4+i, (1.15-.75*k/8)*g.uniform(.7, 1.1)))
-    for x, y, r in pos[:22]:
+    for x, y, r in pos[:int(22*largura)]:
         for k in range(3): a = g.uniform(3.4, 6.0); B.append((x+math.cos(a)*r*.8, y+math.sin(a)*r*.8, g.uniform(2.6, 5.2), a, g.uniform(.8, 1.5)))
-    ramos(g, B); samambaia(g, [(x+g.normal(0, .5), y-r-.35, g.uniform(.45, .85)) for x, y, r in pos if y < 16]+[(g.choice([-1, 1])*g.uniform(1.6, 5), g.uniform(1.5, 10), g.uniform(.4, .8)) for _ in range(22)]); chao(g, n=folhas_n); ceu(); fachos(g); return pos
+    ramos(g, B); samambaia(g, [(x+g.normal(0, .5), y-r-.35, g.uniform(.45, .85)) for x, y, r in pos if y < 16]+[(g.choice([-1, 1])*g.uniform(1.6 if largura == 1 else 0, 5*largura), g.uniform(1.5, 10), g.uniform(.4, .8)) for _ in range(int(22*largura))]); chao(g, area, folhas_n); ceu(); fachos(g); return pos

@@ -20,6 +20,16 @@ Regra-mãe **F0 [O]**: *carga longa, golpe curtíssimo, consequência longa*. O 
 
 ## Locomoção
 - **F6 [O]** Corrida: ciclo de 10 quadros, 5 por passo (V5:1524–1534). Tronco inclinado, braços dobrados opostos às pernas, borrão só nos membros. A câmera acompanha e o corpo fica no mesmo ponto da tela; quem corre é a floresta.
+- **F6b [M]** Tabela da corrida lateral, lida em V5:1526–1536 (graus a partir da vertical para baixo; positivo = frente; a outra perna e o outro braço usam a mesma lista 5 quadros depois):
+
+  | quadro | 0 voo | 1 contato | 2 | 3 mais baixo | 4 empurra | 5 voo | 6 | 7 | 8 | 9 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | coxa | 64 | 43 | 33 | 13 | −10 | −27 | −25 | 10 | 62 | 85 |
+  | canela | 13 | 3 | −17 | −39 | −45 | −64 | −84 | −92 | −68 | −27 |
+  | braço oposto | 15 | 15 | 3 | −15 | −50 | −68 | −68 | −55 | −25 | 6 |
+  | antebraço | 114 | 113 | 90 | 72 | 27 | 8 | 5 | 27 | 54 | 90 |
+
+  Tronco quase reto (7–12°). Quadril sobe e desce ~6 cm por passo. O rosto fica virado ~¾ para a câmera, nunca de perfil total, e a cabeça quase não balança. Mão, pé e fundo borram; rosto e tronco ficam nítidos. Leitura visual em grade: erro de alguns graus. Já pronta em `blender/movimento.py`, função `corre`.
 - **F7 [O]** Antes de bater no tronco, os braços esticam 3 quadros (V5:1544–1547).
 - **F8 [E]** Andar mancando: ciclo de uns 16–19 quadros, um braço aberto para equilibrar e o outro solto, cabeça inclinada (V3:431–492).
 - **F9 [O]** Caminhada de conversa é lenta e lateral, com o cenário trocando atrás. Ela substitui vários cortes (V3:1389–1469).
