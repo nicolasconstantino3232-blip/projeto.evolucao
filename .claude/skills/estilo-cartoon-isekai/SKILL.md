@@ -60,6 +60,9 @@ Os 13 capítulos são o **livro de regras**, com 257 regras numeradas. Cada regr
   - `floresta.py`: `montar()`, `nevoa()`, `coracao()`.
   - `teste_modelo.py` (4 vistas), `teste_movimento.py` (fala, corrida, chute, pulo, dedos), `teste_cena.py` (os dois na floresta), `teste_corrida.py` (ciclo de lado).
   - `cena_corrida.py`: corrida na floresta em duas camadas, `fundo` e `gente`, juntadas com `junta`. Renderize em segundo plano: o fundo leva perto de 15 s por quadro em 4 núcleos.
+- `texturas/pintadas/`: 252 texturas em 39 grupos (mato, grama, casca, chão, tijolo, telhado, parede, piso, porta, fachada, carro, pneu, rua, pedra, castelo, metal, lava, gelo, neve, tecido…), já com cara de pintura e licença CC0. Veja `texturas/catalogo.jpg` antes de escolher; origem em `texturas/creditos.csv`.
+  - No Blender: `from texturas import textura; mat = textura('casa_tijolo', 1, escala=1.2)`.
+  - Mais texturas: `texturas/baixar.py` (Poly Haven), `texturas/baixar_ambientcg.py`, depois `texturas/pintar.py`. Foto crua não entra em cena: passe sempre pelo `pintar.py`. No personagem não use textura: a pele é lisa (P42).
 - `kit3d/`: versão antiga em three.js, com som. O visual do personagem foi reprovado (boneco liso); aproveite só `som.py`, HUD, legenda e linha do tempo.
   - `floresta.js`: `criarFloresta(cena, {semente, troncos})`; `mover(metros, quadro)` faz a mata correr.
   - `boneco.js`: `new Boneco({pele, roupa, faixa, calca, bota, cabelo})`, `.pose({...})` e `correr(f)`. Mão de cinco dedos, rosto por parâmetros (olho, pupila, sobrancelha, boca), saia e trança com atraso.
