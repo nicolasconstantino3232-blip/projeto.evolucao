@@ -39,6 +39,15 @@ def bruma(modo, Y=(6.5, 10.5, 15.5), x0=-26, x1=22):
     """bancos de névoa entre as filas de árvores: cada fila descola da outra"""
     W, H = 1024, 256; n = fl.ruido(W, H, 90, 16, 3)+.5*fl.ruido(W, H, 30, 9, 4)+.2*fl.ruido(W, H, 10, 5, 5); y = np.linspace(1, 0, H)[:, None]; a = np.clip(.52+.34*n, 0, 1)*np.clip(y/.10, 0, 1)*np.clip(1-y, 0, 1)**1.25; im = pil_img('bruma', Image.fromarray(np.concatenate([np.full((H, W, 3), 255), a[..., None]*255], 2).astype('uint8'), 'RGBA')); c = np.array(srgb(CLIMAS[modo]['nevoa'][0])[:3]); cl = np.array(srgb(CLIMAS[modo]['baixo'])[:3]); g = np.random.default_rng(2)
     for i, yy in enumerate(Y): q, t, _ = _carta('bruma%d' % i, im, 1, (.0009, -.0006, .0005)[i % 3], 0, ((x1-x0)/11, 1)); m = q.fim(q.n('ShaderNodeMixShader', {0: q.conta('MULTIPLY', t.outputs[1], (.42, .62, .80)[i % 3]), 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: tuple(np.append(c*.55+cl*.45, 1))}).outputs[0]}).outputs[0]); z = fl.altura(0, yy)-.2; o = malha('bruma', [(x0, yy, z), (x1, yy, z), (x1, yy, z+2.2+.55*i), (x0, yy, z+2.2+.55*i)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False; o.visible_diffuse = False
+def mapa(qual, D, meia=True):
+    """rende 'Position' ou 'Normal' de cada ponto visível (para pintar luz e sombra depois). Troca os materiais: use por último"""
+    sc = bpy.context.scene; r = sc.render
+    for m in bpy.data.materials:
+        if not m.node_tree: continue
+        t = m.node_tree; o = next((n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'), None)
+        if o: e = t.nodes.new('ShaderNodeEmission'); t.links.new(t.nodes.new('ShaderNodeNewGeometry').outputs[qual], e.inputs[0]); t.links.new(e.outputs[0], o.inputs[0])
+    b = sc.world.node_tree.nodes['Background']; b.inputs[1].default_value = 0; a = (r.resolution_percentage, sc.cycles.samples, sc.cycles.use_denoising, r.image_settings.file_format); r.resolution_percentage = 50 if meia else 100; sc.cycles.samples = 1; sc.cycles.use_denoising = False; sc.cycles.pixel_filter_type = 'BOX'; sc.cycles.filter_width = .01; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '32'; r.filepath = f'{D}/{qual}.exr'; bpy.ops.render.render(write_still=True)
+    i = bpy.data.images.load(r.filepath); w, h = i.size; p = np.empty(w*h*4, np.float32); i.pixels.foreach_get(p); return p.reshape(h, w, 4)[::-1, :, :3].copy()
 def direcao(modo): a, h = CLIMAS[modo]['dir']; return V((-a, -1, -h)).normalized()
 def clima(modo, cam, sombra_longe=7.):
     """depois de fl.montar(..., ceu_=False). O céu acompanha a câmera, como se estivesse no infinito."""

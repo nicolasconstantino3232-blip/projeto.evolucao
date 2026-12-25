@@ -30,16 +30,22 @@ if __name__ == '__main__':
     r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = W, H; sc.view_settings.view_transform = 'Standard'; r.use_persistent_data = True; sc.cycles.transparent_max_bounces = 16
     tela = lambda v: [W/2+(v[0]-CAM[0][0])/(v[1]-CAM[0][1])*CAM[1]/24*H, H/2-(v[2]-CAM[0][2])/(v[1]-CAM[0][1])*CAM[1]/24*H]
     w = bpy.data.worlds.new('w'); sc.world = w
-    if MODO == 'fundo':
+    if MODO in ('fundo', 'forma'):
         P = [(.2, -1.75, .95, .30), (2.2, 1.0, .8, .26)]; amb.reserva(P); fl.montar(3, perto=[(-2.6, 2.6, .50)], folhas_n=30000, livre=2.4, denso=.7, ceu_=False, clareira=9.); amb.clima('noite', o); amb.vento(60); [amb.poca(*p, s=i) for i, p in enumerate(P)]
+        if MODO == 'forma': # posição e normal 3D de cada ponto da tela: é o que deixa a luz dos poderes fazer sombra certa
+            for x in list(sc.objects):
+                if x.name.startswith(('ceu', 'nuvem', 'bruma')): bpy.data.objects.remove(x)
+            PS_, NS = amb.mapa('Position', D), amb.mapa('Normal', D); PS_ = np.where(np.abs(PS_).sum(-1, keepdims=True) < 1e-6, np.nan, PS_)
+            np.savez_compressed(f'{D}/forma.npz', P=PS_, N=NS, arv=np.array([tuple(a)[:3] for a in fl.ARV], np.float32)); sys.exit()
         sc.cycles.samples = 40; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 2; r.image_settings.file_format = 'PNG'; r.filepath = f'{D}/fundo.png'; bpy.ops.render.render(write_still=True)
     elif MODO == 'besouro':
         from besouro import Besouro; b = Besouro(); amb.clima('noite', o)
         for x in list(sc.objects):
             if x.name.startswith(('ceu', 'nuvem', 'bruma')): bpy.data.objects.remove(x)
-        sc.cycles.samples = 10; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 2; r.film_transparent = True; r.threads_mode = 'FIXED'; r.threads = 2
+        sc.cycles.samples = 10; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 2; r.film_transparent = True; r.threads_mode = 'FIXED'; r.threads = 2; r.resolution_x = 1360   # mais largo que a tela: o bicho pode andar sem aparecer cortado
+        parte, de = (int(x) for x in (sys.argv[3:5] or (0, 1)))
         L = [('parado', k, dict(f=k*.997, anda=.22, raiva=.45)) for k in range(9)]+[('corre', k, dict(f=k*.997, anda=1., raiva=1.)) for k in range(9)]+[('dor', k, dict(f=k*2, anda=.6, raiva=1.3, vira=(.10, -.07, .05)[k])) for k in range(3)]+[('voa', k, dict(f=k*3, anda=1.4, raiva=1.6-.3*k, vira=.35+.55*k)) for k in range(6)]
-        for n, k, p in L: b.pose(pos=(BES[0], BES[1], BES[2]+(.05 if n == 'dor' else .75 if n == 'voa' else 0)), giro=GB, **p); r.filepath = f'{D}/{n}{k}.png'; os.path.exists(r.filepath) or bpy.ops.render.render(write_still=True)
+        for n, k, p in L[parte::de]: b.pose(pos=(BES[0], BES[1], BES[2]+(.05 if n == 'dor' else .75 if n == 'voa' else 0)), giro=GB, **p); r.filepath = f'{D}/{n}{k}.png'; os.path.exists(r.filepath) or bpy.ops.render.render(write_still=True)
         json.dump(dict(cabeca=tela((BES[0]+math.sin(GB)*1.3, BES[1]-math.cos(GB)*1.3, .55)), corpo=tela((BES[0], BES[1], .75)), chao=tela((BES[0], BES[1], 0))), open(f'{D}/pontos.json', 'w'))
     else:
         A, B = int(sys.argv[3]), int(sys.argv[4]); PS = int(sys.argv[5]) if len(sys.argv) > 5 else 1; a = M.lia(); r.film_transparent = True; r.threads_mode = 'FIXED'; r.threads = 1; sc.cycles.samples = 6; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0; mo, pu, de = Mola(), Punhos(), Dedos(); PT = {}

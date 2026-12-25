@@ -67,10 +67,10 @@ CHAO = ['#7a3a1e', '#a4552a', '#8c6a3a', '#5a3524', '#b9853f', '#6b5a48', '#9444
 def altura(x, y): return .10*math.sin(x*.55+1)*math.cos(y*.42)+.05*math.sin(x*1.7+y*1.1)+.035*max(0, abs(x)-2)+.018*max(0, y-3)*1.0-.05
 def chao(g, area=(-7, 7, -5, 16), n=26000, camx=0.):
     q = No('terra'); p = q.n('ShaderNodeNewGeometry').outputs['Position']; c = q.rampa(q.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 9., 'Detail': 7.}).outputs[0], [(.3, srgb('#1c1012')), (.55, srgb('#3a2118')), (.75, srgb('#5a3320'))]); m = q.fim(com_nevoa(q, q.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0]))
-    X = np.linspace(-26, 26, 120); Y = np.linspace(-9, 46, 120); malha('terra', [(x, y, altura(x, y)) for y in Y for x in X], [(j*120+i, j*120+i+1, (j+1)*120+i+1, (j+1)*120+i) for j in range(119) for i in range(119)], m)
+    X = np.linspace(-26, 26, 120); Y = np.linspace(-9 if area[3] != -area[2] else -26, 46, 120); malha('terra', [(x, y, altura(x, y)) for y in Y for x in X], [(j*120+i, j*120+i+1, (j+1)*120+i+1, (j+1)*120+i) for j in range(119) for i in range(119)], m)
     cs = [srgb(c) for c in CHAO]; L = []
     for i in range(n):
-        x = g.uniform(area[0], area[1]); y = area[2]+(area[3]-area[2])*g.random()**1.7; k = g.choice([0, 0, 1, 2, 2]); t = g.uniform(.045, .095)*(1.25 if g.random() < .12 else 1); c = np.array(cs[g.integers(len(cs))]); c = c*g.uniform(.6, 1.35); c[3] = 1
+        x = g.uniform(area[0], area[1]); y = area[2]+(area[3]-area[2])*(g.random()**1.7 if area[3] != -area[2] else g.random()); k = g.choice([0, 0, 1, 2, 2]); t = g.uniform(.045, .095)*(1.25 if g.random() < .12 else 1); c = np.array(cs[g.integers(len(cs))]); c = c*g.uniform(.6, 1.35); c[3] = 1
         if any(((x-a)/b1)**2+((y-b)/b2)**2 < .92 for a, b, b1, b2 in POCAS) and g.random() > .06: continue
         L.append(((x, y, altura(x, y)+.012+.05*g.random()), rot(g.normal(0, .42), g.normal(0, .42), g.uniform(0, 6.28)), t, tuple(c), int(k)))
     return folhas('folhas_chao', L, mat_folha('folha_seca', .15))
@@ -143,11 +143,25 @@ def ceu(cor='#7fa0da'):
 def fachos(g, n=7):
     q = No('facho'); u = q.n('ShaderNodeSeparateXYZ', {0: q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); f = q.conta('MULTIPLY', q.conta('SINE', q.conta('MULTIPLY', u.outputs[0], 3.1416)), q.conta('POWER', u.outputs[1], 1.3)); m = q.fim(q.n('ShaderNodeMixShader', {0: q.conta('MULTIPLY', f, .17), 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: srgb('#b9d0ff'), 1: 1.}).outputs[0]}).outputs[0])
     for i in range(n): x = -6+12*i/(n-1)+g.normal(0, .5); y = 5+g.random()*8; w = .35+.6*g.random(); o = malha('facho', [(x-w-2, y, 0), (x+w-2, y, 0), (x+w+1.6, y, 11), (x-w+1.6, y, 11)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False; o.visible_diffuse = False
+def montar_volta(perto, livre, semente=5, R=24., n=70, folhas_n=46000):
+    """floresta para todos os lados, para a câmera girar dentro dela. perto = troncos escolhidos à mão; livre(x, y, r) = False onde não pode haver árvore (caminho da câmera)"""
+    ARV.clear(); g = np.random.default_rng(semente); ms = [mat_casca(i) for i in (1, 2)]; pos = []
+    for x, y, r in perto: tronco(x, y, r, abs(x*3+y+7), ms[len(pos) % 2], H=16.); pos.append((x, y, r))
+    for i in range(1500):
+        d = 6.4+g.random()**.8*(R-6.4); a = g.uniform(0, 6.283); x, y = d*math.cos(a), d*math.sin(a); r = g.uniform(.20, .52) if d < 14 else g.uniform(.14, .34)
+        if len(pos) > n: break
+        if livre(x, y, r) and all(math.hypot(x-p, y-q) > 1.2+r+c for p, q, c in pos): tronco(x, y, r, i, ms[i % 2], H=22., toco=d < 11); pos.append((x, y, r))
+    veste(g, [(x, y, r, H, tx, ty) for x, y, r, H, tx, ty in ARV], galhadas(g)); B = []
+    for i in range(34): # moitas e mudas em toda a volta
+        a = i/34*6.283+g.normal(0, .08); d = g.uniform(6.6, 12); x, y = d*math.cos(a), d*math.sin(a)
+        if livre(x, y, .7):
+            for k in range(5): B.append((x, y, g.uniform(.15, 1.4), k*1.26+i, g.uniform(.6, 1.1)))
+    ramos(g, B); samambaia(g, [(x+math.cos(a)*(r+.35), y+math.sin(a)*(r+.35), g.uniform(.4, .8)) for x, y, r in pos if math.hypot(x, y) < 14 for a in (g.uniform(0, 6.283),)]+[(d*math.cos(a), d*math.sin(a), g.uniform(.35, .7)) for a, d in zip(g.uniform(0, 6.283, 40), g.uniform(5.6, 12, 40)) if livre(d*math.cos(a), d*math.sin(a), .5)]); chao(g, (-10, 10, -10, 10), folhas_n); return pos
 def montar(semente=3, perto=(), folhas_n=26000, livre=1.7, largura=1., area=(-7, 7, -5, 16), denso=1., ceu_=True, clareira=0):
     """denso < 1 abre janelas para o céu aparecer; ceu_=False quando usar ambiente.clima; clareira = metros entre uma janela de céu e outra"""
     aberto = lambda x, y: clareira and y > 3.6 and x % clareira < clareira*.68
     ARV.clear(); g = np.random.default_rng(semente); ms = [mat_casca(i) for i in (1, 2)]; pos = []
-    for x, y, r in perto: tronco(x, y, r, x*3+y+7, ms[len(pos) % 2]); pos.append((x, y, r))
+    for x, y, r in perto: tronco(x, y, r, abs(x*3+y+7), ms[len(pos) % 2]); pos.append((x, y, r))
     for i in range(int(400*largura)):
         y = 2.5+g.random()**1.1*26; x = g.uniform(-1, 1)*(3.2+y*.55+7*(largura-1)); r = g.uniform(.20, .50)
         if aberto(x, y) or abs(x) < livre*(1 if y < 9 else .25) or any(math.hypot(x-a, y-b) < 1.0+r+c for a, b, c in pos) or len(pos) > 46*largura*denso: continue

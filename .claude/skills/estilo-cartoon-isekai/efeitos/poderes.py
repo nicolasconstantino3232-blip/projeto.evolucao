@@ -13,7 +13,7 @@ I = lambda p: tuple(int(round(v*16)) for v in p)   # subpixel
 
 class Tela:
     def __init__(s, W, H):
-        s.W, s.H = W, H; s.luz = np.zeros((H, W, 3), np.float32); s.tinta = np.zeros((H, W, 4), np.float32); s.nitido = np.zeros((H, W, 3), np.float32); s.focos = []; s.dx = np.zeros((H, W), np.float32); s.dy = np.zeros((H, W), np.float32); s.torto = False; s.yy, s.xx = np.mgrid[0:H, 0:W].astype(np.float32); s.esc = H/1280
+        s.W, s.H = W, H; s.luz = np.zeros((H, W, 3), np.float32); s.tinta = np.zeros((H, W, 4), np.float32); s.nitido = np.zeros((H, W, 3), np.float32); s.halo = np.zeros((H, W, 3), np.float32); s.focos = []; s.dx = np.zeros((H, W), np.float32); s.dy = np.zeros((H, W), np.float32); s.torto = False; s.yy, s.xx = np.mgrid[0:H, 0:W].astype(np.float32); s.esc = H/1280
     def mascara(s, polis, sub=4):
         m = np.zeros((s.H, s.W), np.uint8); [cv2.fillPoly(m, [np.array([I(q) for q in p], np.int32)], 255, cv2.LINE_AA, sub) for p in polis]; return m.astype(np.float32)/255
     def soma(s, m, cor, f=1., nitido=False): (s.nitido if nitido else s.luz)[...] += m[..., None]*np.asarray(cor, np.float32)*f
@@ -32,7 +32,8 @@ class Tela:
     def junta(s, im):
         if s.torto: im = cv2.remap(im.astype(np.float32), s.xx-s.dx, s.yy-s.dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         a = s.tinta[..., 3:]; im = im*(1-a)+s.tinta[..., :3]; L = s.luz+s.nitido; e = s.esc; p = lambda x, k: cv2.resize(cv2.GaussianBlur(cv2.resize(x, None, fx=1/4, fy=1/4, interpolation=cv2.INTER_AREA), (0, 0), k*e/4), (s.W, s.H))
-        base = L+np.clip(s.tinta[..., :3]-.55*a, 0, 1)*.5; return im+L+p(base, 9)*.75+p(base, 26)*.55+p(base, 70)*.35
+        base = L+s.halo*.55; g = p(base, 7)*.55+p(base, 24)*.42+p(base, 75)*.34; s.brilho = L+g
+        return 1-(1-np.clip(im, 0, 1))*np.exp(-(L*1.15+g))   # soma que satura devagar: o miolo fica branco e a cor em volta sobrevive
 
 def _fita(P, w):
     """linha com espessura que varia: vira polígono de tinta, com cara de pincel"""
@@ -43,11 +44,24 @@ def _quebrada(a, b, g, amp, n=5):
     return P
 # ---------- RAIO ----------
 def raio(t, a, b, f, larg=9., forca=1., ramos=5, amp=.10, cor=RAIO, troca=2, sem=0):
-    """relâmpago de desenho: muda de forma a cada 2 quadros, grosso no meio, ramos que afinam. forca cai = some"""
-    g = rg(f//troca, sem, 3); e = t.esc; P = _quebrada(a, b, g, amp); n = len(P); u = np.linspace(0, 1, n); w = larg*e*forca*(.55+.45*np.sin(u*np.pi))*(.8+.5*g.random(n)); F, M, N = [_fita(P, w*2.3)], [_fita(P, w*1.15)], [_fita(P, w*.5)]
-    for _ in range(ramos):
-        i = int(g.uniform(.1, .8)*n); d = np.array(b, float)-np.array(a, float); an = g.choice([-1, 1])*g.uniform(.4, 1.1); v = np.array([d[0]*np.cos(an)-d[1]*np.sin(an), d[0]*np.sin(an)+d[1]*np.cos(an)])*g.uniform(.14, .34); R = _quebrada(P[i], P[i]+v, g, .16, 4); k = larg*e*forca*.55*np.linspace(1, .05, len(R)); F.append(_fita(R, k*2)); M.append(_fita(R, k)); N.append(_fita(R, k*.35))
-    t.soma(t.mascara(F), cor['fora'], .8); t.soma(t.mascara(M), cor['meio'], .9); t.soma(t.mascara(N), cor['nucleo'], 1.3, True); return P
+    """relâmpago: o traçado geral dura 4 quadros e o detalhe treme a cada `troca`; ramos nascem nas quinas e se bifurcam; plasma fino corre em volta"""
+    g0, g = rg(f//(troca*2), sem, 3), rg(f//troca, sem, 4); e = t.esc; a, b = np.array(a, float), np.array(b, float); G = _quebrada(a, b, g0, amp, 3); P = np.concatenate([_quebrada(G[i], G[i+1], g, .11, 4)[:-1] for i in range(len(G)-1)]+[b[None]]); n = len(P); u = np.linspace(0, 1, n); pul = .82+.18*np.sin(f*2.4+u*9); w = larg*e*forca*(.62+.38*np.sin(u*np.pi))*pul*(.85+.3*g.random(n)); F, M, N = [_fita(P, w*1.7)], [_fita(P, w*.95)], [_fita(P, w*.42)]
+    def ramo(p, v, k, niv):
+        R = _quebrada(p, p+v, g, .13, 4); z = k*np.linspace(1, .04, len(R))**.8; F.append(_fita(R, z*1.8)); M.append(_fita(R, z)); N.append(_fita(R, z*.4))
+        if niv and np.linalg.norm(v) > 30*e:
+            for _ in range(2): i = int(g.uniform(.3, .8)*len(R)); s_ = g.choice([-1, 1])*g.uniform(.4, .9); ramo(R[i], np.array([v[0]*np.cos(s_)-v[1]*np.sin(s_), v[0]*np.sin(s_)+v[1]*np.cos(s_)])*g.uniform(.3, .5), k*.55, niv-1)
+    for _ in range(ramos): i = int(g0.uniform(.08, .82)*n); s_ = g0.choice([-1, 1])*g0.uniform(.35, 1.); d = (b-a)*g0.uniform(.14, .34); ramo(P[min(i, n-1)], np.array([d[0]*np.cos(s_)-d[1]*np.sin(s_), d[0]*np.sin(s_)+d[1]*np.cos(s_)]), larg*e*forca*.50, 1)
+    if larg > 7: # plasma: dois fios que se enrolam no corpo do raio
+        d = (b-a)/(np.linalg.norm(b-a)+1e-6); nn = np.array([-d[1], d[0]]); [M.append(_fita(P+np.outer(np.sin(u*15+f*.9+h)*larg*e*2.1*np.sin(u*np.pi), nn), np.full(n, 1.5*e)*forca)) for h in (0, 3.14)]
+    corpo = t.mascara(F); t.soma(cv2.GaussianBlur(corpo, (0, 0), larg*.55*e), cor['fora'], .9*forca); t.soma(corpo, cor['fora'], .45*forca); t.soma(t.mascara(M), cor['meio'], .8*forca); t.soma(t.mascara(N), cor['nucleo'], 1.6, True); return P
+def agarra(t, alfa, f, forca=1., n=7, cor=RAIO, sem=0):
+    """eletricidade que corre pela silhueta de quem apanhou"""
+    c, _ = cv2.findContours((alfa > .5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not c: return
+    c = max(c, key=len)[:, 0].astype(float); g = rg(f//2, sem, 13); L = len(c)
+    for k in range(n):
+        i, m = g.integers(0, L), int(g.uniform(50, 170)*t.esc); q = c[(i+np.linspace(0, m, 7).astype(int)) % L]+g.normal(0, 5*t.esc, (7, 2)); dentro = np.array([alfa.shape[1]*0+c[:, 0].mean(), c[:, 1].mean()]); q = q+(dentro-q)*g.uniform(0, .5)*np.sin(np.linspace(0, np.pi, 7))[:, None]
+        P = np.concatenate([_quebrada(q[z], q[z+1], g, .16, 3)[:-1] for z in range(6)]+[q[-1:]]); w = 4.6*t.esc*forca*np.sin(np.linspace(.15, np.pi-.05, len(P))); t.soma(t.mascara([_fita(P, w*1.9)]), cor['fora'], .8*forca); t.soma(t.mascara([_fita(P, w)]), cor['meio'], .9*forca); t.soma(t.mascara([_fita(P, w*.4)]), cor['nucleo'], 1.4*forca, True)
 def faiscas_eletricas(t, c, r, f, n=6, forca=1., cor=RAIO, sem=0):
     """arcos curtos que pulam em volta de um ponto (mão carregada, corpo eletrizado)"""
     g = rg(f//2, sem, 11)
@@ -105,13 +119,14 @@ def estrela(t, c, f, ini, r=190., cor=LUZ, n=14, dur=6):
     if w < 0 or w >= dur: return
     g = rg(ini, 51); k = 1-w/dur; P = []
     for i in range(n): a = i/n*6.283+g.uniform(-.2, .2); q = r*t.esc*g.uniform(.45, 1)*(.6+.4*sai(w/3)); z = .075*k*g.uniform(.6, 1.2)+.02; ini_ = r*t.esc*.10*w/2; P.append([(c[0]+np.cos(a-z*2)*r*t.esc*.16, c[1]+np.sin(a-z*2)*r*t.esc*.16), (c[0]+np.cos(a)*q, c[1]+np.sin(a)*q), (c[0]+np.cos(a+z*2)*r*t.esc*.16, c[1]+np.sin(a+z*2)*r*t.esc*.16)])
-    t.soma(t.mascara(P), cor['nucleo'], 1.2*k**.5, True); d = np.hypot(t.xx-c[0], t.yy-c[1])/(r*t.esc*.26); t.soma(np.exp(-d**2), cor['meio'], 1.4*k)
+    t.soma(t.mascara(P), cor['nucleo'], 1.2*k**.5, True); d = np.hypot(t.xx-c[0], t.yy-c[1])/(r*t.esc*.13); t.soma(np.exp(-d**2), cor['nucleo'], 1.1*k); t.soma(np.exp(-(d/2.4)**2), cor['fora'], .6*k)
 def onda(t, c, f, ini, r=420., dur=14, cor=LUZ, achata=1., forca=26., larg=15.):
-    """anel que abre rápido, afina e entorta o cenário. achata=.28 para correr no chão"""
+    """frente de choque: borda de fora viva, rastro que se desfaz para dentro, falhas irregulares, cenário entortado"""
     w = f-ini
     if w < 0 or w > dur: return
-    k = sai(w/dur); q = max(2, r*t.esc*k); a = np.linspace(0, 6.283, 90); g = rg(ini, 61); on = 1+.02*np.sin(a*9+ini)+.015*np.sin(a*17); z = larg*t.esc*(1-w/dur)**1.3+.5; A = np.stack([c[0]+np.cos(a)*(q+z)*on, c[1]+np.sin(a)*(q+z)*on*achata], 1); B = np.stack([c[0]+np.cos(a)*(q-z*.6)*on, c[1]+np.sin(a)*(q-z*.6)*on*achata], 1); m = np.clip(t.mascara([A])-t.mascara([B]), 0, 1); t.soma(m, cor['meio'], .95*(1-w/dur)**.6, True)
-    if achata > .6: t.entorta(c, q, 36*t.esc, forca*t.esc*(1-w/dur))
+    k = sai(w/dur); q = max(4, r*t.esc*k); some = (1-w/dur)**1.2; y = (t.yy-c[1])/achata; x = t.xx-c[0]; d = np.hypot(x, y); a = np.arctan2(y, x); on = 1+.012*np.sin(a*5+ini)+.008*np.sin(a*13+ini*2+w*.4); d = d/on; falha = np.clip(.55+.35*np.sin(a*7+ini*1.7)+.30*np.sin(a*17-ini+w*.3)+.2*np.sin(a*31+w), 0, 1); z = larg*t.esc*(.35+.65*some)*(1 if achata > .6 else 2.2); fora = np.clip((q-d)/(1.6*t.esc*(1 if achata > .6 else 3))+.5, 0, 1)
+    t.soma(fora*np.exp(-np.maximum(q-d, 0)/z)*(.35+.65*falha), cor['meio'], 1.0*some, True); t.soma(fora*np.exp(-np.maximum(q-d, 0)/(z*2.6)), cor['fora'], .30*some); t.soma(np.exp(-((q-d)/(2.*t.esc))**2)*falha, cor['nucleo'], .7*some, True)
+    if achata > .6: t.entorta(c, q, 34*t.esc, forca*t.esc*some)
 # ---------- GELO ----------
 def gelo(t, a, b, f, ini, n=11, alt=150., quebra=None):
     """cristais que brotam em fila de a até b (linha do chão). Cada um: face clara, face escura, quina branca. quebra = quadro em que estilhaça"""
@@ -123,7 +138,13 @@ def gelo(t, a, b, f, ini, n=11, alt=150., quebra=None):
         for j in range(3): x = a+(b-a)*u+np.array([g.normal(0, 16)*t.esc, g.uniform(-9, 9)*t.esc]); L.append((x[1], x, h*(1, .66, .5)[j]*g.uniform(.85, 1.1), (.10+.22*u)*np.array([1, -1, 2.0])[j]+g.normal(0, .12), h*.16*(1, .9, .8)[j]))
     for _, x, h, inc, z in sorted(L, key=lambda q: q[0]):
         topo = x+np.array([np.sin(inc), -np.cos(inc)])*h; e = np.array([-1., 0])*z; m = np.array([.18, .04])*z; ombro = .72; pe, pd, pm = x+e, x-e, x+m; oe, od, om = pe+(topo-x)*ombro, pd+(topo-x)*ombro, pm+(topo-x)*ombro
-        t.pinta(t.mascara([[pe+(-3*t.esc, 2), oe+(-3*t.esc, 0), topo+(0, -4*t.esc), od+(3*t.esc, 0), pd+(3*t.esc, 2)]]), hx('#143a78'), .95); t.pinta(t.mascara([[pe, oe, topo, om, pm]]), GELO['meio'], .94); t.pinta(t.mascara([[pm, om, topo, od, pd]]), GELO['fora'], .94); t.pinta(t.mascara([[oe, topo, om]]), GELO['nucleo'], .95); t.soma(t.mascara([_fita([pm, om, topo], np.array([1., 2.4, 1.2])*t.esc)]), GELO['nucleo'], .8, True); t.soma(t.mascara([[pe+(topo-x)*.12+(z*.35, 0), pe+(topo-x)*.55+(z*.35, 0), pe+(topo-x)*.55+(z*.6, 0), pe+(topo-x)*.12+(z*.5, 0)]]), GELO['nucleo'], .45)
+        t.pinta(t.mascara([[pe+(-3*t.esc, 2), oe+(-3*t.esc, 0), topo+(0, -4*t.esc), od+(3*t.esc, 0), pd+(3*t.esc, 2)]]), hx('#143a78'), .95); alto = np.clip((x[1]-t.yy)/max(h, 1), 0, 1); grad = lambda c0, c1: np.asarray(hx(c0))+(np.asarray(hx(c1))-np.asarray(hx(c0)))*alto[..., None]; M_ = lambda P, c, a_: (lambda m: (t.tinta.__setitem__((..., slice(0, 3)), t.tinta[..., :3]*(1-m)+c*m), t.tinta.__setitem__((..., slice(3, 4)), 1-(1-t.tinta[..., 3:])*(1-m))))((t.mascara([P])*a_)[..., None])
+        M_([pe, oe, topo, om, pm], grad('#2f78c4', '#a9ecfa'), .90); M_([pm, om, topo, od, pd], grad('#173f88', '#4d9fdc'), .92); M_([oe, topo, om], grad('#8fdcf2', '#f2feff'), .95); M_([pm+(z*.25, 0), om+(z*.2, h*.10), od-(z*.35, -h*.08), pd-(z*.55, 0)], grad('#2a62b0', '#7cc8ee'), .55); t.halo += t.mascara([[oe, topo, od]])[..., None]*np.asarray(GELO['meio'], np.float32)*.22; t.soma(t.mascara([_fita([pm, om, topo], np.array([1., 2.4, 1.2])*t.esc)]), GELO['nucleo'], .55, True); t.soma(t.mascara([[pe+(topo-x)*.12+(z*.35, 0), pe+(topo-x)*.55+(z*.35, 0), pe+(topo-x)*.55+(z*.6, 0), pe+(topo-x)*.12+(z*.5, 0)]]), GELO['nucleo'], .22)
+def geada(t, a, b, f, ini, fim, alt=46.):
+    """gelo que se espalha no chão com borda de cristal"""
+    k = sai((f-ini)/14.)*(1-rampa(f, fim, fim+22))
+    if k <= 0: return
+    x = (t.xx-(a[0]+b[0])/2)/(abs(b[0]-a[0])*.62*k+1); y = (t.yy-(a[1]+b[1])/2-6*t.esc)/(alt*t.esc*k+1); n = _plasma(t.xx/(210*t.esc), t.yy/(80*t.esc)); v = np.abs(_plasma(t.xx/(330*t.esc)+.3, t.yy/(120*t.esc))-.5); d = np.hypot(x, y)+(n-.5)*.9; m = np.clip((1-d)/.10, 0, 1); t.pinta(m, hx('#5fb2de'), .50); t.pinta(m*np.clip((n-.48)/.05, 0, 1), hx('#c9f2fb'), .50); t.pinta(m*np.clip((.022-v)/.012, 0, 1), hx('#f2feff'), .7)
 def cacos(t, c, f, ini, n=34, forca=1., cor=GELO, r=60.):
     """estilhaços que giram e caem com peso"""
     w = f-ini
@@ -144,26 +165,34 @@ def escudo(t, c, r, f, ini, fim, bate=None, ponto=None, cor=RAIO):
     if f < ini or f > fim: return
     ab = sai(rampa(f, ini, ini+8)); some = 1-rampa(f, fim-8, fim); R = r*t.esc*ab; X, Y = (t.xx-c[0])/R, (t.yy-c[1])/(R*1.12); d2 = X*X+Y*Y; dentro = d2 < 1; z = np.sqrt(np.clip(1-d2, 0, 1)); d = np.sqrt(d2)
     u = X/(1+z*.9)*7.5; v = Y/(1+z*.9)*7.5; s3 = np.sqrt(3); ax = np.mod(u, 3)-1.5; ay = np.mod(v, s3)-s3/2; bx = np.mod(u-1.5, 3)-1.5; by = np.mod(v-s3/2, s3)-s3/2; usa = ax**2+ay**2 < bx**2+by**2; hxx = np.abs(np.where(usa, ax, bx)); hy = np.abs(np.where(usa, ay, by)); bd = np.maximum(hxx*s3/2+hy*.5, hy)/(s3/2); linha = np.clip((bd-.88)/.07, 0, 1)*dentro; borda = np.exp(-((d-.985)/.018)**2); fres = np.clip(d, 0, 1)**4*dentro; at = 0.
-    if bate is not None and f >= bate: p = ponto; q = np.hypot(t.xx-p[0], t.yy-p[1])/(r*t.esc); w = f-bate; at = np.exp(-((q-w*.085)/.13)**2)*np.exp(-w/9.)*2.4+np.exp(-(q/.28)**2)*np.exp(-w/5.)*2.
-    t.soma(dentro*(.035+.05*np.sin(f*.3)**2)+fres*.30, cor['fora'], some); t.soma(linha*(.13+.35*fres+at), cor['meio'], some); t.soma(borda, cor['meio'], .85*some, True); t.soma(borda*np.clip(-Y-X*.4, 0, 1), cor['nucleo'], .8*some, True)
-    if np.ndim(at): t.soma(dentro*at*.35, cor['nucleo'], some)
+    if bate is not None and f >= bate: p = ponto; q = np.hypot(t.xx-p[0], t.yy-p[1])/(r*t.esc); w = f-bate; at = np.exp(-((q-w*.085)/.10)**2)*np.exp(-w/9.)*1.9+np.exp(-(q/.16)**2)*np.exp(-w/4.)*1.2
+    t.soma(dentro*(.02+.02*np.sin(f*.3)**2)+fres*.26, cor['fora'], some); t.dx += np.where(dentro, -X*fres*16*t.esc, 0).astype(np.float32)*some; t.dy += np.where(dentro, -Y*fres*16*t.esc, 0).astype(np.float32)*some; t.torto = True; t.soma(linha*(.13+.35*fres+at), cor['meio'], some); t.soma(borda, cor['meio'], .85*some, True); t.soma(borda*np.clip(-Y-X*.4, 0, 1), cor['nucleo'], .8*some, True)
+    if np.ndim(at): t.soma(dentro*at*.12, cor['meio'], some)
 # ---------- AURA E FEIXE ----------
 def aura(t, alfa, f, forca, cor=LUZ, centro=None):
     """contorno de energia que sobe do corpo: usa o recorte do personagem, estica para cima e recorta em línguas"""
     a = alfa.astype(np.float32); H, W = a.shape; g = np.zeros_like(a)
     for k in range(9): dy = -k*8.5*t.esc*forca; dx = np.sin(f*.55+k*.8+t.yy/(26*t.esc))*(2+k*1.5)*t.esc; q = 1+.028*k*forca; mx = (t.xx-centro[0])/q+centro[0]-dx; my = (t.yy-dy-centro[1])/q+centro[1]; g = np.maximum(g, cv2.remap(a, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR)*(1-k/10.5))
     g = cv2.GaussianBlur(g, (0, 0), 3*t.esc); fio = .5+.5*np.sin(t.xx/(7.5*t.esc)+np.sin(t.yy/(34*t.esc)+f*.7)*2.4); c1 = np.clip((g-.20-.16*fio)/.05, 0, 1)*(1-a); c2 = np.clip((g-.52-.16*fio)/.05, 0, 1)*(1-a); t.soma(c1, cor['fora'], .62*forca); t.soma(c2, cor['meio'], .75*forca); bo = np.clip(cv2.dilate(a, np.ones((5, 5)))-a, 0, 1); t.soma(bo, cor['nucleo'], .9*forca, True)
+_RU = None
+def _plasma(x, y):
+    """ruído que emenda, lido em coordenadas quaisquer (0..1 repete)"""
+    global _RU
+    if _RU is None: g = np.random.default_rng(3); q = lambda n: cv2.resize(np.pad(g.random((n, n)), ((0, 1), (0, 1)), 'wrap').astype(np.float32), (257, 257), interpolation=cv2.INTER_CUBIC)[:256, :256]; _RU = (.5*q(5)+.3*q(11)+.2*q(23)).astype(np.float32)
+    return cv2.remap(_RU, ((x % 1)*256).astype(np.float32), ((y % 1)*256).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
 def feixe(t, a, b, f, larg, forca=1., cor=LUZ):
-    """rajada de energia: miolo branco, casca colorida com borda viva, fios em espiral, boca acesa"""
-    a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b-a); d = (b-a)/L; n = np.array([-d[1], d[0]]); s = (t.xx-a[0])*d[0]+(t.yy-a[1])*d[1]; q = (t.xx-a[0])*n[0]+(t.yy-a[1])*n[1]; u = np.clip(s/L, 0, 1); tr = (.9+.07*np.sin(s/(21*t.esc)-f*2.1)+.05*np.sin(s/(9*t.esc)+f*1.7)); w = larg*t.esc*tr*(.42+.58*np.clip(s/(90*t.esc), 0, 1)**.6)*(1+.45*u); den = (s > -4)*(s < L); m = lambda k: np.clip((w*k-np.abs(q))/(2.2*t.esc), 0, 1)*den
-    t.soma(m(1.), cor['fora'], .95*forca); t.soma(m(.74), cor['meio'], .95*forca); t.soma(m(.44), cor['nucleo'], 1.3*forca, True)
-    for k in range(3): x = np.linspace(0, 1, 90); am = larg*t.esc*(1+.4*x)*1.05*np.sin(x*17-f*1.15+k*2.094); P = a+np.outer(x*L, d)+np.outer(am, n); t.soma(t.mascara([_fita(P, 5*t.esc*(.3+.7*np.abs(np.cos(x*17-f*1.15+k*2.094))))]), cor['meio'], .9*forca, True)
-    r = np.hypot(t.xx-a[0], t.yy-a[1])/(larg*t.esc*1.15); t.soma(np.exp(-r**2), cor['nucleo'], 1.2*forca)
+    """rajada: plasma que escorre para a frente, casca laranja recortada, miolo claro fino, anéis de pressão e fios em espiral"""
+    a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b-a); d = (b-a)/L; n = np.array([-d[1], d[0]]); s = (t.xx-a[0])*d[0]+(t.yy-a[1])*d[1]; q = (t.xx-a[0])*n[0]+(t.yy-a[1])*n[1]; e = t.esc; S_ = s/(520*e); Q = q/(260*e)
+    p1 = _plasma(S_*.9-f*.085, Q*1.2+.03*f); p2 = _plasma(S_*2.1-f*.17, Q*2.6-.02*f+.4); tur = p1*.6+p2*.4-.5; w = larg*e*(.34+.66*np.clip(s/(110*e), 0, 1)**.55)*(1+.32*np.clip(s/L, 0, 1)); fim = np.clip((L-s)/(30*e), 0, 1); den = np.clip(s/(5*e)+1, 0, 1)*fim; r_ = np.abs(q)/w+tur*.75; m = lambda k, l=.05: np.clip((k-r_)/l+.5, 0, 1)*den
+    t.pinta(m(1.02), np.asarray(cor['fora'])*.95, forca); t.pinta(m(.80), np.asarray(cor['meio'])*(1.0), forca); t.pinta(m(.42, .12), np.asarray(cor['nucleo'])*1.1, forca); veio = np.clip((p2-.60)/.10, 0, 1)*m(.9); t.pinta(veio, np.asarray(cor['fora'])*1.1, .55*forca); t.halo += (m(1.)*forca)[..., None]*np.asarray(cor['meio'], np.float32)*1.0; t.soma(m(.20, .2), cor['nucleo'], .8*forca, True)
+    for k in range(3): x = np.linspace(0, 1, 120); fa = x*L/(46*e)-f*1.1+k*2.094; am = larg*e*(1+.35*x)*1.22*np.sin(fa)*np.clip(x*6, 0, 1); P = a+np.outer(x*L, d)+np.outer(am, n); ft = np.cos(fa); t.soma(t.mascara([_fita(P, 5.5*e*np.clip(ft, .06, 1))]), cor['nucleo'], .9*forca, True)
+    for k in range(3): z = ((f*.09+k/3) % 1); c = a+d*L*z; h = larg*e*(1.5+.5*z); x, y = (t.xx-c[0])*d[0]+(t.yy-c[1])*d[1], (t.xx-c[0])*n[0]+(t.yy-c[1])*n[1]; rr = np.hypot(x/.30, y)/h; t.soma(np.exp(-((rr-1)/.055)**2), cor['meio'], .75*forca*np.sin(z*np.pi), True)
+    r = np.hypot(t.xx-a[0], t.yy-a[1])/(larg*e*.62); t.soma(np.exp(-r**2), cor['nucleo'], .95*forca); t.soma(np.exp(-(r/2.2)**2), cor['fora'], .5*forca)
 # ---------- CÂMERA E IMPACTO ----------
 def riscos(t, c, f, n=46, forca=1., cor=hx('#ffffff'), livre=.42):
     """linhas de velocidade vindo da borda para o centro da ação"""
     g = rg(f//2, 101); D = np.hypot(t.W, t.H); P = []
-    for k in range(n): a = g.uniform(0, 6.283); r0 = D*livre*g.uniform(.75, 1.25); z = g.uniform(.004, .014); P.append([(c[0]+np.cos(a)*r0, c[1]+np.sin(a)*r0), (c[0]+np.cos(a-z)*D, c[1]+np.sin(a-z)*D), (c[0]+np.cos(a+z)*D, c[1]+np.sin(a+z)*D)])
+    for k in range(n): a = g.uniform(0, 6.283); r0 = D*livre*g.uniform(1., 1.35); z = g.uniform(.002, .006); P.append([(c[0]+np.cos(a)*r0, c[1]+np.sin(a)*r0), (c[0]+np.cos(a-z)*D, c[1]+np.sin(a-z)*D), (c[0]+np.cos(a+z)*D, c[1]+np.sin(a+z)*D)])
     t.soma(t.mascara(P), cor, .55*forca, True)
 def impacto(im, figura, c, passo, cores=('#3a0d22', '#fff0cf', '#ffe9a8', '#e8641c')):
     """os 3 quadros de impacto (E1). passo 0: fundo vinho e figura creme com raios; 1: invertido; 2: meio a meio. figura = recorte 0..1"""

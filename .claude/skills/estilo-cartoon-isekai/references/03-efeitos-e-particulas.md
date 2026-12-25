@@ -70,4 +70,13 @@ Há **11** nos 16.698 quadros; no máximo 6 por vídeo **[M]**. V2 e V3 não usa
 - **E36 [O]** Falha digital: colunas de pixel derretem para baixo por ~12 quadros e voltam (V3:1283–1297).
 - **E37 [O]** Quem foi cegado: creme cheio, veias da retina, mancha roxa, pálpebra vermelha fechando (V4:1300–1339).
 
+## Poderes (padrão de qualidade)
+- **E38** Fogo, explosão, aura e névoa são **simulação de fluido** pintada em quatro tons (`efeitos/fluido.py`). Nada de bolinhas nem línguas repetidas.
+- **E39** O raio tem traçado que dura 4 quadros e detalhe que treme a cada 2, ramos que se bifurcam e plasma fino em volta. Depois do golpe, a eletricidade corre pela silhueta de quem apanhou.
+- **E40** **Tudo que emite luz faz sombra da mesma cor**, no chão, nas árvores e no corpo, do lado oposto à fonte (`efeitos/luz.py`). Vale para raio, fogo, gelo, escudo, lua e sol. Pedido do usuário.
+- **E41** Cada poder tem preparação (energia sugada para a mão), golpe em até 6 quadros e consequência longa. A água do chão reflete o poder.
+- **E42** O miolo da luz pode ser branco, mas a cor em volta precisa sobreviver. Onda de choque e clarão ficam atrás do rosto de quem ataca.
+
+Ordem para montar: `blender/cena_poderes.py` (fundo, besouro, lia, forma) → `efeitos/simula.py` → `efeitos/luta.py` → `efeitos/som_luta.py`.
+
 Código pronto: `scripts/efeitos.js` (`impacto`, `estrela`, `anel`, `poeira`, `brasas`, `chama`, `luz`, `tremor`). Cenas de teste: `kit3d/` (completa) e `assets/cena-exemplo.html` (simples).
