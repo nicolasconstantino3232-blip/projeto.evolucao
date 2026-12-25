@@ -1,0 +1,121 @@
+"""FLORESTA PINTADA: troncos com sulcos longos na vertical, raízes com musgo, milhares de folhas soltas, folhagem por camadas, névoa azul por distância."""
+import bpy, math, numpy as np
+from base import *
+from personagem import pil_img
+from PIL import Image
+NEVOA = []   # (cor, começo, fim) editáveis por plano
+def ruido(w, h, sx, sy, s):
+    """ruído suave que emenda nas bordas; sx, sy = tamanho das manchas em pixels"""
+    g = np.random.default_rng(s).standard_normal((h, w)); fx = np.fft.fftfreq(w)[None]; fy = np.fft.fftfreq(h)[:, None]; r = np.fft.ifft2(np.fft.fft2(g)*np.exp(-2*(np.pi**2)*((fx*sx)**2+(fy*sy)**2))).real; return r/r.std()
+def casca(s=1, w=1024, h=2048):
+    """placas compridas: os sulcos são as linhas onde o ruído esticado troca de sinal"""
+    ond = ruido(w, h, 26, 60, s+9)*9; X = (np.arange(w)[None]+ond).astype(int) % w; Y = np.arange(h)[:, None]
+    p = lambda n: n[Y, X]; a, b, c = p(ruido(w, h, 17, 120, s)), p(ruido(w, h, 13, 95, s+1)), p(ruido(w, h, 7, 40, s+2))
+    ls = lambda n, k: np.clip(np.abs(n)/k, 0, 1); d = np.minimum(ls(a, .34), ls(b, .30)); f = np.clip(d, 0, 1); f = f*f*(3-2*f); fino = ls(c, .10)
+    alt = f*(.86+.14*fino); lado = np.roll(alt, 5, 1)-np.roll(alt, -5, 1); mancha = ruido(w, h, 60, 200, s+4); fio = ruido(w, h, 1.2, 26, s+5)
+    base = np.array([134, 92, 82.])[None, None]*(1+.10*mancha+.045*fio)[..., None]+np.array([10, 2, 8.])*ruido(w, h, 120, 160, s+6)[..., None]; esc = np.array([36, 19, 30.])
+    cor = esc+(base-esc)*alt[..., None]; cor *= (1+.42*np.clip(-lado, 0, 1)-.25*np.clip(lado, 0, 1))[..., None]
+    im = lambda a: Image.fromarray(a.clip(0, 255).astype('uint8')); return pil_img('casca%d' % s, im(cor)), pil_img('alt%d' % s, im(np.repeat((alt*255)[..., None], 3, 2)))
+def com_nevoa(s, sh, forca=1.):
+    """mistura o material com a cor da névoa conforme a distância da câmera"""
+    d = s.n('ShaderNodeCameraData').outputs['View Distance']; a = s.n('ShaderNodeValue', label='ini'); z = s.n('ShaderNodeValue', label='fim'); c = s.n('ShaderNodeRGB', label='cor'); a.outputs[0].default_value = 6; z.outputs[0].default_value = 30; c.outputs[0].default_value = srgb('#4d6aa8')
+    f = s.n('ShaderNodeMapRange', {0: d, 1: a.outputs[0], 2: z.outputs[0], 3: 0., 4: .97*forca}).outputs[0]; f = s.conta('POWER', f, .8); al = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeNewGeometry').outputs['Position']}).outputs[2]
+    cc = s.mistura(s.n('ShaderNodeMapRange', {0: al, 1: 0., 2: 7.}).outputs[0], s.mistura(1., c.outputs[0], (.42, .42, .52, 1), 'MULTIPLY'), c.outputs[0]); NEVOA.append((c.outputs[0], a.outputs[0], z.outputs[0]))
+    lp = s.n('ShaderNodeLightPath').outputs[0]; return s.n('ShaderNodeMixShader', {0: s.conta('MULTIPLY', f, lp), 1: sh, 2: s.n('ShaderNodeEmission', {0: cc}).outputs[0]}).outputs[0]
+def nevoa(cor, ini, fim):
+    for c, a, z in NEVOA: c.default_value = srgb(cor); a.default_value = ini; z.default_value = fim
+def mat_casca(s=1):
+    im, al = casca(s); q = No('casca%d' % s); uv = q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]; c = q.n('ShaderNodeTexImage', {0: uv}, image=im).outputs[0]; h = q.n('ShaderNodeTexImage', {0: uv}, image=al); al.colorspace_settings.name = 'Non-Color'
+    g = q.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]; pos = q.n('ShaderNodeNewGeometry').outputs['Position']; n = q.n('ShaderNodeTexNoise', {'Vector': pos, 'Scale': 7., 'Detail': 6.}).outputs[0]; n2 = q.n('ShaderNodeTexNoise', {'Vector': pos, 'Scale': 38., 'Detail': 3.}).outputs[0]
+    mu = q.rampa(q.conta('ADD', q.n('ShaderNodeSeparateColor', {0: g}).outputs[0], q.conta('MULTIPLY', q.conta('SUBTRACT', n, .5), 1.7)), [(.44, (0, 0, 0)), (.56, (1, 1, 1))]); vd = q.rampa(n2, [(.32, srgb('#1d3416')), (.52, srgb('#41682a')), (.68, srgb('#7d9a3c'))])
+    c = q.mistura(mu, c, vd); alt = q.conta('ADD', h.outputs[0], q.conta('MULTIPLY', q.n('ShaderNodeRGBToBW', {0: mu}).outputs[0], n2)); b = q.n('ShaderNodeBump', {'Height': alt, 'Strength': .9, 'Distance': .05}).outputs[0]
+    return q.fim(com_nevoa(q, q.n('ShaderNodeBsdfDiffuse', {0: c, 'Normal': b}).outputs[0]))
+def tronco(x, y, r, s, mat, H=13., raiz=1., toco=True):
+    """cilindro torto que abre em raízes; cor.r = quanto de musgo cabe ali"""
+    g = np.random.default_rng(int(s*97)+3); A, B = 90, 72; k = 5+int(g.random()*3); fa = g.random(k)*.5+np.arange(k)/k*6.283; fo = .7+g.random(k)*.7; tx, ty = (g.random(2)-.5)*.5; vs, uv, co = [], [], []; esp = max(1, round(r*2.4))
+    for i in range(A+1):
+        z = H*(i/A)**1.75
+        for j in range(B+1):
+            a = j/B*6.283; base = math.exp(-z*1.9/(r+.35)); lob = sum(f*math.exp(-(((a-q+3.1416) % 6.283-3.1416)/.30)**2) for q, f in zip(fa, fo)); rr = r*(1-.028*z)*(1+.05*math.sin(a*3+z*.7+s)+.03*math.sin(a*5-z*1.3))+raiz*r*base*(.22+1.9*lob*math.exp(-z*.8)); zz = z-.10-.12*base*(1-min(1, lob))
+            vs.append((x+math.cos(a)*rr+tx*(z/H)**2*2+.06*math.sin(z*.8+s), y+math.sin(a)*rr+ty*(z/H)**2*2, zz)); uv.append((j/B*esp, z/(r*5.2)*.5*esp*.55)); m = max(math.exp(-z*.9/(r+.2))*1.15, .30*math.exp(-z*.18)*(.5+.5*math.sin(a+s))); co.append((m, 0, 0, 1))
+    C = B+1; o = malha('tronco', vs, [(i*C+j, i*C+j+1, (i+1)*C+j+1, (i+1)*C+j) for i in range(A) for j in range(B)], mat, uv, cor=co)
+    if toco: # galhos secos quebrados
+        for q in range(3):
+            a = g.random()*6.283; z = 1.8+g.random()*3.6; L = .35+g.random()*.5; d = V((math.cos(a), math.sin(a), .35)); p = V((x, y, z))+d*r*.8; t = Tabua('galho', mat, None, 8, 8, 2); t.mover([p, p+d*L*.5, p+d*L+V((0, 0, .06))], [(.05, .05), (.03, .03), (.008, .008)], (.1, .2, 1))
+    return o
+# ---------- folhas ----------
+def forma(t):
+    if t == 0: # bordo, 5 pontas
+        P = []; pts = [(-90, .30), (-62, .52), (-48, .42), (-25, .86), (-8, .50), (18, 1.0), (30, .60), (52, .72), (66, .56), (90, 1.12)]
+        P = [(math.cos(math.radians(a))*r, math.sin(math.radians(a))*r) for a, r in pts]; return P+[(-x, y) for x, y in P[-2:0:-1]]
+    n = 14; f = (lambda u: math.sin(u*math.pi)**.8*.42) if t == 1 else (lambda u: math.sin(u**.75*math.pi)*.60); L = [(f(i/n), i/n*2-1) for i in range(n+1)]; return L+[(-a, b) for a, b in L[-2:0:-1]]
+FORMAS = [forma(i) for i in range(3)]
+def folhas(nome, itens, mat):
+    """itens: (posição, matriz 3x3, tamanho, cor, tipo). Uma malha só, com dobra no meio e veio escuro pela UV."""
+    vs, fs, uv, co = [], [], [], []
+    for p, M, t, c, k in itens:
+        F = FORMAS[k]; b = len(vs); n = len(F); P = np.array([(0, 0, .02)]+[(x, y, .20*abs(x)+.10*y*y) for x, y in F])*t; vs += (P@np.asarray(M).T+np.asarray(p)).tolist(); uv += [(.5, .5)]+[(.5+x*.5, .5+y*.5) for x, y in F]; co += [c]*(n+1); fs += [(b, b+1+i, b+1+(i+1) % n) for i in range(n)]
+    return malha(nome, vs, fs, mat, uv, liso=False, cor=co)
+def mat_folha(nome, transl=.35, brilho=0.):
+    q = No(nome); c = q.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]; u = q.n('ShaderNodeSeparateXYZ', {0: q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); x = q.conta('ABSOLUTE', q.conta('SUBTRACT', u.outputs[0], .5)); w = q.conta('PINGPONG', q.conta('SUBTRACT', u.outputs[1], q.conta('MULTIPLY', x, .7)), .07)
+    ve = q.conta('MAXIMUM', q.conta('LESS_THAN', x, .013), q.conta('LESS_THAN', w, .007)); c = q.mistura(q.conta('MULTIPLY', ve, .5), c, q.mistura(1., c, (.35, .3, .3, 1) if not brilho else (2.2, 1.9, 1.4, 1), 'MULTIPLY')); lado = q.conta('GREATER_THAN', u.outputs[0], .5); c = q.mistura(q.conta('MULTIPLY', lado, .30), c, q.mistura(1., c, (.45, .4, .5, 1), 'MULTIPLY'))
+    s = q.n('ShaderNodeMixShader', {0: transl, 1: q.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0], 2: q.n('ShaderNodeBsdfTranslucent', {0: c}).outputs[0]}).outputs[0]
+    if brilho: s = q.n('ShaderNodeAddShader', {0: s, 1: q.n('ShaderNodeEmission', {0: c, 1: brilho}).outputs[0]}).outputs[0]
+    return q.fim(com_nevoa(q, s))
+rot = lambda x, y, z: np.array(Euler((x, y, z)).to_matrix())
+CHAO = ['#7a3a1e', '#a4552a', '#8c6a3a', '#5a3524', '#b9853f', '#6b5a48', '#94442a', '#c79a55', '#4a3a34', '#857a5c', '#6e7a3a']
+def altura(x, y): return .10*math.sin(x*.55+1)*math.cos(y*.42)+.05*math.sin(x*1.7+y*1.1)+.035*max(0, abs(x)-2)+.018*max(0, y-3)*1.0-.05
+def chao(g, area=(-7, 7, -5, 16), n=26000, camx=0.):
+    q = No('terra'); p = q.n('ShaderNodeNewGeometry').outputs['Position']; c = q.rampa(q.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 9., 'Detail': 7.}).outputs[0], [(.3, srgb('#1c1012')), (.55, srgb('#3a2118')), (.75, srgb('#5a3320'))]); m = q.fim(com_nevoa(q, q.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0]))
+    X = np.linspace(-26, 26, 120); Y = np.linspace(-9, 46, 120); malha('terra', [(x, y, altura(x, y)) for y in Y for x in X], [(j*120+i, j*120+i+1, (j+1)*120+i+1, (j+1)*120+i) for j in range(119) for i in range(119)], m)
+    cs = [srgb(c) for c in CHAO]; L = []
+    for i in range(n):
+        x = g.uniform(area[0], area[1]); y = area[2]+(area[3]-area[2])*g.random()**1.7; k = g.choice([0, 0, 1, 2, 2]); t = g.uniform(.045, .095)*(1.25 if g.random() < .12 else 1); c = np.array(cs[g.integers(len(cs))]); c = c*g.uniform(.6, 1.35); c[3] = 1
+        L.append(((x, y, altura(x, y)+.012+.05*g.random()), rot(g.normal(0, .42), g.normal(0, .42), g.uniform(0, 6.28)), t, tuple(c), int(k)))
+    return folhas('folhas_chao', L, mat_folha('folha_seca', .15))
+def ramos(g, bases, n_por=7):
+    """leques chatos de folhinhas presos nos troncos e nas mudas finas"""
+    L = []; pal = [srgb(c) for c in ('#24451f', '#3d6a26', '#5f8a2c', '#8fae3a', '#b9c74e')]; mg = No('galhinho'); mm = mg.fim(com_nevoa(mg, mg.n('ShaderNodeBsdfDiffuse', {0: srgb('#2c1c1c')}).outputs[0]))
+    for (x, y, z, a, comp) in bases:
+        d = V((math.cos(a), math.sin(a), .10)); lado = V((-math.sin(a), math.cos(a), 0)); P = [V((x, y, z))+d*comp*u+V((0, 0, -.28*comp*u*u)) for u in (0, .33, .66, 1)]; Tabua('rm', mm, None, 10, 6, 2).mover(P, [(.016, .016), (.010, .010), (.004, .004)], (.1, .1, 1)); c = spline(P, 24); lum = g.uniform(.5, 1.25)
+        for i in range(4, 25):
+            for l in (-1, 1):
+                w = comp*.42*math.sin(min(1, (i-2)/8)*1.57)*(1.06-i/25); m = max(2, int(w/.062))
+                for k in range(m):
+                    p = c[i]+lado*l*(k+.6)/m*w+d*(k/m*w*.5)+V((0, 0, -.12*(k/m)**2*w+g.normal(0, .012))); cc = np.array(pal[min(4, int(g.random()**1.3*3.2+(1.6 if lum > .95 else 0)))])*lum*g.uniform(.8, 1.2); cc[3] = 1; L.append((tuple(p), rot(g.normal(0, .35)+.1, g.normal(0, .35), a-1.57+l*-.75+g.normal(0, .3)), g.uniform(.040, .068), tuple(cc), 2 if g.random() < .6 else 1))
+    return folhas('ramos', L, mat_folha('folha_verde', .45, .10))
+def samambaia(g, pts):
+    L = []; pal = [srgb(c) for c in ('#1d3f22', '#2f5f2a', '#4f8234', '#7ba03e')]
+    for x, y, e in pts:
+        for r in range(9):
+            a = r/9*6.28+g.normal(0, .15); H = e*g.uniform(.75, 1.1)
+            for i in range(2, 20):
+                u = i/20; p = V((x+math.cos(a)*u*H*.95, y+math.sin(a)*u*H*.95, altura(x, y)+H*.85*math.sin(u*2.15))); w = .23*H*math.sin(min(1, u*3.5)*1.57)*(1.05-u)
+                for l in (-1, 1): q = p+V((-math.sin(a), math.cos(a), -.25))*l*w*.5; c = np.array(pal[min(3, int(g.random()*2.2+u*1.8))]); L.append((tuple(q), rot(0, -l*.25, a+1.57-l*1.9+3.14*(l < 0)*0), 0, tuple(c), 1)); L[-1] = (L[-1][0], np.array(Matrix.Rotation(a+l*1.25-1.57, 3, 'Z')@Matrix.Rotation(-.25, 3, 'X')@Matrix.Diagonal((.30, 1, 1))), w*.62, L[-1][3], 2)
+    return folhas('samambaias', L, mat_folha('folha_sam', .35, .05))
+def coracao(g, pts, mat):
+    """folhas grandes de coração em primeiro plano, com nervura clara"""
+    N = 40; F = []
+    for i in range(N): t = i/N*6.283; x = 16*math.sin(t)**3; y = 13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t); F.append((x/19, -y/17))
+    for x, y, h, a, t, cor in pts:
+        vs = [(0, -.25, 0)]+[(u*.86, v, -.22*u*u+.06*math.sin(v*5+u*3)) for u, v in F]; M = Matrix.Translation((x, y, altura(x, y)+h))@Matrix.Rotation(a, 4, 'Z')@Matrix.Rotation(.75, 4, 'X')@Matrix.Scale(t, 4); W = [M@V(v) for v in vs]; c = srgb(cor)
+        malha('coracao', W, [(0, 1+i, 1+(i+1) % N) for i in range(N)], mat, [(.5, .5)]+[(.5+u*.5, .5+v*.5) for u, v in F], cor=[c]*(N+1)); b = V((x, y+.12, altura(x, y))); q = No('talo'); m = bpy.data.materials.get('talo_') or q.fim(com_nevoa(q, q.n('ShaderNodeBsdfDiffuse', {0: srgb('#3f6a28')}).outputs[0])); m.name = 'talo_'; to = M@V((0, -.62, -.02)); Tabua('talo', m, None, 10, 8, 2).mover([b, b.lerp(to, .55)+V((.04, .05, .05)), to], [(.012, .012), (.008, .008)], (.1, -1, 0))
+def ceu(cor='#7fa0da'):
+    q = No('ceu'); z = q.n('ShaderNodeSeparateXYZ', {0: q.n('ShaderNodeNewGeometry').outputs['Position']}).outputs[2]; m = q.fim(q.n('ShaderNodeEmission', {0: q.rampa(q.n('ShaderNodeMapRange', {0: z, 1: 0., 2: 14.}).outputs[0], [(0, srgb('#26355f')), (.35, srgb('#4a68a6')), (.8, srgb(cor)), (1, srgb('#a9c3ee'))])}).outputs[0]); return malha('ceu', [(-40, 40, -4), (40, 40, -4), (40, 40, 34), (-40, 40, 34)], [(0, 1, 2, 3)], m)
+def fachos(g, n=7):
+    q = No('facho'); u = q.n('ShaderNodeSeparateXYZ', {0: q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); f = q.conta('MULTIPLY', q.conta('SINE', q.conta('MULTIPLY', u.outputs[0], 3.1416)), q.conta('POWER', u.outputs[1], 1.3)); m = q.fim(q.n('ShaderNodeMixShader', {0: q.conta('MULTIPLY', f, .17), 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: srgb('#b9d0ff'), 1: 1.}).outputs[0]}).outputs[0])
+    for i in range(n): x = -6+12*i/(n-1)+g.normal(0, .5); y = 5+g.random()*8; w = .35+.6*g.random(); o = malha('facho', [(x-w-2, y, 0), (x+w-2, y, 0), (x+w+1.6, y, 11), (x-w+1.6, y, 11)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False; o.visible_diffuse = False
+def montar(semente=3, perto=(), folhas_n=26000, livre=1.7):
+    g = np.random.default_rng(semente); ms = [mat_casca(i) for i in (1, 2)]; pos = []
+    for x, y, r in perto: tronco(x, y, r, x*3+y+7, ms[len(pos) % 2]); pos.append((x, y, r))
+    for i in range(400):
+        y = 2.5+g.random()**1.1*26; x = g.uniform(-1, 1)*(3.2+y*.55); r = g.uniform(.20, .50)
+        if abs(x) < livre*(1 if y < 9 else .25) or any(math.hypot(x-a, y-b) < 1.0+r+c for a, b, c in pos) or len(pos) > 46: continue
+        tronco(x, y, r, i, ms[i % 2], toco=y < 12); pos.append((x, y, r))
+    B = []
+    for i in range(16): # mudas finas com ramos em andares
+        x = g.choice([-1, 1])*g.uniform(1.5, 4.5); y = g.uniform(2.2, 9); h = g.uniform(2.2, 4.4); Tabua('muda', ms[0], None, 12, 8, 2).mover([(x, y, 0), (x+.05, y, h*.5), (x, y, h)], [(.035, .035), (.012, .012)], (.1, -1, 0))
+        for k in range(8): B.append((x, y, h*(.30+.70*k/8), k*2.4+i, (1.15-.75*k/8)*g.uniform(.7, 1.1)))
+    for x, y, r in pos[:22]:
+        for k in range(3): a = g.uniform(3.4, 6.0); B.append((x+math.cos(a)*r*.8, y+math.sin(a)*r*.8, g.uniform(2.6, 5.2), a, g.uniform(.8, 1.5)))
+    ramos(g, B); samambaia(g, [(x+g.normal(0, .5), y-r-.35, g.uniform(.45, .85)) for x, y, r in pos if y < 16]+[(g.choice([-1, 1])*g.uniform(1.6, 5), g.uniform(1.5, 10), g.uniform(.4, .8)) for _ in range(22)]); chao(g, n=folhas_n); ceu(); fachos(g); return pos
