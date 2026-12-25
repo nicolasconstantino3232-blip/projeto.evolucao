@@ -45,7 +45,7 @@ def particulas(f, c, zm, al, zg):
             if ve(p, y, dd): r = F*(.008+.012*q)/dd; cv2.circle(tin, (int(p*8), int(y*8)), int(r*8)+4, (.86, .94, 1., .85 if dd > 2.2 else .45), -1, cv2.LINE_AA, 3)
         elif tp in ('vaga', 'mote', 'polen', 'brasa'):
             sobe = {'vaga': .0, 'mote': .004, 'polen': .003, 'brasa': .034+.03*s}[tp]; h = (4.2*fr(b+f*sobe/4.2) if sobe else 2.6*b)+.10*np.sin(f*.06+o*6); x = L*2*(e-.5)+(.16 if tp != 'brasa' else .10)*np.sin(f*.045*(1+q)+m*6); p, y, dd = tela(x, h, d); pis = {'vaga': np.clip(np.sin(f*.11+o*6.28)*1.6, 0, 1), 'mote': .5+.5*np.sin(f*.2+o*6), 'polen': .6, 'brasa': .7+.3*np.sin(f*.9+o*9)}[tp]
-            if ve(p, y, dd) and pis > .03: cr = {'vaga': '#e4ff70', 'mote': ('#7ae8ff', '#d49aff', '#ffa8dc')[k % 3], 'polen': '#fff0c0', 'brasa': ('#ff8a24', '#ffc850')[k % 2]}[tp]; r = F*{'vaga': .016, 'mote': .011, 'polen': .007, 'brasa': .011}[tp]*(.5+q)/dd; cc = hx(cr)*pis; cv2.circle(luz, (int(p*8), int(y*8)), int(r*8)+4, tuple(float(t) for t in cc*(3.2 if tp != 'polen' else .8)), -1, cv2.LINE_AA, 3)
+            if ve(p, y, dd) and pis > .03: cr = {'vaga': '#e4ff70', 'mote': ('#7ae8ff', '#d49aff', '#ffa8dc')[k % 3], 'polen': '#fff0c0', 'brasa': ('#ff8a24', '#ffc850')[k % 2]}[tp]; r = F*{'vaga': .016, 'mote': .011, 'polen': .007, 'brasa': .011}[tp]*(.5+q)/max(dd, 2.6); cc = hx(cr)*pis; cv2.circle(luz, (int(p*8), int(y*8)), int(r*8)+4, tuple(float(t) for t in cc*(3.2 if tp != 'polen' else .8)), -1, cv2.LINE_AA, 3)
         elif tp == 'areia':
             x = L*2*(fr(e+f*(.010+.010*s))-.5); h = .02+.55*b*b; p, y, dd = tela(x, h, d)
             if ve(p, y, dd): cv2.line(tin, (int(p), int(y)), (int(p-F*.10/dd), int(y+1)), (*(float(t) for t in hx('#ffe0a8')), .30), 1, cv2.LINE_AA)
@@ -54,6 +54,7 @@ def particulas(f, c, zm, al, zg):
             if ve(p, y, dd): r = F*(.030 if tp == 'folha' else .024)*(.6+.6*q)/dd; an = f*(.06+.08*w)+m*6; ab = .25+.75*abs(np.sin(f*.09*(1+w)+o*6)); u = np.linspace(0, 6.283, 13)[:-1]; X, Y = np.cos(u)*r, np.sin(u)*r*.5*ab*(1-.35*np.cos(u)); cr = ('#d9822c', '#c8a43c', '#8a9a3c')[k % 3] if tp == 'folha' else ('#ff9cc0', '#ffc8dc', '#ffe8f0')[k % 3]; cv2.fillPoly(tin, [np.stack([(p+X*np.cos(an)-Y*np.sin(an))*8, (y+X*np.sin(an)+Y*np.cos(an))*8], 1).astype(np.int32)], (*(float(t) for t in hx(cr)*(1.1-.4*ab)), 1.), cv2.LINE_AA, 3)
     return luz, tin
 def fonte(t): return ImageFont.truetype(next(f for f in ('/usr/share/fonts/opentype/inter/InterDisplay-Black.otf', '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf') if os.path.exists(f)), t)
+ROTULO = 'ÁREA DESCOBERTA'
 def placa(im, f):
     """placa de jogo: abre do centro, fica, fecha"""
     ab = np.clip((f-8)/9, 0, 1)*np.clip((Q-8-f)/8, 0, 1); ab = 1-(1-ab)**3
@@ -62,7 +63,7 @@ def placa(im, f):
     while d0.textlength(NOME, font=fo) > W*.80: t -= 1; fo = fonte(t)
     lg = d0.textlength(NOME, font=fo)+W*.10; h = int(W*.165); cy = int(H*.135); ca = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ca); l = lg/2*ab; c = tuple(int(CORN[i:i+2], 16) for i in (1, 3, 5)); q = h*.22
     d.polygon([(W/2-l, cy-h/2+q), (W/2-l+q, cy-h/2), (W/2+l-q, cy-h/2), (W/2+l, cy-h/2+q), (W/2+l, cy+h/2-q), (W/2+l-q, cy+h/2), (W/2-l+q, cy+h/2), (W/2-l, cy+h/2-q)], fill=(16, 12, 30, 205), outline=c+(255,), width=max(2, W//240)); [d.polygon([(W/2+s*l, cy-q), (W/2+s*(l+q*.8), cy), (W/2+s*l, cy+q)], fill=c+(255,)) for s in (-1, 1)]
-    if ab > .93: k = int(255*(ab-.93)/.07); d.text((W/2, cy-h*.24), 'ÁREA DESCOBERTA', font=fonte(int(W*.032)), fill=c+(k,), anchor='mm'); d.text((W/2, cy+h*.13), NOME, font=fo, fill=(255, 255, 255, k), anchor='mm', stroke_width=2, stroke_fill=(16, 12, 30, k))
+    if ab > .93: k = int(255*(ab-.93)/.07); d.text((W/2, cy-h*.24), ROTULO, font=fonte(int(W*.032)), fill=c+(k,), anchor='mm'); d.text((W/2, cy+h*.13), NOME, font=fo, fill=(255, 255, 255, k), anchor='mm', stroke_width=2, stroke_fill=(16, 12, 30, k))
     return Image.alpha_composite(im.convert('RGBA'), ca).convert('RGB')
 canto = 1-.42*np.clip(np.hypot(U/W*1.15, VV/H*1.05)-.34, 0, 1)[..., None]*1.5
 for f in range(*(int(x) for x in (sys.argv[4:7] or (0, Q)))):

@@ -77,6 +77,28 @@ Há **11** nos 16.698 quadros; no máximo 6 por vídeo **[M]**. V2 e V3 não usa
 - **E41** Cada poder tem preparação (energia sugada para a mão), golpe em até 6 quadros e consequência longa. A água do chão reflete o poder.
 - **E42** O miolo da luz pode ser branco, mas a cor em volta precisa sobreviver. Onda de choque e clarão ficam atrás do rosto de quem ataca.
 
+### Catálogo de poderes (`efeitos/poderes_extra.py`)
+| Poder | O que se vê | Som |
+|---|---|---|
+| Invisibilidade | corpo vira vidro que entorta o fundo; chuva bate no contorno | estalo e queda aguda |
+| Regeneração | luz verde sobe, arranhões fecham, barra de vida enche, flores nascem | sinos subindo |
+| Camuflagem | pele troca de cor placa por placa; só os olhos ficam | cliques em onda |
+| Transformação | silhueta de luz derrete até virar outra criatura | carga, explosão, rugido |
+| Super voz | arcos entortam o ar e varrem a neve | grito com eco |
+| Magnetismo | porcas, engrenagens e chapas giram em volta e viram uma esfera | zumbido e metal |
+| Supervelocidade | corrida padrão com rastro de imagens em três distâncias | rajadas |
+| Telecinese | pedras flutuam e voam na câmera; olhos acesos | tremor grave |
+| Parar o tempo | relógio mágico, mundo sem cor, partículas paradas | tique-taque que para |
+| Clones, Teleporte, Controle da água, Portal, Rei das sombras, Armadura de lava, Voo | ver a função de mesmo nome no código | `som_poderes.py` |
+
+- **E43** Todo poder muda três coisas: o corpo, o ar e o cenário. Se só o corpo muda, parece adesivo.
+- **E44** Poder que esconde deixa uma pista: contorno de vidro, olhos, pingos que batem no vazio, reflexo na água.
+- **E45** Transformação passa por silhueta de luz lisa. A troca de forma nunca aparece com textura.
+- **E46** Nuvem e fumaça são massas fundidas com luz de cima. Bolinhas separadas com contorno ficam com cara de pipoca.
+- **E47** O poder termina com o personagem reagindo (sorriso, susto, pose) por pelo menos 10 quadros.
+
 Ordem para montar: `blender/cena_poderes.py` (fundo, besouro, lia, forma) → `efeitos/simula.py` → `efeitos/luta.py` → `efeitos/som_luta.py`.
 
 Código pronto: `scripts/efeitos.js` (`impacto`, `estrela`, `anel`, `poeira`, `brasas`, `chama`, `luz`, `tremor`). Cenas de teste: `kit3d/` (completa) e `assets/cena-exemplo.html` (simples).
+
+Poderes avulsos: `blender/gestos_poderes.py` (atuação) → `efeitos/poderes_extra.py` (efeito) → `efeitos/som_poderes.py`.
