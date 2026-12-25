@@ -61,10 +61,10 @@ A função `cenario()` de `assets/cena-exemplo.html` faz quase toda essa ordem e
 ## Ambientes prontos (pedido do usuário)
 `blender/cenarios.py` monta oito: `pantano`, `cidade`, `abandonada`, `deserto`, `neve`, `vulcao`, `gruta`, `reino`. Prova rápida: `python cenarios.py <nome> saida.png 360`. Vídeo: `python cenarios.py <nome> camadas <pasta> 720 90` e depois `python efeitos/acaba.py <pasta> <nome> <saida>`. Som: `efeitos/som_ambientes.py`.
 
-- **N60 [regra do projeto]** Cada ambiente tem três profundidades: detalhe rente à lente, palco do personagem e um marco grande ao fundo (vulcão, castelo, mesa de pedra, fila de letreiros).
-- **N61 [regra do projeto]** Uma cor manda no lugar: pântano verde, cidade roxa, abandonada dourada, deserto laranja, neve azul, vulcão vermelho, gruta violeta, reino azul-céu. Céu, névoa, luz e pele saem dessa cor.
-- **N62 [regra do projeto]** Uma luz de cor oposta chama o olho: lampião no pântano, janela da cabana na neve, vitrine na rua.
-- **N63 [regra do projeto]** O ar nunca fica vazio: chuva, neve, brasa, pólen, areia, pétala ou vaga-lume, sempre com lugar no espaço para sumir atrás das coisas.
-- **N64 [regra do projeto]** O personagem veste o lugar: agasalho na neve, casaco na cidade.
-- **N65 [regra do projeto]** Lugar novo abre com a placa "ÁREA DESCOBERTA" por cerca de 2 segundos.
+- **C28 [regra do projeto]** Cada ambiente tem três profundidades: detalhe rente à lente, palco do personagem e um marco grande ao fundo (vulcão, castelo, mesa de pedra, fila de letreiros).
+- **C29 [regra do projeto]** Uma cor manda no lugar: pântano verde, cidade roxa, abandonada dourada, deserto laranja, neve azul, vulcão vermelho, gruta violeta, reino azul-céu. Céu, névoa, luz e pele saem dessa cor.
+- **C30 [regra do projeto]** Uma luz de cor oposta chama o olho: lampião no pântano, janela da cabana na neve, vitrine na rua.
+- **C31 [regra do projeto]** O ar nunca fica vazio: chuva, neve, brasa, pólen, areia, pétala ou vaga-lume, sempre com lugar no espaço para sumir atrás das coisas.
+- **C32 [regra do projeto]** O personagem veste o lugar: agasalho na neve, casaco na cidade.
+- **C33 [regra do projeto]** Lugar novo abre com a placa "ÁREA DESCOBERTA" por cerca de 2 segundos.
 

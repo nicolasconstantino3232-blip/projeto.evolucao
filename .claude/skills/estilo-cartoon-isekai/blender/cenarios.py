@@ -389,13 +389,13 @@ if __name__ == '__main__':
     for x in [x for x in env if x.name.startswith(('monte_vaga', 'monte_brasa', 'monte_po_'))]: env.remove(x); bpy.data.objects.remove(x)   # partícula parada no ar: quem voa é o acaba.py
     dela = [x for x in s.objects if x.type == 'MESH' and sobe(x)]; env = [x for x in env if x not in dela]; prof = -(o.matrix_world.inverted()@V(p['pos'])).z if bpy.context.view_layer.update() is None else 0
     for x in dela: x.visible_camera = False
-    s.cycles.samples = int(os.environ.get('AM', 56)); r.image_settings.file_format = 'PNG'; r.filepath = f'{D}/fundo.png'; bpy.ops.render.render(write_still=True); print(nome, 'fundo', round(time.time()-t), flush=True); t = time.time()
+    s.cycles.samples = int(os.environ.get('AM', 56)); r.image_settings.file_format = 'PNG'; r.filepath = f'{D}/fundo.png'; os.path.exists(r.filepath) or bpy.ops.render.render(write_still=True); print(nome, 'fundo', round(time.time()-t), flush=True); t = time.time()
     for x in env: x.hide_render = x.type == 'MESH'
     for x in dela: x.visible_camera = True
-    r.film_transparent = True; r.use_persistent_data = True; s.cycles.samples = 12; s.cycles.max_bounces = 0; mo, de = Mola(), Dedos(); fa = {'cidade': 'fala', 'gruta': 'fala'}
+    r.film_transparent = True; r.use_persistent_data = True; s.cycles.samples = 10; s.cycles.use_denoising = False; s.cycles.max_bounces = 0; from bpy_extras.object_utils import world_to_camera_view as wcv; dg = bpy.context.evaluated_depsgraph_get(); pt = [wcv(s, o, x.matrix_world@V(c)) for x in dela for c in x.evaluated_get(dg).bound_box if x.name != 'nada']; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x = max(0, min(q.x for q in pt)-.07), min(1, max(q.x for q in pt)+.07); r.border_min_y, r.border_max_y = max(0, min(q.y for q in pt)-.04), min(1, max(q.y for q in pt)+.05); print('area', r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y, flush=True); mo, de = Mola(), Dedos(); fa = {'cidade': 'fala', 'gruta': 'fala'}
     for f in range(Q):
         q = respira({**PADRAO, **p}, f, 1.); m = math.sin(f*.07); q['cabeca'] += .05*m; q['olhar'] += .10*math.sin(f*.05+1); q['torce'] += .05*math.sin(f*.06); q['maoD'] = tuple(V(q['maoD'])+V((.02*math.sin(f*.13), 0, .018*math.sin(f*.11+1)))); q['pano'] = mo.passo((0, -.02-.03*math.sin(f*.21), .02*math.sin(f*.17))); q = de.passo(q, f, f == 0); q = pisca(q, f, (18, 64)); r.filepath = f'{D}/g{f:03d}.png'; a.pose(**q); bpy.ops.render.render(write_still=True)
     for x in env: x.hide_render = False
     for x in dela: x.hide_render = True
-    r.film_transparent = False; P = amb.mapa('Position', D); m = np.array(o.matrix_world.inverted()); np.save(f'{D}/dist.npy', (-(P@m[2, :3]+m[2, 3])).astype(np.float32)); os.remove(f'{D}/Position.exr')
+    r.film_transparent = False; r.use_border = False; P = amb.mapa('Position', D); m = np.array(o.matrix_world.inverted()); np.save(f'{D}/dist.npy', (-(P@m[2, :3]+m[2, 3])).astype(np.float32)); os.remove(f'{D}/Position.exr')
     __import__('json').dump(dict(folga=FO, prof=prof, foco=o.data.lens*FO/24, larg=L, quadros=Q), open(f'{D}/info.json', 'w')); print(nome, 'gente', round(time.time()-t))

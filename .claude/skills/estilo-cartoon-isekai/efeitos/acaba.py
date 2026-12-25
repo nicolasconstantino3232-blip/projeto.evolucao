@@ -62,7 +62,7 @@ def placa(im, f):
     while d0.textlength(NOME, font=fo) > W*.80: t -= 1; fo = fonte(t)
     lg = d0.textlength(NOME, font=fo)+W*.10; h = int(W*.165); cy = int(H*.135); ca = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ca); l = lg/2*ab; c = tuple(int(CORN[i:i+2], 16) for i in (1, 3, 5)); q = h*.22
     d.polygon([(W/2-l, cy-h/2+q), (W/2-l+q, cy-h/2), (W/2+l-q, cy-h/2), (W/2+l, cy-h/2+q), (W/2+l, cy+h/2-q), (W/2+l-q, cy+h/2), (W/2-l+q, cy+h/2), (W/2-l, cy+h/2-q)], fill=(16, 12, 30, 205), outline=c+(255,), width=max(2, W//240)); [d.polygon([(W/2+s*l, cy-q), (W/2+s*(l+q*.8), cy), (W/2+s*l, cy+q)], fill=c+(255,)) for s in (-1, 1)]
-    if ab > .55: k = int(255*(ab-.55)/.45); d.text((W/2, cy-h*.24), 'ÁREA DESCOBERTA', font=fonte(int(W*.032)), fill=c+(k,), anchor='mm'); d.text((W/2, cy+h*.13), NOME, font=fo, fill=(255, 255, 255, k), anchor='mm', stroke_width=2, stroke_fill=(16, 12, 30, k))
+    if ab > .93: k = int(255*(ab-.93)/.07); d.text((W/2, cy-h*.24), 'ÁREA DESCOBERTA', font=fonte(int(W*.032)), fill=c+(k,), anchor='mm'); d.text((W/2, cy+h*.13), NOME, font=fo, fill=(255, 255, 255, k), anchor='mm', stroke_width=2, stroke_fill=(16, 12, 30, k))
     return Image.alpha_composite(im.convert('RGBA'), ca).convert('RGB')
 canto = 1-.42*np.clip(np.hypot(U/W*1.15, VV/H*1.05)-.34, 0, 1)[..., None]*1.5
 for f in range(*(int(x) for x in (sys.argv[4:7] or (0, Q)))):
