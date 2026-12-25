@@ -1,7 +1,7 @@
 """FLORESTA PINTADA: troncos com sulcos longos na vertical, raízes com musgo, milhares de folhas soltas, folhagem por camadas, névoa azul por distância."""
 import bpy, math, numpy as np
 from base import *
-from personagem import pil_img
+from modelo import pil_img
 from PIL import Image
 NEVOA = []   # (cor, começo, fim) editáveis por plano
 def ruido(w, h, sx, sy, s):
@@ -112,7 +112,13 @@ def montar(semente=3, perto=(), folhas_n=26000, livre=1.7):
         y = 2.5+g.random()**1.1*26; x = g.uniform(-1, 1)*(3.2+y*.55); r = g.uniform(.20, .50)
         if abs(x) < livre*(1 if y < 9 else .25) or any(math.hypot(x-a, y-b) < 1.0+r+c for a, b, c in pos) or len(pos) > 46: continue
         tronco(x, y, r, i, ms[i % 2], toco=y < 12); pos.append((x, y, r))
+    for i in range(150): # fundo: troncos finos até fechar o horizonte
+        y = 13+g.random()*20; x = g.uniform(-1, 1)*(2+y*.42); r = g.uniform(.10, .26)
+        if all(math.hypot(x-a, y-b) > .5+r+c for a, b, c in pos): tronco(x, y, r, i+500, ms[i % 2], H=16., raiz=.5, toco=False); pos.append((x, y, r))
     B = []
+    for i in range(46): # moitas no horizonte
+        x = g.uniform(-7, 7); y = g.uniform(8, 17)
+        for k in range(5): B.append((x, y, g.uniform(.15, 1.3), k*1.26+i, g.uniform(.6, 1.2)))
     for i in range(16): # mudas finas com ramos em andares
         x = g.choice([-1, 1])*g.uniform(1.5, 4.5); y = g.uniform(2.2, 9); h = g.uniform(2.2, 4.4); Tabua('muda', ms[0], None, 12, 8, 2).mover([(x, y, 0), (x+.05, y, h*.5), (x, y, h)], [(.035, .035), (.012, .012)], (.1, -1, 0))
         for k in range(8): B.append((x, y, h*(.30+.70*k/8), k*2.4+i, (1.15-.75*k/8)*g.uniform(.7, 1.1)))

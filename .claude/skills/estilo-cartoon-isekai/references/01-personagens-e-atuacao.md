@@ -44,6 +44,15 @@ Marcas: **[M]** medido por programa · **[O]** visto nos quadros · **[E]** esti
 - **P33 [O]** Vergonha: esconde o braço e vira de costas (V4:2197–2251). Tristeza: esconde o rosto e volta 25 quadros depois (V4:3057–3089).
 - **P34 [O]** Quem carrega peso ou sente dor muda o caminhar inteiro: mão na costela, passo manco (V1:3870–3945); equilíbrio num pé só segurando o outro (V5:2023–2057).
 
+### O modelo do corpo, medido parado de frente (V5:1115) e conferido nos outros universos
+- **P35 [O]** É um **2D com volume**: cabeça = bola redonda; tronco = tábua quase retangular de cantos macios; braço e perna = tábuas grossas de seção quadrada. Mesma construção no isekai, na escola e na arena (V5:1027, V2:370, V4:700); só mudam cabelo, cor e roupa.
+- **P36 [M]** Em altura total 100: cabeça ≈ 21 de largura e encostada no tronco, quase sem pescoço; tronco ≈ 17 de largura; braço ≈ 5,5, igual do ombro ao cotovelo; perna ≈ 6 em cima e 4,5 embaixo. O rosto inteiro (sobrancelha à boca) ocupa um terço da bola.
+- **P37 [O]** Pele em dois tons lisos com corte reto: uma face clara, outra ≈ 13% mais escura. Sem brilho e sem esfumado de luz 3D; só a cabeça tem borda levemente mais escura. É isso que evita cara de massinha.
+- **P38 [O]** Cabelo é uma mancha única, chapada, de borda ondulada, com um cacho redondo em cada têmpora e um só risco claro curvo.
+- **P39 [O]** Roupa é a mesma tábua pintada, com poucas linhas de dobra. Peça solta (folha, lenço, trança) é tábua fina que atrasa.
+- **P40 [O]** Junta é eixo que gira: pescoço, ombro, cotovelo, punho, quadril, joelho, tornozelo. O osso não estica; a dobra é redonda por fora e fechada por dentro.
+- **P41** Dedo por dedo (pedido do usuário para este estilo): três juntas por dedo, polegar que cruza a palma, cada dedo em um tempo próprio, começando pelo mínimo. Mão parada continua com um leve movimento. Gesto muda na palavra que ele ilustra.
+
 ## Quatro papéis que se repetem
 | Papel | Como é | Função |
 |---|---|---|
