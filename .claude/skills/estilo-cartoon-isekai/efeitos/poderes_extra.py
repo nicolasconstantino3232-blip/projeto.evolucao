@@ -386,7 +386,7 @@ _g = rg(1, 2); RUI = sum(cv2.resize(_g.normal(0, 1, (H//e+2, W//e+2)).astype(np.
 CX0 = CX
 def quadro(f):
     global CX
-    if NP == 'animais': CX = CX0+42*sua(rp(f, 97, 105))*(1-sua(rp(f, 112, 130)))+100*sua(rp(f, 170, 186))   # a câmera acompanha o bicho
+    if NP == 'animais': CX = CX0+50*sua(rp(f, 40, 48))*(1-sua(rp(f, 54, 64)))-72*sua(rp(f, 62, 71))*(1-sua(rp(f, 78, 90)))+42*sua(rp(f, 97, 105))*(1-sua(rp(f, 112, 130)))+100*sua(rp(f, 170, 186))   # a câmera acompanha o bicho
     e = f/(Q-1); s = sua(rp(f, 20, 40)) if NP == 'voo' else 0.; v = Vista(A['LADO']*(e-.5)*.9, .02*np.sin(e*3)+.22*s, .25+.25*e, ZB*(1+.05*e+(.30*sua(rp(f, 170, 186)) if NP == 'animais' else 0))); E.f, E.v = f, v; zm = v.longe(); im = v.puxa(bg, zm).clip(0); im = A['tapa_buraco'](im, v.puxa(zp, zm) < zm*.86); zm = zm-v.t[2]; E.zm = zm; q = {k: v.ponto(p) for k, p in PT[str(min(f, NG))].items()}
     E.im, E.mE, E.mD, E.pei, E.cab, E.qua, E.pe = im, q['maoE'], q['maoD'], q['peito'], q['cabeca'], q['quadril'], q['pe']; E.rui = RUI; E.t, E.b = Tela(W, H), Tela(W, H); E.treme = 0.; E.dx = 0.; E.focos = []; E.tp = f; E.fim = None; E.liso = False; E.luz = lambda p, c, fo, r, y=None: fo > .02 and E.focos.append((tuple(float(t) for t in p), np.asarray(c['meio'] if isinstance(c, dict) else c, np.float32), float(fo), float(r*ESC), y or PROF-v.t[2]-.22)); g = gente(f); al = g[..., 3]; tp_ = np.clip((PROF-v.t[2]-zm-.12)/.10, 0, 1)*(NP not in ('voo', 'velocidade', 'transformacao', 'teleporte', 'animais')); g = g*(1-tp_[..., None]*(yy > q['quadril'][1])[..., None]); E.g = g
     FN.get(NP, globals().get(NP))(E); im, g = E.im.astype(np.float32), E.g.astype(np.float32); al = g[..., 3]; F_ = E.focos
