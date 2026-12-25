@@ -49,6 +49,7 @@ def quadro(f):
     if 131 <= f < 137: k = rampa(f, 130, 137); c = mm+(alvo-mm)*k; t.ilumina(c, FOGO['meio'], 1.0, 430); brasas(t, c, f, f-2, 14, 1, 10); treme = 5; zoom = 1.07; riscar = .7
     if 137 <= f < 170: k = f-137; F = 1-rampa(k, 0, 22); estrela(t, CO+(10, -20), f, 137, 330, FOGO, 18, 6); brasas(t, CO, f, 137, 70, 1, 32); onda(tras, CH, f, 138, 560, 15, FOGO, .26); onda(tras, CO, f, 138, 480, 13, FOGO, 1., 30); t.ilumina(CO, FOGO['meio'], 1.15*F, 560); treme = 20*max(0, 1-k/15); zoom = 1.09-.07*rampa(k, 0, 12)
     z_ = sim('fogo', f)
+    if z_ and f < 137: c = q['cabeca']; h = 1-np.clip(1.5-np.hypot((xx-c[0]-6)/92, (yy-c[1])/100)*1.25, 0, 1)*.97; h = cv2.resize(h, (W//2, H//2)); z_ = (z_[0]*h, z_[1]*h)   # a chama nunca tapa o rosto
     if z_: pinta_fogo(t, *z_, FOGO, 1-rampa(f, 172, 185))
     # ---- gelo
     if 152 <= f < 172: k = rampa(f, 152, 166); esfera_energia(t, mD, 15*k, f, GELO, k); suga(t, mD, 150, f, 150, 18, GELO, k); t.ilumina(mD, GELO['meio'], .5*k, 260)
