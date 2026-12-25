@@ -1,0 +1,17 @@
+# Vídeos do projeto
+
+| Arquivo | O que é | Situação |
+|---|---|---|
+| `corrida-tarde.mp4`, `corrida-noite.mp4` | Corrida na floresta | **Aprovada: padrão de corrida** |
+| `lia-contra-besouro.mp4` | Luta com poderes, 13 s, com som | Entregue |
+| `movimentos.mp4` | Teste de fala, corrida, chute, pulo e dedos | Entregue |
+| `storyboard-1.png` a `-3.png` | Storyboard da parte 1, com a luz e o besouro antigos | Entregue, falta atualizar |
+| `nina-javali.mp4` | Primeira cena de teste | Reprovada, guardada só como histórico |
+
+## Pedidos em andamento, um de cada vez
+1. Câmera girando em volta da personagem, entre as árvores (renderizando)
+2. Luta corpo a corpo realista, com movimento fluido
+3. Storyboard com a luz, as árvores e o besouro novos
+4. Arquivo `.skill` atualizado
+
+O código fica em `.claude/skills/estilo-cartoon-isekai/`.

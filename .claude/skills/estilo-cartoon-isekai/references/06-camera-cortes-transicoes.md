@@ -67,3 +67,5 @@
 - **K20 [O]** Chicote final até o herói e ~22 quadros de pose: gancho (V4:4131–4169).
 - **K21 [O]** Escala contada por um mostrador: a câmera corre pelos números em 24 quadros (V4:3520–3599).
 - **K22 [O]** Momento triste: enquadre pelo ombro ou braço imóvel de quem ouve, por ~74 quadros (V4:3103–3244).
+- **K23 [pedido do usuário]** Volta de câmera em torno do personagem por dentro da floresta: ~150 quadros, quase 360°, começa e termina no rosto. Troncos passam rente à lente e tapam o personagem por poucos quadros; a lua fica atrás da cabeça no fim. Código: `blender/cena_orbita.py` (camadas `lia`, `frente`, `fundo`) → `efeitos/orbita_monta.py` → `efeitos/som_orbita.py`.
+- **K24 [pedido do usuário]** Na volta, tudo gira junto: aura, folhas em espiral e anéis no chão seguem os pontos 3D do personagem, nunca ficam presos à tela.
