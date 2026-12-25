@@ -52,6 +52,7 @@ Marcas: **[M]** medido por programa · **[O]** visto nos quadros · **[E]** esti
 - **P39 [O]** Roupa é a mesma tábua pintada, com poucas linhas de dobra. Peça solta (folha, lenço, trança) é tábua fina que atrasa.
 - **P40 [O]** Junta é eixo que gira: pescoço, ombro, cotovelo, punho, quadril, joelho, tornozelo. O osso não estica; a dobra é redonda por fora e fechada por dentro.
 - **P41** Dedo por dedo (pedido do usuário para este estilo): três juntas por dedo, polegar que cruza a palma, cada dedo em um tempo próprio, começando pelo mínimo. Mão parada continua com um leve movimento. Gesto muda na palavra que ele ilustra.
+- **P42 [O]** Acabamento de desenho, visto de perto (V5:1115, V1:2010, V5:1790, V2:1055): pele de cor única, sem mancha nem grão; sombra recortada de borda dura, na mesma família da cor (~18% mais escura e um pouco menos saturada); em roupa azul ou cinza a sombra puxa para o violeta. Sombra do queixo desenhada no peito. Linhas internas marrons que afinam nas pontas. Contorno ameixa quase preto. Folha com uma metade clara e outra escura e nervuras finas contínuas. Cabelo com poucos fios desenhados e um risco de brilho. Aerógrafo só na beirada da cabeça e sob a franja.
 
 ## Quatro papéis que se repetem
 | Papel | Como é | Função |

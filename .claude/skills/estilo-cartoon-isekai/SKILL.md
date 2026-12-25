@@ -26,7 +26,7 @@ Esta skill diz *como deve parecer e se mover*. Para o motor 3D com esqueleto, vo
 | achar o tempo exato de um movimento | `13-diario-quadro-a-quadro.md` |
 | revisar ou escrever prompt para gerador | `12-checklists-e-prompts.md` |
 
-Os 13 capítulos são o **livro de regras**, com 256 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
+Os 13 capítulos são o **livro de regras**, com 257 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
 
 ## As 12 regras que fazem o estilo
 1. Cabeça-bola grande, rosto pequeno, corpo-tábua, contorno escuro (P1–P4).

@@ -85,13 +85,22 @@ class Tabua:
         s.S, s.L, s.q = seg, lados, quina; n = (seg+1)*lados+2; f = [(i*lados+j, (i+1)*lados+j, (i+1)*lados+(j+1) % lados, i*lados+(j+1) % lados) for i in range(seg) for j in range(lados)]
         f += [(n-2, j, (j+1) % lados) for j in range(lados)]+[(n-1, seg*lados+(j+1) % lados, seg*lados+j) for j in range(lados)]
         uv = [(j/lados, i/seg) for i in range(seg+1) for j in range(lados)]+[(.5, 0), (.5, 1)]; s.o = malha(nome, [(0, 0, 0)]*n, f, mat, uv, pai=pai); mt and tracar(s.o, mt, esp)
-        t = (np.arange(lados)+.5)/lados*2*np.pi; e = 2/quina; s.cx = np.sign(np.cos(t))*np.abs(np.cos(t))**e; s.cy = np.sign(np.sin(t))*np.abs(np.sin(t))**e
+        t = (np.arange(lados)+.5)/lados*2*np.pi; e = 2/quina; s.vg = None; s.dob = set()
+        if mt: s.vg = s.o.vertex_groups.new(name='traco'); s.vg.add(list(range(n)), 1., 'REPLACE'); s.o.modifiers['traco'].vertex_group = 'traco'
+        s.cx = np.sign(np.cos(t))*np.abs(np.cos(t))**e; s.cy = np.sign(np.sin(t))*np.abs(np.sin(t))**e
     def mover(s, P, raios, frente=(0, -1, 0), ponta=.5):
-        c = spline(P, s.S); vs = []; fr = V(frente)
+        c = spline(P, s.S); vs = []; dob = []; fr = V(frente)
         for i, p in enumerate(c):
             t = (c[min(i+1, s.S)]-c[max(i-1, 0)]).normalized(); b = t.cross(fr); b = b.normalized() if b.length > 1e-4 else V((1, 0, 0)); a = b.cross(t).normalized()
-            u = i/s.S*(len(raios)-1); k = min(int(u), len(raios)-2); w = suave(u-k); rx, ry = [mix(raios[k][z], raios[k+1][z], w) for z in (0, 1)]; d = min(i, s.S-i)/max(2., s.S/11); e = mix(ponta, 1, math.sqrt(1-(1-min(1, d))**2)); vs += [p+b*(x*rx*e)+a*(y*ry*e) for x, y in zip(s.cx, s.cy)]
-        vs += [c[0], c[-1]]; s.o.data.vertices.foreach_set('co', np.array(vs, dtype=np.float32).ravel()); s.o.data.update(); return s
+            u = i/s.S*(len(raios)-1); k = min(int(u), len(raios)-2); w = suave(u-k); rx, ry = [mix(raios[k][z], raios[k+1][z], w) for z in (0, 1)]; d = min(i, s.S-i)/max(2., s.S/11); e = mix(ponta, 1, math.sqrt(1-(1-min(1, d))**2)); O = np.outer(s.cx*rx*e, b)+np.outer(s.cy*ry*e, a)
+            if 0 < i < s.S: # por dentro da dobra a peça não se atravessa: vira um vinco limpo
+                q = (c[i+1]-p).normalized()-(p-c[i-1]).normalized(); ds = ((c[i+1]-p).length+(p-c[i-1]).length)/2; q = np.array(q)/max(ds, 1e-6); kq = np.linalg.norm(q)
+                if kq > 2: n = q/kq; al = O@n; mx = .72/kq; O -= np.outer(np.maximum(0, al-mx), n); dob += (np.nonzero(al > mx*.45)[0]+i*s.L).tolist()
+            vs += (O+np.array(p)).tolist()
+        vs += [c[0], c[-1]]; dob = set(dob)
+        if s.vg and dob != s.dob: # sem traço dentro da dobra
+            s.vg.add(list(s.dob-dob), 1., 'REPLACE'); s.vg.add(list(dob-s.dob), 0., 'REPLACE'); s.dob = dob
+        s.o.data.vertices.foreach_set('co', np.array(vs, dtype=np.float32).ravel()); s.o.data.update(); return s
 def dobra(a, j, c, r=.085, n=7):
     """caminho a-j-c com a quina arredondada: cotovelo e joelho redondos"""
     r1 = min(r, (j-a).length*.45); r2 = min(r, (c-j).length*.45); p = j+(a-j).normalized()*r1; q = j+(c-j).normalized()*r2; arco = [p*(1-t)**2+j*2*t*(1-t)+q*t*t for t in [i/(n-1) for i in range(n)]]; return [a, a.lerp(p, .33), a.lerp(p, .67)]+arco+[q.lerp(c, .33), q.lerp(c, .67), c]

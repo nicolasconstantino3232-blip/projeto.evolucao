@@ -3,7 +3,7 @@ Cabeça raio .181 encostada no tronco · tronco .31 x .47 quase retângulo · br
 Pele em DOIS tons com corte reto, sem luz 3D. Cabelo = mancha única de borda ondulada. Traço roxo-acinzentado fino."""
 from base import *
 from PIL import Image, ImageDraw, ImageFilter
-R = .181; TRACO = '#4b3654'
+R = .181; TRACO = '#33223c'
 hx = lambda c: np.array([int(c[i:i+2], 16) for i in (1, 3, 5)], float)
 def pil_img(nome, im):
     im = im.convert('RGBA'); b = bpy.data.images.new(nome, *im.size, alpha=True); b.pixels.foreach_set((np.flipud(np.asarray(im)).astype(np.float32)/255).ravel()); b.pack(); return b
@@ -21,20 +21,20 @@ def chapado(nome, cor, img=None, sombra=None, corte=.42, macio=.012, luz=(-.72, 
     return s.fim(s.n('ShaderNodeEmission', {0: c}).outputs[0])
 class Peca(Tabua):
     """Tabua com UV de desenho: a frente ocupa a metade esquerda da imagem, as costas a direita"""
-    def __init__(s, nome, mat, mt, seg=26, lados=40, quina=2.7, esp=.0055, pai=None):
+    def __init__(s, nome, mat, mt, seg=26, lados=40, quina=2.7, esp=.0068, pai=None):
         super().__init__(nome, mat, mt, seg, lados, quina, esp, pai); n = len(s.o.data.vertices); uv = [((x*.5+.5)*.5 if y > 0 else 1-(x*.5+.5)*.5, i/seg) for i in range(seg+1) for x, y in zip(s.cx, s.cy)]+[(.25, 0), (.25, 1)]
         idx = np.empty(len(s.o.data.loops), int); s.o.data.loops.foreach_get('vertex_index', idx); s.o.data.uv_layers['uv'].data.foreach_set('uv', np.array(uv, dtype=np.float32)[idx].ravel())
 def folha(cor, w=1024, h=1024, f=None):
-    """papel da peça: cor lisa com variação mínima de pincel, e as linhas de dentro desenhadas por cima"""
-    r = np.random.default_rng(5); n = np.asarray(Image.fromarray((r.random((7, 7))*255).astype('uint8')).resize((w, h), 3), float)/255; im = Image.fromarray((hx(cor)*(.975+.05*n)[..., None]).clip(0, 255).astype('uint8')); f and f(ImageDraw.Draw(im), w, h); return im
+    """papel da peça: cor 100% lisa (mancha de aerógrafo tira a cara de desenho) e as linhas de dentro por cima"""
+    im = Image.new('RGB', (w, h), tuple(hx(cor).astype(int))); f and f(ImageDraw.Draw(im), w, h); return im
 def linha(d, P, cor, w):
     """traço de pincel: afina nas pontas"""
-    P = [V((*p, 0)) for p in P]; c = spline(P, 40) if len(P) > 2 else [P[0].lerp(P[1], i/40) for i in range(41)]
-    for i, p in enumerate(c): r = w*.5*(.25+.75*math.sin(math.pi*i/40)); d.ellipse((p.x-r, p.y-r, p.x+r, p.y+r), fill=cor)
+    P = [V((*p, 0)) for p in P]; N = max(40, int(sum((b-a).length for a, b in zip(P, P[1:]))/max(1, w*.22))); c = spline(P, N) if len(P) > 2 else [P[0].lerp(P[1], i/N) for i in range(N+1)]
+    for i, p in enumerate(c): r = w*.5*(.25+.75*math.sin(math.pi*i/N)); d.ellipse((p.x-r, p.y-r, p.x+r, p.y+r), fill=cor)
 def rosto(pele, cab, olho=1., px=0., py=0., sobr=0., sobry=0., boca='sorriso', modo='', iris='#4a2c1c', suor=False, sombra_franja=True):
     """coordenadas em raios da cabeça: X(-1..1), Z(-1..1). Proporções lidas na referência."""
     W = 1600; X = lambda x: W/2+x*W/2; Z = lambda z: W/2-z*W/2; k = W/2; T = '#2b1512'; esc = tuple((hx(pele)*(.80, .70, .62)).astype(int)); im = Image.new('RGB', (W, W), pele)
-    g = Image.new('L', (W, W), 0); ImageDraw.Draw(g).ellipse((X(-.78), Z(.98), X(.78), Z(-.77)), fill=255); g = g.filter(ImageFilter.GaussianBlur(52)); im = Image.composite(im, Image.new('RGB', (W, W), tuple((hx(pele)*(.84, .74, .74)).astype(int))), g)
+    g = Image.new('L', (W, W), 0); ImageDraw.Draw(g).ellipse((X(-.80), Z(.98), X(.80), Z(-.79)), fill=255); g = g.filter(ImageFilter.GaussianBlur(30)); im = Image.composite(im, Image.new('RGB', (W, W), tuple((hx(pele)*(.90, .84, .82)).astype(int))), g)
     if sombra_franja: q = Image.new('L', (W, W), 0); ImageDraw.Draw(q).rectangle((0, 0, W, Z(.30)), fill=95); im = Image.composite(Image.new('RGB', (W, W), tuple((hx(pele)*(.80, .55, .55)).astype(int))), im, q.filter(ImageFilter.GaussianBlur(34)))
     d = ImageDraw.Draw(im); ey = -.055
     for s in (-1, 1):
@@ -84,17 +84,18 @@ def casco_cabelo(ondas=(10, .21), alto=(.06, .10), franja=.36, bico=.05, semente
 PADRAO = dict(quadril=(0, 0, .885), inclina=0., tomba=0., torce=0., giro=0., pos=(0, 0, 0), maoE=(-.25, -.02, .82), maoD=(.25, -.02, .82), peE=(-.078, 0, 0), peD=(.078, 0, 0), bicoE=0., bicoD=0., virapE=-.30, virapD=.30, dedosE=.25, dedosD=.25, palmaE=0., palmaD=0., punhoE=(0, 0), punhoD=(0, 0), abreE=0., abreD=0., cotE=(-1, .4, -.1), cotD=(1, .4, -.1), olhar=0., queixo=0., cabeca=0., rosto={}, pano=(0, 0, 0), aponta='')
 class Personagem:
     """JUNTAS QUE GIRAM (tamanho dos ossos nunca muda): pescoço (queixo, cabeca, olhar), ombro e cotovelo (mao + cot), punho (punho, palma), quadril e joelho (pe), tornozelo (bico, virap), cintura (torce, tomba, inclina)."""
-    def __init__(s, nome, pele='#dfb482', sombra='#d3b0a2', cabelo='#140e20', iris='#4a2c1c', risco='#5b5468', tronco=None, saia=None, cinto='#4a2f2a', cab={}, extra=None, roupa={}, calcao='#7d5226'):
+    def __init__(s, nome, pele='#dfb482', sombra='#d1c8c3', cabelo='#140e20', iris='#4a2c1c', risco='#5b5468', tronco=None, saia=None, cinto='#4a2f2a', cab={}, extra=None, roupa={}, calcao='#7d5226'):
         """roupa: dict(tronco, manga, calca, pe) com cores. Roupa é a MESMA tábua pintada, sem malha solta."""
         s.coxa = [V((0, 0, -1))]*2; s.anca = [V((0, 0, 0))]*2; s.nome, s.pele, s.cab, s.iris, s.cache = nome, pele, cabelo, iris, {}; col = bpy.context.scene.collection; vazio = lambda n, p=None: (lambda o: (col.objects.link(o), setattr(o, 'parent', p), o)[2])(bpy.data.objects.new(nome+n, None)); E = s.raiz = vazio(''); mt = s.mt = bpy.data.materials.get('traco') or tinta(cor=TRACO); ln = tuple((hx(pele)*(.66, .56, .52)).astype(int))
         def tor(d, w, h):
             X = lambda x: (x*.5+.5)*w*.5; Y = lambda y: (1-y)*h; f = lambda P, e=9: linha(d, [(X(a), Y(b)) for a, b in P], ln, e)
+            es = tuple((hx(pele)*(.83, .79, .77)).astype(int)); d.polygon([(X(-.44), Y(1)), (X(-.40), Y(.965)), (X(-.24), Y(.930)), (X(-.13), Y(.918)), (X(-.10), Y(.845)), (X(0), Y(.815)), (X(.10), Y(.845)), (X(.13), Y(.918)), (X(.30), Y(.935)), (X(.52), Y(.975)), (X(.54), Y(1))], fill=es)
             f([(-.62, .875), (-.34, .850), (-.13, .815)]); f([(.62, .875), (.34, .850), (.13, .815)]); f([(-.70, .60), (-.48, .575), (-.24, .585)], 6); f([(.70, .60), (.48, .575), (.24, .585)], 6); f([(.02, .17), (.0, .13), (-.05, .125)], 7); B = lambda x: w*.5+(.5-x*.5)*w*.5
             for l in (-1, 1): linha(d, [(B(l*.45), Y(.72)), (B(l*.30), Y(.52)), (B(l*.28), Y(.40))], ln, 8)
             linha(d, [(B(0), Y(.66)), (B(.02), Y(.3))], ln, 5); tronco and tronco(d, w, h, X, Y)
         def pern(d, w, h): X = lambda x: (x*.5+.5)*w*.5; linha(d, [(X(-.42), h*.525), (X(-.05), h*.505), (X(.40), h*.53)], ln, 8)
         mp = s.mp = chapado(nome+'pele', pele, pil_img(nome+'pele', folha(pele, 256, 256)), sombra); mtr = chapado(nome+'tr', pele, pil_img(nome+'tr', folha(pele, f=tor)), sombra, macio=.05); mpn = chapado(nome+'pn', pele, pil_img(nome+'pn', folha(pele, 512, 1024, pern)), sombra)
-        def pano(k, c, f=None): return chapado(nome+k, c, pil_img(nome+k, folha(c, f=f)), '#b3a6c4', macio=.03)
+        def pano(k, c, f=None): return chapado(nome+k, c, pil_img(nome+k, folha(c, f=f)), '#b8b4d0', macio=.03)
         def camisa(d, w, h):
             es = tuple((hx(roupa['tronco'])*.62).astype(int)); X = lambda x: (x*.5+.5)*w*.5
             for a, b, c0, e in ((-.8, .20, -.35, .12), (.75, .26, .30, .15), (-.7, .62, -.45, .50), (.72, .60, .5, .47)): linha(d, [(X(a), (1-b)*h), (X((a+c0)/2), (1-(b+e)/2-.015)*h), (X(c0), (1-e)*h)], es, 9)
@@ -106,8 +107,8 @@ class Personagem:
         mbr = pano('manga', roupa['manga']) if 'manga' in roupa else mp; s.mpe = pano('sap', roupa['pe']) if 'pe' in roupa else mp; s.calcado = 'pe' in roupa
         if 'tronco' in roupa: mtr = pano('cam', roupa['tronco'], camisa)
         if 'calca' in roupa: mpn = pano('cal', roupa['calca'], calca)
-        s.tr = Peca(nome+'tr', mtr, mt, 34, 56, 3.2, pai=E); s.pesc = Peca(nome+'pc', mp, mt, 6, 24, 2.2, pai=E); s.br = [Peca(nome+'br%d' % i, mbr, mt, 52, pai=E) for i in (0, 1)]; s.pn = [Peca(nome+'pn%d' % i, mpn, mt, 52, quina=2.9, pai=E) for i in (0, 1)]
-        s.maos = [(vazio('mao%d' % i, E), [Peca(nome+'d%d%d' % (i, k), mp, mt, 24, 16, 2.5, .0026) for k in range(5)], Peca(nome+'pal%d' % i, mp, mt, 12, 24, 3, .003)) for i in (0, 1)]
+        s.tr = Peca(nome+'tr', mtr, mt, 34, 56, 3.2, pai=E); s.pesc = Peca(nome+'pc', chapado(nome+'pc', '#%02x%02x%02x' % tuple((hx(pele)*(.83, .79, .77)).astype(int))), mt, 6, 24, 2.2, pai=E); s.br = [Peca(nome+'br%d' % i, mbr, mt, 52, pai=E) for i in (0, 1)]; s.pn = [Peca(nome+'pn%d' % i, mpn, mt, 52, quina=2.9, pai=E) for i in (0, 1)]
+        s.maos = [(vazio('mao%d' % i, E), [Peca(nome+'d%d%d' % (i, k), mp, mt, 24, 16, 2.5, .0032) for k in range(5)], Peca(nome+'pal%d' % i, mp, mt, 12, 24, 3, .003)) for i in (0, 1)]
         for M, D, P in s.maos:
             M.rotation_mode = 'QUATERNION'
             for o in D+[P]: o.o.parent = M
@@ -120,15 +121,21 @@ class Personagem:
         fb = [(i*B+j, (i+1)*B+j, (i+1)*B+(j+1) % B, i*B+(j+1) % B) for i in range(A) for j in range(B)]; o = malha(nome+'bola', vs, fb, mr, uv, pai=C); o.data.materials.append(mp)
         for f in o.data.polygons:
             if f.center.y > .02: f.material_index = 1
-        tracar(o, mt, .0055)
+        tracar(o, mt, .0068)
         for l in (-1, 1):
             o = Peca(nome+'or', mp, mt, 10, 20, 2.1, .0034, C); o.mover([(l*R*.97, .012, -R*.34), (l*R*1.06, .016, -R*.10), (l*R*.99, .018, R*.14)], [(.020, .020), (.030, .028), (.020, .020)], (0, -1, 0), .5)
         mh = s.mh = chapado(nome+'cab', cabelo); v, f = casco_cabelo(**cab); o = malha(nome+'cabelo', v, f, mh, pai=C); tracar(o, mh, .0025); s.cabelo = o
         for l in (-1, 1): # cacho da costeleta, por cima da testa
             o = esferas([(V((l*.80, -.60, .19))*R*1.01, R*.175), (V((l*.94, -.36, .10))*R, R*.17), (V((l*.99, -.16, -.10))*R, R*.10)], .006, 2, nome+'cacho', mh); o.parent = C
-        q = No(nome+'risco'); mm = q.fim(q.n('ShaderNodeEmission', {0: srgb(risco)}).outputs[0]); t = Peca(nome+'risco', mm, None, 20, 10, 2, pai=C); P = []; bpy.context.view_layer.update()
-        for a, e in zip(np.linspace(-.52, -.12, 7), (.60, .70, .77, .82, .85, .87, .875)): dr = V((math.sin(a)*1.05, -.62, e)).normalized(); ok, h, n, _ = s.cabelo.ray_cast(dr*.6, -dr); P.append((h if ok else dr*R*1.2)+dr*.004)
-        t.mover(P, [(.0015, .001), (.005, .002), (.005, .002), (.0015, .001)], (0, -1, .7)); s.saia = saia and saia(s, E, mt); s.cinto = Peca(nome+'cinto', chapado(nome+'cinto', cinto, pil_img(nome+'cinto', s._corda(cinto)), '#a58fae'), mt, 48, 14, 3, .003, E) if saia else None; s.calcao = [Peca(nome+'cc%d' % i, chapado(nome+'cc%d' % i, calcao, None, '#b3a6c4'), mt, 14, 32, 3, .0045, E) for i in range(3)] if saia else None; s.extra = extra and extra(s, C, E, mt)
+        q = No(nome+'risco'); mm = q.fim(q.n('ShaderNodeEmission', {0: srgb(risco)}).outputs[0]); bpy.context.view_layer.update(); q2 = No(nome+'fio'); mf = q2.fim(q2.n('ShaderNodeEmission', {0: srgb('#%02x%02x%02x' % tuple(int(mix(a, b, .30)) for a, b in zip(hx(cabelo), hx(risco))))}).outputs[0])
+        def fio(n, m, A, lar): # traço curvo pousado no cabelo; A = [(lado, altura)] em graus
+            P = []
+            for az, el in spline([V((x, y, 0)) for x, y in A], 16) and [(p.x, p.y) for p in spline([V((x, y, 0)) for x, y in A], 16)]:
+                az, el = math.radians(az), math.radians(el); dr = V((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el))); ok, h, _, _ = s.cabelo.ray_cast(dr*.6, -dr); P.append((h if ok else dr*R*1.1)+dr*.0050)
+            t = Peca(nome+'fio%d' % n, m, None, 24, 8, 2, pai=C); t.mover(P, [(.0008, .0008), (lar, .0028), (lar, .0028), (.0008, .0008)], (0, -1, .7))
+        fio(0, mm, [(-46, 44), (-36, 57), (-14, 64)], .0062); fio(1, mm, [(-52, 40), (-50, 43), (-47, 46)], .004)
+        for k, A in enumerate(([(8, 66), (22, 58), (30, 46)], [(34, 60), (48, 50), (54, 38)], [(-70, 52), (-78, 40), (-80, 28)], [(68, 46), (78, 34), (80, 24)], [(120, 40), (128, 24), (126, 8)], [(160, 44), (168, 24), (164, 4)], [(-160, 40), (-168, 20), (-164, 0)], [(-122, 44), (-130, 26), (-128, 8)])): fio(k+2, mf, A, .0036)
+        s.saia = saia and saia(s, E, mt); s.cinto = Peca(nome+'cinto', chapado(nome+'cinto', cinto, pil_img(nome+'cinto', s._corda(cinto)), '#a58fae'), mt, 48, 14, 3, .003, E) if saia else None; s.calcao = [Peca(nome+'cc%d' % i, chapado(nome+'cc%d' % i, calcao, None, '#b8b4d0'), mt, 14, 32, 3, .0045, E) for i in range(3)] if saia else None; s.extra = extra and extra(s, C, E, mt)
     def _corda(s, c):
         def f(d, w, h):
             for y in range(-40, h, 40): d.line((0, y, w, y+60), tuple((hx(c)*.6).astype(int)), 9); d.line((0, y+12, w, y+72), tuple((hx(c)*1.35).clip(0, 255).astype(int)), 5)
@@ -136,7 +143,7 @@ class Personagem:
     def _pe(s, M, i):
         l = -1 if i == 0 else 1; p = Peca(s.nome+'pp%d' % i, s.mpe, s.mt, 16, 24, 2.6, .0034, M); p.mover([(0, .045, .030), (0, .0, .040), (0, -.055, .028), (0, -.105, .017)], [(.031, .028), (.038, .040), (.043, .027), (.043, .015)], (0, 0, 1), .75)
         if s.calcado:
-            p.mover([(0, .050, .040), (0, .0, .048), (0, -.07, .036), (0, -.140, .026)], [(.038, .038), (.044, .046), (.050, .034), (.046, .024)], (0, 0, 1), .7); so = Peca(s.nome+'sola%d' % i, chapado(s.nome+'sola%d' % i, '#efe6dc', None, '#b3a6c4'), s.mt, 16, 24, 2.8, .0034, M); so.mover([(0, .055, .009), (0, 0, .009), (0, -.07, .009), (0, -.150, .009)], [(.040, .010), (.046, .010), (.053, .010), (.047, .010)], (0, 0, 1), .7); return M
+            p.mover([(0, .050, .040), (0, .0, .048), (0, -.07, .036), (0, -.140, .026)], [(.038, .038), (.044, .046), (.050, .034), (.046, .024)], (0, 0, 1), .7); so = Peca(s.nome+'sola%d' % i, chapado(s.nome+'sola%d' % i, '#efe6dc', None, '#b8b4d0'), s.mt, 16, 24, 2.8, .0034, M); so.mover([(0, .055, .009), (0, 0, .009), (0, -.07, .009), (0, -.150, .009)], [(.040, .010), (.046, .010), (.053, .010), (.047, .010)], (0, 0, 1), .7); return M
         for k in range(5): x = l*(-.034+.0172*k); r = .0130-.0014*k; Peca(s.nome+'t%d%d' % (i, k), s.mp, s.mt, 8, 12, 2.3, .0022, M).mover([(x, -.088+.004*k, .015), (x*1.06, -.124+.010*k, .016), (x*1.06, -.140+.013*k, .013)], [(r, r)]*3, (0, 0, 1), .65)
         return M
     def pose(s, **q):
@@ -157,7 +164,7 @@ class Personagem:
                 t.mover(P, [(r, r), (r, r), (r*.97, r*.97), (r*.86, r*.86)], (0, -1, .01), .65)
             f = V(p['pe'+c]); e = p['bico'+c]; vr = p['virap'+c]; Rp = Matrix.Rotation(vr, 3, 'Z')@Matrix.Rotation(e, 3, 'X'); tz = f+Rp@V((0, .012, .075)); qd = h+Matrix.Rotation(p['torce']*.4, 3, 'Z')@V((l*.070, 0, -.055)); j, tz = junta(qd, tz, .39, .40, V((l*.10, -1, .1))); s.coxa[i] = (j-qd)/.39; s.anca[i] = qd
             s.pn[i].mover(dobra(qd+V((0, 0, .035)), j, tz, .10), [(.069, .066), (.067, .064), (.062, .060), (.057, .056), (.055, .055), (.050, .050), (.044, .044), (.039, .040)], (l*.06, -1, 0), .85); s.pes[i].location = tz-Rp@V((0, .012, .075)); s.pes[i].rotation_euler = (e, 0, vr)
-        if s.cinto: s.cinto.mover([L(.153*math.sin(a), -.089*math.cos(a), .012) for a in np.linspace(0, 2*math.pi, 25)], [(.010, .021)]*2, (0, 0, 1), 1); s.saia(p); s.calcao[0].mover([L(0, 0, -.085), L(0, 0, -.03), L(0, 0, .02)], [(.142, .080), (.156, .091), (.156, .090)], fr, .8); [s.calcao[1+i].mover([s.anca[i]-s.coxa[i]*.03, s.anca[i]+s.coxa[i]*.06, s.anca[i]+s.coxa[i]*.15], [(.074, .072), (.077, .075), (.080, .078)], (0, -1, .01), .9) for i in (0, 1)]
+        if s.cinto: s.cinto.mover([L(.153*math.sin(a), -.089*math.cos(a), .012) for a in np.linspace(0, 2*math.pi, 25)], [(.010, .021)]*2, (0, 0, 1), 1); s.saia(p); s.calcao[0].mover([L(0, 0, -.085), L(0, 0, -.03), L(0, 0, .02)], [(.136, .076), (.151, .085), (.153, .087)], fr, .8); [s.calcao[1+i].mover([s.anca[i]-s.coxa[i]*.03, s.anca[i]+s.coxa[i]*.06, s.anca[i]+s.coxa[i]*.15], [(.071, .069), (.073, .071), (.074, .072)], (0, -1, .01), .9) for i in (0, 1)]
         s.extra and s.extra(p); s.cb.location = L(0, -.012, .492)+Euler((p['inclina']*.3+p['queixo']*.5, p['cabeca'], 0)).to_matrix()@V((0, 0, R*.985)); s.cb.rotation_euler = Euler((p['queixo'], p['cabeca'], p['olhar']), 'YXZ'); k = repr(sorted(p['rosto'].items()))
         if k not in s.cache: s.cache[k] = pil_img(s.nome+'f%d' % len(s.cache), rosto(s.pele, s.cab, iris=s.iris, **p['rosto']))
         s.tx.image = s.cache[k]; return s
@@ -168,11 +175,11 @@ def saia_pontas(cores=('#c08a35', '#a9742a', '#cf9b45'), comp=.235, larg=.088, n
         for i in range(n):
             c = cores[i % len(cores)]
             def f(d, w, h, c=c):
-                cl = tuple((hx(c)*1.28).clip(0, 255).astype(int)); m = w*.25; linha(d, [(m, 0), (m, h)], cl, 14)
-                for y in range(-60, h, 74): [linha(d, [(m, h-y-40), (m+l*w*.24, h-y-150)], cl, 8) for l in (-1, 1)]
-            F.append((Peca(s.nome+'sa%d' % i, chapado(s.nome+'sa%d' % i, c, pil_img(s.nome+'sa%d' % i, folha(c, 512, 1024, f if veio else None).transpose(1)), '#c4b8c8'), mt, 18, 16, 3, .0034, E), i/n*2*math.pi, comp*(1+.13*math.sin(i*2.4+.8))))
+                cl = tuple(mix(a, 255, .34) for a in hx(c)); cl = tuple(int(a) for a in cl); m = w*.25; d.rectangle((m, 0, w*.5, h), fill=tuple((hx(c)*(.86, .85, .88)).astype(int))); linha(d, [(m, 0), (m+4, h*.5), (m, h)], cl, 11)
+                for y in range(60, h+260, 150): [linha(d, [(m, y), (m+l*w*.12, y-88), (m+l*w*.245, y-200)], cl, 6) for l in (-1, 1)]
+            F.append((Peca(s.nome+'sa%d' % i, chapado(s.nome+'sa%d' % i, c, pil_img(s.nome+'sa%d' % i, folha(c, 512, 1024, f if veio else None).transpose(1)), '#c9c6cf'), mt, 40, 16, 3, .0034, E), i/n*2*math.pi, comp*(1+.13*math.sin(i*2.4+.8))))
         def anda(p):
-            for i, (t, a, cp) in enumerate(F): d = s.Q@V((math.sin(a), -math.cos(a), 0)); cx = s.coxa[1 if math.sin(a) >= 0 else 0]; fr = cx.y*(-math.cos(a)); sobe = max(0, fr)*lim(1.4-abs(math.sin(a))*.55); u = V((0, cx.y, 0))*sobe*.95; pn = V(p['pano'])*(1-.8*sobe)+u*cp+V((0, 0, cp*.62*sobe*abs(cx.y))); k = .004*(i % 2); o = s.L((.148+k)*math.sin(a), -(.086+k)*math.cos(a), .012); t.mover([o, o+d*(.014+k)+V((0, -.045*sobe, -cp*.38))+pn*.3, o+d*(.026+k)+V((0, -.03*sobe, .03*sobe-cp*.74))+pn*.7, o+d*.032+V((0, 0, -cp))+pn], [(larg*.72, .004), (larg, .005), (larg*.62, .004), (.004, .003)], d, .8)
+            for i, (t, a, cp) in enumerate(F): d = s.Q@V((math.sin(a), -math.cos(a), 0)); cx = s.coxa[1 if math.sin(a) >= 0 else 0]; fr = cx.y*(-math.cos(a)); sobe = max(0, fr)*lim(1.4-abs(math.sin(a))*.55); u = V((0, cx.y, 0))*sobe*.95; pn = V(p['pano'])*(1-.8*sobe)+u*cp+V((0, 0, cp*.62*sobe*abs(cx.y))); k = .004*(i % 2); o = s.L((.148+k)*math.sin(a), -(.086+k)*math.cos(a), .012); t.mover([o, o+d*(.014+k)+V((0, -.045*sobe, -cp*.38))+pn*.3, o+d*(.026+k)+V((0, -.03*sobe, .03*sobe-cp*.74))+pn*.7, o+d*.032+V((0, 0, -cp))+pn], [(larg*.66, .004), (larg*.88, .0045), (larg, .005), (larg*.93, .005), (larg*.97, .005), (larg*.78, .0045), (larg*.80, .0045), (larg*.50, .004), (larg*.50, .004), (larg*.20, .003), (.003, .003)], d, .8)
         return anda
     return cria
 
@@ -181,11 +188,11 @@ def lenco(s, C, E, mt):
     a = Peca('len', chapado('len', '#b5382f', None, '#c9aab8'), mt, 40, 16, 2.6, .0045, E); b = Peca('lenp', chapado('lenp', '#a02f30', None, '#c9aab8'), mt, 14, 16, 3, .0045, E)
     def f(p): v = V(p['pano']); a.mover([s.L(.078*math.sin(q), -.068*math.cos(q)-.006, .470-.016*math.cos(q)) for q in np.linspace(0, 2*math.pi, 21)], [(.022, .022), (.027, .024), (.022, .022)], (0, 0, 1), 1); o = s.L(.028, -.085, .452); b.mover([o, o+s.Q@V((.012, -.012, -.05))+v*.4, o+s.Q@V((.022, -.006, -.12))+v], [(.018, .010), (.030, .008), (.036, .006)], s.Q@V((0, -1, 0)), .8)
     return f
-def teo(): return Personagem('teo', pele='#a86f47', sombra='#dcc0ba', cabelo='#3b1420', risco='#86505a', saia=saia_pontas(), cinto='#5a3a2c', cab=dict(semente=7, alto=(.10, 0), ondas=(10, .22), franja=.38), extra=lenco)
+def teo(): return Personagem('teo', pele='#a86f47', sombra='#d1c8c3', cabelo='#3b1420', risco='#86505a', saia=saia_pontas(), cinto='#5a3a2c', cab=dict(semente=7, alto=(.10, 0), ondas=(10, .22), franja=.38), extra=lenco)
 def lia():
     def ex(s, C, E, mt):
         for l in (-1, 1): # dois coques ondulados
             g = np.random.default_rng(6); c = V((l*.80, .10, .92))*R; o = esferas([(c, R*.34)]+[(c+V((math.cos(a)*.27, g.normal(0, .05), math.sin(a)*.27))*R, R*.15) for a in np.arange(7)*.8976], .006, 1, 'coque', s.mh); o.parent = C; e = Peca('elast%d' % l, chapado('elast%d' % l, '#e0a02c', None, '#c9aab8'), mt, 10, 16, 2.2, .003, C); d = V((l*.80, .10, .92)).normalized(); e.mover([d*R*1.09, d*R*1.20], [(.036, .036)]*2, (0, -1, 0), .9)
         g = Peca('gola', chapado('gola', '#e9dcc4', None, '#c4b8c8'), mt, 40, 14, 2.6, .0045, E); return lambda p: g.mover([s.L(.074*math.sin(q), -.062*math.cos(q)-.004, .476-.012*math.cos(q)) for q in np.linspace(0, 2*math.pi, 21)], [(.013, .015)]*2, (0, 0, 1), 1)
     def raio(d, w, h, X, Y): d.polygon([(X(a), Y(b)) for a, b in ((.02, .74), (-.30, .52), (-.04, .54), (-.12, .36), (.28, .60), (.04, .59))], fill='#e9c14a', outline='#4b3654', width=7)
-    return Personagem('lia', pele='#e9b78c', sombra='#e0c6c2', cabelo='#14302f', iris='#3c5a2c', risco='#4f7a74', cab=dict(semente=3, alto=(.02, 0), ondas=(10, .10), franja=.33, bico=0), extra=ex, tronco=raio, roupa=dict(tronco='#2f7f86', manga='#2f7f86', calca='#4a4660', pe='#b8493a'))
+    return Personagem('lia', pele='#e9b78c', sombra='#d6ccc6', cabelo='#14302f', iris='#3c5a2c', risco='#4f7a74', cab=dict(semente=3, alto=(.02, 0), ondas=(10, .10), franja=.33, bico=0), extra=ex, tronco=raio, roupa=dict(tronco='#2f7f86', manga='#2f7f86', calca='#4a4660', pe='#b8493a'))
