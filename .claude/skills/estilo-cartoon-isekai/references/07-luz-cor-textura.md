@@ -54,3 +54,5 @@ As cores incluem a pele do personagem e a legenda. Use como direção, não como
 - **L-A3** O céu precisa de janela: menos tronco no fundo (`denso=.6`), senão ninguém vê sol, lua nem nuvem.
 - **L-A4** Poça: só o espelho d'água aparece. A borda fica escondida por folhas caídas por cima (ideia do dono do projeto).
 - **L-A5** Correndo, cada pisada levanta ~14 folhas que sobem no vácuo do corpo, ficam para trás e caem girando; mais folhas soltas no vento e um sopro de pó.
+- **L-A6** Profundidade no céu: nuvens fofas em três camadas, cada uma com sua velocidade (`amb.vento(quadro, x_da_câmera)` a cada quadro). No chão, bancos de névoa entre as filas de árvores.
+- **L-A7** Tronco nunca é poste. Toda árvore, até a do fundo, tem galho torto e copa em tufos: seco perto do chão, cheio para cima (`fl.veste`). Abra clareiras (`clareira=9`) para o céu respirar.

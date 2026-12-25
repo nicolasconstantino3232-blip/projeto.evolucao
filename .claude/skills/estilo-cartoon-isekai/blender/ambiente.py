@@ -13,22 +13,42 @@ def pinta_ceu(modo, W=1080, H=1920):
         for _ in range(420): a, b, r = g.integers(4, W-4), int(g.random()**1.3*H*.6), g.choice([1, 1, 2, 3]); im[b:b+r, a:a+r] += 150*g.uniform(.4, 1)
     sx, sy = c['pos']; d = np.sqrt(((x-sx)*W)**2+((y-sy)*H)**2)/W; hl = k(c['halo'])
     for r, f in ((.62, .28), (.34, .32), (.17, .42)): im = im+(hl-im)*f*np.clip(1-d/r, 0, 1)**1.5
-    # nuvens em dois tons, com borda recortada
-    n = fl.ruido(W, H, 190, 42, 8)+.38*fl.ruido(W, H, 60, 24, 9)+.10*fl.ruido(W, H, 22, 12, 10); n = n-.75+.5*np.sin(np.linspace(0, 9, H))[:, None]; luzn = np.roll(n, 26, 0)-n; m = np.clip(n/.10, 0, 1)[..., None]*.86; cl = np.where((luzn < .22)[..., None], k(c['nuvem']), k(c['nsomb'])); im = im+(cl-im)*m
     disco = np.clip((c['r']-d)*W/2, 0, 1); im = im+(k(c['disco'])-im)*disco
     if modo == 'noite':
         for a, b, r in ((-.35, -.2, .26), (.25, .30, .18), (.15, -.45, .12), (-.2, .45, .14), (.5, -.05, .10)): e = np.sqrt(((x-sx)*W/W/c['r']-a)**2+((y-sy)*H/W/c['r']-b)**2); im = im+(k('#c3cfee')-im)*np.clip((r-e)*24, 0, 1)*disco*.8
     return Image.fromarray(im.clip(0, 255).astype('uint8'))
+VENTO = []   # (entrada de deslocamento, velocidade própria, quanto acompanha a câmera)
+def pinta_nuvens(modo, camada, W=1536, H=1536):
+    """nuvem fofa: bolhas empilhadas sobre base reta, iluminadas do lado do astro em 3 tons. Emenda na horizontal."""
+    c = CLIMAS[modo]; k = lambda h: np.array(Image.new('RGB', (1, 1), h).getpixel((0, 0)), float); g = np.random.default_rng(20+camada); h = np.zeros((H, W)); n, tam, faixa = ((7, 46, (.34, .54)), (4, 84, (.17, .42)), (2, 135, (.06, .20)))[camada]; Y = np.arange(H)[:, None]; X = np.arange(W)[None]; on = fl.ruido(W, H, 12, 12, camada)*3.2+fl.ruido(W, H, 40, 30, camada+5)*6
+    for i in range(n):
+        cx = (i+g.uniform(.1, .9))/n*W; cy = g.uniform(*faixa)*H; L = tam*g.uniform(1.5, 2.7)
+        for _ in range(int(46+L/6)): u = g.uniform(-1, 1); q = tam*(.20+.46*(1-u*u)*g.uniform(.35, 1)); py = cy-tam*(1-u*u)*g.uniform(0, 1.25); R = int(q*1.25)+12; ys = np.arange(max(0, int(py)-R), min(H, int(py)+R)); xs = np.arange(int(cx+u*L)-R, int(cx+u*L)+R); I = np.ix_(ys, xs % W); o = on[I]; yy = ys[:, None]; d2 = (xs[None]-cx-u*L+o)**2+((yy-py)*1.12+o*.6)**2; h[I] = np.maximum(h[I], np.where(yy+o*.5 < cy+tam*.24, np.sqrt(np.maximum(q*q-d2, 0)), 0))
+    a = np.clip(h/(tam*.16), 0, 1); b = tam*.085; h = np.fft.ifft2(np.fft.fft2(h)*np.exp(-2*np.pi**2*b*b*(np.fft.fftfreq(W)[None]**2+np.fft.fftfreq(H)[:, None]**2))).real; gy, gx = np.gradient(h); nn = np.sqrt(gx**2+gy**2+1); sx = 1 if c['pos'][0] > .5 else -1; luz = (-gx*sx*.55+gy*.72+.40)/nn; m = np.clip((luz-.02)/.26, 0, 1)*.62+np.clip((luz-.50)/.22, 0, 1)*.38
+    cor = k(c['nsomb'])+(k(c['nuvem'])-k(c['nsomb']))*m[..., None]; cor = cor+(k(c['meio'])-cor)*(.45, .22, .05)[camada]; return Image.fromarray(np.concatenate([cor, a[..., None]*(235, 240, 225)[camada]], 2).clip(0, 255).astype('uint8'), 'RGBA')
+def _carta(nome, img, forca, vel, par, escala=(1, 1)):
+    """cartão transparente que o vento empurra"""
+    q = No(nome); mp = q.n('ShaderNodeMapping', {0: q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); mp.inputs['Scale'].default_value = (*escala, 1); t = q.n('ShaderNodeTexImage', {0: mp.outputs[0]}, image=img); VENTO.append((mp.inputs['Location'], vel, par)); return q, t, forca
+def vento(f, camx=0.):
+    """chame a cada quadro: nuvens e névoa andam sozinhas e também com a câmera, cada camada no seu passo"""
+    for l, v, p in VENTO: l.default_value = (v*f+p*camx, 0, 0)
+def nuvens(modo, cam):
+    for i, (D, v, p) in enumerate(((58, .00035, .0025), (54, .0008, .007), (50, .0016, .016))):
+        q, t, _ = _carta('nuvem%d' % i, pil_img('nuvem%d_%s' % (i, modo), pinta_nuvens(modo, i)), 1, v, p, (.62, 1)); m = q.fim(q.n('ShaderNodeMixShader', {0: t.outputs[1], 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: t.outputs[0]}).outputs[0]}).outputs[0]); h = 24/cam.data.lens*D/2*1.03; w = h*9/16; o = malha('nuvem', [(-w, -h, -D), (w, -h, -D), (w, h, -D), (-w, h, -D)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.parent = cam; o.visible_shadow = False; o.visible_diffuse = False
+def bruma(modo, Y=(6.5, 10.5, 15.5), x0=-26, x1=22):
+    """bancos de névoa entre as filas de árvores: cada fila descola da outra"""
+    W, H = 1024, 256; n = fl.ruido(W, H, 90, 16, 3)+.5*fl.ruido(W, H, 30, 9, 4)+.2*fl.ruido(W, H, 10, 5, 5); y = np.linspace(1, 0, H)[:, None]; a = np.clip(.52+.34*n, 0, 1)*np.clip(y/.10, 0, 1)*np.clip(1-y, 0, 1)**1.25; im = pil_img('bruma', Image.fromarray(np.concatenate([np.full((H, W, 3), 255), a[..., None]*255], 2).astype('uint8'), 'RGBA')); c = np.array(srgb(CLIMAS[modo]['nevoa'][0])[:3]); cl = np.array(srgb(CLIMAS[modo]['baixo'])[:3]); g = np.random.default_rng(2)
+    for i, yy in enumerate(Y): q, t, _ = _carta('bruma%d' % i, im, 1, (.0009, -.0006, .0005)[i % 3], 0, ((x1-x0)/11, 1)); m = q.fim(q.n('ShaderNodeMixShader', {0: q.conta('MULTIPLY', t.outputs[1], (.42, .62, .80)[i % 3]), 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: tuple(np.append(c*.55+cl*.45, 1))}).outputs[0]}).outputs[0]); z = fl.altura(0, yy)-.2; o = malha('bruma', [(x0, yy, z), (x1, yy, z), (x1, yy, z+2.2+.55*i), (x0, yy, z+2.2+.55*i)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False; o.visible_diffuse = False
 def direcao(modo): a, h = CLIMAS[modo]['dir']; return V((-a, -1, -h)).normalized()
 def clima(modo, cam, sombra_longe=7.):
     """depois de fl.montar(..., ceu_=False). O céu acompanha a câmera, como se estivesse no infinito."""
-    c = CLIMAS[modo]; sc = bpy.context.scene; q = No('ceu_'+modo); u = q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]; m = q.fim(q.n('ShaderNodeEmission', {0: q.n('ShaderNodeTexImage', {0: u}, image=pil_img('ceu_'+modo, pinta_ceu(modo))).outputs[0], 1: 1.05}).outputs[0])
+    VENTO.clear(); nuvens(modo, cam); bruma(modo); c = CLIMAS[modo]; sc = bpy.context.scene; q = No('ceu_'+modo); u = q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]; m = q.fim(q.n('ShaderNodeEmission', {0: q.n('ShaderNodeTexImage', {0: u}, image=pil_img('ceu_'+modo, pinta_ceu(modo))).outputs[0], 1: 1.05}).outputs[0])
     D = 60.; h = 24/cam.data.lens*D/2*1.03; w = h*9/16; o = malha('ceu', [(-w, -h, -D), (w, -h, -D), (w, h, -D), (-w, h, -D)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.parent = cam; o.visible_shadow = False; o.visible_diffuse = False
     l = bpy.data.lights.new('astro', 'SUN'); l.energy = c['forca']; l.color = srgb(c['sol'])[:3]; l.angle = .015; s = bpy.data.objects.new('astro', l); s.rotation_euler = direcao(modo).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(s)
     l = bpy.data.lights.new('cheia', 'AREA'); l.energy = 95; l.size = 3.; l.color = srgb(c['cheia'])[:3]; s = bpy.data.objects.new('cheia', l); s.location = (-1.6, 1.2, -.6); s.rotation_euler = (math.radians(-35), math.radians(-18), 0); s.parent = cam; sc.collection.objects.link(s); s.visible_glossy = False
     w = sc.world or bpy.data.worlds.new('w'); sc.world = w; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = srgb(c['amb']); b.inputs[1].default_value = c['famb']; fl.nevoa(*c['nevoa'])
     for t in sc.objects: # só os troncos próximos fazem sombra: sobram faixas de sol no chão
-        if t.type == 'MESH' and t.name.startswith(('tronco', 'ramos')): t.visible_shadow = t.name.startswith('tronco') and min(v[1] for v in t.bound_box) < sombra_longe
+        if t.type == 'MESH' and t.name.startswith(('tronco', 'ramos', 'copa', 'cipo')): t.visible_shadow = t.name.startswith('tronco') and min(v[1] for v in t.bound_box) < sombra_longe
     return o
 def poca(x, y, rx, ry, s=0):
     """água parada: espelho escuro com borda irregular. Chame reserva() antes de fl.montar para as folhas abrirem espaço."""

@@ -3,6 +3,7 @@ import bpy, math, numpy as np
 from base import *
 from modelo import pil_img
 from PIL import Image
+ARV = []
 POCAS = []   # (x, y, rx, ry): onde há água, a folha sai do caminho
 NEVOA = []   # (cor, começo, fim) editáveis por plano
 def ruido(w, h, sx, sy, s):
@@ -41,7 +42,7 @@ def tronco(x, y, r, s, mat, H=13., raiz=1., toco=True):
     if toco: # galhos secos quebrados
         for q in range(3):
             a = g.random()*6.283; z = 1.8+g.random()*3.6; L = .35+g.random()*.5; d = V((math.cos(a), math.sin(a), .35)); p = V((x, y, z))+d*r*.8; t = Tabua('galho', mat, None, 8, 8, 2); t.mover([p, p+d*L*.5, p+d*L+V((0, 0, .06))], [(.05, .05), (.03, .03), (.008, .008)], (.1, .2, 1))
-    return o
+    ARV.append((x, y, r, H, tx, ty)); return o
 # ---------- folhas ----------
 def forma(t):
     if t == 0: # bordo, 5 pontas
@@ -84,6 +85,43 @@ def ramos(g, bases, n_por=7):
                 for k in range(m):
                     p = c[i]+lado*l*(k+.6)/m*w+d*(k/m*w*.5)+V((0, 0, -.12*(k/m)**2*w+g.normal(0, .012))); cc = np.array(pal[min(4, int(g.random()**1.3*3.2+(1.6 if lum > .95 else 0)))])*lum*g.uniform(.8, 1.2); cc[3] = 1; L.append((tuple(p), rot(g.normal(0, .35)+.1, g.normal(0, .35), a-1.57+l*-.75+g.normal(0, .3)), g.uniform(.040, .068), tuple(cc), 2 if g.random() < .6 else 1))
     return folhas('ramos', L, mat_folha('folha_verde', .45, .10))
+def galhadas(g, n=5):
+    """moldes de galho de árvore grande: galho torto que se divide, com tufos de folha em camadas. Montados uma vez e repetidos sem pesar na memória."""
+    mg = No('galhao'); ng = mg.n('ShaderNodeTexNoise', {'Vector': mg.n('ShaderNodeTexCoord').outputs['Object'], 'Scale': 14., 'Detail': 4.}).outputs[0]; mm = mg.fim(com_nevoa(mg, mg.n('ShaderNodeBsdfDiffuse', {0: mg.rampa(ng, [(.35, srgb('#2a1a1c')), (.6, srgb('#5a3d36')), (.75, srgb('#5f7a35'))])}).outputs[0])); mf = mat_folha('folha_copa', .45, .06); pal = [srgb(c) for c in ('#1f3d1f', '#31592a', '#4b7a2c', '#74983a', '#a8b848')]; R = []
+    for k in range(n+2):
+        seco = k >= n; vs, fs, L = [], [], []; pontas = []
+        def tubo(P, r0, r1):
+            c = spline([V(p) for p in P], 10); b = len(vs)
+            for i, p in enumerate(c):
+                t = (c[min(i+1, 10)]-c[max(i-1, 0)]).normalized(); a = t.cross(V((0, 0, 1))); a = a.normalized() if a.length > 1e-3 else V((1, 0, 0)); d = t.cross(a); q = mix(r0, r1, (i/10)**.8); vs.extend([tuple(p+(a*math.cos(x)+d*math.sin(x))*q) for x in np.linspace(0, 6.283, 8)[:-1]])
+            fs.extend([(b+i*7+j, b+i*7+(j+1) % 7, b+(i+1)*7+(j+1) % 7, b+(i+1)*7+j) for i in range(10) for j in range(7)]); return c
+        z = g.uniform(.25, .55); P = [(0, 0, 0), (.45, g.normal(0, .08), z*.45), (1.0, g.normal(0, .16), z*.8+g.normal(0, .06)), (1.75, g.normal(0, .25), z+g.normal(0, .12))]; c = tubo(P, .085, .016)
+        for q in range(5 if not seco else 6):
+            i = 3+q+(q > 2); l = 1 if q % 2 else -1; p = c[min(i, 10)]; e = g.uniform(.45, .85)*(1.15-i*.05); d = V((g.uniform(.35, .7), l*g.uniform(.5, .9), g.uniform(-.05, .5)))*e; t = tubo([p, p+d*.5+V((0, 0, .06)), p+d], .030, .006); pontas += [t[6], t[10]]
+        pontas += [c[7], c[10]]
+        if not seco:
+            for p in pontas: # tufo achatado: cúpula clara em cima, escura embaixo
+                w = g.uniform(.26, .46)
+                for _ in range(46):
+                    a = g.uniform(0, 6.283); q = math.sqrt(g.random()); h = g.uniform(-.35, 1)*(1-q*q)**.5; o = V((math.cos(a)*q*w, math.sin(a)*q*w, h*w*.42-.05)); lum = .55+.55*max(0, h)+g.uniform(-.1, .2); cc = np.array(pal[min(4, max(0, int(1.2+h*2.2+g.normal(0, .7))))])*lum; cc[3] = 1; L.append((tuple(p+o), rot(g.normal(0, .5), g.normal(0, .5), a-1.57+g.normal(0, .5)), g.uniform(.055, .095), tuple(cc), 2 if g.random() < .7 else 1))
+        A = malha('copa_galho', vs, fs, mm); A.location = (0, 0, -90); F = None
+        if L: F = folhas('copa_folha', L, mf); F.location = (0, 0, -90)
+        R.append((A.data, F.data if F else None))
+    return R
+def veste(g, arv, moldes):
+    """põe galhos em cada tronco. arv: (x, y, r, H, tx, ty). Perto do chão, galho seco; para cima, copa cada vez mais cheia"""
+    col = bpy.context.scene.collection
+    def poe(k, p, a, e, inc):
+        M = Matrix.LocRotScale(V(p), Euler((g.normal(0, .15), inc, a)), V((e, e*g.choice([-1, 1]), e)))
+        for d, n in zip(moldes[k], ('copa_galho', 'copa_folha')):
+            if d: o = bpy.data.objects.new(n, d); o.matrix_world = M; col.objects.link(o)
+    n = len(moldes)-2; mc = No('cipo'); mc = mc.fim(com_nevoa(mc, mc.n('ShaderNodeBsdfDiffuse', {0: srgb('#33402a')}).outputs[0]))
+    for j, (x, y, r, H, tx, ty) in enumerate(arv):
+        topo = min(H*.95, 3.5+y*.62); z = g.uniform(1.4, 2.4) if y > 6 else g.uniform(3.0, 3.8); a = g.uniform(0, 6.28); e0 = .75+min(r, .45)*1.5
+        while z < topo:
+            u = z/H; p = (x+tx*u*u*2+math.cos(a)*r*.6, y+ty*u*u*2+math.sin(a)*r*.6, z); seco = g.random() < .75*math.exp(-(z-1.2)/1.6); poe(n+int(g.random()*2) if seco else int(g.random()*n), p, a, e0*g.uniform(.7, 1.2)*(.62 if seco else 1), g.uniform(-.25, .18)); a += 2.4+g.normal(0, .3); z += g.uniform(.45, .85)*(2.1 if y > 10 else 1)
+        if y < 12 and g.random() < .45: # cipó pendurado entre galhos
+            zt = g.uniform(4, 6); b = a+g.uniform(-1, 1); Tabua('cipo', mc, None, 16, 6, 2).mover([(x+math.cos(b)*r, y+math.sin(b)*r, zt), (x+math.cos(b)*(r+.35), y+math.sin(b)*(r+.35), zt*.62), (x+math.cos(b)*(r+.8), y+math.sin(b)*(r+.8), zt*.55), (x+math.cos(b)*(r+1.4), y+math.sin(b)*(r+1.4), zt*.95)], [(.014, .014)]*2, (.1, .1, 1))
 def samambaia(g, pts):
     L = []; pal = [srgb(c) for c in ('#1d3f22', '#2f5f2a', '#4f8234', '#7ba03e')]
     for x, y, e in pts:
@@ -105,23 +143,24 @@ def ceu(cor='#7fa0da'):
 def fachos(g, n=7):
     q = No('facho'); u = q.n('ShaderNodeSeparateXYZ', {0: q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); f = q.conta('MULTIPLY', q.conta('SINE', q.conta('MULTIPLY', u.outputs[0], 3.1416)), q.conta('POWER', u.outputs[1], 1.3)); m = q.fim(q.n('ShaderNodeMixShader', {0: q.conta('MULTIPLY', f, .17), 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: srgb('#b9d0ff'), 1: 1.}).outputs[0]}).outputs[0])
     for i in range(n): x = -6+12*i/(n-1)+g.normal(0, .5); y = 5+g.random()*8; w = .35+.6*g.random(); o = malha('facho', [(x-w-2, y, 0), (x+w-2, y, 0), (x+w+1.6, y, 11), (x-w+1.6, y, 11)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False; o.visible_diffuse = False
-def montar(semente=3, perto=(), folhas_n=26000, livre=1.7, largura=1., area=(-7, 7, -5, 16), denso=1., ceu_=True):
-    """denso < 1 abre janelas para o céu aparecer; ceu_=False quando usar ambiente.clima"""
-    g = np.random.default_rng(semente); ms = [mat_casca(i) for i in (1, 2)]; pos = []
+def montar(semente=3, perto=(), folhas_n=26000, livre=1.7, largura=1., area=(-7, 7, -5, 16), denso=1., ceu_=True, clareira=0):
+    """denso < 1 abre janelas para o céu aparecer; ceu_=False quando usar ambiente.clima; clareira = metros entre uma janela de céu e outra"""
+    aberto = lambda x, y: clareira and y > 3.6 and x % clareira < clareira*.68
+    ARV.clear(); g = np.random.default_rng(semente); ms = [mat_casca(i) for i in (1, 2)]; pos = []
     for x, y, r in perto: tronco(x, y, r, x*3+y+7, ms[len(pos) % 2]); pos.append((x, y, r))
     for i in range(int(400*largura)):
         y = 2.5+g.random()**1.1*26; x = g.uniform(-1, 1)*(3.2+y*.55+7*(largura-1)); r = g.uniform(.20, .50)
-        if abs(x) < livre*(1 if y < 9 else .25) or any(math.hypot(x-a, y-b) < 1.0+r+c for a, b, c in pos) or len(pos) > 46*largura*denso: continue
+        if aberto(x, y) or abs(x) < livre*(1 if y < 9 else .25) or any(math.hypot(x-a, y-b) < 1.0+r+c for a, b, c in pos) or len(pos) > 46*largura*denso: continue
         tronco(x, y, r, i, ms[i % 2], toco=y < 12); pos.append((x, y, r))
     for i in range(int(150*largura*denso**2)): # fundo: troncos finos até fechar o horizonte
         y = 13+g.random()*20; x = g.uniform(-1, 1)*(2+y*.42+7*(largura-1)); r = g.uniform(.10, .26)
-        if all(math.hypot(x-a, y-b) > .5+r+c for a, b, c in pos): tronco(x, y, r, i+500, ms[i % 2], H=30., raiz=.5, toco=False); pos.append((x, y, r))
-    B = []
+        if not aberto(x, y) and all(math.hypot(x-a, y-b) > .5+r+c for a, b, c in pos): tronco(x, y, r, i+500, ms[i % 2], H=30., raiz=.5, toco=False); pos.append((x, y, r))
+    veste(g, ARV, galhadas(g)); B = []
     for i in range(int(46*largura)): # moitas no horizonte
         x = g.uniform(-7, 7)*largura; y = g.uniform(8, 17)
         for k in range(5): B.append((x, y, g.uniform(.15, 1.3), k*1.26+i, g.uniform(.6, 1.2)))
     for i in range(int(16*largura)): # mudas finas com ramos em andares
-        x = g.choice([-1, 1])*g.uniform(1.5 if largura == 1 else 0, 4.5+7*(largura-1)); y = g.uniform(2.2, 9); h = g.uniform(2.2, 4.4); Tabua('muda', ms[0], None, 12, 8, 2).mover([(x, y, 0), (x+.05, y, h*.5), (x, y, h)], [(.035, .035), (.012, .012)], (.1, -1, 0))
+        x = g.choice([-1, 1])*g.uniform(1.5 if largura == 1 else 0, 4.5+7*(largura-1)); y = g.uniform(2.2, 9); h = g.uniform(2.2, 4.4); y = 2.2+(y-2.2)*.5 if aberto(x, 9) else y; h = h*.45 if aberto(x, 9) else h; Tabua('muda', ms[0], None, 12, 8, 2).mover([(x, y, 0), (x+.05, y, h*.5), (x, y, h)], [(.035, .035), (.012, .012)], (.1, -1, 0))
         for k in range(8): B.append((x, y, h*(.30+.70*k/8), k*2.4+i, (1.15-.75*k/8)*g.uniform(.7, 1.1)))
     for x, y, r in pos[:int(22*largura)]:
         for k in range(3): a = g.uniform(3.4, 6.0); B.append((x+math.cos(a)*r*.8, y+math.sin(a)*r*.8, g.uniform(2.6, 5.2), a, g.uniform(.8, 1.5)))

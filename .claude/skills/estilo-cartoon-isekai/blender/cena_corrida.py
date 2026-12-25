@@ -27,18 +27,18 @@ r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 540, 960; s
 w = bpy.data.worlds.new('w'); sc.world = w; w.node_tree.nodes['Background'].inputs[0].default_value = srgb('#6f8cc8'); w.node_tree.nodes['Background'].inputs[1].default_value = .5
 if MODO == 'fundo':
     G = sys.argv[6]; P = [(X0+.6-1.75*i+.25*math.sin(i*5), -.66+.10*math.sin(i*2.3), .70+.16*math.sin(i*3.1), .36) for i in range(9)]+[(X0+.2-3.1*i, 1.7+.5*math.sin(i*4), 1.0, .42) for i in range(5)]; amb.reserva(P)
-    fl.montar(11, folhas_n=30000, livre=0, largura=2., area=(-13, 9, -2.6, 13), denso=.62, ceu_=False); amb.clima(C, o); [amb.poca(*p, s=i) for i, p in enumerate(P)]
-    r.threads = int(os.environ.get('NUCLEOS', 3)); r.resolution_x, r.resolution_y = 450, 800; sc.cycles.samples = 6; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 2; sc.cycles.diffuse_bounces = 1; sc.cycles.glossy_bounces = 1; sc.cycles.caustics_reflective = False; r.use_motion_blur = True; r.motion_blur_shutter = OBT; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95
+    fl.montar(11, folhas_n=30000, livre=0, largura=2., area=(-13, 9, -2.6, 13), denso=.62, ceu_=False, clareira=9.); amb.clima(C, o); [amb.poca(*p, s=i) for i, p in enumerate(P)]
+    r.threads = int(os.environ.get('NUCLEOS', 3)); r.resolution_x, r.resolution_y = 450, 800; sc.cycles.samples = 6; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 2; sc.cycles.diffuse_bounces = 0; sc.cycles.transparent_max_bounces = 10; sc.cycles.glossy_bounces = 1; sc.cycles.caustics_reflective = False; r.use_motion_blur = True; r.motion_blur_shutter = OBT; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95
     # cartão com a gente do quadro: invisível para a câmera, visível para o sol e para a poça
     q = No('cartao'); tx = q.n('ShaderNodeTexImage', {0: q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}, extension='CLIP'); m = q.fim(q.n('ShaderNodeMixShader', {0: tx.outputs[1], 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: tx.outputs[0]}).outputs[0]}).outputs[0]); h = 24/36*4.3/2; l = h*9/16; ca = malha('cartao', [(-l, -h, -4.3), (l, -h, -4.3), (l, h, -4.3), (-l, h, -4.3)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); ca.parent = o; ca.visible_camera = False; ca.visible_diffuse = False
     for f in range(A-1, B+2): o.location, o.rotation_euler = camera(f); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
     for x in sc.objects:
-        if x.type == 'MESH' and x.name not in (ca.name,) and not x.name.startswith('ceu'): x.cycles.use_motion_blur = False
+        if x.type == 'MESH' and x.name not in (ca.name,) and not x.name.startswith(('ceu', 'nuvem')): x.cycles.use_motion_blur = False
     print('monta', time.time()-t0, flush=True)
     for f in range(A, B, PASSO):
         if os.path.exists(f'{D}/{f:05d}.jpg'): continue
         while not os.path.exists(f'{G}/{f+1:05d}.npz') and not (f == B-1 and os.path.exists(f'{G}/{f:05d}.png')): time.sleep(2)   # a gente pode estar renderizando ao lado
-        t0 = time.time(); sc.frame_set(f); v = m.node_tree.nodes[[k.name for k in m.node_tree.nodes if k.type == 'TEX_IMAGE'][0]]; velho = v.image; v.image = bpy.data.images.load(f'{G}/{f:05d}.png'); velho and bpy.data.images.remove(velho); r.filepath = f'{D}/{f:05d}.jpg'; bpy.ops.render.render(write_still=True); print(f, time.time()-t0, flush=True)
+        t0 = time.time(); sc.frame_set(f); amb.vento(f, xis(f)); v = m.node_tree.nodes[[k.name for k in m.node_tree.nodes if k.type == 'TEX_IMAGE'][0]]; velho = v.image; v.image = bpy.data.images.load(f'{G}/{f:05d}.png'); velho and bpy.data.images.remove(velho); r.filepath = f'{D}/{f:05d}.jpg'; bpy.ops.render.render(write_still=True); print(f, time.time()-t0, flush=True)
 else:
     a = M.teo(); fo = amb.Folhagem(C, xis, ini=-45, fim=B+5); r.film_transparent = True; r.threads = 1; sc.cycles.samples = 4; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0; tmp = f'{D}/../sub{C}{A}.png'; SUB = 13; mo = Mola()
     for t in M.LZ.values(): t.default_value = srgb(amb.CLIMAS[C]['pele'])

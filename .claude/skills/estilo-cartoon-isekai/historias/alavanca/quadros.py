@@ -4,7 +4,7 @@ from base import *; import modelo as M, floresta as fl, ambiente as amb; from be
 D = sys.argv[1]; Q = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else range(1, 13); RAP = 'rapido' in sys.argv; os.makedirs(D, exist_ok=True)
 limpar(); sc = bpy.context.scene; teo, lia, bes = M.teo(), M.lia(), Besouro(); A = lambda x, y: fl.altura(x, y)+.03
 if RAP: q = No('c'); malha('c', [(-20, -9, 0), (20, -9, 0), (20, 30, 0), (-20, 30, 0)], [(0, 1, 2, 3)], q.fim(q.n('ShaderNodeEmission', {0: srgb('#4a5a54')}).outputs[0])); mt_ = M.chapado('tora', '#7a5140', None, '#a9a0b4'); mr_ = M.chapado('pedra', '#7f8088', None, '#a9a0b4')
-else: fl.montar(3, perto=[(2.3, 1.9, .52), (-2.4, 3.4, .42)], folhas_n=30000, denso=.7, ceu_=False); from texturas import textura; mt_ = fl.mat_casca(5); mr_ = textura('rocha', 2, 1.1)
+else: fl.montar(3, perto=[(2.3, 1.9, .52), (-2.4, 3.4, .42)], folhas_n=30000, denso=.7, ceu_=False, clareira=9.); from texturas import textura; mt_ = fl.mat_casca(5); mr_ = textura('rocha', 2, 1.1)
 c = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', c); sc.collection.objects.link(cam); sc.camera = cam; c.sensor_fit = 'VERTICAL'; c.sensor_height = 24
 c.lens = 24; CLIMA = os.environ.get('CLIMA', 'tarde'); amb.clima(CLIMA, cam)
 def camera(de, para, lente, rola=0.): cam.location = de; q = (V(para)-V(de)).to_track_quat('-Z', 'Y'); cam.rotation_euler = (q.to_matrix()@Matrix.Rotation(rola, 3, 'Z')).to_euler(); c.lens = lente
@@ -46,6 +46,6 @@ def q12():
     camera((0, -5.4, 1.15), (0, .4, 1.05), 31); bes.pose(2, (.10, 2.6, 1.40), -.7, 3.14159, .8); lia.pose(pos=(-.55, -.2, A(-.5, -.2)), giro=.3, maoD=(.10, -.34, 1.20), palmaD=3.14, cotD=(1, .2, -.35), dedosD=MA['joinha'], maoE=(-.155, -.105, .895), dedosE=.45, cotE=(-1, .15, .1), rosto=dict(modo='feliz', boca='riso')); teo.pose(pos=(.42, -.3, A(.4, -.3)), giro=-.2, olhar=-.6, maoE=(-.30, -.28, 1.30), maoD=(.30, -.28, 1.30), cotE=(-1, .2, -.6), cotD=(1, .2, -.6), dedosE=MA['garra'], dedosD=MA['garra'], rosto=dict(boca='grito', olho=1.2, sobr=-.8, sobry=.9, py=.8))
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = (360, 640) if RAP else (540, 960); sc.view_settings.view_transform = 'Standard'; sc.cycles.samples = 6 if RAP else 14; sc.cycles.use_denoising = not RAP; sc.cycles.transparent_max_bounces = 16; sc.cycles.max_bounces = 0 if RAP else 2; r.use_persistent_data = True; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95
 for n in Q:
-    t = time.time(); limpa(); globals()['q%d' % n]()
+    t = time.time(); amb.vento(n*90); limpa(); globals()['q%d' % n]()
     for x in M.LZ.values(): x.default_value = srgb(amb.CLIMAS[CLIMA]['pele'])
     r.filepath = f'{D}/{n:02d}.jpg'; bpy.ops.render.render(write_still=True); print('quadro', n, time.time()-t, flush=True)
