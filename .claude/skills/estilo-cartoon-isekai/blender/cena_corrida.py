@@ -1,6 +1,6 @@
 """CORRIDA DE LADO NA FLORESTA em duas camadas (rápido e com borrão certo em cada uma):
 python cena_corrida.py fundo <pasta> <começo> <fim> [passo]   floresta com borrão da câmera
-python cena_corrida.py gente <pasta> <começo> <fim> [passo]   personagem com 6 subquadros: borra só o que se mexe no corpo
+python cena_corrida.py gente <pasta> <começo> <fim> [passo]   personagem com 9 subquadros: borra só o que se mexe no corpo
 python cena_corrida.py junta <fundo> <gente> <saída>"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np; from PIL import Image
@@ -9,7 +9,7 @@ if sys.argv[1] == 'junta':
     F, G, S = sys.argv[2:5]; os.makedirs(S, exist_ok=True)
     for n in sorted(os.listdir(G)):
         if not os.path.exists(f'{F}/{n[:5]}.jpg'): continue
-        b = lin(Image.open(f'{F}/{n[:5]}.jpg').convert('RGB').resize((540, 960), 3)); g = np.load(f'{G}/{n}')['a'].astype(float); Image.fromarray(((b*(1-g[..., 3:])+g[..., :3]).clip(0, 1)**(1/2.2)*255).astype('uint8')).save(f'{S}/{n[:5]}.jpg', quality=95)
+        b = lin(Image.open(f'{F}/{n[:5]}.jpg').convert('RGB').resize((540, 960), 3)); yy = np.linspace(0, 1, 960)[:, None, None]; b = b*(1-.62*np.clip((yy-.72)/.28, 0, 1)**1.3)*(1-.30*np.clip(.5-yy, 0, 1))*np.array([1.04, .97, .92]); b = b**1.10; g = np.load(f'{G}/{n}')['a'].astype(float); Image.fromarray(((b*(1-g[..., 3:])+g[..., :3]).clip(0, 1)**(1/2.2)*255).astype('uint8')).save(f'{S}/{n[:5]}.jpg', quality=95)
     sys.exit()
 from base import *; import modelo as M, floresta as fl; from movimento import *
 MODO, D, A, B = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); PASSO = int(sys.argv[5]) if len(sys.argv) > 5 else 1; OBT = .55; X0 = 5.; os.makedirs(D, exist_ok=True)
@@ -31,13 +31,13 @@ if MODO == 'fundo':
     print('monta', time.time()-t0, flush=True)
     for f in range(A, B, PASSO): t0 = time.time(); sc.frame_set(f); r.filepath = f'{D}/{f:05d}.jpg'; bpy.ops.render.render(write_still=True); print(f, time.time()-t0, flush=True)
 else:
-    a = M.teo(); r.film_transparent = True; r.threads = 1; sc.cycles.samples = 6; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0; tmp = f'{D}/../sub{A}.png'; SUB = 6; mo = Mola()
+    a = M.teo(); r.film_transparent = True; r.threads = 1; sc.cycles.samples = 4; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0; tmp = f'{D}/../sub{A}.png'; SUB = 9; mo = Mola()
     for t in M.LZ.values(): t.default_value = srgb('#d9cfe2')
     for f in range(B):
         pn = mo.passo((0, -.055-.01*math.sin(f*1.256), .02*math.cos(f*1.256)))
         if f < A or (f-A) % PASSO: continue
         ac = 0
         for k in range(SUB):
-            g = f+OBT*(k/SUB-.5+.5/SUB); R = dict(boca='o' if (f//10) % 2 == 0 else 'dentes', olho=1.1, sobr=-.6, sobry=.4); a.pose(**{**corre(g, R), 'pos': (xis(g), 0, .055), 'giro': -1.32, 'pano': pn}); o.location, o.rotation_euler = camera(g); r.filepath = tmp; bpy.ops.render.render(write_still=True); i = Image.open(tmp); al = np.asarray(i, float)[..., 3:]/255; ac = ac+np.concatenate([lin(i.convert('RGB'))*al, al], 2)
+            g = f+.36*(k/SUB-.5+.5/SUB); R = dict(boca='o' if (f//10) % 2 == 0 else 'dentes', olho=1.1, sobr=-.6, sobry=.4); a.pose(**{**corre(g, R), 'pos': (xis(g), 0, .055), 'giro': -1.32, 'pano': pn}); o.location, o.rotation_euler = camera(g); r.filepath = tmp; bpy.ops.render.render(write_still=True); i = Image.open(tmp); al = np.asarray(i, float)[..., 3:]/255; ac = ac+np.concatenate([lin(i.convert('RGB'))*al, al], 2)
         np.savez_compressed(f'{D}/{f:05d}.npz', a=(ac/SUB).astype(np.float16))
     os.remove(tmp)
