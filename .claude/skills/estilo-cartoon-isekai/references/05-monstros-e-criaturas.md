@@ -35,5 +35,11 @@
 - **M18 [O]** Horda se revela em ondas: um par, muitos, e por fim o gigante que era parte do cenário (V1:3703–3835).
 - **M19 [O]** Entre o ataque e o próximo, dê ~20 quadros de quietude (V5:1580–1604).
 
+## Construção em 3D (vista de perto: V5:1500, V1:2440, V1:3790)
+- **M20 [O]** O monstro **recebe a luz da cena**; o herói é cor chapada. Por isso o bicho parece pesado e perigoso ao lado dele.
+- **M21** Nada de bola lisa. Cada parte leva: silhueta quebrada (espinho, borda lascada, placa), relevo (sulco, amassado), mancha de outra cor (ferrugem, musgo) e detalhe pequeno (pelo, dente, garra). Modelo: `blender/besouro.py`.
+- **M22** Só ~5% do corpo acende: rachadura, junta e olho com fenda. Uma luz quente fraca embaixo dele pinta o chão da mesma cor.
+- **M23** Traço comum em peça com luz de verdade escurece o próprio bicho. Use `traco_leve()`.
+
 ## Criar um monstro novo
 Preencha: animal ou objeto base · poder visível · material (3 palavras) · única cor acesa · som · golpe (carga/golpe/pausa em quadros) · fraqueza que a ciência explica · o que o herói ganha · o que isso custa.

@@ -3,6 +3,7 @@ import bpy, math, numpy as np
 from base import *
 from modelo import pil_img
 from PIL import Image
+POCAS = []   # (x, y, rx, ry): onde há água, a folha sai do caminho
 NEVOA = []   # (cor, começo, fim) editáveis por plano
 def ruido(w, h, sx, sy, s):
     """ruído suave que emenda nas bordas; sx, sy = tamanho das manchas em pixels"""
@@ -21,7 +22,7 @@ def com_nevoa(s, sh, forca=1.):
     d = s.n('ShaderNodeCameraData').outputs['View Distance']; a = s.n('ShaderNodeValue', label='ini'); z = s.n('ShaderNodeValue', label='fim'); c = s.n('ShaderNodeRGB', label='cor'); a.outputs[0].default_value = 6; z.outputs[0].default_value = 30; c.outputs[0].default_value = srgb('#4d6aa8')
     f = s.n('ShaderNodeMapRange', {0: d, 1: a.outputs[0], 2: z.outputs[0], 3: 0., 4: .97*forca}).outputs[0]; f = s.conta('POWER', f, .8); al = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeNewGeometry').outputs['Position']}).outputs[2]
     cc = s.mistura(s.n('ShaderNodeMapRange', {0: al, 1: 0., 2: 7.}).outputs[0], s.mistura(1., c.outputs[0], (.42, .42, .52, 1), 'MULTIPLY'), c.outputs[0]); NEVOA.append((c.outputs[0], a.outputs[0], z.outputs[0]))
-    lp = s.n('ShaderNodeLightPath').outputs[0]; return s.n('ShaderNodeMixShader', {0: s.conta('MULTIPLY', f, lp), 1: sh, 2: s.n('ShaderNodeEmission', {0: cc}).outputs[0]}).outputs[0]
+    lp = s.n('ShaderNodeLightPath'); lp = s.conta('MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']); return s.n('ShaderNodeMixShader', {0: s.conta('MULTIPLY', f, lp), 1: sh, 2: s.n('ShaderNodeEmission', {0: cc}).outputs[0]}).outputs[0]
 def nevoa(cor, ini, fim):
     for c, a, z in NEVOA: c.default_value = srgb(cor); a.default_value = ini; z.default_value = fim
 def mat_casca(s=1):
@@ -69,6 +70,7 @@ def chao(g, area=(-7, 7, -5, 16), n=26000, camx=0.):
     cs = [srgb(c) for c in CHAO]; L = []
     for i in range(n):
         x = g.uniform(area[0], area[1]); y = area[2]+(area[3]-area[2])*g.random()**1.7; k = g.choice([0, 0, 1, 2, 2]); t = g.uniform(.045, .095)*(1.25 if g.random() < .12 else 1); c = np.array(cs[g.integers(len(cs))]); c = c*g.uniform(.6, 1.35); c[3] = 1
+        if any(((x-a)/b1)**2+((y-b)/b2)**2 < .92 for a, b, b1, b2 in POCAS) and g.random() > .06: continue
         L.append(((x, y, altura(x, y)+.012+.05*g.random()), rot(g.normal(0, .42), g.normal(0, .42), g.uniform(0, 6.28)), t, tuple(c), int(k)))
     return folhas('folhas_chao', L, mat_folha('folha_seca', .15))
 def ramos(g, bases, n_por=7):
@@ -103,16 +105,17 @@ def ceu(cor='#7fa0da'):
 def fachos(g, n=7):
     q = No('facho'); u = q.n('ShaderNodeSeparateXYZ', {0: q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); f = q.conta('MULTIPLY', q.conta('SINE', q.conta('MULTIPLY', u.outputs[0], 3.1416)), q.conta('POWER', u.outputs[1], 1.3)); m = q.fim(q.n('ShaderNodeMixShader', {0: q.conta('MULTIPLY', f, .17), 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: srgb('#b9d0ff'), 1: 1.}).outputs[0]}).outputs[0])
     for i in range(n): x = -6+12*i/(n-1)+g.normal(0, .5); y = 5+g.random()*8; w = .35+.6*g.random(); o = malha('facho', [(x-w-2, y, 0), (x+w-2, y, 0), (x+w+1.6, y, 11), (x-w+1.6, y, 11)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False; o.visible_diffuse = False
-def montar(semente=3, perto=(), folhas_n=26000, livre=1.7, largura=1., area=(-7, 7, -5, 16)):
+def montar(semente=3, perto=(), folhas_n=26000, livre=1.7, largura=1., area=(-7, 7, -5, 16), denso=1., ceu_=True):
+    """denso < 1 abre janelas para o céu aparecer; ceu_=False quando usar ambiente.clima"""
     g = np.random.default_rng(semente); ms = [mat_casca(i) for i in (1, 2)]; pos = []
     for x, y, r in perto: tronco(x, y, r, x*3+y+7, ms[len(pos) % 2]); pos.append((x, y, r))
     for i in range(int(400*largura)):
         y = 2.5+g.random()**1.1*26; x = g.uniform(-1, 1)*(3.2+y*.55+7*(largura-1)); r = g.uniform(.20, .50)
-        if abs(x) < livre*(1 if y < 9 else .25) or any(math.hypot(x-a, y-b) < 1.0+r+c for a, b, c in pos) or len(pos) > 46*largura: continue
+        if abs(x) < livre*(1 if y < 9 else .25) or any(math.hypot(x-a, y-b) < 1.0+r+c for a, b, c in pos) or len(pos) > 46*largura*denso: continue
         tronco(x, y, r, i, ms[i % 2], toco=y < 12); pos.append((x, y, r))
-    for i in range(int(150*largura)): # fundo: troncos finos até fechar o horizonte
+    for i in range(int(150*largura*denso**2)): # fundo: troncos finos até fechar o horizonte
         y = 13+g.random()*20; x = g.uniform(-1, 1)*(2+y*.42+7*(largura-1)); r = g.uniform(.10, .26)
-        if all(math.hypot(x-a, y-b) > .5+r+c for a, b, c in pos): tronco(x, y, r, i+500, ms[i % 2], H=16., raiz=.5, toco=False); pos.append((x, y, r))
+        if all(math.hypot(x-a, y-b) > .5+r+c for a, b, c in pos): tronco(x, y, r, i+500, ms[i % 2], H=30., raiz=.5, toco=False); pos.append((x, y, r))
     B = []
     for i in range(int(46*largura)): # moitas no horizonte
         x = g.uniform(-7, 7)*largura; y = g.uniform(8, 17)
@@ -122,4 +125,6 @@ def montar(semente=3, perto=(), folhas_n=26000, livre=1.7, largura=1., area=(-7,
         for k in range(8): B.append((x, y, h*(.30+.70*k/8), k*2.4+i, (1.15-.75*k/8)*g.uniform(.7, 1.1)))
     for x, y, r in pos[:int(22*largura)]:
         for k in range(3): a = g.uniform(3.4, 6.0); B.append((x+math.cos(a)*r*.8, y+math.sin(a)*r*.8, g.uniform(2.6, 5.2), a, g.uniform(.8, 1.5)))
-    ramos(g, B); samambaia(g, [(x+g.normal(0, .5), y-r-.35, g.uniform(.45, .85)) for x, y, r in pos if y < 16]+[(g.choice([-1, 1])*g.uniform(1.6 if largura == 1 else 0, 5*largura), g.uniform(1.5, 10), g.uniform(.4, .8)) for _ in range(int(22*largura))]); chao(g, area, folhas_n); ceu(); fachos(g); return pos
+    ramos(g, B); samambaia(g, [(x+g.normal(0, .5), y-r-.35, g.uniform(.45, .85)) for x, y, r in pos if y < 16]+[(g.choice([-1, 1])*g.uniform(1.6 if largura == 1 else 0, 5*largura), g.uniform(1.5, 10), g.uniform(.4, .8)) for _ in range(int(22*largura))]); chao(g, area, folhas_n)
+    if ceu_: ceu(); fachos(g)
+    return pos

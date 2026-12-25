@@ -26,7 +26,7 @@ Esta skill diz *como deve parecer e se mover*. Para o motor 3D com esqueleto, vo
 | achar o tempo exato de um movimento | `13-diario-quadro-a-quadro.md` |
 | revisar ou escrever prompt para gerador | `12-checklists-e-prompts.md` |
 
-Os 13 capítulos são o **livro de regras**, com 257 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
+Os 13 capítulos são o **livro de regras**, com 266 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
 
 ## As 12 regras que fazem o estilo
 1. Cabeça-bola grande, rosto pequeno, corpo-tábua, contorno escuro (P1–P4).
@@ -60,6 +60,9 @@ Os 13 capítulos são o **livro de regras**, com 257 regras numeradas. Cada regr
   - `floresta.py`: `montar()`, `nevoa()`, `coracao()`.
   - `teste_modelo.py` (4 vistas), `teste_movimento.py` (fala, corrida, chute, pulo, dedos), `teste_cena.py` (os dois na floresta), `teste_corrida.py` (ciclo de lado).
   - `cena_corrida.py`: corrida na floresta em duas camadas, `fundo` e `gente`, juntadas com `junta`. Renderize em segundo plano: o fundo leva perto de 15 s por quadro em 4 núcleos.
+- `blender/ambiente.py`: céu pintado com sol ou lua, sombra, névoa, poças que refletem, folhas voando e pó. `blender/cena_corrida.py` mostra tudo junto.
+- `blender/besouro.py`: monstro detalhado com brasa; `blender/teste_besouro.py` gera 3 ângulos.
+- `historias/alavanca/`: storyboard completo de exemplo (`roteiro.json`, `quadros.py` desenha, `prancha.cjs` monta PNG e PDF).
 - `texturas/pintadas/`: 252 texturas em 39 grupos (mato, grama, casca, chão, tijolo, telhado, parede, piso, porta, fachada, carro, pneu, rua, pedra, castelo, metal, lava, gelo, neve, tecido…), já com cara de pintura e licença CC0. Veja `texturas/catalogo.jpg` antes de escolher; origem em `texturas/creditos.csv`.
   - No Blender: `from texturas import textura; mat = textura('casa_tijolo', 1, escala=1.2)`.
   - Mais texturas: `texturas/baixar.py` (Poly Haven), `texturas/baixar_ambientcg.py`, depois `texturas/pintar.py`. Foto crua não entra em cena: passe sempre pelo `pintar.py`. No personagem não use textura: a pele é lisa (P42).

@@ -47,3 +47,10 @@
 | Quarto à noite | `#1B1427 #332D49 #414F89 #906454 #D2BA8C` | V2:664–921 |
 
 As cores incluem a pele do personagem e a legenda. Use como direção, não como código fixo.
+
+## Ambiente pronto (`blender/ambiente.py`)
+- **L-A1** Sol ou lua ficam **atrás** do personagem: tronco vira silhueta, sobra luz de borda no cabelo e nos ombros, e a sombra vem para a câmera.
+- **L-A2** Uma cor só para tudo: céu, névoa, pele e borda saem do mesmo clima (`tarde`, `noite`, `dia`).
+- **L-A3** O céu precisa de janela: menos tronco no fundo (`denso=.6`), senão ninguém vê sol, lua nem nuvem.
+- **L-A4** Poça: só o espelho d'água aparece. A borda fica escondida por folhas caídas por cima (ideia do dono do projeto).
+- **L-A5** Correndo, cada pisada levanta ~14 folhas que sobem no vácuo do corpo, ficam para trás e caem girando; mais folhas soltas no vento e um sopro de pó.
