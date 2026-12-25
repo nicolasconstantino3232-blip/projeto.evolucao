@@ -89,7 +89,7 @@ Há **11** nos 16.698 quadros; no máximo 6 por vídeo **[M]**. V2 e V3 não usa
 | Supervelocidade | corrida padrão com rastro de imagens em três distâncias | rajadas |
 | Telecinese | pedras flutuam e voam na câmera; olhos acesos | tremor grave |
 | Parar o tempo | relógio mágico, mundo sem cor, partículas paradas | tique-taque que para |
-| Forma animal | a pessoa vira lobo que galopa, depois águia, depois leão que ruge (`efeitos/animais.py`) | patas, asas, rugido |
+| Forma animal | a pessoa vira lobo que rosna e galopa em volta, depois águia que voa até o castelo e volta, depois leão que ruge (`blender/bichos.py`, `blender/cena_bichos.py`) | patas, asas, rugido |
 | Rei das sombras | a sombra vira poça, sobe como gigante que copia os gestos e solta lanças do chão | grave que cresce |
 | Clones, Teleporte, Controle da água, Portal, Armadura de lava, Voo | ver a função de mesmo nome no código | `som_poderes.py` |
 
@@ -98,7 +98,8 @@ Há **11** nos 16.698 quadros; no máximo 6 por vídeo **[M]**. V2 e V3 não usa
 - **E45** Transformação passa por silhueta de luz lisa. A troca de forma nunca aparece com textura.
 - **E46** Nuvem e fumaça são massas fundidas com luz de cima. Bolinhas separadas com contorno ficam com cara de pipoca.
 - **E47** O poder termina com o personagem reagindo (sorriso, susto, pose) por pelo menos 10 quadros.
-- **E48** Animal é boneco articulado: cada parte tem cor lisa, uma sombra de borda dura e contorno escuro, igual aos personagens. Lobo galopa em 10 quadros com a coluna dobrando; na águia a ponta da asa atrasa em relação ao ombro; no rugido a juba treme e o ar entorta.
+- **E48** Animal nunca é recorte 2D chapado (o usuário reprovou). É corpo 3D com esqueleto, pelo em mechas ou penas uma a uma, luz pintada em faixas, contorno escuro fino, sombra no chão e capim na frente das patas. O galope avança junto com a distância (cerca de 2,1 m por ciclo), a coluna dobra e estica; na águia a ponta da asa atrasa em relação ao ombro; no rugido a juba treme e o ar entorta. O olho fica encaixado no pelo, com pálpebra inclinada para o focinho: ao contrário, o bicho parece com sono.
+- **E49** O bicho não sai de quadro por mais de meio segundo: faça a volta curta ou leve a câmera junto.
 
 Ordem para montar: `blender/cena_poderes.py` (fundo, besouro, lia, forma) → `efeitos/simula.py` → `efeitos/luta.py` → `efeitos/som_luta.py`.
 

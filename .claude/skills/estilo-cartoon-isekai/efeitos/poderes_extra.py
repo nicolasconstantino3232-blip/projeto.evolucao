@@ -1,7 +1,7 @@
 """DEZESSEIS PODERES. python poderes_extra.py <camadas dos cenários> <gestos> <poder> <saída> [ini fim passo]
 Cada um: preparação (quadros 0-18), golpe, consequência. Todo poder acende o cenário e deixa sombra da própria cor (luz.py)."""
 import sys, os, json, cv2, numpy as np; AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ); from poderes import *; from luz import Mundo, corpo; from PIL import Image
-CC, GT, NP, SAI = sys.argv[1:5]; FX = [int(x) for x in sys.argv[5:8]] or [0, 120 if NP == 'animais' else 75]
+CC, GT, NP, SAI = sys.argv[1:5]; FX = [int(x) for x in sys.argv[5:8]] or [0, 217 if NP == 'animais' else 75]
 cor3 = lambda n, m, o, fim='#101020': dict(nucleo=hx(n), meio=hx(m), fora=hx(o), fim=hx(fim))
 VERDE = cor3('#f4ffe0', '#8dff7a', '#1fae4a'); CIANO = cor3('#ffffff', '#7af0ff', '#1a7cff'); MAGENTA = cor3('#fff0ff', '#ff8af0', '#b01aff'); VIOLETA = cor3('#fbf0ff', '#b48aff', '#5a1fe0'); VERM = cor3('#fff0e8', '#ff7a6a', '#e01a2a'); LAVA = cor3('#fff3b8', '#ffa52e', '#ff3a0a')
 # poder: (cenário, nome, cor da placa, aproximação, centro x, centro y em pixels do cenário a partir do meio)
@@ -9,7 +9,7 @@ INFO = {'invisibilidade': ('cidade', 'INVISIBILIDADE', '#8fe6ff', 1.42, 30, 40),
  'voz': ('neve', 'SUPER VOZ', '#a8f4ff', 1.18, 70, 60), 'tempo': ('neve', 'PARAR O TEMPO', '#ffe08a', 1.25, 0, 40), 'transformacao': ('vulcao', 'TRANSFORMAÇÃO', '#ffb04a', 1.15, -40, 60), 'armadura': ('vulcao', 'ARMADURA DE LAVA', '#ff9a3c', 1.38, -90, 60), 'teleporte': ('gruta', 'TELEPORTE', '#d49aff', 1.15, 0, 30), 'sombras': ('gruta', 'REI DAS SOMBRAS', '#b48aff', 1.05, -10, -20), 'portal': ('reino', 'PORTAL', '#ffc84a', 1.12, 75, 10), 'voo': ('reino', 'VOO', '#a8e4ff', 1.10, 10, -10), 'animais': ('reino', 'FORMA ANIMAL', '#9dff8a', 1.10, 10, 10)}
 CEN, NOMEP, CORP, ZB, CX, CY = INFO[NP]
 _a = sys.argv; sys.argv = ['acaba.py', CC, CEN, SAI]; _s = open(f'{AQ}/acaba.py').read(); A = {'__file__': f'{AQ}/acaba.py', '__name__': 'acaba'}; exec(_s[:_s.index('for f in range(*(')], A); sys.argv = _a
-W, H, Q, PROF = A['W'], A['H'], 120 if NP == 'animais' else 75, A['I']['prof']; F0 = A['F']; bg, zp, Wb, Hb = A['bg'], A['zp'], A['Wb'], A['Hb']; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); A['NOME'], A['CORN'], A['ROTULO'], A['Q'] = NOMEP, CORP, 'PODER', Q; ESC = W/720
+W, H, Q, PROF = A['W'], A['H'], 217 if NP == 'animais' else 75, A['I']['prof']; F0 = A['F']; bg, zp, Wb, Hb = A['bg'], A['zp'], A['Wb'], A['Hb']; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); A['NOME'], A['CORN'], A['ROTULO'], A['Q'] = NOMEP, CORP, 'PODER', Q; ESC = W/720
 le = lambda p: (lambda i: np.concatenate([(i[..., :3]/255.)**2.2*i[..., 3:]/255., i[..., 3:]/255.], 2).astype(np.float32))(np.asarray(Image.open(p).convert('RGBA'), np.float32))
 PT = json.load(open(f'{GT}/{NP}/pontos.json')); NG = max(int(k) for k in PT); blur = lambda m, s: cv2.GaussianBlur(m.astype(np.float32), (0, 0), s*ESC); lum = lambda c: c@np.array([.3, .6, .1], np.float32); rp = rampa
 class Vista:
@@ -341,41 +341,53 @@ def voo(E):
 def _meio_termo(a, b, q, c, r, f): # forma de luz entre dois corpos
     sd = lambda m: cv2.distanceTransform((m > .5).astype(np.uint8), 2, 5)-cv2.distanceTransform((m <= .5).astype(np.uint8), 2, 5); s_ = np.maximum(sd(a)*(1-q)+sd(b)*q, r*np.sin(np.pi*q)**.8+5*ESC*np.sin(np.arctan2(yy-c[1], xx-c[0])*7-f*1.3)-np.hypot(xx-c[0], yy-c[1]) if 0 < q < 1 else -1e4); return np.clip(cv2.GaussianBlur(s_.astype(np.float32), (0, 0), 4*ESC)/1.5+.5, 0, 1)
 def animais(E):
-    import animais as B; f = E.f; z = ZB*ESC; pe = E.pe; e = .98*z
-    def lob(q): # corre para fora, volta pelo fundo, salta
-        if q < 42: u = rp(q, 26, 42); return pe+(620*z*u**1.6, 0), e, False, 0., 0.
-        if q < 56: u = (q-42)/14; return pe+((420-560*u)*z, -50*z), e*.66, True, 0., 0.
-        u = rp(q, 56, 64); return pe+((-140-70*u)*z, (-50-290*u**.8)*z), e*(.66+.12*u), True, -.45*np.sin(np.pi*min(1, u+.15)), 1.
-    def agu(q): # sobe, dá a volta e mergulha
-        u = rp(q, 62, 96); a = 2.75+u*5.3; x = np.cos(a)*205; y = -430-np.sin(a)*-95+rp(q, 86, 96)**2*330; dx = -np.sin(a); x = x*(1-rp(q, 88, 96)); return pe+(x*z, y*z), e*(.62+.40*u), dx < 0, .15*np.cos(a)+.9*rp(q, 84, 93)*(1 if dx > 0 else -1)*0+.35*rp(q, 86, 94), rp(q, 85, 93)
-    def im_l(q): p, s, v, g, sa = lob(q); return B.lobo(W, H, p, s, q, v, g, sa), p+(0, -100*s)
-    def im_a(q): p, s, v, g, m = agu(q); return B.aguia(W, H, p, s, q*1.15, v, g, m), p
-    def im_r(q): return B.leao(W, H, pe+(20*z, 10*z), 1.22*z*(1+.06*np.exp(-max(0, q-99)/3)*np.cos(q-99)), q, False, pul(q, 102, 106, 114, 119)), pe+(10*z, -150*z)
-    gen = lambda q: (gente(q), E.pei); T = [(20, 25, gen, im_l), (62, 67, im_l, im_a), (94, 99, im_a, im_r)]; lz = 0.; i, c = None, None
+    """lobo, águia e leão em 3D (blender/cena_bichos.py): aqui entram a troca de forma, a poeira, a sombra, a relva na frente das patas e o rugido"""
+    f = E.f; z = ZB*ESC; pe = E.pe; D = f'{GT}/{NP}/bichos'; T = [(20, 25, None, 'lobo'), (92, 97, 'lobo', 'aguia'), (154, 159, 'aguia', 'leao')]
+    def info(n, q): return json.load(open(f'{D}/{n}_{int(np.clip(q, *dict(lobo=(25, 97), aguia=(96, 157), leao=(157, 216))[n])):03d}.json'))
+    def pega(n, q, sombra=False):
+        if n is None: return gente(q), E.pei, PROF, None
+        j = info(n, q); a = f'{D}/{n}_{int(np.clip(q, *dict(lobo=(25, 97), aguia=(96, 157), leao=(157, 216))[n])):03d}'
+        if j.get('fora') or not os.path.exists(a+'.png'): return np.zeros((H, W, 4), np.float32), np.array([-999., -999.]), PROF, j
+        P_ = j['prof']; i = E.v.puxa(le(a+'.png'), np.full((H, W), P_, np.float32)).clip(0, 1); y = E.v.ponto(j['pe'], P_)[1]; h = np.clip((P_-E.v.t[2]-E.zm-.16)/.10, 0, 1)*(yy > y-95*z*PROF/P_ if n != 'aguia' else 1.); i = i*(1-h[..., None]); return i, E.v.ponto(j['centro'], P_), P_, j
+    quem = lambda q: None if q < 25 else 'lobo' if q < 97 else 'aguia' if q < 159 else 'leao'; n = quem(f); lz = 0.; i = None
     for a, b, de, pa in T:
-        if a <= f < b: q = (f-a+.5)/(b-a); (i1, c1), (i2, c2) = de(a), pa(b); c = c1*(1-q)+c2*q; m = _meio_termo(i1[..., 3], i2[..., 3], q, c, 92*z, f); i = np.concatenate([m[..., None]*VERDE['nucleo'], m[..., None]], 2).astype(np.float32); lz = 1.; E.liso = True; aura(E.b, m, f, .9, VERDE, c); E.t.soma(blur(m, 12), VERDE['fora'], .6)
+        if a <= f < b: q = (f-a+.5)/(b-a); i1, c1, p1, _ = pega(de, a if de is None else f); i2, c2, p2, _ = pega(pa, max(b, f)); c = c1*(1-q)+c2*q; m = _meio_termo(i1[..., 3], i2[..., 3], q, c, 92*z, f); i = np.concatenate([m[..., None]*VERDE['nucleo'], m[..., None]], 2).astype(np.float32); lz = 1.; E.liso = True; aura(E.b, m, f, .9, VERDE, c); E.t.soma(blur(m, 12), VERDE['fora'], .6)
     if i is None:
-        i, c = gen(f) if f < 20 else im_l(f) if f < 62 else im_a(f) if f < 94 else im_r(f)
-        if 25 <= f < 62: # rastro do galope
-            for k in (3, 2, 1): j = im_l(f-k*1.3)[0] if f-k*1.3 >= 42 or f < 42 else None; j is not None and f-k*1.3 >= 25 and E.b.soma(j[..., 3], VERDE['fora'], .20*(1-k/4))
+        i, c, p_, j = pega(n, f)
         for a, b, *_ in T:
             if b <= f < b+6: E.t.soma(i[..., 3], VERDE['nucleo'], .9*(1-(f-b)/6)); lz = 1-(f-b)/6
-    E.g = i.astype(np.float32); so_ = [(lob(f)[0], 120*lob(f)[1], .5*(f < 57))] if 25 <= f < 62 else [(pe+(-20*z, 8*z), 190*z, .5)] if f >= 97 else [(pe, 60*z, .3)] if f >= 62 else []
-    for p, r_, k in so_: E.im = E.im*(1-(np.clip(1.4-np.hypot((xx-p[0]+20*ESC)/r_, (yy-p[1])/(r_*.16))*1.4, 0, 1)*k)[..., None]*np.array([.9, .8, .75], np.float32))
+        s_ = f'{D}/{n}_{f:03d}_s.png'
+        if n and os.path.exists(s_): a_ = np.asarray(Image.open(s_).convert('RGBA'), np.float32)[..., 3]/255.; a_ = cv2.resize(cv2.GaussianBlur(a_, (0, 0), 1.3), (Wb, Hb)); a_ = E.v.puxa(a_, np.full((H, W), p_, np.float32)).clip(0, 1); E.im = E.im*(1-a_[..., None]*np.array([.66, .56, .40], np.float32))
+        if n: # contorno fino e escuro, igual ao dos personagens
+            al = i[..., 3]; g_ = 1.5*ESC*np.clip(PROF/p_, .5, 1.7); bo = np.clip(blur(al, g_/ESC)*2.2, 0, 1)*(1-al); bo = bo*np.clip(1-np.clip((p_-E.v.t[2]-E.zm-.16)/.10, 0, 1), 0, 1); i = np.concatenate([i[..., :3]+bo[..., None]*hx('#2a1a26')*.8, np.maximum(al, al+bo*.8)[..., None]], 2).clip(0, 1)
+        elif f < 25: E.im = E.im*(1-(np.clip(1.4-np.hypot((xx-pe[0]+20*ESC)/(60*z), (yy-pe[1])/(10*z))*1.4, 0, 1)*.3)[..., None])
+    E.g = i.astype(np.float32)
     for a, b, de, pa in T:
-        c3 = pa(b)[1]; estrela(E.b, c3, f, b-1, 300, VERDE, 18, 7); onda(E.b, c3, f, b-1, 420, 13, VERDE, 1., 30)
-        if b-1 <= f < b+20: # folhas que saem da troca
+        if f < b-1 or f > b+26: continue
+        j3 = info(pa, b); c3 = E.v.ponto(j3['centro'], j3['prof']); estrela(E.b, c3, f, b-1, 300, VERDE, 18, 7); onda(E.b, c3, f, b-1, 420, 13, VERDE, 1., 30)
+        if f < b+20: # folhas que saem da troca
             p = Papel()
-            for k in range(22): g = rg(k, b, 91); w = f-b+1; a_ = g.uniform(0, 6.283); d = g.uniform(60, 210)*z*sai(w/16); o = c3+np.array([np.cos(a_), np.sin(a_)])*d+(0, w*w*.35*ESC); r_ = g.uniform(6, 13)*z*(1-w/21); an = w*.3*g.choice([-1, 1])+k; q = np.linspace(0, 6.283, 9)[:-1]; X, Y = np.cos(q)*r_, np.sin(q)*r_*.5*(1-.4*np.cos(q))*(.3+.7*abs(np.cos(w*.4+k))); p.poli(np.stack([o[0]+X*np.cos(an)-Y*np.sin(an), o[1]+X*np.sin(an)+Y*np.cos(an)], 1), hx(('#5fd04a', '#a8f06a', '#ffe27a')[k % 3]))
+            for k in range(26): g = rg(k, b, 91); w = f-b+1; a_ = g.uniform(0, 6.283); d = g.uniform(70, 230)*z*sai(w/16); o = c3+np.array([np.cos(a_), np.sin(a_)])*d+(0, w*w*.35*ESC); r_ = g.uniform(6, 13)*z*(1-w/21); an = w*.3*g.choice([-1, 1])+k; q = np.linspace(0, 6.283, 9)[:-1]; X, Y = np.cos(q)*r_, np.sin(q)*r_*.5*(1-.4*np.cos(q))*(.3+.7*abs(np.cos(w*.4+k))); p.poli(np.stack([o[0]+X*np.cos(an)-Y*np.sin(an), o[1]+X*np.sin(an)+Y*np.cos(an)], 1), hx(('#5fd04a', '#a8f06a', '#ffe27a')[k % 3]))
             p.cola(E.t)
-    k = rp(f, 4, 18)*(f < 20); k > 0 and (aura(E.b, E.g[..., 3], f, .8*k, VERDE, E.pei), suga(E.b, E.pei, 280*z, f, 3, 26, VERDE, k)); E.luz(c, VERDE, max(.8*k, lz), 420)
-    for q in range(28, 56, 5): p, s, v, *_ = lob(q); fumaca(E.b, p+(-30*z*(-1 if v else 1), -8*z), f, q, 60*s, 18, ('#8ab060', '#f0ffd8'), 8, q)
-    if f >= 99: fumaca(E.b, pe+(-130*z, 0), f, 99, 90*z, 20, ('#8ab060', '#f0ffd8'), 9, 1); fumaca(E.b, pe+(150*z, 0), f, 99, 90*z, 20, ('#8ab060', '#f0ffd8'), 9, 2); ru = pul(f, 103, 106, 114, 119); bo = pe+(74*z, -190*z); [E.t.entorta(bo, (40+((f*26+j*160) % 480))*z, 26*z, 15*ESC*ru) for j in range(3)]; [onda(E.b, bo, f, q, 520, 12, LUZ, 1., 26) for q in (105, 110)]
-    E.treme = 7*k*.4+max([9*(1-rp(f, b-1, b+7))*(f >= b-1) for _, b, *_ in T])*(f < 102)+10*pul(f, 103, 106, 113, 119)*(f >= 103)
+    k = rp(f, 4, 18)*(f < 20); k > 0 and (aura(E.b, E.g[..., 3], f, .8*k, VERDE, E.pei), suga(E.b, E.pei, 280*z, f, 3, 26, VERDE, k)); E.luz(c, VERDE, max(.8*k, lz), 420); PO = ('#8ab060', '#f0ffd8')
+    for q in range(44, 88, 4): # terra e capim que as patas arrancam
+        if not q <= f < q+16: continue
+        j3 = info('lobo', q)
+        if j3.get('fora') or 'pe' not in j3: continue
+        o = E.v.ponto(j3['pe'], j3['prof']); e = PROF/j3['prof']; fumaca(E.b, o-(0, 6*z), f, q, 62*z*e, 16, PO, 8, q); p = Papel(); w = f-q
+        for k3 in range(9): g = rg(q, k3, 17); a_ = g.uniform(3.5, 5.9); d = g.uniform(5, 13)*w*z*e; u = o+(np.cos(a_)*d, np.sin(a_)*d+.55*w*w*ESC*e); r_ = g.uniform(5, 11)*z*e*(1-w/17); t_ = w*.5+k3; v_ = np.array([np.cos(t_), np.sin(t_)]); n_ = np.array([-v_[1], v_[0]]); p.poli([u-v_*r_, u+n_*r_*.28, u+v_*r_, u-n_*r_*.28], hx(('#4f9a34', '#86c848', '#6a4a30')[k3 % 3]))
+        p.cola(E.t)
+    if f >= 159: [fumaca(E.b, pe+(d*z, 6*z), f, 159, 95*z, 20, PO, 9, q) for q, d in ((1, -150), (2, 160))]
+    ru = pul(f, 177, 182, 203, 209)
+    if ru > 0: bo = E.v.ponto(info('leao', f)['boca'], info('leao', f)['prof']); [E.t.entorta(bo, (40+((f*26+q*170) % 510))*z, 28*z, 15*ESC*ru) for q in range(3)]; [onda(E.b, bo, f, q, 560, 14, LUZ, 1., 26) for q in (181, 188, 195)]
+    E.treme = 7*k*.4+max([9*(1-rp(f, b-1, b+7))*(f >= b-1) for _, b, *_ in T])+9*ru+(5*max(0, 1-abs(f-61)/6))
 FN = dict(agua=controle_agua); E = Quadro()
 _g = rg(1, 2); RUI = sum(cv2.resize(_g.normal(0, 1, (H//e+2, W//e+2)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)*p for e, p in ((90, .5), (36, .3), (14, .2)))
+CX0 = CX
 def quadro(f):
-    e = f/(Q-1); s = sua(rp(f, 20, 40)) if NP == 'voo' else 0.; v = Vista(A['LADO']*(e-.5)*.9, .02*np.sin(e*3)+.22*s, .25+.25*e, ZB*(1+.05*e)); E.f, E.v = f, v; zm = v.longe(); im = v.puxa(bg, zm).clip(0); im = A['tapa_buraco'](im, v.puxa(zp, zm) < zm*.86); zm = zm-v.t[2]; q = {k: v.ponto(p) for k, p in PT[str(min(f, NG))].items()}
+    global CX
+    if NP == 'animais': CX = CX0+42*sua(rp(f, 97, 105))*(1-sua(rp(f, 112, 130)))+100*sua(rp(f, 170, 186))   # a câmera acompanha o bicho
+    e = f/(Q-1); s = sua(rp(f, 20, 40)) if NP == 'voo' else 0.; v = Vista(A['LADO']*(e-.5)*.9, .02*np.sin(e*3)+.22*s, .25+.25*e, ZB*(1+.05*e+(.30*sua(rp(f, 170, 186)) if NP == 'animais' else 0))); E.f, E.v = f, v; zm = v.longe(); im = v.puxa(bg, zm).clip(0); im = A['tapa_buraco'](im, v.puxa(zp, zm) < zm*.86); zm = zm-v.t[2]; E.zm = zm; q = {k: v.ponto(p) for k, p in PT[str(min(f, NG))].items()}
     E.im, E.mE, E.mD, E.pei, E.cab, E.qua, E.pe = im, q['maoE'], q['maoD'], q['peito'], q['cabeca'], q['quadril'], q['pe']; E.rui = RUI; E.t, E.b = Tela(W, H), Tela(W, H); E.treme = 0.; E.dx = 0.; E.focos = []; E.tp = f; E.fim = None; E.liso = False; E.luz = lambda p, c, fo, r, y=None: fo > .02 and E.focos.append((tuple(float(t) for t in p), np.asarray(c['meio'] if isinstance(c, dict) else c, np.float32), float(fo), float(r*ESC), y or PROF-v.t[2]-.22)); g = gente(f); al = g[..., 3]; tp_ = np.clip((PROF-v.t[2]-zm-.12)/.10, 0, 1)*(NP not in ('voo', 'velocidade', 'transformacao', 'teleporte', 'animais')); g = g*(1-tp_[..., None]*(yy > q['quadril'][1])[..., None]); E.g = g
     FN.get(NP, globals().get(NP))(E); im, g = E.im.astype(np.float32), E.g.astype(np.float32); al = g[..., 3]; F_ = E.focos
     if F_: # luz do poder no cenário e no corpo, com sombra da mesma cor

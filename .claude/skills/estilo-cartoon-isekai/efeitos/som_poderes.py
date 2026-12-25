@@ -1,6 +1,6 @@
 """Som sintetizado dos 16 poderes. python som_poderes.py saida.wav poder1 poder2 ... (2,5 s cada, na ordem do vídeo)"""
 import os, sys; src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'som_luta.py')).read(); exec(src[:src.index('poe(0, ru(13')])
-L = sys.argv[2:]; B = 75; DUR = lambda n: 120 if n == 'animais' else 75; N = int(R/30*sum(map(DUR, L))); o = np.zeros((N, 2)); sn = lambda f, d, k: np.sin(2*np.pi*f*T(d))*np.exp(-T(d)*k)
+L = sys.argv[2:]; B = 75; DUR = lambda n: 217 if n == 'animais' else 75; N = int(R/30*sum(map(DUR, L))); o = np.zeros((N, 2)); sn = lambda f, d, k: np.sin(2*np.pi*f*T(d))*np.exp(-T(d)*k)
 def cai(d, f0, f1): t = T(d); u = t/d; return som(f0*(f1/f0)**u)*(1-u)**1.5
 def treme_(d, f, v, p): t = T(d); return som(f+p*np.sin(2*np.pi*v*t))*np.sin(np.pi*np.clip(t/d, 0, 1))**.6
 def sino(f, d=1.4): return sn(f, d, 3.5)+.5*sn(f*2.01, d, 5)+.25*sn(f*3.02, d, 8)
@@ -26,8 +26,10 @@ for i, n in enumerate(L):
     elif n == 'sombras': t = T(2.3); P(3, np.tanh(2*(som(49+0*t)+som(51.5+0*t)*.7))*np.minimum(1, t*1.2)*np.minimum(1, (2.3-t)*4), .28); P(14, ru(1.4, 400, 2500)*np.sin(np.pi*T(1.4)/1.4)*(.6+.4*np.sin(T(1.4)*40)), .16); P(58, np.tanh(3*(som(58-20*T(.6))+ru(.6, 60, 900)))*np.exp(-T(.6)*3), .55); P(58, boom(.7, 90, 28), .6)
     elif n == 'portal': P(9, ru(1.1, 1800, 9000)*(.6+.4*g.random(int(1.1*R)//300+1).repeat(300)[:int(1.1*R)]), .20); P(9, treme_(1.1, 180, 9, 20), .12); P(36, boom(1., 130, 40), .7); P(36, sino(784)+sino(1175), .12); P(40, ru(1.15, 40, 300), .3)
     elif n == 'animais':
-        P(3, sobe(.6, 160, 900), .32); [P(k, sino(f_, .9), .16) or P(k, boom(.6, 180, 60), .6) or P(k, sopro(.3, 400, 4000), .4) for k, f_ in ((23, 784), (65, 988), (97, 1175))]; [P(k, sn(95, .09, 34)+ru(.09, 200, 1500)*np.exp(-T(.09)*40)*.5, .5, .2) for j in range(3) for k in (27+10*j, 29+10*j, 33+10*j)]; t = T(.5); P(43, np.tanh(2.5*(som(140+18*np.sin(t*90))+.6*ru(.5, 200, 1800)))*np.sin(np.pi*t/.5), .22, .4); [P(k, sopro(.24, 150, 1400), .5) for k in (69, 76, 83)]; t = T(.45); P(73, som(2600+500*np.sin(t*9)-900*t)*np.sin(np.pi*t/.45)**.5, .14, -.3); P(88, sopro(.4, 300, 4000), .5)
-        t = T(.62); P(103, np.tanh(5*(som(88+14*np.sin(t*62)-24*t)+.9*ru(.62, 90, 1300)))*np.minimum(1, t*22)*np.minimum(1, (.62-t)*5), .55); P(104, boom(.7, 80, 30), .5)
+        P(3, sobe(.6, 160, 900), .32); [P(k, sino(f_, .9), .16) or P(k, boom(.6, 180, 60), .6) or P(k, sopro(.3, 400, 4000), .4) for k, f_ in ((23, 784), (95, 988), (157, 1175))]
+        t = T(.5); P(29, np.tanh(3*(som(92+10*np.sin(t*70))+.8*ru(.5, 150, 1500)))*np.sin(np.pi*t/.5), .28, .1); [P(k, sn(95, .09, 34)+ru(.09, 200, 1500)*np.exp(-T(.09)*40)*.5, .25+.35*np.exp(-((k-62)/9)**2), .7-1.5*np.clip((k-46)/26, 0, 1)+1.2*np.clip((k-74)/12, 0, 1)) for j in range(4) for k in (44+11*j, 45.3+11*j, 48.6+11*j, 50+11*j)]; P(57, sopro(.45, 250, 3000), .5); P(88, sopro(.4, 300, 3000), .4)
+        [P(k, sopro(.26, 150, 1400), .22+.25*(k > 140)) for k in (99, 113, 127, 148)]; t = T(.55); [P(k, som(2600+500*np.sin(t*9)-900*t)*np.sin(np.pi*t/.55)**.5, v, p_) for k, v, p_ in ((106, .10, .3), (140, .13, -.2))]; P(150, sopro(.35, 200, 3000), .5)
+        t = T(1.05); P(178, np.tanh(5*(som(84+14*np.sin(t*58)-20*t)+.9*ru(1.05, 80, 1300)))*np.minimum(1, t*14)*np.minimum(1, (1.05-t)*3.2), .55); P(180, boom(.9, 80, 30), .5)
     elif n == 'voo': P(8, sobe(.4, 120, 500), .3); P(20, boom(1., 140, 36), .9); P(20, sopro(1.4, 200, 2600), .55); P(62, sobe(.15, 200, 1200), .3); P(63, boom(.55, 200, 45), .9); P(63, sopro(.45, 500, 7000), .7)
 for d, v in ((2900, .15), (5600, .08)): e = np.zeros_like(o); e[d:] = o[:-d]; o = o+e*v
 o = np.tanh(o*1.15)*.90; o[-int(.25*R):] *= np.linspace(1, 0, int(.25*R))[:, None]
