@@ -196,3 +196,11 @@ def lia():
         g = Peca('gola', chapado('gola', '#e9dcc4', None, '#c4b8c8'), mt, 40, 14, 2.6, .0045, E); return lambda p: g.mover([s.L(.074*math.sin(q), -.062*math.cos(q)-.004, .476-.012*math.cos(q)) for q in np.linspace(0, 2*math.pi, 21)], [(.013, .015)]*2, (0, 0, 1), 1)
     def raio(d, w, h, X, Y): d.polygon([(X(a), Y(b)) for a, b in ((.02, .74), (-.30, .52), (-.04, .54), (-.12, .36), (.28, .60), (.04, .59))], fill='#e9c14a', outline='#4b3654', width=7)
     return Personagem('lia', pele='#e9b78c', sombra='#d6ccc6', cabelo='#14302f', iris='#3c5a2c', risco='#4f7a74', cab=dict(semente=3, alto=(.02, 0), ondas=(10, .10), franja=.33, bico=0), extra=ex, tronco=raio, roupa=dict(tronco='#2f7f86', manga='#2f7f86', calca='#4a4660', pe='#b8493a'))
+
+def teo_vestido(casaco='#d8702c', calca='#3a4a78', pe='#e8e4dc', cachecol=True):
+    """o mesmo Téo com roupa de cidade ou de frio"""
+    def bolso(d, w, h, X, Y):
+        ln = '#6a3420' if casaco == '#d8702c' else '#3c1a2a'; d.line([(X(-.34), Y(.34)), (X(-.24), Y(.12)), (X(.24), Y(.12)), (X(.34), Y(.34)), (X(-.34), Y(.34))], fill=ln, width=7); d.line([(X(0), Y(1)), (X(0), Y(.40))], fill=ln, width=5)
+    return Personagem('teo', pele='#a86f47', sombra='#d1c8c3', cabelo='#3b1420', risco='#86505a', cab=dict(semente=7, alto=(.10, 0), ondas=(10, .22), franja=.38), extra=lenco if cachecol else None, tronco=bolso, roupa=dict(tronco=casaco, manga=casaco, calca=calca, pe=pe))
+def teo_cidade(): return teo_vestido()
+def teo_frio(): return teo_vestido('#b83a4c', '#33406a', '#5a3a2c')

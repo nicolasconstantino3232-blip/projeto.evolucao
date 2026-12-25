@@ -5,6 +5,7 @@ from modelo import pil_img
 from PIL import Image
 ARV = []
 POCAS = []   # (x, y, rx, ry): onde há água, a folha sai do caminho
+NBAIXA = [.42, .42, .52]   # a névoa rente ao chão: escura na mata; deixe perto de 1 em deserto, neve e céu aberto
 NEVOA = []   # (cor, começo, fim) editáveis por plano
 def ruido(w, h, sx, sy, s):
     """ruído suave que emenda nas bordas; sx, sy = tamanho das manchas em pixels"""
@@ -22,7 +23,7 @@ def com_nevoa(s, sh, forca=1.):
     """mistura o material com a cor da névoa conforme a distância da câmera"""
     d = s.n('ShaderNodeCameraData').outputs['View Distance']; a = s.n('ShaderNodeValue', label='ini'); z = s.n('ShaderNodeValue', label='fim'); c = s.n('ShaderNodeRGB', label='cor'); a.outputs[0].default_value = 6; z.outputs[0].default_value = 30; c.outputs[0].default_value = srgb('#4d6aa8')
     f = s.n('ShaderNodeMapRange', {0: d, 1: a.outputs[0], 2: z.outputs[0], 3: 0., 4: .97*forca}).outputs[0]; f = s.conta('POWER', f, .8); al = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeNewGeometry').outputs['Position']}).outputs[2]
-    cc = s.mistura(s.n('ShaderNodeMapRange', {0: al, 1: 0., 2: 7.}).outputs[0], s.mistura(1., c.outputs[0], (.42, .42, .52, 1), 'MULTIPLY'), c.outputs[0]); NEVOA.append((c.outputs[0], a.outputs[0], z.outputs[0]))
+    cc = s.mistura(s.n('ShaderNodeMapRange', {0: al, 1: 0., 2: 7.}).outputs[0], s.mistura(1., c.outputs[0], (*NBAIXA, 1), 'MULTIPLY'), c.outputs[0]); NEVOA.append((c.outputs[0], a.outputs[0], z.outputs[0]))
     lp = s.n('ShaderNodeLightPath'); lp = s.conta('MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']); return s.n('ShaderNodeMixShader', {0: s.conta('MULTIPLY', f, lp), 1: sh, 2: s.n('ShaderNodeEmission', {0: cc}).outputs[0]}).outputs[0]
 def nevoa(cor, ini, fim):
     for c, a, z in NEVOA: c.default_value = srgb(cor); a.default_value = ini; z.default_value = fim

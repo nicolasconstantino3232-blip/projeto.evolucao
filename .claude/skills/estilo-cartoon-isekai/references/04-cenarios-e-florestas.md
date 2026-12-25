@@ -57,3 +57,14 @@ Princípio **C0 [O]**: mundo cheio de detalhe pintado, com **um** caminho claro 
 1. Céu ou névoa em degradê. 2. Fileiras distantes sem textura. 3. Névoa. 4. Fileira média. 5. Fachos. 6. Ramos verdes. 7. Samambaias na linha do chão. 8. Chão escuro e folhas de trás para frente, crescendo. 9. Tronco principal com placas e musgo. 10. Personagens com sombra. 11. Luz quente local. 12. Folhas desfocadas perto da lente. 13. Vinheta leve.
 
 A função `cenario()` de `assets/cena-exemplo.html` faz quase toda essa ordem em Canvas 2D (faltam as folhas desfocadas perto da lente). Em 3D, `kit3d/floresta.js` traz a floresta pronta: troncos com placas e raízes, 15 mil folhas soltas, ramos, samambaias, névoa e fachos, em trechos de 24 m que se emendam para a corrida.
+
+## Ambientes prontos (pedido do usuário)
+`blender/cenarios.py` monta oito: `pantano`, `cidade`, `abandonada`, `deserto`, `neve`, `vulcao`, `gruta`, `reino`. Prova rápida: `python cenarios.py <nome> saida.png 360`. Vídeo: `python cenarios.py <nome> camadas <pasta> 720 90` e depois `python efeitos/acaba.py <pasta> <nome> <saida>`. Som: `efeitos/som_ambientes.py`.
+
+- **N60 [regra do projeto]** Cada ambiente tem três profundidades: detalhe rente à lente, palco do personagem e um marco grande ao fundo (vulcão, castelo, mesa de pedra, fila de letreiros).
+- **N61 [regra do projeto]** Uma cor manda no lugar: pântano verde, cidade roxa, abandonada dourada, deserto laranja, neve azul, vulcão vermelho, gruta violeta, reino azul-céu. Céu, névoa, luz e pele saem dessa cor.
+- **N62 [regra do projeto]** Uma luz de cor oposta chama o olho: lampião no pântano, janela da cabana na neve, vitrine na rua.
+- **N63 [regra do projeto]** O ar nunca fica vazio: chuva, neve, brasa, pólen, areia, pétala ou vaga-lume, sempre com lugar no espaço para sumir atrás das coisas.
+- **N64 [regra do projeto]** O personagem veste o lugar: agasalho na neve, casaco na cidade.
+- **N65 [regra do projeto]** Lugar novo abre com a placa "ÁREA DESCOBERTA" por cerca de 2 segundos.
+

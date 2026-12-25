@@ -9,13 +9,17 @@ CLIMAS = {
 def pinta_ceu(modo, W=1080, H=1920):
     c = CLIMAS[modo]; k = lambda h: np.array(Image.new('RGB', (1, 1), h).getpixel((0, 0)), float); y = np.linspace(0, 1, H)[:, None, None]; x = np.linspace(0, 1, W)[None, :, None]
     im = k(c['alto'])+(k(c['meio'])-k(c['alto']))*np.clip(y/.34, 0, 1); im = im+(k(c['baixo'])-im)*np.clip((y-.30)/.28, 0, 1); im = np.broadcast_to(im, (H, W, 3)).copy(); g = np.random.default_rng(4)
-    if modo == 'noite':
+    if modo == 'noite' or c.get('estrelas'):
         for _ in range(420): a, b, r = g.integers(4, W-4), int(g.random()**1.3*H*.6), g.choice([1, 1, 2, 3]); im[b:b+r, a:a+r] += 150*g.uniform(.4, 1)
     sx, sy = c['pos']; d = np.sqrt(((x-sx)*W)**2+((y-sy)*H)**2)/W; hl = k(c['halo'])
     for r, f in ((.62, .28), (.34, .32), (.17, .42)): im = im+(hl-im)*f*np.clip(1-d/r, 0, 1)**1.5
     disco = np.clip((c['r']-d)*W/2, 0, 1); im = im+(k(c['disco'])-im)*disco
-    if modo == 'noite':
+    if modo == 'noite' or c.get('lua'):
         for a, b, r in ((-.35, -.2, .26), (.25, .30, .18), (.15, -.45, .12), (-.2, .45, .14), (.5, -.05, .10)): e = np.sqrt(((x-sx)*W/W/c['r']-a)**2+((y-sy)*H/W/c['r']-b)**2); im = im+(k('#c3cfee')-im)*np.clip((r-e)*24, 0, 1)*disco*.8
+    if c.get('aurora'): # cortinas de luz: a borda de baixo é nítida, o véu sobe e some
+        X = np.arange(W)
+        for i, (b0, amp, fr, cr, alt) in enumerate(((.33, .050, 1.1, '#5ff7b0', .30), (.24, .035, 1.7, '#49c8e8', .24), (.40, .030, 2.3, '#b070f0', .20))):
+            base = (b0+amp*np.sin(X/W*6.283*fr+i*2)+.018*np.sin(X/W*6.283*fr*3.1+i)-.08*X/W)*H; raio = np.clip(.62+.30*fl.ruido(W, 8, 9, 2, 60+i)[0]+.25*fl.ruido(W, 8, 60, 2, 70+i)[0], .05, 1.3); q = (base[None]-np.arange(H)[:, None])/(alt*H); f = np.where(q < 0, np.exp(q*60), np.exp(-q*3.2)*np.clip(1-q, 0, 1)); im = im+(k(cr)-im*.35)*(f*raio[None]*.75)[..., None]
     return Image.fromarray(im.clip(0, 255).astype('uint8'))
 VENTO = []   # (entrada de deslocamento, velocidade própria, quanto acompanha a câmera)
 def pinta_nuvens(modo, camada, W=1536, H=1536):
@@ -34,6 +38,7 @@ def vento(f, camx=0.):
     for l, v, p in VENTO: l.default_value = (v*f+p*camx, 0, 0)
 def nuvens(modo, cam):
     for i, (D, v, p) in enumerate(((58, .00035, .0025), (54, .0008, .007), (50, .0016, .016))):
+        if i not in CLIMAS[modo].get('camadas', (0, 1, 2)): continue
         q, t, _ = _carta('nuvem%d' % i, pil_img('nuvem%d_%s' % (i, modo), pinta_nuvens(modo, i)), 1, v, p, (.62, 1)); m = q.fim(q.n('ShaderNodeMixShader', {0: t.outputs[1], 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: t.outputs[0]}).outputs[0]}).outputs[0]); h = 24/cam.data.lens*D/2*1.03; w = h*9/16; o = malha('nuvem', [(-w, -h, -D), (w, -h, -D), (w, h, -D), (-w, h, -D)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.parent = cam; o.visible_shadow = False; o.visible_diffuse = False
 def bruma(modo, Y=(6.5, 10.5, 15.5), x0=-26, x1=22):
     """bancos de névoa entre as filas de árvores: cada fila descola da outra"""
@@ -54,7 +59,7 @@ def clima(modo, cam, sombra_longe=7.):
     VENTO.clear(); nuvens(modo, cam); bruma(modo); c = CLIMAS[modo]; sc = bpy.context.scene; q = No('ceu_'+modo); u = q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]; m = q.fim(q.n('ShaderNodeEmission', {0: q.n('ShaderNodeTexImage', {0: u}, image=pil_img('ceu_'+modo, pinta_ceu(modo))).outputs[0], 1: 1.05}).outputs[0])
     D = 60.; h = 24/cam.data.lens*D/2*1.03; w = h*9/16; o = malha('ceu', [(-w, -h, -D), (w, -h, -D), (w, h, -D), (-w, h, -D)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.parent = cam; o.visible_shadow = False; o.visible_diffuse = False
     l = bpy.data.lights.new('astro', 'SUN'); l.energy = c['forca']; l.color = srgb(c['sol'])[:3]; l.angle = .015; s = bpy.data.objects.new('astro', l); s.rotation_euler = direcao(modo).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(s)
-    l = bpy.data.lights.new('cheia', 'AREA'); l.energy = 95; l.size = 3.; l.color = srgb(c['cheia'])[:3]; s = bpy.data.objects.new('cheia', l); s.location = (-1.6, 1.2, -.6); s.rotation_euler = (math.radians(-35), math.radians(-18), 0); s.parent = cam; sc.collection.objects.link(s); s.visible_glossy = False
+    l = bpy.data.lights.new('cheia', 'AREA'); l.energy = c.get('cheiaE', 95); l.size = 3.; l.color = srgb(c['cheia'])[:3]; s = bpy.data.objects.new('cheia', l); s.location = (-1.6, 1.2, -.6); s.rotation_euler = (math.radians(-35), math.radians(-18), 0); s.parent = cam; sc.collection.objects.link(s); s.visible_glossy = False
     w = sc.world or bpy.data.worlds.new('w'); sc.world = w; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = srgb(c['amb']); b.inputs[1].default_value = c['famb']; fl.nevoa(*c['nevoa'])
     for t in sc.objects: # só os troncos próximos fazem sombra: sobram faixas de sol no chão
         if t.type == 'MESH' and t.name.startswith(('tronco', 'ramos', 'copa', 'cipo')): t.visible_shadow = t.name.startswith('tronco') and min(v[1] for v in t.bound_box) < sombra_longe
