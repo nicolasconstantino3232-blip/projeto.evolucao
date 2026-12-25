@@ -37,7 +37,8 @@ if MODO == 'fundo':
     print('monta', time.time()-t0, flush=True)
     for f in range(A, B, PASSO):
         if os.path.exists(f'{D}/{f:05d}.jpg'): continue
-        t0 = time.time(); sc.frame_set(f); v = tx_n = m.node_tree.nodes[[k.name for k in m.node_tree.nodes if k.type == 'TEX_IMAGE'][0]]; velho = v.image; v.image = bpy.data.images.load(f'{G}/{f:05d}.png'); velho and bpy.data.images.remove(velho); r.filepath = f'{D}/{f:05d}.jpg'; bpy.ops.render.render(write_still=True); print(f, time.time()-t0, flush=True)
+        while not os.path.exists(f'{G}/{f+1:05d}.npz') and not (f == B-1 and os.path.exists(f'{G}/{f:05d}.png')): time.sleep(2)   # a gente pode estar renderizando ao lado
+        t0 = time.time(); sc.frame_set(f); v = m.node_tree.nodes[[k.name for k in m.node_tree.nodes if k.type == 'TEX_IMAGE'][0]]; velho = v.image; v.image = bpy.data.images.load(f'{G}/{f:05d}.png'); velho and bpy.data.images.remove(velho); r.filepath = f'{D}/{f:05d}.jpg'; bpy.ops.render.render(write_still=True); print(f, time.time()-t0, flush=True)
 else:
     a = M.teo(); fo = amb.Folhagem(C, xis, ini=-45, fim=B+5); r.film_transparent = True; r.threads = 1; sc.cycles.samples = 4; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0; tmp = f'{D}/../sub{C}{A}.png'; SUB = 13; mo = Mola()
     for t in M.LZ.values(): t.default_value = srgb(amb.CLIMAS[C]['pele'])
