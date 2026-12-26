@@ -24,3 +24,7 @@
 O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 
 - `bestiario/`: 12 monstros de RPG da floresta (imagens, ainda sem vídeo). Aguardando aprovação.
+
+## Lutas (pasta `luta/`)
+- `luta-corpo-a-corpo.mp4`: Lia contra Téo na floresta, 9 s, com câmera em volta dos dois. Pronta, aguardando aprovação.
+- `previa-poderes-movimento.mp4`: prévia da luta de poderes (1 de cada 4 quadros, câmera antiga no duelo). A versão final está sendo renderizada.
