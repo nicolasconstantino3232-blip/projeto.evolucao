@@ -1,6 +1,6 @@
 """python teste_monstro.py <Classe> <saida.png> [giros em graus: 20,70] [altura px] [amostras]  — retrato no chão da floresta, com a luz do próprio monstro"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from base import *
-import monstros as MO, terrores as TE; from PIL import Image
+import monstros as MO, classicos as TE; from PIL import Image
 t = time.time(); limpar(); sc = bpy.context.scene; ME = hasattr(TE, sys.argv[1]) and not hasattr(MO, sys.argv[1]); m = getattr(TE if ME else MO, sys.argv[1])(); G = [float(x) for x in (sys.argv[3] if len(sys.argv) > 3 else '20').split(',')]; H = int(sys.argv[4]) if len(sys.argv) > 4 else 700; print('monta', round(time.time()-t, 1), sum(len(o.data.polygons) for o, _, _ in m.obj))
 h = m.alt; r = sc.render; k = sc.cycles; r.engine = 'CYCLES'; k.samples = int(sys.argv[5]) if len(sys.argv) > 5 else 14; k.use_denoising = True; k.max_bounces = 3; k.diffuse_bounces = 1; k.glossy_bounces = 2; k.transparent_max_bounces = 24; k.sample_clamp_indirect = 3.; r.resolution_x = int(H*.86); r.resolution_y = H; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('NUCLEOS', 4)); sc.view_settings.view_transform = 'Standard'
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = srgb('#5a7c96'); w.node_tree.nodes['Background'].inputs[1].default_value = .13 if ME else .55

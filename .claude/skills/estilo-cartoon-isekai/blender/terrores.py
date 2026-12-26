@@ -37,7 +37,7 @@ def _cor_mascara(P, d, h):
 # ================= 1. SORRISO =================
 class GalhoSeco(Monstro):
     """parece uma árvore seca no meio das outras. Só anda quando você pisca"""
-    nome, nivel, poder = 'O GALHO-SECO', 41, 'Só anda quando você pisca'; cor_luz = '#ff5a3a'; pot = 3.; foco = (0, -.75, 2.5); traco = .007; alt = 3.05
+    nome, nivel, poder = 'O GALHO-SECO', 41, 'Só anda quando você pisca'; cor_luz = '#ffa040'; pot = 1.8; foco = (0, -1.0, 2.3); traco = .007; alt = 3.05
     def monta(s):
         s.osso('q', (0, 0, 1.40)); s.osso('t', (0, 0, 1.6), 'q'); s.osso('n', (0, .02, 2.34), 't'); s.osso('h', (0, -.20, 2.62), 'n'); m = casca('so_pele', 1, 3., 12., True, .80); esc = lambda P: np.clip((P[:, 2]-.25)/1.3, .05, 1)
         R = [E_('q', (0, 0, 1.42), (.155, .11, .12)), C_('q', (0, .03, 1.45), (0, .06, 1.85), .078, .085), E_('t', (0, 0, 2.08), (.225, .16, .29)), C_('t', (-.26, .0, 2.30), (.26, .0, 2.30), .062), C_('n', (0, .02, 2.32), (0, -.20, 2.62), .062, .056)]; H = [E_('h', (0, -.27, 2.82), (.165, .185, .22)), E_('h', (0, -.29, 2.66), (.145, .165, .12))]
@@ -205,7 +205,7 @@ class CorujaVelha(Monstro):
 # ================= 7. CAPUZ =================
 class GuiaDeFolhas(Monstro):
     """oferece luz a quem se perdeu; ninguém voltou para dizer onde ele leva"""
-    nome, nivel, poder = 'O GUIA DE FOLHAS', 66, 'Apaga quem segue a luz'; cor_luz = '#a8ff50'; pot = 16.; foco = (-.42, -1.05, 1.35); traco = .008; alt = 2.75
+    nome, nivel, poder = 'O GUIA DE FOLHAS', 66, 'Apaga quem segue a luz'; cor_luz = '#a8ff50'; pot = 20.; foco = (-.30, -1.45, 1.45); traco = .008; alt = 2.75
     def monta(s):
         s.osso('c', (0, 0, 1.2)); s.osso('b', (0, 0, .8), 'c'); s.osso('h', (0, 0, 2.05), 'c'); g = s.g; m = mat('cp_pano', ('#0c0a08', '#1e1812', '#342a1c', '#4e4028'), 2.2, (1, 1, .35), .8, aresta='#7a6844', transl=.1); n, K = 180, 44; q = np.arange(n)/n*2*np.pi; v, c = [], []; barra = .30+.16*np.sin(q*5+1)+.10*np.sin(q*13)+.07*np.sin(q*29); 
         for i in range(K+1):

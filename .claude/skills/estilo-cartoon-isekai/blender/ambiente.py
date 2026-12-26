@@ -5,6 +5,7 @@ from base import *; import floresta as fl; from modelo import pil_img; from PIL 
 CLIMAS = {
  'tarde': dict(alto='#5b7fc0', meio='#f0a878', baixo='#ffe0a0', nuvem='#ffd9b0', nsomb='#c98a8e', disco='#fff6d8', halo='#ffc65c', pos=(.70, .27), r=.055, sol='#ffbd6b', forca=17., dir=(.45, .62), amb='#8a86b8', famb=.55, nevoa=('#c98f78', 5, 30), pele='#fbe6d4', cheia='#ffd8b0', borda='#ffd08a'),
  'dia':   dict(alto='#3f86d8', meio='#8fc4f2', baixo='#e4f4ff', nuvem='#ffffff', nsomb='#b9cdea', disco='#ffffff', halo='#fff3c0', pos=(.30, .16), r=.045, sol='#fff0d0', forca=11., dir=(-.45, .95), amb='#9dbbe8', famb=.7, nevoa=('#8fb4d8', 7, 38), pele='#f2ecf0', cheia='#fff0e0', borda='#fff3cf'),
+ 'terror': dict(alto='#03060c', meio='#0c1c26', baixo='#2c4c52', nuvem='#243c44', nsomb='#0a141c', disco='#e8f4e0', halo='#5a8a86', pos=(.70, .22), r=.062, sol='#9fd0dc', forca=5., dir=(.45, .70), amb='#2c4656', famb=.30, nevoa=('#1c3438', 4, 22), pele='#8a9ab0', cheia='#5c8a98', cheiaE=30, borda='#bfe0e0'),
  'noite': dict(alto='#0d1438', meio='#24407e', baixo='#5478b4', nuvem='#6f8fc6', nsomb='#22356a', disco='#f4f6ff', halo='#9fc0ff', pos=(.68, .24), r=.075, sol='#a9c6ff', forca=9.5, dir=(.45, .70), amb='#4a62a8', famb=.42, nevoa=('#35528f', 5, 28), pele='#a9b2dc', cheia='#8fa8e0', borda='#cfe0ff')}
 def pinta_ceu(modo, W=1080, H=1920):
     c = CLIMAS[modo]; k = lambda h: np.array(Image.new('RGB', (1, 1), h).getpixel((0, 0)), float); y = np.linspace(0, 1, H)[:, None, None]; x = np.linspace(0, 1, W)[None, :, None]

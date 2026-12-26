@@ -11,20 +11,24 @@ def ruido(P, e, s=0, n=9):
 def rot(x, y, z): return A(Euler((x, y, z)).to_matrix())
 def curva(P, n=16): return A([tuple(q) for q in spline([V(p) for p in P], n)])
 LUZES = []   # (soquete, valor): para piscar ou apagar o que acende
-def mat(nome, pal, esc=3., estica=(1, 1, 1), relevo=.5, topo=None, corte=.60, brilho=0., rug=.35, aresta=None, glow=None, forca=3., transl=0., sulco=0., veia=None):
+def mat(nome, pal, esc=3., estica=(1, 1, 1), relevo=.5, topo=None, corte=.60, brilho=0., rug=.35, aresta=None, glow=None, forca=3., transl=0., sulco=0., veia=None, escama=0., ferrugem=0.):
     """pele de monstro pintada: 3 a 4 tons em mancha, fresta escura, quina clara, musgo no topo. O desenho usa a posição de repouso, então não escorrega quando ele se mexe."""
     m = bpy.data.materials.get(nome)
     if m: return m
     s = No(nome); q0 = s.n('ShaderNodeAttribute', attribute_name='rep').outputs[1]; q = s.n('ShaderNodeVectorMath', {0: q0, 1: estica}, operation='MULTIPLY').outputs[0]; n = s.n('ShaderNodeTexNoise', {'Vector': q, 'Scale': esc, 'Detail': 6., 'Roughness': .6}).outputs[0]; k = len(pal); alt = n
     c = s.rampa(n, [(.32+.36*i/max(1, k-1), srgb(h)) for i, h in enumerate(pal)])
     if sulco: w = s.n('ShaderNodeTexNoise', {'Vector': s.n('ShaderNodeVectorMath', {0: q0, 1: (1, 1, .16)}, operation='MULTIPLY').outputs[0], 'Scale': sulco, 'Detail': 4., 'Distortion': .6}).outputs[0]; w = s.conta('MULTIPLY', s.conta('ABSOLUTE', s.conta('SUBTRACT', w, .5)), 9.); w = s.n('ShaderNodeClamp', {0: w}).outputs[0]; alt = w; c = s.mistura(w, s.mistura(1., c, (.22, .17, .20, 1), 'MULTIPLY'), c)
+    if escama: # placas: borda funda, miolo claro
+        w = s.n('ShaderNodeTexVoronoi', {'Vector': s.n('ShaderNodeVectorMath', {0: q0, 1: (1, 1, .75)}, operation='MULTIPLY').outputs[0], 'Scale': escama, 'Randomness': .55}, feature='DISTANCE_TO_EDGE').outputs[0]; alt = s.rampa(w, [(.0, (0, 0, 0)), (.16, (1, 1, 1))]); c = s.mistura(s.rampa(w, [(.02, (0, 0, 0)), (.10, (1, 1, 1))]), s.mistura(1., c, (.25, .28, .30, 1), 'MULTIPLY'), c); c = s.mistura(s.conta('MULTIPLY', s.rampa(w, [(.22, (0, 0, 0)), (.40, (1, 1, 1))]), .45), c, s.mistura(1., c, (1.9, 1.8, 1.5, 1), 'MULTIPLY'))
+    fe = None
+    if ferrugem: fe = s.rampa(s.n('ShaderNodeTexNoise', {'Vector': q0, 'Scale': 5.5, 'Detail': 7., 'Roughness': .7}).outputs[0], [(ferrugem, (0, 0, 0)), (ferrugem+.07, (1, 1, 1))]); c = s.mistura(fe, c, s.rampa(s.n('ShaderNodeTexNoise', {'Vector': q0, 'Scale': 22., 'Detail': 3.}).outputs[0], [(.35, srgb('#2c120a')), (.52, srgb('#6a2e12')), (.68, srgb('#a8602a'))]))
     if veia: w = s.n('ShaderNodeTexNoise', {'Vector': q0, 'Scale': veia[1], 'Detail': 3., 'Distortion': 1.2}).outputs[0]; w = s.rampa(s.conta('ABSOLUTE', s.conta('SUBTRACT', w, .5)), [(.0, (1, 1, 1)), (.016, (.55, .55, .55)), (.032, (0, 0, 0))]); c = s.mistura(s.conta('MULTIPLY', w, .75), c, srgb(veia[0]))
     co = s.n('ShaderNodeAttribute', attribute_name='cor').outputs[0]; c = s.mistura(1., c, co, 'MULTIPLY'); ge = s.n('ShaderNodeNewGeometry'); po = ge.outputs['Pointiness']; c = s.mistura(s.rampa(po, [(.40, (1, 1, 1)), (.485, (0, 0, 0))]), c, s.mistura(1., c, (.30, .22, .34, 1), 'MULTIPLY'))
     if aresta: c = s.mistura(s.rampa(s.conta('ADD', po, s.conta('MULTIPLY', s.conta('SUBTRACT', n, .5), .06)), [(.520, (0, 0, 0)), (.56, (1, 1, 1))]), c, srgb(aresta))
     if topo: nz = s.n('ShaderNodeSeparateXYZ', {0: ge.outputs['Normal']}).outputs[2]; mm = s.rampa(s.conta('ADD', nz, s.conta('MULTIPLY', s.conta('SUBTRACT', n, .5), 1.1)), [(corte, (0, 0, 0)), (corte+.05, (1, 1, 1))]); n2 = s.n('ShaderNodeTexNoise', {'Vector': q0, 'Scale': 16., 'Detail': 3.}).outputs[0]; c = s.mistura(mm, c, s.rampa(n2, [(.36, srgb(topo[0])), (.60, srgb(topo[1]))]))
     b = s.n('ShaderNodeBump', {'Height': alt, 'Strength': relevo, 'Distance': .05}).outputs[0]; sh = s.n('ShaderNodeBsdfDiffuse', {0: c, 'Normal': b}).outputs[0]
     if transl: sh = s.n('ShaderNodeMixShader', {0: transl, 1: sh, 2: s.n('ShaderNodeBsdfTranslucent', {0: c}).outputs[0]}).outputs[0]
-    if brilho: sh = s.n('ShaderNodeMixShader', {0: brilho, 1: sh, 2: s.n('ShaderNodeBsdfGlossy', {0: (1, 1, 1, 1), 'Roughness': rug, 'Normal': b}).outputs[0]}).outputs[0]
+    if brilho: sh = s.n('ShaderNodeMixShader', {0: brilho if fe is None else s.conta('MULTIPLY', brilho, s.conta('SUBTRACT', 1., fe)), 1: sh, 2: s.n('ShaderNodeBsdfGlossy', {0: (1, 1, 1, 1), 'Roughness': rug, 'Normal': b}).outputs[0]}).outputs[0]
     lz = s.n('ShaderNodeAttribute', attribute_name='luz').outputs[0]; f = s.n('ShaderNodeValue', label='brasa'); f.outputs[0].default_value = forca; LUZES.append((f.outputs[0], forca)); sh = s.n('ShaderNodeAddShader', {0: sh, 1: s.n('ShaderNodeEmission', {0: lz, 1: f.outputs[0]}).outputs[0]}).outputs[0]
     amb = s.n('ShaderNodeEmission', {0: c, 1: .10}).outputs[0]; return s.fim(s.n('ShaderNodeAddShader', {0: sh, 1: amb}).outputs[0])
 def cristal(nome, c1, c2, forca=1.2):
