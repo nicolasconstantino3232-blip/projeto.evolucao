@@ -10,5 +10,5 @@ for i, p in enumerate(P0):
     z = p.pop('zoom', 0); b.pose(**p); t = time.time(); C = V((0, 0, .75)) if not z else None
     if q == 'aguia': C = V((0, 0, .05)) if not z else V((.30*math.sin(p['giro']), 0, .05))
     if z and q != 'aguia': h = b.D['cabeca']; g = p['giro']; C = V((h[0]*math.sin(g), -h[0]*math.cos(g), h[1]-.05))
-    cd.ortho_scale = ({'aguia': 2.9}.get(q, 2.7)) if not z else (.95 if q != 'aguia' else .62) if len(sys.argv) > 4 else 1.05; o.location = C+V((0, -6, .5)); o.rotation_euler = (math.radians(90-4.76), 0, 0); r.filepath = f'/tmp/claude-0/s/638701535923/scratchpad/tb{i}_{q}.png'; bpy.ops.render.render(write_still=True); I.append(np.asarray(Image.open(r.filepath).convert('RGB'))); print('quadro', round(time.time()-t, 1))
+    cd.ortho_scale = ({'aguia': 2.9}.get(q, 2.7)) if not z else (1.15 if q != 'aguia' else .62) if len(sys.argv) > 4 else 1.05; ALTO = .09 if len(sys.argv) > 4 else 0; o.location = C+V((0, -6, .5+ALTO)); o.rotation_euler = (math.radians(90-4.76), 0, 0); r.filepath = f'{sys.argv[1]}.{i}.png'; bpy.ops.render.render(write_still=True); I.append(np.asarray(Image.open(r.filepath).convert('RGB'))); print('quadro', round(time.time()-t, 1))
 Image.fromarray(np.vstack([np.hstack(I[:2]), np.hstack(I[2:4])])).save(sys.argv[1])

@@ -15,7 +15,7 @@ PT = json.load(open(f'{GT}/{NP}/pontos.json')); NG = max(int(k) for k in PT); bl
 class Vista:
     """câmera de verdade sobre a imagem com distância: anda, aproxima, e sabe onde cada ponto do personagem cai na tela"""
     def __init__(s, tx, ty, tz, z): s.t = (tx, ty, tz); s.z = z; s.rx = (xx-W/2)/z+CX*ESC; s.ry = (yy-H/2)/z+CY*ESC
-    def puxa(s, img, q): tx, ty, tz = s.t; return cv2.remap(img, (s.rx*(1-tz/q)+F0*tx/q+Wb/2).astype(np.float32), (s.ry*(1-tz/q)-F0*ty/q+Hb/2).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    def puxa(s, img, q, k=1.): tx, ty, tz = s.t; return cv2.remap(img, ((s.rx*(1-tz/q)+F0*tx/q+Wb/2)*k).astype(np.float32), ((s.ry*(1-tz/q)-F0*ty/q+Hb/2)*k).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     def ponto(s, p, q=PROF): tx, ty, tz = s.t; d = q-tz; return np.array([((p[0]-Wb/2)*q-F0*tx)/d-CX*ESC, ((p[1]-Hb/2)*q+F0*ty)/d-CY*ESC])*s.z+(W/2, H/2)
     def longe(s):
         ub, vb, zo = A['ub'], A['vb'], A['zo']; tx, ty, tz = s.t; d = zo-tz; x = np.round(((ub*zo-F0*tx)/d-CX*ESC)*s.z+W/2-.5).astype(int); y = np.round(((vb*zo+F0*ty)/d-CY*ESC)*s.z+H/2-.5).astype(int); r = np.zeros(H*W, np.float32); ok = (x >= 0) & (x < W-2) & (y >= 0) & (y < H-2) & (d > .3); k = y[ok]*W+x[ok]; r[np.stack([k+i+j*W for i in (0, 1) for j in (0, 1)], 1).ravel()] = np.repeat(zo[ok], 4); r = r.reshape(H, W)
@@ -348,7 +348,7 @@ def animais(E):
         if n is None: return gente(q), E.pei, PROF, None
         j = info(n, q); a = f'{D}/{n}_{int(np.clip(q, *dict(lobo=(25, 97), aguia=(96, 157), leao=(157, 216))[n])):03d}'
         if j.get('fora') or not os.path.exists(a+'.png'): return np.zeros((H, W, 4), np.float32), np.array([-999., -999.]), PROF, j
-        P_ = j['prof']; i = E.v.puxa(le(a+'.png'), np.full((H, W), P_, np.float32)).clip(0, 1); y = E.v.ponto(j['pe'], P_)[1]; h = np.clip((P_-E.v.t[2]-E.zm-.16)/.10, 0, 1)*(yy > y-95*z*PROF/P_ if n != 'aguia' else 1.); i = i*(1-h[..., None]); return i, E.v.ponto(j['centro'], P_), P_, j
+        P_ = j['prof']; i = E.v.puxa(le(a+'.png'), np.full((H, W), P_, np.float32), j.get('esc', 1.)).clip(0, 1); y = E.v.ponto(j['pe'], P_)[1]; h = np.clip((P_-E.v.t[2]-E.zm-.16)/.10, 0, 1)*(yy > y-95*z*PROF/P_ if n != 'aguia' else 1.); i = i*(1-h[..., None]); return i, E.v.ponto(j['centro'], P_), P_, j
     quem = lambda q: None if q < 25 else 'lobo' if q < 97 else 'aguia' if q < 159 else 'leao'; n = quem(f); lz = 0.; i = None
     for a, b, de, pa in T:
         if a <= f < b: q = (f-a+.5)/(b-a); i1, c1, p1, _ = pega(de, a if de is None else f); i2, c2, p2, _ = pega(pa, max(b, f)); c = c1*(1-q)+c2*q; m = _meio_termo(i1[..., 3], i2[..., 3], q, c, 92*z, f); i = np.concatenate([m[..., None]*VERDE['nucleo'], m[..., None]], 2).astype(np.float32); lz = 1.; E.liso = True; aura(E.b, m, f, .9, VERDE, c); E.t.soma(blur(m, 12), VERDE['fora'], .6)
@@ -359,7 +359,7 @@ def animais(E):
         s_ = f'{D}/{n}_{f:03d}_s.png'
         if n and os.path.exists(s_): a_ = np.asarray(Image.open(s_).convert('RGBA'), np.float32)[..., 3]/255.; a_ = cv2.resize(cv2.GaussianBlur(a_, (0, 0), 1.3), (Wb, Hb)); a_ = E.v.puxa(a_, np.full((H, W), p_, np.float32)).clip(0, 1); E.im = E.im*(1-a_[..., None]*np.array([.66, .56, .40], np.float32))
         if n: # contorno fino e escuro, igual ao dos personagens
-            al = i[..., 3]; g_ = 1.5*ESC*np.clip(PROF/p_, .5, 1.7); bo = np.clip(blur(al, g_/ESC)*2.2, 0, 1)*(1-al); bo = bo*np.clip(1-np.clip((p_-E.v.t[2]-E.zm-.16)/.10, 0, 1), 0, 1); i = np.concatenate([i[..., :3]+bo[..., None]*hx('#2a1a26')*.8, np.maximum(al, al+bo*.8)[..., None]], 2).clip(0, 1)
+            al = i[..., 3]; g_ = 2.1*ESC*np.clip(PROF/p_, .5, 1.7); bo = np.clip(blur(al, g_/ESC)*2.2, 0, 1)*(1-al); bo = bo*np.clip(1-np.clip((p_-E.v.t[2]-E.zm-.16)/.10, 0, 1), 0, 1); i = np.concatenate([i[..., :3]+bo[..., None]*hx("#21121e")*.8, np.maximum(al, al+bo*.8)[..., None]], 2).clip(0, 1)
         elif f < 25: E.im = E.im*(1-(np.clip(1.4-np.hypot((xx-pe[0]+20*ESC)/(60*z), (yy-pe[1])/(10*z))*1.4, 0, 1)*.3)[..., None])
     E.g = i.astype(np.float32)
     for a, b, de, pa in T:
@@ -378,8 +378,8 @@ def animais(E):
         for k3 in range(9): g = rg(q, k3, 17); a_ = g.uniform(3.5, 5.9); d = g.uniform(5, 13)*w*z*e; u = o+(np.cos(a_)*d, np.sin(a_)*d+.55*w*w*ESC*e); r_ = g.uniform(5, 11)*z*e*(1-w/17); t_ = w*.5+k3; v_ = np.array([np.cos(t_), np.sin(t_)]); n_ = np.array([-v_[1], v_[0]]); p.poli([u-v_*r_, u+n_*r_*.28, u+v_*r_, u-n_*r_*.28], hx(('#4f9a34', '#86c848', '#6a4a30')[k3 % 3]))
         p.cola(E.t)
     if f >= 159: [fumaca(E.b, pe+(d*z, 6*z), f, 159, 95*z, 20, PO, 9, q) for q, d in ((1, -150), (2, 160))]
-    ru = pul(f, 177, 182, 203, 209)
-    if ru > 0: bo = E.v.ponto(info('leao', f)['boca'], info('leao', f)['prof']); [E.t.entorta(bo, (40+((f*26+q*170) % 510))*z, 28*z, 15*ESC*ru) for q in range(3)]; [onda(E.b, bo, f, q, 560, 14, LUZ, 1., 26) for q in (181, 188, 195)]
+    ru = pul(f, 183, 188, 206, 212)
+    if ru > 0: bo = E.v.ponto(info('leao', f)['boca'], info('leao', f)['prof']); [E.t.entorta(bo, (40+((f*26+q*170) % 510))*z, 28*z, 15*ESC*ru) for q in range(3)]; [onda(E.b, bo, f, q, 560, 14, LUZ, 1., 26) for q in (187, 194, 201)]
     E.treme = 7*k*.4+max([9*(1-rp(f, b-1, b+7))*(f >= b-1) for _, b, *_ in T])+9*ru+(5*max(0, 1-abs(f-61)/6))
 FN = dict(agua=controle_agua); E = Quadro()
 _g = rg(1, 2); RUI = sum(cv2.resize(_g.normal(0, 1, (H//e+2, W//e+2)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)*p for e, p in ((90, .5), (36, .3), (14, .2)))

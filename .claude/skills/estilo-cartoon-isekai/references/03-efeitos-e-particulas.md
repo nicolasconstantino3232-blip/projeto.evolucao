@@ -100,6 +100,7 @@ Há **11** nos 16.698 quadros; no máximo 6 por vídeo **[M]**. V2 e V3 não usa
 - **E47** O poder termina com o personagem reagindo (sorriso, susto, pose) por pelo menos 10 quadros.
 - **E48** Animal nunca é recorte 2D chapado (o usuário reprovou). É corpo 3D com esqueleto, pelo em mechas ou penas uma a uma, luz pintada em faixas, contorno escuro fino, sombra no chão e capim na frente das patas. O galope avança junto com a distância (cerca de 2,1 m por ciclo), a coluna dobra e estica; na águia a ponta da asa atrasa em relação ao ombro; no rugido a juba treme e o ar entorta. O olho fica encaixado no pelo, com pálpebra inclinada para o focinho: ao contrário, o bicho parece com sono.
 - **E49** O bicho não sai de quadro por mais de meio segundo: faça a volta curta ou leve a câmera junto.
+- **E50** Rosto de bicho se lê pelo desenho, não pelo pelo miúdo: nariz com forma clara, risco de tinta na boca, olho com contorno e tufos grandes. No leão a juba dá a volta no rosto como auréola e só no peito cai; no lobo o focinho é grosso e a bochecha abre em tufos. Cor em faixas por altura, sem mancha solta.
 
 Ordem para montar: `blender/cena_poderes.py` (fundo, besouro, lia, forma) → `efeitos/simula.py` → `efeitos/luta.py` → `efeitos/som_luta.py`.
 
