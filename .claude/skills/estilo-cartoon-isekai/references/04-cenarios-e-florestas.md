@@ -67,4 +67,6 @@ A função `cenario()` de `assets/cena-exemplo.html` faz quase toda essa ordem e
 - **C31 [regra do projeto]** O ar nunca fica vazio: chuva, neve, brasa, pólen, areia, pétala ou vaga-lume, sempre com lugar no espaço para sumir atrás das coisas.
 - **C32 [regra do projeto]** O personagem veste o lugar: agasalho na neve, casaco na cidade.
 - **C33 [regra do projeto]** Lugar novo abre com a placa "ÁREA DESCOBERTA" por cerca de 2 segundos.
-
+- **C34 [pedido do usuário]** Personagem mexe no lugar e o lugar responde: o teto do carro afunda quando ele cai, o bonde balança quando ele corre em cima, a bandeira vira quando ele passa, a poça abre anéis, o lampião oscila com a pancada, o cachorro sai da frente. Cada cena precisa de pelo menos três dessas respostas.
+- **C35 [O]** Cidade vista do alto se desenha com luz: postes em fila, becos acesos, toldos listrados e faixas no chão. Chão vazio com manchas grandes vira estampa camuflada; encha com contêiner, carreta, barraca e pintura legível.
+- **C36 [O]** Textura de foto pede escala pela peça: 2 m para parede, 17 m para casco de navio. Repetida pequena em peça grande vira xadrez.
