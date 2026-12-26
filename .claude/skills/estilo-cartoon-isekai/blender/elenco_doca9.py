@@ -91,3 +91,23 @@ def brilho_gente(v):
     for n in M.LZ:
         m = bpy.data.materials.get(n)
         if m: [setattr(x.inputs[1], 'default_value', v) for x in m.node_tree.nodes if x.type == 'EMISSION' and x.label == 'emite']
+
+class Bigorna:
+    """cachorro feito de peças: corpo de tanque de gasolina, cara de farol, orelhas de chapa, rabo de antena. Fica em 4 patas ou sentado; segue um ponto com a cabeça e ilumina o que olha"""
+    def __init__(s):
+        import doca9 as d9; B = d9.Bloco; sc = bpy.context.scene; s.raiz = bpy.data.objects.new('bigorna', None); sc.collection.objects.link(s.raiz); lar, cre = (1.5, .95, .55), (1.25, 1.2, 1.05)
+        def pc(b, nome, pai=None): o = b.obj(nome); o.parent = pai or s.raiz; return o
+        b = B(); b.rolo('lata', (0, -.24, 0), (0, .24, 0), .150, 18, lar); d9.bola(b, 'lata', (0, -.24, 0), .150, lar, 18); d9.bola(b, 'lata', (0, .24, 0), .150, lar, 18); [b.rolo('ferro', (0, y-.012, 0), (0, y+.012, 0), .158, 18, 1.2) for y in (-.15, .15)]; b.rolo('zinco', (0, .02, .14), (0, .02, .19), .045, 10, 1.3); [b.rolo('breu', (x, -.06+.05*k, .02), (x*1.02, -.06+.05*k, .02), .014, 6) for x in (-.152, .152) for k in range(4)]; s.corpo = pc(b, 'big_corpo')
+        b = B(); b.rolo('pano', (0, -.02, -.045), (0, .02, .02), .120, 14, (.80, .10, .06)); b.rolo('faixa', (0, -.12, -.10), (0, -.14, -.10), .035, 10); s.col = pc(b, 'big_coleira', s.corpo); s.col.location = (0, -.30, .10)
+        b = B(); b.rolo('lata', (0, .10, .02), (0, -.12, .02), .150, 20, lar, .165); d9.bola(b, 'lata', (0, .10, .02), .150, lar, 18); b.rolo('ferro', (0, -.115, .02), (0, -.150, .02), .172, 20, 1.5); b.rolo('zinco', (0, -.10, -.06), (0, -.27, -.075), .072, 14, cre, .060); d9.bola(b, 'breu', (0, -.285, -.045), .034, 1., 9); [(b.poe('zinco', [(sx*.055, .03, .14), (sx*.165, .05, .06), (sx*.19, .05, .37), (sx*.055, .065, .14), (sx*.165, .085, .06), (sx*.19, .075, .37)], [(0, 1, 2), (3, 5, 4), (0, 2, 5, 3), (1, 4, 5, 2)], cre)) for sx in (-1, 1)]; [d9.bola(b, 'pano', (sx*.066, -.150, .070), .046, (.95, .95, .92), 10) for sx in (-1,)]; [d9.bola(b, 'breu', (sx*.066, -.190, .070), .022, 1., 8) for sx in (-1,)]; s.cab = pc(b, 'big_cabeca', s.corpo)
+        b = B(); b.rolo('farol', (.066, -.150, .070), (.066, -.172, .070), .058, 14); s.olho = pc(b, 'big_farol', s.cab); b = B(); b.rolo('zinco', (0, 0, 0), (0, -.15, -.012), .052, 12, cre, .044); b.caixa('pano', (-.022, -.17, .012), (.022, -.04, .022), (.85, .22, .22)); s.queixo = pc(b, 'big_queixo', s.cab); s.queixo.location = (0, -.10, -.125)
+        s.pernas = []
+        for x, y in ((-.10, -.19), (.10, -.19), (-.10, .20), (.10, .20)): b = B(); b.rolo('ferro', (0, 0, .02), (0, 0, -.13), .036, 9, 1.4); b.rolo('zinco', (0, 0, -.12), (0, -.01, -.25), .024, 8, 1.4); b.rolo('lata', (0, -.02, -.235), (0, -.02, -.27), .048, 10, lar); o = pc(b, 'big_perna', s.corpo); o.location = (x, y, -.08); s.pernas.append(o)
+        b = B(); b.rolo('ferro', (0, 0, 0), (0, .06, .24), .010, 6, 1.6); d9.bola(b, 'verm', (0, .06, .25), .030, 1., 8); s.rabo = pc(b, 'big_rabo', s.corpo); s.rabo.location = (0, .36, .06); l = bpy.data.lights.new('big_luz', 'SPOT'); l.energy = 26; l.color = (1., .86, .62); l.spot_size = 1.1; l.spot_blend = .8; l.shadow_soft_size = .04; s.luz = bpy.data.objects.new('big_luz', l); sc.collection.objects.link(s.luz); s.luz.parent = s.cab; s.luz.location = (.066, -.22, .070); s.luz.rotation_euler = (math.radians(90), 0, math.pi)
+    def pose(s, pos, giro, alvo=None, t=0., senta=0., late=0., abana=1., pata=0.):
+        """alvo = ponto do mundo para onde olha; senta 0..1; late 0..1 abre a boca; pata 0..1 levanta a da frente"""
+        s.raiz.location = pos; s.raiz.rotation_euler = (0, 0, giro); s.corpo.location = (0, 0, .35-.06*senta+.006*math.sin(t*5)); s.corpo.rotation_euler = (-.62*senta, 0, 0); s.cab.location = (0, -.40, .22)
+        for i, o in enumerate(s.pernas): o.rotation_euler = ((.62*senta-(1.1*pata if i == 0 else 0)) if i < 2 else (-.95*senta), 0, 0)
+        bpy.context.view_layer.update(); W = (s.corpo.matrix_world@Matrix.Translation((0, -.40, .22))); q = (0, 0, 0)
+        if alvo is not None: d = s.corpo.matrix_world.to_3x3().inverted()@(V(alvo)-W.translation); d.normalize(); q = (max(-.7, min(.9, math.asin(max(-1, min(1, d.z))))), 0, max(-1.25, min(1.25, math.atan2(d.x, -d.y))))
+        s.cab.rotation_euler = Euler((-q[0] if False else -q[0]*1., .10*math.sin(t*1.3), q[2])); s.queixo.rotation_euler = (.10+.45*late, 0, 0); s.rabo.rotation_euler = (-.2, abana*.65*math.sin(t*15), 0); return s

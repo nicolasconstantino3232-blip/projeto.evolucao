@@ -3,12 +3,12 @@ python doca9.py <saida.png> [largura]   ·   em outra cena: import doca9 as d9; 
 Medidas em metros. Praça das docas: x de -16 a 16, y de -10 a 74. Guindaste em y=34, lança até y=-6, altura 27. Teto (Casca) a 80 m."""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *; import floresta as fl, cenarios as ce; from texturas import lista
-BAIXO = []; RND = np.random.default_rng
+FRIO = srgb('#1f3a58'); BAIXO = []; RND = np.random.default_rng
 def com_nevoa(s, sh, forca=1.):
     """névoa com altura: embaixo a luz da rua, em cima a cor do teto"""
     d = s.n('ShaderNodeCameraData').outputs['View Distance']; a, z = s.n('ShaderNodeValue', label='ini'), s.n('ShaderNodeValue', label='fim'); c, b = s.n('ShaderNodeRGB', label='cor'), s.n('ShaderNodeRGB', label='baixa'); h = s.n('ShaderNodeValue', label='topo'); h.outputs[0].default_value = 40.
-    f = s.conta('POWER', s.n('ShaderNodeMapRange', {0: d, 1: a.outputs[0], 2: z.outputs[0], 3: 0., 4: .96*forca}).outputs[0], .75); al = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeNewGeometry').outputs['Position']}).outputs[2]
-    cc = s.mistura(s.conta('POWER', s.n('ShaderNodeMapRange', {0: al, 1: 0., 2: h.outputs[0]}).outputs[0], .6), b.outputs[0], c.outputs[0]); fl.NEVOA.append((c.outputs[0], a.outputs[0], z.outputs[0])); BAIXO.append((b.outputs[0], h.outputs[0]))
+    f = s.conta('POWER', s.n('ShaderNodeMapRange', {0: d, 1: a.outputs[0], 2: z.outputs[0], 3: 0., 4: .96*forca}).outputs[0], .75); po = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeNewGeometry').outputs['Position']}).outputs; al = po[2]; de = s.conta('MULTIPLY', s.n('ShaderNodeMapRange', {0: po[1], 1: -84., 2: -44.}).outputs[0], s.n('ShaderNodeMapRange', {0: s.conta('ABSOLUTE', po[0]), 1: 96., 2: 140., 3: 1., 4: 0.}).outputs[0])   # quente só dentro da cidade; lá fora, noite azul
+    cc = s.mistura(s.conta('POWER', s.n('ShaderNodeMapRange', {0: al, 1: 0., 2: h.outputs[0]}).outputs[0], .6), s.mistura(de, FRIO, b.outputs[0]), c.outputs[0]); fl.NEVOA.append((c.outputs[0], a.outputs[0], z.outputs[0])); BAIXO.append((b.outputs[0], h.outputs[0]))
     lp = s.n('ShaderNodeLightPath'); lp = s.conta('MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']); return s.n('ShaderNodeMixShader', {0: s.conta('MULTIPLY', f, lp), 1: sh, 2: s.n('ShaderNodeEmission', {0: cc}).outputs[0]}).outputs[0]
 fl.com_nevoa = com_nevoa
 def nevoa(cor, baixa, ini, fim, topo=40.):
@@ -17,27 +17,45 @@ def nevoa(cor, baixa, ini, fim, topo=40.):
 # ---------- materiais ----------
 MT = {}
 PAL = ('#c4553a', '#3f7f86', '#d6a043', '#74905c', '#8d929c', '#b06a3c', '#3f5f86', '#bdb49e', '#7c4440', '#4f8f7c', '#cf7a34')
-def metal(nome, tex, escala=2., tons=None, gasto=.52, brilho=.10, claro=1.):
-    """chapa pintada e comida pela ferrugem; cada peça repetida sai com um tom"""
-    s = No(nome); oi = s.n('ShaderNodeObjectInfo').outputs['Random']; p = s.n('ShaderNodeVectorMath', {0: s.n('ShaderNodeTexCoord').outputs['Object'], 1: s.n('ShaderNodeCombineXYZ', {'X': s.conta('MULTIPLY', oi, 37.), 'Z': s.conta('MULTIPLY', oi, 19.)}).outputs[0]}, operation='ADD').outputs[0]
-    img = lambda g, q, e: s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeVectorMath', {0: p, 1: (1/e,)*3}, operation='MULTIPLY').outputs[0]}, image=bpy.data.images.load(next(x for x in lista(g) if q in x), check_existing=True), projection='BOX', projection_blend=.1).outputs[0]
-    t = img(*tex, escala); vc = s.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]; bw = s.n('ShaderNodeMapRange', {0: s.n('ShaderNodeRGBToBW', {0: t}).outputs[0], 1: .05, 2: .55, 3: .80*claro, 4: 1.75*claro}).outputs[0]
-    if tons: k = len(tons); c = s.rampa(oi, [(i/k, srgb(h)) for i, h in enumerate(tons)], 'CONSTANT'); c = s.mistura(1., c, bw, 'MULTIPLY')
-    else: c = t
-    c = s.mistura(1., c, vc, 'MULTIPLY'); n = s.n('ShaderNodeTexNoise', {'Vector': s.n('ShaderNodeVectorMath', {0: p, 1: (1.5, 1.5, .5)}, operation='MULTIPLY').outputs[0], 'Scale': 1., 'Detail': 7., 'Roughness': .65}).outputs[0]
-    c = s.mistura(s.rampa(n, [(gasto, (0, 0, 0)), (gasto+.05, (1, 1, 1))]), c, s.mistura(1., img('carro_metal', 'rusty_metal_03', 1.7), (.95, .72, .58, 1), 'MULTIPLY')); c = s.mistura(s.rampa(n, [(gasto-.035, (0, 0, 0)), (gasto, (.55, .55, .55)), (gasto+.02, (0, 0, 0))]), c, (.02, .012, .012, 1))
-    sh = s.n('ShaderNodeBsdfDiffuse', {0: c, 'Normal': s.n('ShaderNodeBump', {'Height': bw, 'Strength': .25, 'Distance': .02}).outputs[0]}).outputs[0]
-    if brilho: sh = s.n('ShaderNodeMixShader', {0: brilho, 1: sh, 2: s.n('ShaderNodeBsdfGlossy', {0: (1, .95, .9, 1), 'Roughness': .34}).outputs[0]}).outputs[0]
-    return s.fim(fl.com_nevoa(s, sh))
+PBR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'texturas', 'pbr'); SUJEIRA = [True]
+def _img(nome, cor=True):
+    i = bpy.data.images.load(os.path.join(PBR, nome+'.jpg'), check_existing=True)
+    if not cor: i.colorspace_settings.name = 'Non-Color'
+    return i
+def metal(nome, tex, escala=2., tons=None, gasto=0., brilho=.16, claro=1., relevo=.55, descasca=False, giro=None):
+    """METAL DE SUCATA em alta: cor, relevo e brilho vindos de foto 2K (texturas/pbr). descasca=True: a tinta ganha o tom da peça e a ferrugem da foto aparece onde ela caiu. Por cima: escorrido de chuva, manchas grandes e sujeira nas frestas"""
+    s = No(nome); oi = s.n('ShaderNodeObjectInfo').outputs['Random']; ob = s.n('ShaderNodeTexCoord').outputs['Object']; p = s.n('ShaderNodeVectorMath', {0: ob, 1: s.n('ShaderNodeCombineXYZ', {'X': s.conta('MULTIPLY', oi, 37.), 'Y': s.conta('MULTIPLY', oi, 11.), 'Z': s.conta('MULTIPLY', oi, 19.)}).outputs[0]}, operation='ADD').outputs[0]
+    uv = s.n('ShaderNodeVectorMath', {0: p, 1: (1/escala,)*3}, operation='MULTIPLY').outputs[0]; img = lambda q, c=True, v=None: s.n('ShaderNodeTexImage', {0: v or uv}, image=_img(q, c), projection='BOX', projection_blend=.12).outputs[0]
+    t = img(tex+'_cor'); alt = s.n('ShaderNodeRGBToBW', {0: img(tex+'_alt', False)}).outputs[0]; rug = s.n('ShaderNodeRGBToBW', {0: img(tex+'_rug', False)}).outputs[0]; vc = s.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]
+    tom = s.rampa(oi, [(i/len(tons), srgb(h)) for i, h in enumerate(tons)], 'CONSTANT') if tons else None; cl = lambda c, k: s.mistura(1., c, (k, k, k, 1), 'MULTIPLY')
+    if descasca: # a foto é amarela sobre ferrugem: o verde separa tinta de ferrugem
+        sep = s.n('ShaderNodeSeparateColor', {0: t}); m = s.n('ShaderNodeMapRange', {0: sep.outputs[1], 1: .12, 2: .26}).outputs[0]; v = s.n('ShaderNodeMapRange', {0: sep.outputs[1], 1: .15, 2: .75, 3: .62*claro, 4: 1.22*claro}).outputs[0]; c = s.mistura(m, cl(t, 1.15), s.mistura(1., tom, v, 'MULTIPLY'))
+    else:
+        c = cl(t, claro)
+        if tons: c = s.mistura(.62, c, s.mistura(1., tom, s.n('ShaderNodeMapRange', {0: s.n('ShaderNodeRGBToBW', {0: t}).outputs[0], 1: .02, 2: .40, 3: .30*claro, 4: 1.35*claro}).outputs[0], 'MULTIPLY'))
+    c = s.mistura(1., c, vc, 'MULTIPLY'); es = s.n('ShaderNodeTexNoise', {'Vector': s.n('ShaderNodeVectorMath', {0: p, 1: (3.4, 3.4, .32)}, operation='MULTIPLY').outputs[0], 'Scale': 1., 'Detail': 4.}).outputs[0]; ma = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': .45, 'Detail': 3.}).outputs[0]
+    c = s.mistura(1., c, s.rampa(es, [(.36, (.34, .27, .25)), (.50, (1, 1, 1))]), 'MULTIPLY'); c = s.mistura(1., c, s.rampa(ma, [(.32, (.62, .60, .66)), (.62, (1.12, 1.08, 1.02))]), 'MULTIPLY')
+    if SUJEIRA[0]: c = s.mistura(1., c, s.rampa(s.n('ShaderNodeAmbientOcclusion', {'Distance': .55}, samples=2).outputs[1], [(.15, (.22, .18, .20)), (.75, (1, 1, 1))]), 'MULTIPLY')
+    n = s.n('ShaderNodeBump', {'Height': alt, 'Strength': relevo, 'Distance': .035*escala/2}).outputs[0]; sh = s.n('ShaderNodeBsdfDiffuse', {0: c, 'Normal': n}).outputs[0]; rg_ = s.n('ShaderNodeMapRange', {0: rug, 1: .1, 2: .9, 3: .20, 4: .62}).outputs[0]
+    sh = s.n('ShaderNodeMixShader', {0: s.n('ShaderNodeMapRange', {0: rug, 1: .15, 2: .85, 3: brilho*2.1, 4: brilho*.45}).outputs[0], 1: sh, 2: s.n('ShaderNodeBsdfGlossy', {0: s.mistura(.45, (1, .95, .90, 1), c), 'Roughness': rg_, 'Normal': n}).outputs[0]}).outputs[0]; return s.fim(fl.com_nevoa(s, sh))
 def janela():
-    """vidro aceso: âmbar, creme, verde-água ou apagado, sorteado por peça e por janela"""
-    s = No('janela'); oi = s.n('ShaderNodeObjectInfo').outputs['Random']; v = s.n('ShaderNodeSeparateColor', {0: s.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]}).outputs[0]; r = s.conta('FRACT', s.conta('ADD', s.conta('MULTIPLY', oi, 7.31), s.conta('MULTIPLY', v, 3.77)))
-    c = s.rampa(r, [(0., srgb('#ffb04a')), (.24, srgb('#ffcf7a')), (.42, srgb('#ff8a34')), (.55, srgb('#ffe9b8')), (.62, srgb('#6fe0d0')), (.67, srgb('#2a2433'))], 'CONSTANT'); s.m.cycles.emission_sampling = 'NONE'
-    return s.fim(fl.com_nevoa(s, s.n('ShaderNodeEmission', {0: c, 1: s.conta('MULTIPLY', 1.7, s.n('ShaderNodeRGBToBW', {0: s.rampa(r, [(0., (1, 1, 1)), (.67, (.03, .03, .03))], 'CONSTANT')}).outputs[0])}).outputs[0], .55))
+    """vidro aceso COM CÔMODO DENTRO: o raio de visão entra no vidro e acha parede do fundo, laterais, teto, estante e gente. A janela muda conforme a câmera passa"""
+    s = No('janela'); K = s.conta; oi = s.n('ShaderNodeObjectInfo').outputs['Random']; v = s.n('ShaderNodeSeparateColor', {0: s.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]}).outputs[0]; r = K('FRACT', K('ADD', K('MULTIPLY', oi, 7.31), K('MULTIPLY', v, 3.77))); r2 = K('FRACT', K('MULTIPLY', r, 17.7))
+    c = s.rampa(r, [(0., srgb('#ffb04a')), (.24, srgb('#ffcf7a')), (.42, srgb('#ff8a34')), (.55, srgb('#ffe9b8')), (.62, srgb('#6fe0d0')), (.67, srgb('#2a2433'))], 'CONSTANT'); s.m.cycles.emission_sampling = 'NONE'; aceso_ = s.n('ShaderNodeRGBToBW', {0: s.rampa(r, [(0., (1, 1, 1)), (.67, (.05, .05, .05))], 'CONSTANT')}).outputs[0]
+    P = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeTexCoord').outputs['Object']}); D = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeVectorTransform', {0: s.n('ShaderNodeNewGeometry').outputs['Incoming']}, vector_type='VECTOR', convert_from='WORLD', convert_to='OBJECT').outputs[0]}); dx, dy, dz = (K('MULTIPLY', D.outputs[i], -1.) for i in range(3)); ady = K('MAXIMUM', K('ABSOLUTE', dy), .06); W, H, PR = 1.9, 2.5, 1.25; px = K('ADD', P.outputs[0], K('MULTIPLY', r2, W)); pz = P.outputs[2]
+    def lado(p, d, w): d_ = s.n('ShaderNodeMapRange', {0: K('ABSOLUTE', d), 1: 0., 2: 1., 3: .001, 4: 1.}).outputs[0]; q = K('FLOORED_MODULO', p, w); return K('DIVIDE', s.n('ShaderNodeMix', {0: K('GREATER_THAN', d, 0.), 2: q, 3: K('SUBTRACT', w, q)}).outputs[0], d_)
+    tx, tz, ty = lado(px, dx, W), lado(pz, dz, H), K('DIVIDE', PR, ady); t = K('MINIMUM', ty, K('MINIMUM', tx, tz)); hx_, hz_, hy_ = K('ADD', px, K('MULTIPLY', dx, t)), K('FLOORED_MODULO', K('ADD', pz, K('MULTIPLY', dz, t)), H), K('MULTIPLY', ady, t)
+    fundo, late = K('LESS_THAN', K('ABSOLUTE', K('SUBTRACT', t, ty)), .001), K('LESS_THAN', K('ABSOLUTE', K('SUBTRACT', t, tx)), .001); br = K('ADD', K('MULTIPLY', fundo, .95), K('ADD', K('MULTIPLY', late, .52), K('MULTIPLY', K('SUBTRACT', 1., K('MAXIMUM', fundo, late)), .34)))
+    br = K('MULTIPLY', br, s.n('ShaderNodeMapRange', {0: hz_, 1: .2, 2: 2.3, 3: .55, 4: 1.35}).outputs[0]) # teto mais claro: a lâmpada fica no alto
+    est = K('MAXIMUM', K('LESS_THAN', K('FRACT', K('DIVIDE', hz_, .43)), .10), K('LESS_THAN', s.n('ShaderNodeTexWhiteNoise', {0: s.n('ShaderNodeCombineXYZ', {'X': K('FLOOR', K('DIVIDE', hx_, .13)), 'Y': K('FLOOR', K('DIVIDE', hz_, .43)), 'Z': oi}).outputs[0]}, noise_dimensions='3D').outputs[0], K('MULTIPLY', K('LESS_THAN', K('FRACT', K('DIVIDE', hz_, .43)), .62), .55))); br = K('MULTIPLY', br, K('SUBTRACT', 1., K('MULTIPLY', K('MULTIPLY', fundo, est), .55)))
+    tp = K('DIVIDE', .55, ady); gx, gz = K('SUBTRACT', K('FLOORED_MODULO', K('ADD', px, K('MULTIPLY', dx, tp)), W), K('ADD', .45, K('MULTIPLY', K('FRACT', K('MULTIPLY', r, 53.)), 1.))), K('ADD', pz, K('MULTIPLY', dz, tp)); q2 = lambda a, b: K('ADD', K('POWER', K('DIVIDE', gx, a), 2.), K('POWER', K('DIVIDE', K('SUBTRACT', gz, b[0]), b[1]), 2.)); gente = K('MULTIPLY', K('MAXIMUM', K('LESS_THAN', q2(.15, (1.56, .17)), 1.), K('LESS_THAN', q2(.25, (.85, .60)), 1.)), K('GREATER_THAN', K('FRACT', K('MULTIPLY', r, 91.)), .52)); br = K('MULTIPLY', br, K('SUBTRACT', 1., K('MULTIPLY', gente, .80)))
+    return s.fim(fl.com_nevoa(s, s.n('ShaderNodeEmission', {0: c, 1: K('MULTIPLY', K('MULTIPLY', br, 1.75), aceso_)}).outputs[0], .55))
 def aceso(nome, cor, f=3., nev=.45): m = ce.aceso(nome, cor, f, nev); m.cycles.emission_sampling = 'NONE'; return m
+def pano_mat():
+    s = No('pano_'); p = s.n('ShaderNodeTexCoord').outputs['Object']; h = s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeVectorMath', {0: p, 1: (2.2,)*3}, operation='MULTIPLY').outputs[0]}, image=_img('rough_linen_alt', False), projection='BOX', projection_blend=.1).outputs[0]; v = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 2.6, 'Detail': 4.}).outputs[0]; c = s.mistura(1., s.n('ShaderNodeVertexColor', layer_name='cor').outputs[0], s.rampa(v, [(.3, (.55, .50, .50)), (.6, (1.05, 1.02, 1.)) ]), 'MULTIPLY'); return s.fim(fl.com_nevoa(s, s.n('ShaderNodeBsdfDiffuse', {0: c, 'Normal': s.n('ShaderNodeBump', {'Height': h, 'Strength': .5, 'Distance': .01}).outputs[0]}).outputs[0]))
 def materiais():
     MT.clear(); fl.NEVOA.clear(); BAIXO.clear()
-    MT.update(lata=metal('lata', ('metal_pintado', 'PaintedMetal004'), 2.2, PAL, .56, .14), cont=metal('cont', ('metal_pintado', 'PaintedMetal009'), 3., ('#b8482f', '#2f6f7c', '#d09a34', '#4a7a54', '#8a8f9a', '#a85a2c', '#2f4f7a'), .57, .10), zinco=metal('zinco', ('carro_metal', 'rusty_corrugated'), 1.6, None, .60, .08), chapa=metal('chapa', ('metal_chapa', 'MetalPlates006'), 1.6, ('#a89c8c', '#8c7a6a', '#7a8288', '#9a6a4a', '#b0a898', '#6f7c78', '#a8744c'), .54, .10), ferro=metal('ferro', ('carro_metal', 'rusty_metal_03'), 1.4, None, .9, .06), breu=ce.liso('breu_', '#0b0a10'), borr=ce.liso('borr_', '#15131a'), jan=janela(), farol=aceso('farol_', '#fff0c8', 5.), verm=aceso('verm_', '#ff3a24', 6.), lamp=aceso('lamp_d', '#ffc070', 7.), pano=ce.liso('pano_', '#ffffff'))
+    MT.update(lata=metal('lata', 'paintedmetal009', 2.6, PAL, brilho=.20, descasca=True), cont=metal('cont', 'paintedmetal009', 4.6, ('#b8482f', '#2f6f7c', '#d09a34', '#4a7a54', '#8a8f9a', '#a85a2c', '#2f4f7a'), brilho=.15, descasca=True, relevo=.45), zinco=metal('zinco', 'worn_corrugated_iron', 2.2, None, brilho=.20, claro=1.5, relevo=.8), chapa=metal('chapa', 'metalplates013', 2.8, ('#a89c8c', '#8c7a6a', '#7a8288', '#9a6a4a', '#b0a898', '#6f7c78', '#a8744c'), brilho=.22, claro=1.25, relevo=.7), ferro=metal('ferro', 'rusty_metal_04', 2.2, None, brilho=.13, claro=1.45), grade=metal('grade', 'metalwalkway014', 1.1, None, brilho=.18, claro=1.1, relevo=1.), faixa=metal('faixa', 'paintedmetal016', 1.5, None, brilho=.16, claro=1.1), bronze=metal('bronze', 'rust007', 1.6, None, brilho=.12, claro=1.1), breu=ce.liso('breu_', '#0b0a10'), borr=ce.liso('borr_', '#15131a'), jan=janela(), farol=aceso('farol_', '#fff0c8', 5.), verm=aceso('verm_', '#ff3a24', 6.), lamp=aceso('lamp_d', '#ffc070', 7.), pano=pano_mat())
 # ---------- peças ----------
 class Bloco:
     """uma malha com vários materiais; frente para -y, base em z=0"""
@@ -190,10 +208,95 @@ def teto(furo=(0., -24., 7.), claro=1.):
     return zt
 def chao():
     """pátio do porto: concreto molhado, trilhos, faixas gastas"""
-    g = RND(8); s = No('patio'); p = s.n('ShaderNodeNewGeometry').outputs['Position']; im = bpy.data.images.load(lista('asfalto')[1], check_existing=True); t = s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeVectorMath', {0: p, 1: (.25, .25, .25)}, operation='MULTIPLY').outputs[0]}, image=im).outputs[0]; n = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': .35, 'Detail': 6.}).outputs[0]; po = s.n('ShaderNodeRGBToBW', {0: s.rampa(n, [(.47, (0, 0, 0)), (.53, (1, 1, 1))])}).outputs[0]
-    sh = s.n('ShaderNodeMixShader', {0: s.conta('ADD', .10, s.conta('MULTIPLY', po, .62)), 1: s.n('ShaderNodeBsdfDiffuse', {0: s.mistura(1., t, srgb('#b09684'), 'MULTIPLY')}).outputs[0], 2: s.n('ShaderNodeBsdfGlossy', {0: (.9, .9, .95, 1), 'Roughness': s.conta('SUBTRACT', .34, s.conta('MULTIPLY', po, .27))}).outputs[0]}).outputs[0]; ce.malha('patio', [(-130, -70, 0), (130, -70, 0), (130, 220, 0), (-130, 220, 0)], [(0, 1, 2, 3)], s.fim(fl.com_nevoa(s, sh)))
+    g = RND(8); s = No('patio'); p = s.n('ShaderNodeNewGeometry').outputs['Position']; img = lambda q, e, c=True: s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeVectorMath', {0: p, 1: (1/e,)*3}, operation='MULTIPLY').outputs[0]}, image=_img(q, c)).outputs[0]; n = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': .35, 'Detail': 6.}).outputs[0]; q_ = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': .11, 'Detail': 4.}).outputs[0]
+    lu = s.n('ShaderNodeRGBToBW', {0: s.rampa(q_, [(.50, (0, 0, 0)), (.54, (1, 1, 1))])}).outputs[0]; t = s.mistura(lu, s.mistura(1., img('concrete042c_cor', 5.2), (1.25, 1.12, 1.02, 1), 'MULTIPLY'), s.mistura(1., img('asphalt025c_cor', 3.1), (1.9, 1.7, 1.6, 1), 'MULTIPLY')); alt = s.n('ShaderNodeRGBToBW', {0: s.mistura(lu, img('concrete042c_alt', 5.2, False), img('asphalt025c_alt', 3.1, False))}).outputs[0]
+    po = s.n('ShaderNodeRGBToBW', {0: s.rampa(s.conta('SUBTRACT', n, s.conta('MULTIPLY', alt, .035)), [(.455, (0, 0, 0)), (.505, (1, 1, 1))])}).outputs[0]; nb = s.n('ShaderNodeBump', {'Height': alt, 'Strength': .75, 'Distance': .05}).outputs[0]; on = s.n('ShaderNodeBump', {'Height': s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 5., 'Detail': 2.}).outputs[0], 'Strength': .05, 'Distance': .03}).outputs[0]; t = s.mistura(s.conta('MULTIPLY', po, .72), t, s.mistura(1., t, (.30, .28, .32, 1), 'MULTIPLY'))
+    sh = s.n('ShaderNodeMixShader', {0: s.conta('ADD', .10, s.conta('MULTIPLY', po, .58)), 1: s.n('ShaderNodeBsdfDiffuse', {0: t, 'Normal': nb}).outputs[0], 2: s.n('ShaderNodeMixShader', {0: po, 1: s.n('ShaderNodeBsdfGlossy', {0: (.9, .9, .95, 1), 'Roughness': .38, 'Normal': nb}).outputs[0], 2: s.n('ShaderNodeBsdfGlossy', {0: (.92, .92, .97, 1), 'Roughness': .06, 'Normal': on}).outputs[0]}).outputs[0]}).outputs[0]; ce.malha('patio', [(-130, -70, 0), (130, -70, 0), (130, 220, 0), (-130, 220, 0)], [(0, 1, 2, 3)], s.fim(fl.com_nevoa(s, sh)))
     b = Bloco(); [b.caixa('ferro', (x-.10, -60, 0), (x+.10, 78, .10), 1.3) for x in (-11.4, -10.6, 10.6, 11.4)]; [b.caixa('zinco', (x, y, .004), (x+w, y+l, .03), g.uniform(.5, 1.)) for x, y, w, l in zip(g.uniform(-9, 8, 46), g.uniform(-40, 70, 46), g.uniform(1, 3.4, 46), g.uniform(1, 3, 46))]; b.obj('trilho')
-LUZES = []
+LUZES = []; ANIMA = []
+def bola(b, m, c, r, cor=1., n=9, ac=1.):
+    c = V(c); P = [c+V((0, 0, r*ac))]+[c+V((math.cos(j/n*6.2832)*math.sin(t)*r, math.sin(j/n*6.2832)*math.sin(t)*r, math.cos(t)*r*ac)) for t in (.62, 1.25, 1.9, 2.55) for j in range(n)]+[c-V((0, 0, r*ac))]; k = len(P)-1
+    b.poe(m, P, [(0, 1+j, 1+(j+1) % n) for j in range(n)]+[(1+i*n+j, 1+(i+1)*n+j, 1+(i+1)*n+(j+1) % n, 1+i*n+(j+1) % n) for i in range(3) for j in range(n)]+[(1+3*n+j, k, 1+3*n+(j+1) % n) for j in range(n)], cor)
+def m_gente(g, pose=0):
+    """morador de longe: cabeça, cabelo, casaco, calça e bota; olha para -y. poses: 0 parado, 1 acenando, 2 debruçado, 3 carregando caixa, 4 andando"""
+    b = Bloco(); R_ = lambda *L: srgb(L[g.integers(len(L))])[:3]; pele, cab, cas, cal = R_('#f0c49a', '#c98a5a', '#8a5636', '#e0a878'), R_('#241a20', '#5a3220', '#c8a050', '#8a8a92', '#7a2a24'), R_('#c84a3a', '#2f6f7c', '#d09a34', '#5a7a44', '#7a4a7a', '#d8d0b8', '#3a4a6a'), R_('#2a3048', '#4a3a30', '#3a3a3e', '#5a5044'); inc = .38 if pose == 2 else 0.; h = lambda z: -inc*max(0, z-.9)*1.0
+    for sx in (-1, 1): k = .22*sx if pose == 4 else 0; b.rolo('pano', (sx*.10, k*1., .10), (sx*.09, h(.9), .88), .075, 8, cal, .10); b.caixa('pano', (sx*.10-.07, k-.17, 0), (sx*.10+.07, k+.09, .12), (.10, .08, .09))
+    b.rolo('pano', (0, h(.82), .80), (0, h(1.45), 1.45), .20, 10, cas, .15); b.rolo('pano', (0, h(1.40), 1.40), (0, h(1.52), 1.52), .13, 9, R_('#e23a28', '#e8d8b0', '#3f7f86')); bola(b, 'pano', (0, h(1.7)-.01, 1.70), .19, pele, 10, 1.08); bola(b, 'pano', (0, h(1.76)+.05, 1.77), .205, cab, 10, 1.); om = [V((sx*.19, h(1.4), 1.40)) for sx in (-1, 1)]
+    mk = {0: ((-.27, -.04, .82), (.27, -.04, .82)), 1: ((-.27, -.04, .82), (.44, -.16, 1.98)), 2: ((-.24, -.62, 1.02), (.24, -.62, 1.02)), 3: ((-.20, -.42, 1.10), (.20, -.42, 1.10)), 4: ((-.25, -.26, .92), (.25, .22, .92))}[pose]
+    for o, m_ in zip(om, mk): m_ = V(m_); q = (o+m_)/2+V((0, .10, -.04)); b.rolo('pano', o, q, .062, 7, cas, .055); b.rolo('pano', q, m_, .055, 7, cas, .045); bola(b, 'pano', m_, .062, pele, 7)
+    [(bola(b, 'pano', (sx*.068, h(1.7)-.165, 1.715), .046, (.95, .95, .95), 7), bola(b, 'pano', (sx*.066, h(1.7)-.203, 1.715), .020, (.05, .03, .06), 6)) for sx in (-1, 1)]; b.caixa('pano', (-.045, h(1.7)-.192, 1.605), (.045, h(1.7)-.170, 1.625), (.25, .06, .06)); bola(b, 'pano', (0, h(1.7)-.195, 1.665), .030, tuple(k*.86 for k in pele), 6)
+    if pose == 3: b.caixa('lata', (-.24, -.72, .96), (.24, -.34, 1.26), (1.2, 1.1, .9))
+    if g.random() < .35: b.rolo('pano', (0, h(1.86), 1.86), (0, h(1.94), 1.95), .21, 10, R_('#d09a34', '#c84a3a', '#3a4a6a'), .16)
+    return b.me('gente%d' % pose)
+def m_cao(g=None): return None
+def vida(g, perto=True):
+    """o que faz a cidade parecer habitada: gente, letreiros, canos, bondinhos, elevadores, ventiladores, toldos, chaminés e bandeirinhas. Devolve nada; anima_cidade(t) mexe tudo"""
+    ce.sc = bpy.context.scene; ANIMA.clear(); G = [[m_gente(g, p) for _ in range(5)] for p in range(5)]; fila = lambda l: (-1 if l < 0 else 1)
+    for _ in range(150): # sacadas e passarelas das duas primeiras fileiras
+        l = g.choice([-1, 1]); fr = g.random() < .6; x = l*(16.4 if fr else 29.6); p = [0, 1, 2, 2, 0][g.integers(5)]; o = por(G[p][g.integers(5)], (x, g.uniform(-34, 74), g.choice([2.6, 5.1, 7.6, 10.2, 12.8, 15.3]) if fr else g.uniform(4, 26)), (-math.pi/2 if l > 0 else math.pi/2)+g.normal(0, .3), g.uniform(.92, 1.06)); por(KIT['varanda'][0], o.location-V((l*.10, 0, .02)), o.rotation_euler.z*0+(-math.pi/2 if l > 0 else math.pi/2), .8); ANIMA.append(('gente', o, o.location.copy(), g.uniform(0, 6), p))
+    for _ in range(70): o = por(G[(0, 3, 4, 4, 4)[g.integers(5)]][g.integers(5)], (g.uniform(-13, 13), g.uniform(-30, 72), 0), g.uniform(0, 6.28), g.uniform(.92, 1.06)); ANIMA.append(('anda', o, o.location.copy(), g.uniform(0, 6), g.uniform(.7, 1.3)))
+    W_ = ('SOPA', 'PEÇAS', 'ÁGUA', 'RÁDIO', 'OFICINA', 'FERRO', 'HOTEL', 'BANHO', 'SOLDA', 'CARGA', 'PÃO', 'MOTOR', 'DOCA 9', 'CHÁ', 'CINE', 'FIOS'); C_ = ('#ff4a6a', '#3cd8ff', '#ffb03c', '#6aff9a', '#c86aff', '#ff7a2a')
+    for i in range(34):
+        l = -1 if i % 2 else 1; y = -26+i*3.05+g.uniform(-1, 1); vt = g.random() < .55; t = W_[(i*5+3) % 16]; e = 1.9 if vt else 3.0; al = e*len(t)*.62 if vt else e*.36; z = g.uniform(4.5, 13); fr2 = i % 5 == 4; x = l*(15.2 if not fr2 else 28.6); z += 9*fr2; ce.letreiro(t, (x, y, z), 1.05 if vt else e, al if vt else 1.05, C_[(i*3+1) % 6], vira=(0. if vt else (-math.pi/2 if l > 0 else math.pi/2)), vertical=vt, luzes=130 if i % 4 == 0 else 0.)
+    b = Bloco()
+    for _ in range(64): # canos que sobem e dobram na frente das torres
+        l = g.choice([-1, 1]); x = l*g.choice([16.2, 16.5, 29.4]); y = g.uniform(-36, 74); z0, z1 = g.uniform(0, 5), g.uniform(9, 24); r = g.uniform(.07, .24); m = ('bronze', 'ferro', 'zinco', 'lata')[g.integers(4)]; y2 = y+g.uniform(-5, 5); b.rolo(m, (x, y, z0), (x, y, z1), r, 10); b.rolo(m, (x, y, z1), (x, y2, z1), r, 10); b.rolo(m, (x, y2, z1), (x, y2, z1+g.uniform(2, 7)), r, 10); [b.rolo('ferro', (x, y, z-.12), (x, y, z+.12), r*1.35, 10, 1.3) for z in np.arange(z0+1, z1, 2.7)]; bola(b, m, (x, y, z1), r*1.15); bola(b, m, (x, y2, z1), r*1.15)
+    for _ in range(26): # chaminés de fábrica
+        l = g.choice([-1, 1]); x, y, h, r = l*g.uniform(24, 62), g.uniform(-30, 100), g.uniform(30, 58), g.uniform(.6, 1.5); b.rolo('chapa', (x, y, 0), (x, y, h), r, 14, .9, r*.8); [b.rolo('verm' if k == 0 else 'faixa', (x, y, h-1.2-k*7), (x, y, h-.9-k*7+.5*(k > 0)), r*.9+.08, 14) for k in range(3)]
+    for _ in range(40): # toldos e lonas
+        l = g.choice([-1, 1]); y, z = g.uniform(-34, 72), g.uniform(2.6, 14); w, d = g.uniform(2.2, 4.6), g.uniform(1.2, 2.2); c1 = srgb(('#c84a3a', '#d89a3a', '#4a8a94', '#7a9a5a', '#8a5a8a')[g.integers(5)])[:3]; x0 = l*16.4; n = int(w/.42)
+        for k in range(n): a0, a1 = y+k*.42, y+(k+1)*.42; P = [(x0, a0, z), (x0, a1, z), (x0-l*d, a1, z-.55), (x0-l*d, a0, z-.55), (x0-l*d, a1, z-.80), (x0-l*d, a0, z-.80)]; b.poe('pano', P, [(0, 1, 2, 3), (3, 2, 4, 5)], c1 if k % 2 else (.82, .76, .62))
+    for _ in range(30): # bandeirinhas e panos atravessando a rua
+        y, z = g.uniform(-24, 70), g.uniform(8, 17); P = cabo(b, (-16.6, y, z), (16.6, y+g.uniform(-6, 6), z+g.uniform(-3, 3)), g.uniform(1.4, 3.), .025, 26); cs = [srgb(h)[:3] for h in ('#c84a3a', '#e8c86a', '#4a8a94', '#e8e0c8', '#d8763a')]
+        for i, p in enumerate(P[1:-1]):
+            if g.random() < .8: q = g.uniform(.35, .75); w = g.uniform(.16, .30); b.poe('pano', [p+V((-w, 0, 0)), p+V((w, 0, 0)), p+V((w*.9, .06, -q)), p+V((0, .1, -q*(1.25 if i % 2 else .8))), p+V((-w*.9, .06, -q))], [(0, 1, 2, 3, 4)], cs[i % 5])
+    for l in (-1, 1): # postes da praça e becos acesos: é o que desenha a cidade vista do alto
+        for i, y in enumerate(np.arange(-34, 78, 8.)): x = l*(12.6 if i % 2 else 13.6); b.rolo('ferro', (x, y, 0), (x, y, 5.2), .07, 6); b.rolo('ferro', (x, y, 5.2), (x-l*1.1, y, 5.5), .05, 5); b.rolo('lamp', (x-l*1.1, y, 5.18), (x-l*1.1, y, 5.44), .24, 9)
+        [ce.luz((l*11.6, y, 5.), '#ffb868', 1500, .3) for y in np.arange(-30, 78, 16.)]; [ce.luz((l*26.6, y, 6.), c, 3600, .6) for y, c in zip(np.arange(-32, 80, 16.), ('#ff9a40', '#ff6a3a', '#ffb050', '#40c8d8', '#ff9a40', '#ff70a0', '#ffa84a'))]; [ce.luz((l*40.5, y, 9.), c, 9000, .8) for y, c in zip(np.arange(-28, 90, 24.), ('#ffa048', '#ff7a38', '#58c0e0', '#ffb050', '#ff8a40'))]; [ce.luz((l*58., y, 12.), '#ff9444', 16000, 1.) for y in np.arange(-26, 100, 34.)]
+    for _ in range(230): l = g.choice([-1, 1]); f = g.integers(4); x, z = ((19.5, 17), (33.5, 33), (50, 47), (71, 56))[f]; y = g.uniform(-38, 88); z += g.uniform(-3, 3); b.rolo('ferro', (l*x, y, z-6), (l*x, y, z+1.), .05, 5); b.rolo(('lamp', 'lamp', 'farol', 'verm')[g.integers(4)], (l*x, y, z+1.), (l*x, y, z+1.3), .22, 7)
+    b.obj('vida')
+    for i in range(7): # bondinhos: carro ou ônibus pendurado no cabo
+        y, z = -18+i*13.5, (19, 27, 15, 31, 22, 17, 29)[i]; b = Bloco(); A, C = V((-44, y, z+3)), V((44, y+(-1)**i*5, z-2)); cabo(b, A, C, .9, .05, 20); b.obj('cabo_bonde'); o = por(KIT['onibus' if i % 3 == 0 else 'carro'][i % 3], (0, y, z), 0, .72 if i % 3 == 0 else 1.); h = por(m_gancho(), (0, 0, 0)); ANIMA.append(('bonde', o, A, C, i*.37, 5.5+i % 3, h))
+    for i in range(10): # elevadores
+        l = -1 if i % 2 else 1; x, y, h = l*(15.6 if i < 6 else 28.4), -30+i*10.4+5.1, 13 if i < 6 else 26; b = Bloco(); [b.rolo('ferro', (x, y+k, 0), (x, y+k, h+2), .06, 6) for k in (-.8, .8)]; b.obj('trilho_elev'); e = Bloco(); e.caixa('faixa', (-.7, -.7, 0), (.7, .7, .12)); e.caixa('faixa', (-.7, -.7, 2.0), (.7, .7, 2.1)); [e.rolo('ferro', (a, c, 0), (a, c, 2.), .04, 6) for a in (-.66, .66) for c in (-.66, .66)]; e.rolo('lamp', (0, 0, 1.86), (0, 0, 1.98), .12, 8); o = e.obj('elevador', (x, y, 0)); p = por(G[0][i % 5], (x, y, .12), -l*math.pi/2); ANIMA.append(('sobe', o, h, i*.29, 7+i % 4, p))
+    for i in range(30): # ventiladores de parede
+        l = g.choice([-1, 1]); r = g.uniform(.5, 1.3); x, y, z = l*(16.3 if i < 20 else 29.4), g.uniform(-34, 72), g.uniform(3, 15 if i < 20 else 26); b = Bloco(); an = np.arange(20)/20*6.2832; b.rolo('ferro', (0, .02, 0), (0, .25, 0), r*1.12, 20, .8); b.rolo('breu', (0, .0, 0), (0, .03, 0), r, 20); c = b.obj('caixa_vent', (x, y, z), (0, 0, -math.pi/2 if l > 0 else math.pi/2)); b = Bloco(); [b.poe('zinco', [(math.cos(a)*.10, -.04, math.sin(a)*.10), (math.cos(a-.16)*r*.9, -.09, math.sin(a-.16)*r*.9), (math.cos(a+.30)*r*.9, -.01, math.sin(a+.30)*r*.9)], [(0, 1, 2)], 1.3) for a in np.arange(5)*1.2566]; b.rolo('ferro', (0, -.12, 0), (0, 0, 0), .14*r, 8); o = b.obj('pas', (x, y, z)); o.rotation_euler = c.rotation_euler; ANIMA.append(('gira', o, g.uniform(3, 9)*g.choice([-1, 1]), g.uniform(0, 6)))
+    pr = ce.liso('passaro_', '#1a1622')
+    for i in range(26): m = bpy.data.meshes.new('passaro'); m.from_pydata([(0, -.22, 0), (0, .24, 0), (-.62, .04, .10), (.62, .04, .10), (0, .02, .05)], [], [(0, 4, 2), (4, 1, 2), (0, 3, 4), (4, 3, 1)]); a = m.attributes.new('cor', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', [1.]*20); m.materials.append(pr); o = por(m, (0, 0, -300), 0, 1.15); ANIMA.append(('ave', o, g.uniform(-7, 7), g.uniform(-6, 6), g.uniform(-3, 3), g.uniform(0, 6)))
+def fora():
+    """o que o drone vê antes de entrar: mar seco rachado, navios tombados, pátio de contêineres, estrada de lâmpadas até a boca da cidade, poças que brilham verde e as costas da Casca com antenas, tanques e frestas de luz. Devolve os objetos"""
+    sc = bpy.context.scene; ce.sc = sc; a0 = set(sc.objects); g = RND(77); zt = lambda x, y: 80-.0042*x*x-.0006*max(0, y-60)**2
+    ma = ce.pinta('mar_seco', ('#2a3646', '#344050', '#424d5a', '#585e68'), .16, relevo=.6); alt = lambda x, y: (-3. if abs(x) < 128 and -68 < y < 218 else -.4+3.2*math.sin(x*.021+y*.013)*math.sin(y*.017+1)+1.1*math.sin(x*.07-y*.053)); ce.terreno(alt, ma, (-700, 700), (-620, 640), (170, 170))
+    ve = aceso('acido', '#7dff6a', 2.2); [ce.malha('poca_acida', [(x+math.cos(a)*q*(1+.25*math.sin(a*3+x)), y+math.sin(a)*q*.7*(1+.2*math.sin(a*2+y)), alt(x, y)+1.6) for a in np.arange(18)/18*6.2832], [tuple(range(18))], ve) for x, y, q in ((-62, -104, 9), (70, -118, 12), (-128, -150, 15), (24, -176, 8), (150, -96, 14), (-30, -236, 13))]; [ce.luz((x, y, 7), '#6aff6a', 16000, 3.) for x, y in ((-62, -104), (70, -118), (24, -176))]
+    for x, y, a, k in ((-104, -122, .5, 1.25), (98, -152, 2.2, 1.1), (-178, -60, 1.2, 1.35), (170, -60, -.6, 1.4), (6, -262, 1.9, 1.2)): navio(x, y, a, k)
+    guindaste(-74, -74, e=1.25, giro=2.4); guindaste(82, -78, e=1.15, giro=-2.1)
+    b = Bloco()
+    for x in (-9, 9): # estrada de lâmpadas que aponta para a cidade
+        for y in np.arange(-360, -62, 13.): z = alt(x, y); b.rolo('ferro', (x, y, z-1), (x, y, z+7), .16, 6); b.rolo('farol', (x*.86, y, z+6.7), (x*.86, y, z+7.1), .42, 8)
+    for _ in range(420): # pátio de contêineres
+        x, y = g.choice([-1, 1])*g.uniform(17, 210), g.uniform(-250, -72); x, y = round(x/3.1)*3.1, round(y/13.5)*13.5; n = int(g.integers(1, 5)); z = alt(x, y)-.6; a = g.normal(0, .02) if g.random() < .85 else g.uniform(0, 3); [b.caixa('cont' if g.random() < .7 else 'lata', (x-1.25, y-6, z+k*2.6), (x+1.25, y+6, z+2.55+k*2.6), [tuple(np.array(srgb(h)[:3])*2.1) for h in ('#c8583a', '#4f8f9c', '#d8a848', '#6a9a6a', '#9a9aa4', '#8a5a94')][g.integers(6)], (0, 0, a)) for k in range(n)]
+        if g.random() < .16: b.rolo('farol' if g.random() < .6 else 'verm', (x, y, z+n*2.6), (x, y, z+n*2.6+.7), .32, 7)
+    for _ in range(520): # costas do teto
+        x, y = g.uniform(-94, 94), g.uniform(-58, 150); z = zt(x, y)+.2; k = g.random(); e = g.uniform(.7, 1.7)
+        if k < .26: b.caixa(('lata', 'cont', 'zinco', 'chapa')[g.integers(4)], (x-2.4*e, y-1.8*e, z-.6), (x+2.4*e, y+1.8*e, z+g.uniform(.4, 2.4)*e), g.uniform(.9, 1.6), (0, .0084*x, g.uniform(0, 3)))
+        elif k < .40: b.rolo('ferro', (x, y, z-.5), (x, y, z+8*e), .13, 5); [b.rolo('ferro', (x-w, y, z+h*e), (x+w, y, z+h*e), .07, 4) for w, h in ((1.3, 6), (.9, 7))]; b.rolo('verm', (x, y, z+8*e), (x, y, z+8*e+.5), .30, 6)
+        elif k < .52: b.rolo(('lata', 'cont')[g.integers(2)], (x, y, z-.4), (x, y, z+3.4*e), 1.6*e, 12, g.uniform(.9, 1.4))
+        elif k < .62: b.rolo('chapa', (x, y, z-.4), (x, y, z+6*e), .8, 10, 1.2); b.rolo('faixa', (x, y, z+5*e), (x, y, z+5.6*e), .9, 10)
+        else: w = g.uniform(1.5, 6); b.caixa(('farol', 'jan', 'lamp', 'lamp')[g.integers(4)], (x-w, y-.14, z+.05), (x+w, y+.14, z+.26), 1., (0, .0084*x, g.uniform(-.25, .25)))
+    for x in np.arange(-100, 101, 8.): b.caixa('faixa' if int(x) % 3 == 0 else 'chapa', (x-4.2, -63.2, zt(x, -62)-2.6), (x+4.2, -62.4, zt(x, -62)+1.2), g.uniform(.9, 1.4), (0, .0084*x, 0)); b.rolo('verm', (x, -63.4, zt(x, 0)+1.3), (x, -63.4, zt(x, 0)+2.), .34, 7); b.rolo('farol', (x+4, -63.3, zt(x, 0)-1.), (x+4, -63.7, zt(x, 0)-1.), .6, 9)
+    b.obj('fora'); [ce.luz(p, c, e, 4.) for p, c, e in (((-50, -80, 66), '#ffc890', 60000), ((50, -80, 66), '#ffc890', 60000), ((0, -150, 60), '#7fa8e8', 90000), ((0, -96, 26), '#ffb070', 16000), ((0, 30, 130), '#8fb4f0', 120000))]
+    return [o for o in sc.objects if o not in a0]
+def m_gancho(): b = Bloco(); [b.rolo('ferro', (k, 0, 0), (0, 0, 1.6), .05, 6) for k in (-.9, .9)]; b.rolo('ferro', (0, -.12, 1.62), (0, .12, 1.62), .22, 12); return b.me('gancho')
+def anima_cidade(t, aves=None):
+    """t em segundos. aves = (ponto, direção, velocidade): o bando passa por ali em t=0"""
+    for a in ANIMA:
+        k, o = a[0], a[1]
+        if k == 'gente': o.location.z = a[2].z+.03*abs(math.sin(t*2.3+a[3])); o.rotation_euler.y = .05*math.sin(t*1.7+a[3])+(.10*math.sin(t*9+a[3]) if a[4] == 1 else 0)
+        elif k == 'anda': d = o.rotation_euler.z; u = ((t*a[4]+a[3]*3) % 12)-6; o.location = a[2]+V((math.sin(d), -math.cos(d), 0))*u+V((0, 0, .05*abs(math.sin(t*7*a[4]+a[3])))); o.rotation_euler.y = .06*math.sin(t*7*a[4]+a[3])
+        elif k == 'bonde': u = ((t/a[5]*.5+a[4]) % 2.); u = u if u < 1 else 2-u; p = a[2].lerp(a[3], u)-V((0, 0, 3.6*u*(1-u))); sw = .05*math.sin(t*1.9+a[4]*9); alt = 2.0 if o.scale.x < .9 else 1.25; o.location = p+V((sw*2, -.75, -1.6-alt)); o.rotation_euler = (0, sw, 0); a[6].location = p+V((0, 0, -1.6)); a[6].rotation_euler = (0, sw*.5, 0)
+        elif k == 'sobe': u = ((t/a[4]+a[3]) % 2.); u = u if u < 1 else 2-u; u = u*u*(3-2*u); o.location.z = u*a[2]; a[5].location.z = o.location.z+.12
+        elif k == 'gira': e = o.rotation_euler; o.rotation_mode = 'XYZ'; e.x, e.y = 0, a[3]+t*a[2]
+        elif k == 'ave' and aves: p, d, v = V(aves[0]), V(aves[1]).normalized(), aves[2]; lat = d.cross(V((0, 0, 1))); o.location = p+d*(v*t+a[2])+lat*(a[3]+.6*math.sin(t*1.1+a[5]))+V((0, 0, a[4]+.5*math.sin(t*1.7+a[5]))); o.rotation_euler = (0, 0, math.atan2(-d.x, d.y)+math.pi); o.scale = (.62*(.55+.45*abs(math.cos(t*8+a[5]))), .60, .55+1.4*math.sin(t*8+a[5]))
 def cidade(perto=True, tudo=True):
     """monta tudo. perto=False deixa a primeira fila sem enfeite (vista do alto)"""
     g = RND(21); materiais(); kit(); chao(); guindaste(); ch = 1. if perto else .55
@@ -216,10 +319,10 @@ def cidade(perto=True, tudo=True):
     for _ in range(90 if perto else 40): l = g.choice([-1, 1]); y = g.uniform(-34, 74); cabo(b, (l*g.uniform(17, 24), y, g.uniform(9, 18)), (l*g.uniform(30, 31), y+g.uniform(-6, 6), g.uniform(12, 26)), g.uniform(.5, 2.), .035, 10)
     for _ in range(9): # varal de lâmpadas por cima da praça
         y = g.uniform(-12, 70); P = cabo(b, (-17, y, g.uniform(9, 15)), (17, y+g.uniform(-5, 5), g.uniform(9, 15)), g.uniform(2, 3.6), .03, 16); [b.rolo('lamp', q-V((0, 0, .24)), q-V((0, 0, .06)), .075, 8) for q in P[1:-1]]
-    b.obj('fiacao'); LUZES.clear()
+    b.obj('fiacao'); LUZES.clear(); vida(RND(77), perto)
     for x, y, z, c, e in ((-12, 6, 9, '#ffa04a', 5200), (12, 16, 9, '#ffb060', 5200), (-12, 44, 10, '#ff9440', 7000), (12, 58, 10, '#ffa854', 7000), (0, 78, 12, '#ffb868', 12000), (27, 10, 9, '#ff9a48', 2600), (27, 40, 10, '#5fd8d0', 2400), (-27, 20, 10, '#ff8a3c', 2600), (-27, 55, 11, '#ff7a90', 2400), (-42, 30, 24, '#ffa050', 9000), (42, 40, 24, '#ffa050', 9000), (-30, 108, 26, '#ff9a4a', 26000), (30, 100, 18, '#ffb060', 24000), (0, 140, 40, '#ff8a40', 40000)): ce.sc = bpy.context.scene; LUZES.append(ce.luz((x, y, z), c, e*2.2, 1.2))
     return teto() if tudo else None
-AR = dict(noite=dict(amb='#23405e', famb=.8, lua='#6fa8d8', fl=.55, nev=('#173550', '#a8623c', 26, 330, 70)))
+AR = dict(noite=dict(amb='#23405e', famb=.8, lua='#6fa8d8', fl=.55, nev=('#173550', '#a8623c', 26, 330, 70)), alto=dict(amb='#2c5078', famb=.9, lua='#8fc0f4', fl=2.0, nev=('#1e4270', '#a05a38', 80, 900, 58)))
 def ar(modo='noite', cam=None):
     c = AR[modo]; sc = bpy.context.scene; w = sc.world or bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = srgb(c['amb']); b.inputs[1].default_value = c['famb']; nevoa(*c['nev'])
     l = bpy.data.lights.new('lua', 'SUN'); l.energy = c['fl']; l.color = srgb(c['lua'])[:3]; l.angle = .2; o = bpy.data.objects.new('lua', l); o.rotation_euler = (math.radians(38), math.radians(24), 0); sc.collection.objects.link(o); return o
