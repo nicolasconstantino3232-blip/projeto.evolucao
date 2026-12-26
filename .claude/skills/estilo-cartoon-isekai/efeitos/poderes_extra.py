@@ -348,7 +348,7 @@ def animais(E):
         if n is None: return gente(q), E.pei, PROF, None
         j = info(n, q); a = f'{D}/{n}_{int(np.clip(q, *dict(lobo=(25, 97), aguia=(96, 157), leao=(157, 216))[n])):03d}'
         if j.get('fora') or not os.path.exists(a+'.png'): return np.zeros((H, W, 4), np.float32), np.array([-999., -999.]), PROF, j
-        P_ = j['prof']; i = E.v.puxa(le(a+'.png'), np.full((H, W), P_, np.float32), j.get('esc', 1.)).clip(0, 1); y = E.v.ponto(j['pe'], P_)[1]; h = np.clip((P_-E.v.t[2]-E.zm-.16)/.10, 0, 1)*(yy > y-95*z*PROF/P_ if n != 'aguia' else 1.); i = i*(1-h[..., None]); return i, E.v.ponto(j['centro'], P_), P_, j
+        P_ = j['prof']; i = E.v.puxa(le(a+'.png'), np.full((H, W), P_, np.float32), j.get('esc', 1.)).clip(0, 1); y = E.v.ponto(j['pe'], P_)[1]; h = np.clip((P_-E.v.t[2]-E.zm-.16)/.10, 0, 1)*(yy > y-95*z*PROF/P_ if n != 'aguia' else 0.); i = i*(1-h[..., None]); return i, E.v.ponto(j['centro'], P_), P_, j
     quem = lambda q: None if q < 25 else 'lobo' if q < 97 else 'aguia' if q < 159 else 'leao'; n = quem(f); lz = 0.; i = None
     for a, b, de, pa in T:
         if a <= f < b: q = (f-a+.5)/(b-a); i1, c1, p1, _ = pega(de, a if de is None else f); i2, c2, p2, _ = pega(pa, max(b, f)); c = c1*(1-q)+c2*q; m = _meio_termo(i1[..., 3], i2[..., 3], q, c, 92*z, f); i = np.concatenate([m[..., None]*VERDE['nucleo'], m[..., None]], 2).astype(np.float32); lz = 1.; E.liso = True; aura(E.b, m, f, .9, VERDE, c); E.t.soma(blur(m, 12), VERDE['fora'], .6)
@@ -359,12 +359,12 @@ def animais(E):
         s_ = f'{D}/{n}_{f:03d}_s.png'
         if n and os.path.exists(s_): a_ = np.asarray(Image.open(s_).convert('RGBA'), np.float32)[..., 3]/255.; a_ = cv2.resize(cv2.GaussianBlur(a_, (0, 0), 1.3), (Wb, Hb)); a_ = E.v.puxa(a_, np.full((H, W), p_, np.float32)).clip(0, 1); E.im = E.im*(1-a_[..., None]*np.array([.66, .56, .40], np.float32))
         if n: # contorno fino e escuro, igual ao dos personagens
-            al = i[..., 3]; g_ = 2.1*ESC*np.clip(PROF/p_, .5, 1.7); bo = np.clip(blur(al, g_/ESC)*2.2, 0, 1)*(1-al); bo = bo*np.clip(1-np.clip((p_-E.v.t[2]-E.zm-.16)/.10, 0, 1), 0, 1); i = np.concatenate([i[..., :3]+bo[..., None]*hx("#21121e")*.8, np.maximum(al, al+bo*.8)[..., None]], 2).clip(0, 1)
+            al = i[..., 3]; g_ = 2.1*ESC*np.clip(PROF/p_, .5, 1.7); bo = np.clip(blur(al, g_/ESC)*2.2, 0, 1)*(1-al); bo = bo*np.clip(1-(n != 'aguia')*np.clip((p_-E.v.t[2]-E.zm-.16)/.10, 0, 1), 0, 1); i = np.concatenate([i[..., :3]+bo[..., None]*hx("#21121e")*.8, np.maximum(al, al+bo*.8)[..., None]], 2).clip(0, 1)
         elif f < 25: E.im = E.im*(1-(np.clip(1.4-np.hypot((xx-pe[0]+20*ESC)/(60*z), (yy-pe[1])/(10*z))*1.4, 0, 1)*.3)[..., None])
     E.g = i.astype(np.float32)
     for a, b, de, pa in T:
         if f < b-1 or f > b+26: continue
-        j3 = info(pa, b); c3 = E.v.ponto(j3['centro'], j3['prof']); estrela(E.b, c3, f, b-1, 300, VERDE, 18, 7); onda(E.b, c3, f, b-1, 420, 13, VERDE, 1., 30)
+        j3 = info(pa, b); c3 = E.v.ponto(j3['centro'], j3['prof']); f < b+6 and estrela(E.b, c3, f, b-1, 300, VERDE, 7, 7); onda(E.b, c3, f, b-1, 420, 13, VERDE, 1., 30)
         if f < b+20: # folhas que saem da troca
             p = Papel()
             for k in range(26): g = rg(k, b, 91); w = f-b+1; a_ = g.uniform(0, 6.283); d = g.uniform(70, 230)*z*sai(w/16); o = c3+np.array([np.cos(a_), np.sin(a_)])*d+(0, w*w*.35*ESC); r_ = g.uniform(6, 13)*z*(1-w/21); an = w*.3*g.choice([-1, 1])+k; q = np.linspace(0, 6.283, 9)[:-1]; X, Y = np.cos(q)*r_, np.sin(q)*r_*.5*(1-.4*np.cos(q))*(.3+.7*abs(np.cos(w*.4+k))); p.poli(np.stack([o[0]+X*np.cos(an)-Y*np.sin(an), o[1]+X*np.sin(an)+Y*np.cos(an)], 1), hx(('#5fd04a', '#a8f06a', '#ffe27a')[k % 3]))
