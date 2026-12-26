@@ -84,6 +84,7 @@ def casco_cabelo(ondas=(10, .21), alto=(.06, .10), franja=.36, bico=.05, semente
 PADRAO = dict(quadril=(0, 0, .885), inclina=0., tomba=0., torce=0., giro=0., pos=(0, 0, 0), maoE=(-.25, -.02, .82), maoD=(.25, -.02, .82), peE=(-.078, 0, 0), peD=(.078, 0, 0), bicoE=0., bicoD=0., virapE=-.30, virapD=.30, dedosE=.25, dedosD=.25, palmaE=0., palmaD=0., punhoE=(0, 0), punhoD=(0, 0), abreE=0., abreD=0., cotE=(-1, .4, -.1), cotD=(1, .4, -.1), olhar=0., queixo=0., cabeca=0., rosto={}, pano=(0, 0, 0), aponta='')
 class Personagem:
     """JUNTAS QUE GIRAM (tamanho dos ossos nunca muda): pescoço (queixo, cabeca, olhar), ombro e cotovelo (mao + cot), punho (punho, palma), quadril e joelho (pe), tornozelo (bico, virap), cintura (torce, tomba, inclina)."""
+    desenha_rosto = staticmethod(rosto)   # modelo2.py troca só este desenho
     def __init__(s, nome, pele='#dfb482', sombra='#d1c8c3', cabelo='#140e20', iris='#4a2c1c', risco='#5b5468', tronco=None, saia=None, cinto='#4a2f2a', cab={}, extra=None, roupa={}, calcao='#7d5226'):
         """roupa: dict(tronco, manga, calca, pe) com cores. Roupa é a MESMA tábua pintada, sem malha solta."""
         s.coxa = [V((0, 0, -1))]*2; s.anca = [V((0, 0, 0))]*2; s.nome, s.pele, s.cab, s.iris, s.cache = nome, pele, cabelo, iris, {}; col = bpy.context.scene.collection; vazio = lambda n, p=None: (lambda o: (col.objects.link(o), setattr(o, 'parent', p), o)[2])(bpy.data.objects.new(nome+n, None)); E = s.raiz = vazio(''); mt = s.mt = bpy.data.materials.get('traco') or tinta(cor=TRACO); ln = tuple((hx(pele)*(.66, .56, .52)).astype(int))
@@ -166,7 +167,7 @@ class Personagem:
             s.pn[i].mover(dobra(qd+V((0, 0, .035)), j, tz, .10), [(.069, .066), (.067, .064), (.062, .060), (.057, .056), (.055, .055), (.050, .050), (.044, .044), (.039, .040)], (l*.06, -1, 0), .85); s.pes[i].location = tz-Rp@V((0, .012, .075)); s.pes[i].rotation_euler = (e, 0, vr)
         if s.cinto: s.cinto.mover([L(.153*math.sin(a), -.089*math.cos(a), .012) for a in np.linspace(0, 2*math.pi, 25)], [(.010, .021)]*2, (0, 0, 1), 1); s.saia(p); s.calcao[0].mover([L(0, 0, -.085), L(0, 0, -.03), L(0, 0, .02)], [(.136, .076), (.151, .085), (.153, .087)], fr, .8); [s.calcao[1+i].mover([s.anca[i]-s.coxa[i]*.03, s.anca[i]+s.coxa[i]*.06, s.anca[i]+s.coxa[i]*.15], [(.071, .069), (.073, .071), (.074, .072)], (0, -1, .01), .9) for i in (0, 1)]
         s.extra and s.extra(p); s.cb.location = L(0, -.012, .492)+Euler((p['inclina']*.3+p['queixo']*.5, p['cabeca'], 0)).to_matrix()@V((0, 0, R*.985)); s.cb.rotation_euler = Euler((p['queixo'], p['cabeca'], p['olhar']), 'YXZ'); k = repr(sorted(p['rosto'].items()))
-        if k not in s.cache: s.cache[k] = pil_img(s.nome+'f%d' % len(s.cache), rosto(s.pele, s.cab, iris=s.iris, **p['rosto']))
+        if k not in s.cache: s.cache[k] = pil_img(s.nome+'f%d' % len(s.cache), s.desenha_rosto(s.pele, s.cab, iris=s.iris, **p['rosto']))
         s.tx.image = s.cache[k]; return s
 def saia_pontas(cores=('#c08a35', '#a9742a', '#cf9b45'), comp=.235, larg=.088, n=9, veio=True):
     """folhas ou retalhos sobrepostos presos na cintura"""

@@ -63,3 +63,7 @@ Marcas: **[M]** medido por programa · **[O]** visto nos quadros · **[E]** esti
 | Plateia | Versões simples do herói | Mede o absurdo do que aconteceu |
 
 Crie pessoas novas para esses papéis. Não use os personagens, nomes ou canais dos vídeos.
+- **P43** Personagem de close (pedido do usuário por designs melhores, `blender/modelo2.py`): mesmo corpo e mesmas juntas de `modelo.py`, com desenho mais rico. Olho grande e afastado, íris em três tons que clareia embaixo, sombra da pálpebra, dois brilhos; bochecha corada com risquinhos; sobrancelha que afina.
+- **P44** Cabelo detalhado é feito de mechas separadas, cada uma com traço, sombra de um lado e uma faixa de brilho, em 3 tons vizinhos. O casco por baixo usa o tom médio, senão o vão entre mechas parece falha. Mecha solta atrasa com o movimento.
+- **P45** Roupa rica tem poucas ideias bem lidas: recorte de cor no ombro, faixas no alto da manga (nunca no cotovelo, onde entortam), punho e barra canelados, zíper ou emblema, costura tracejada. Dobra é pincelada curva que nasce na borda e afina, nunca mancha em forma de folha.
+- **P46** Tênis: sola com friso, biqueira, língua, cadarço com laço e barra da calça dobrada. Dedo tem unha e linha nas juntas; luva sem dedo muda a leitura da mão inteira.

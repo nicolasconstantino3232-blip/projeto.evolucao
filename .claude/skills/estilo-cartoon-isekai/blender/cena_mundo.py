@@ -124,6 +124,9 @@ class Solto:
                 w = f-fb-i*7
                 if 0 <= w < 26: r = .05+.013*w; o.location = (x, y, z0-.012); o.scale = (r, r, 1-w/27)
 AR = dict(chuva=('#b8d0ff', 1.3, 260, (0, .02, -.34), (.0022, .13), 0.), neve=('#ffffff', 1.0, 260, (.006, .002, -.017), (.010, .010), .10), areia=('#f0c890', .8, 150, (.045, .01, .001), (.006, .004), .05), brasa=('#ff9a3c', 5., 150, (.006, .004, .022), (.007, .007), .12), petala=('#ffb8d0', .9, 90, (.014, .004, -.008), (.018, .026), .15))
+def na_frente(w, a, b, r=.26):
+    """o ponto w está no caminho da lente até a cabeça?"""
+    d = b-a; t = min(1, max(0, (w-a).dot(d)/d.length_squared)); return (a+d*t-w).length < r
 class Ar:
     """chuva, neve, areia, brasa ou pétala: vive numa caixa em volta de quem anda e nunca acaba"""
     def __init__(s, tipo, g):
@@ -133,7 +136,7 @@ class Ar:
         lente = cam(f)[0]
         for o, q, a, e in s.L:
             p = [q[k]+s.v[k]*f*e+s.bal*math.sin(f*.05*e+a+k) for k in range(3)]; o.location = ((p[0]-O.x) % 5.2+O.x-2.6, (p[1]-O.y) % 8.+O.y-2.8, O.z+p[2] % 3.4)
-            w = o.location; o.hide_render = math.hypot(w.x-O.x, w.y-O.y) < .55 or (w-lente).length < .7   # nada gruda no rosto nem na lente
+            w = o.location; o.hide_render = math.hypot(w.x-O.x, w.y-O.y) < .55 or (w-lente).length < .7 or (s.t == 'petala' and na_frente(w, lente, V((O.x, O.y, O.z+1.55))))   # nada gruda no rosto nem na lente
             if s.t in ('petala', 'neve', 'areia'): o.rotation_euler = (f*.06*e+a, f*.05*e, a)
 class Marcas:
     """pegadas: aparecem quando o pé solta o chão"""
@@ -157,7 +160,8 @@ class Nada:
 def monta(L=720):
     s, o, _, _ = ce.prepara(NOME, L, gente=False); o.rotation_mode = 'QUATERNION'; o.data.clip_start = .03; g = np.random.default_rng(5); c = ce.C.get(NOME)
     if c: ceu_do_mundo(NOME)
-    a = getattr(M, Z['quem'])(); [setattr(t, 'default_value', srgb(c['pele'] if c else '#bcb4f4')) for t in M.LZ.values()]; liga_na_luz(Z['emite'], Z['recebe']); so = av = Nada()
+    a = getattr(__import__(os.environ.get('ELENCO', 'modelo2')), os.environ.get('QUEM') or Z['quem'])();   # ELENCO=modelo volta ao desenho simples
+    [setattr(t, 'default_value', srgb(c['pele'] if c else '#bcb4f4')) for t in M.LZ.values()]; liga_na_luz(Z['emite'], Z['recebe']); so = av = Nada()
     global EXTRA; EXTRA = [Ar(t, g) for t in Z['ar'] if t in AR]; mr = Marcas(*Z['marca']) if Z['marca'] else Nada()
     [setattr(x, 'hide_render', True) for x in s.objects if x.name.startswith('vergalhao')]   # ferros finos que cruzavam a lente
     if NOME == 'pantano': # taboa encostada na lente vira cilindro sem sentido
