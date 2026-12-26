@@ -23,6 +23,7 @@ def um(f):
         if L and L[0][2] < .3: continue
         if k == 'carga':
             c = xy(L[0]); d = L[0][2]; r = tam(e[3], d); F = e[4]
+            if e[1] == 'fogo' and 124 < t < 156: r *= .42+.58*rampa(t, 146, 154) # a chama cresce quando a mão já saiu da frente do rosto
             if e[1] == 'raio':
                 esfera_energia(t_, c, r*.42, f, RAIO, .8*F); faiscas_eletricas(t_, c, r*1.5, f, 7, .9*F, RAIO, 3); suga(t_, c, r*3.6, f, 0, 30, RAIO, F)
                 for i in range(3): a = g.uniform(0, 6.28); raio(t_, c, c+np.array((np.cos(a), np.sin(a)))*r*g.uniform(1.6, 3.1), f, 5.*r/70+2, .8*F, 2, .2, RAIO, 2, i+5)
@@ -71,7 +72,7 @@ def um(f):
             else: [filme(t_, 'cometa', f*1.4+i*11, a+d*u_, (la*(1-u_)+lb*u_)/34*.95, np.arctan2(d[1], d[0]), 1.15, i % 2 == 0, FOGO, .9) for i in range(4) for u_ in (((f*.07+i/4) % 1),)]
             cola(t_, dp, .22)
         elif k == 'nucleo':
-            c = xy(L[0]); d = L[0][2]; R = tam(e[3], d); pu = 1+.10*np.sin(f*1.9); w = e[4]
+            c = xy(L[0]); d = L[0][2]; R = tam(e[3], d)*(.50+.50*rampa(t, 192, 205)); pu = 1+.10*np.sin(f*1.9) # contido até o fim do duelo, para não tapar quem está atrás; w = e[4]
             filme(t_, 'tocha', f*1.3, c, R/30*.9, 1.4, 1.5, False, FOGO); filme(t_, 'tocha', f*1.3+20, c, R/30*.9, -1.4, 1.5, True, FRIO, 1., 1.2); filme(t_, 'tocha', f*1.1+9, c, R/30*.8, 0, 1.6, False, FOGO, .9); filme(t_, 'tocha', f*1.1+33, c+(-R*.5, 0), R/30*.8, -.5, 1.4, True, FRIO, .9)
             esfera_energia(t_, c, R*.62*pu, f, LUZ, 1.15); [raio(t_, c, c+np.array((np.cos(a), np.sin(a)))*R*g.uniform(1.8, 3.6), f, max(4, R*.05), .9, 3, .16, RAIO, 1, i+60) for i in range(6) for a in (g.uniform(0, 6.283),)]; [brasas(t_, c, f, f-(f % 9)-9*j, 60, 1.2, 26, (FOGO, RAIO)[j % 2], .4, R/60, j) for j in (0, 1, 2)]; estrela(t_, c, f % 3, 0, 170+R*.75, LUZ, 14); cola(t_, d, .5, .2); flash = max(flash, .10+.25*rampa(t, 200, 208))
         elif k == 'final':
