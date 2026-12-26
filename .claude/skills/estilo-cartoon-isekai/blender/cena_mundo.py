@@ -164,6 +164,11 @@ def monta(L=720):
         P = [cam(f)[0] for f in range(0, N, 4)]; [setattr(x, 'hide_render', True) for x in s.objects if x.name.startswith(('taboa', 'haste')) and min((x.matrix_world@V(x.bound_box[0])-p).length for p in P) < 1.1]
     if NOME == 'abandonada': amb.poca(*POCA, s=2); [setattr(x, 'hide_render', True) for x in s.objects if x.name.startswith('ave')]; av = Aves(g); so = Solto(g)
     if NOME == 'deserto': [setattr(x.location, 'x', 1.6) for x in s.objects if x.name.startswith('cacto') and max(abs(b[0]-1.75) for b in x.bound_box) < 1.2 and min(b[1] for b in x.bound_box) < 3]   # tira o cacto do trilho da câmera
+    if NOME == 'neve': # o lampião tampava a cabeça ao cruzar a lente: vai para o outro lado do caminho (inteiro, com a luz) e brilha atrás de quem passa
+        d = V((.80+.95, 3.1-1.2, amb.fl.altura(.80, 3.1)-amb.fl.altura(-.95, 1.2))); [setattr(n.inputs['Strength'], 'default_value', 2.2) for n in bpy.data.materials['lamp_'].node_tree.nodes if n.type == 'EMISSION']
+        for x in s.objects:
+            P = [V(b) for b in x.bound_box] if x.type == 'MESH' else [x.location] if x.type == 'LIGHT' and x.data.type != 'SUN' else []
+            if P and max(math.hypot(b[0]+.95, b[1]-1.2) for b in P) < .4: x.location += d; x.name = 'lampiao'
     if NOME in LADOS: print('lado', fundo_do_lado(*LADOS[NOME]), sorted({x.name.split('.')[0] for x in s.objects})[:60], flush=True)
     EXTRA.append(mr); return s, o, a, av, so
 def quadros(s, o, a, av, so, B, faz):
