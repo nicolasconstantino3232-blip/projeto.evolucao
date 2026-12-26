@@ -27,4 +27,5 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 
 ## Lutas (pasta `luta/`)
 - `luta-corpo-a-corpo.mp4`: Lia contra Téo na floresta, 9 s, com câmera em volta dos dois. Pronta, aguardando aprovação.
-- `previa-poderes-movimento.mp4`: prévia da luta de poderes (1 de cada 4 quadros, câmera antiga no duelo). A versão final está sendo renderizada.
+- `luta-de-poderes.mp4`: raio da Lia contra o fogo do Téo, 10 s. Pronta, aguardando aprovação.
+- `lutas-juntas.mp4`: as duas em sequência, 19 s.
