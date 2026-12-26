@@ -6,15 +6,17 @@
 | `lia-contra-besouro.mp4` | Luta com poderes, 13 s, com som | Entregue |
 | `camera-girando.mp4` | Câmera dá quase uma volta na Lia entre as árvores, 5 s, com som | Entregue |
 | `filme-poderes.mp4` | Luta com poderes já com a câmera girando no poder máximo, 17 s, com som | Entregue |
+| `teo-pelos-mundos.mp4` | O Téo anda de verdade pelos 8 cenários, filmado por uma câmera que se move na mesma cena 3D, 34 s, com som | Aguardando sua opinião |
 | `cenarios.mp4` | 8 cenários: cidade neon, deserto, pântano, neve, vulcão, gruta, cidade abandonada e reino nas nuvens | Entregue |
 | `poderes-17.mp4` | 17 poderes, um por cena, 47 s, com som | Entregue |
-| `forma-animal.mp4` | Transformação em lobo, águia e leão, animais em 3D, segunda versão, com rostos e pelo redesenhados (7 s). | Aguardando sua opinião |
+| `forma-animal.mp4` | Transformação em lobo, águia e leão, animais em 3D, quarta versão, com pelo arredondado, 1080p, 7 s, com som | Aguardando sua opinião |
 | `movimentos.mp4` | Teste de fala, corrida, chute, pulo e dedos | Entregue |
 | `storyboard-1.png` a `-3.png` | Storyboard da parte 1, com a luz e o besouro antigos | Entregue, falta atualizar |
 | `nina-javali.mp4` | Primeira cena de teste | Reprovada, guardada só como histórico |
 
 ## Pedidos em andamento, um de cada vez
-1. Luta corpo a corpo realista, com movimento fluido
+1. Personagens com mais detalhe (olhos, cabelo, roupa, tênis)
+2. Luta corpo a corpo realista, com movimento fluido
 3. Storyboard com a luz, as árvores e o besouro novos
 4. Arquivo `.skill` atualizado
 

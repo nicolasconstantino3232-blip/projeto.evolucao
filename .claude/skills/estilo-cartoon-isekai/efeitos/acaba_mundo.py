@@ -3,7 +3,9 @@ Brilho em volta das luzes, cor de cada lugar, cantos escuros e placa de jogo. O 
 import sys, os, cv2, glob, numpy as np; from multiprocessing import Pool; from PIL import Image, ImageDraw, ImageFont
 P, S = sys.argv[1:3]; L = sys.argv[3:]; os.makedirs(S, exist_ok=True); src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'acaba.py')).read()
 hx = lambda h: np.array([int(h[i:i+2], 16)/255 for i in (1, 3, 5)], np.float32)**2.2
-exec(src[src.index("EST = {"):src.index("NOME, CORN, PART")]); exec(src[src.index("def fonte(t)"):src.index("canto = 1-")]); Q = 82; W, H = 720, 1280
+exec(src[src.index("EST = {"):src.index("NOME, CORN, PART")]); pl = src[src.index("def fonte(t)"):src.index("canto = 1-")]
+for a, b in (('W*.072', 'W*.054'), ('W*.10;', 'W*.08;'), ('W*.165', 'W*.122'), ('H*.135', 'H*.062'), ('W*.032', 'W*.024')): assert a in pl; pl = pl.replace(a, b)   # placa menor e no alto: não tampa a cabeça
+exec(pl); Q = 60; W, H = 720, 1280
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); canto = 1-.36*np.clip(np.hypot((xx/W-.5)*1.15, (yy/H-.5)*1.05)-.36, 0, 1)[..., None]*1.5
 def um(a):
     global NOME, CORN; n, f, k, arq = a; NOME, CORN, _, _, GR, CON, BR = EST[n]; im = cv2.imread(arq)[..., ::-1]; im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4) if im.shape[1] != W else im; im = (im.astype(np.float32)/255)**2.2
