@@ -55,7 +55,7 @@ def pano_mat():
     s = No('pano_'); p = s.n('ShaderNodeTexCoord').outputs['Object']; h = s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeVectorMath', {0: p, 1: (2.2,)*3}, operation='MULTIPLY').outputs[0]}, image=_img('rough_linen_alt', False), projection='BOX', projection_blend=.1).outputs[0]; v = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 2.6, 'Detail': 4.}).outputs[0]; c = s.mistura(1., s.n('ShaderNodeVertexColor', layer_name='cor').outputs[0], s.rampa(v, [(.3, (.55, .50, .50)), (.6, (1.05, 1.02, 1.)) ]), 'MULTIPLY'); return s.fim(fl.com_nevoa(s, s.n('ShaderNodeBsdfDiffuse', {0: c, 'Normal': s.n('ShaderNodeBump', {'Height': h, 'Strength': .5, 'Distance': .01}).outputs[0]}).outputs[0]))
 def materiais():
     MT.clear(); fl.NEVOA.clear(); BAIXO.clear()
-    MT.update(lata=metal('lata', 'paintedmetal009', 2.6, PAL, brilho=.20, descasca=True), cont=metal('cont', 'paintedmetal009', 4.6, ('#b8482f', '#2f6f7c', '#d09a34', '#4a7a54', '#8a8f9a', '#a85a2c', '#2f4f7a'), brilho=.15, descasca=True, relevo=.45), zinco=metal('zinco', 'worn_corrugated_iron', 2.2, None, brilho=.20, claro=1.5, relevo=.8), chapa=metal('chapa', 'metalplates013', 2.8, ('#a89c8c', '#8c7a6a', '#7a8288', '#9a6a4a', '#b0a898', '#6f7c78', '#a8744c'), brilho=.22, claro=1.25, relevo=.7), ferro=metal('ferro', 'rusty_metal_04', 2.2, None, brilho=.13, claro=1.45), grade=metal('grade', 'metalwalkway014', 1.1, None, brilho=.18, claro=1.1, relevo=1.), faixa=metal('faixa', 'paintedmetal016', 1.5, None, brilho=.16, claro=1.1), bronze=metal('bronze', 'rust007', 1.6, None, brilho=.12, claro=1.1), breu=ce.liso('breu_', '#0b0a10'), borr=ce.liso('borr_', '#15131a'), jan=janela(), farol=aceso('farol_', '#fff0c8', 5.), verm=aceso('verm_', '#ff3a24', 6.), lamp=aceso('lamp_d', '#ffc070', 7.), pano=pano_mat())
+    MT.update(lata=metal('lata', 'paintedmetal009', 2.6, PAL, brilho=.20, descasca=True), cont=metal('cont', 'paintedmetal009', 4.6, ('#b8482f', '#2f6f7c', '#d09a34', '#4a7a54', '#8a8f9a', '#a85a2c', '#2f4f7a'), brilho=.15, descasca=True, relevo=.45), zinco=metal('zinco', 'worn_corrugated_iron', 2.2, None, brilho=.20, claro=1.5, relevo=.8), chapa=metal('chapa', 'metalplates013', 2.8, ('#a89c8c', '#8c7a6a', '#7a8288', '#9a6a4a', '#b0a898', '#6f7c78', '#a8744c'), brilho=.22, claro=1.25, relevo=.7), ferro=metal('ferro', 'rusty_metal_04', 2.2, None, brilho=.13, claro=1.45), grade=metal('grade', 'metalwalkway014', 1.1, None, brilho=.18, claro=1.1, relevo=1.), faixa=metal('faixa', 'paintedmetal016', 1.5, None, brilho=.16, claro=1.1), bronze=metal('bronze', 'rust007', 1.6, None, brilho=.12, claro=1.1), casco=metal('casco', 'rusty_metal_04', 17., None, brilho=.10, claro=1.5), tinta=ce.pinta('tinta_chao', ('#4a4038', '#9a7a3c', '#d8aa4a', '#e8bc58'), 1.1, relevo=.1), breu=ce.liso('breu_', '#0b0a10'), borr=ce.liso('borr_', '#15131a'), jan=janela(), farol=aceso('farol_', '#fff0c8', 5.), verm=aceso('verm_', '#ff3a24', 6.), lamp=aceso('lamp_d', '#ffc070', 7.), pano=pano_mat())
 # ---------- peças ----------
 class Bloco:
     """uma malha com vários materiais; frente para -y, base em z=0"""
@@ -186,7 +186,7 @@ def navio(x, y, giro, e=1.):
     for i in range(len(S)-1):
         for j in range(3): a = i*n+j*2; fs += [(a, a+n, a+n+2, a+2), (a+1, a+3, a+n+3, a+n+1)]
         a = i*n; fs += [(a, a+1, a+n+1, a+n), (a+6, a+n+6, a+n+7, a+7)]
-    fs += [(0, 2, 4, 6, 7, 5, 3, 1)]; b.poe('ferro', vs, fs, (1.1, .75, .65)); b.poe('lata', [(px*1., -w*1.003-.05, z) for px, w in ((-60, 13), (-40, 14), (30, 14)) for z in (13.5, 24)], [(0, 2, 3, 1), (2, 4, 5, 3)], (.5, .5, .6))
+    fs += [(0, 2, 4, 6, 7, 5, 3, 1)]; b.poe('casco', vs, fs, (1.1, .75, .65)); b.poe('casco', [(px*1., -w*1.003-.05, z) for px, w in ((-60, 13), (-40, 14), (30, 14)) for z in (13.5, 24)], [(0, 2, 3, 1), (2, 4, 5, 3)], (.45, .62, .9))
     [(b.rolo('breu', (px, -14.02, z), (px, -13.6, z), .55, 14), b.poe('jan', [(px+.42*math.cos(a), -14.06, z+.42*math.sin(a)) for a in np.arange(10)*.628], [tuple(range(10))], g.random())) for px in np.arange(-56, 30, 3.1) for z in (9., 12.2, 17.5, 20.6) if g.random() < .8]
     b.caixa('chapa', (-56, -11, 24), (-38, 11, 44), (1.25, 1.2, 1.1)); [b.poe('jan', [(px, -11.05, z), (px+1.3, -11.05, z), (px+1.3, -11.05, z+1.), (px, -11.05, z+1.)], [(0, 1, 2, 3)], g.random()) for px in np.arange(-55, -40, 2.2) for z in np.arange(26, 43, 3.)]; b.rolo('lata', (-47, 0, 44), (-47, 0, 56), 2.6, 20, (1.1, .5, .4)); [b.rolo('verm', (px, 0, z), (px, 0, z+.6), .4, 10) for px, z in ((-47, 56), (66, 26))]; [b.rolo('ferro', (px, 0, 24), (px, 0, 40), .5, 8) for px in (-20, 5, 28)]
     o = por(b.me('navio'), (x, y, -2), (0, .05, giro), e); return o
@@ -209,11 +209,43 @@ def teto(furo=(0., -24., 7.), claro=1.):
 def chao():
     """pátio do porto: concreto molhado, trilhos, faixas gastas"""
     g = RND(8); s = No('patio'); p = s.n('ShaderNodeNewGeometry').outputs['Position']; img = lambda q, e, c=True: s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeVectorMath', {0: p, 1: (1/e,)*3}, operation='MULTIPLY').outputs[0]}, image=_img(q, c)).outputs[0]; n = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': .35, 'Detail': 6.}).outputs[0]; q_ = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': .11, 'Detail': 4.}).outputs[0]
-    lu = s.n('ShaderNodeRGBToBW', {0: s.rampa(q_, [(.50, (0, 0, 0)), (.54, (1, 1, 1))])}).outputs[0]; t = s.mistura(lu, s.mistura(1., img('concrete042c_cor', 5.2), (1.25, 1.12, 1.02, 1), 'MULTIPLY'), s.mistura(1., img('asphalt025c_cor', 3.1), (1.9, 1.7, 1.6, 1), 'MULTIPLY')); alt = s.n('ShaderNodeRGBToBW', {0: s.mistura(lu, img('concrete042c_alt', 5.2, False), img('asphalt025c_alt', 3.1, False))}).outputs[0]
-    po = s.n('ShaderNodeRGBToBW', {0: s.rampa(s.conta('SUBTRACT', n, s.conta('MULTIPLY', alt, .035)), [(.455, (0, 0, 0)), (.505, (1, 1, 1))])}).outputs[0]; nb = s.n('ShaderNodeBump', {'Height': alt, 'Strength': .75, 'Distance': .05}).outputs[0]; on = s.n('ShaderNodeBump', {'Height': s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 5., 'Detail': 2.}).outputs[0], 'Strength': .05, 'Distance': .03}).outputs[0]; t = s.mistura(s.conta('MULTIPLY', po, .72), t, s.mistura(1., t, (.30, .28, .32, 1), 'MULTIPLY'))
+    lu = s.n('ShaderNodeRGBToBW', {0: s.rampa(q_, [(.36, (0, 0, 0)), (.68, (1, 1, 1))])}).outputs[0]; t = s.mistura(lu, s.mistura(1., img('concrete042c_cor', 5.2), (1.12, 1.02, .95, 1), 'MULTIPLY'), s.mistura(1., img('asphalt025c_cor', 3.1), (1.9, 1.72, 1.62, 1), 'MULTIPLY')); alt = s.n('ShaderNodeRGBToBW', {0: s.mistura(lu, img('concrete042c_alt', 5.2, False), img('asphalt025c_alt', 3.1, False))}).outputs[0]
+    po = s.n('ShaderNodeRGBToBW', {0: s.rampa(s.conta('SUBTRACT', n, s.conta('MULTIPLY', alt, .035)), [(.535, (0, 0, 0)), (.60, (1, 1, 1))])}).outputs[0]; nb = s.n('ShaderNodeBump', {'Height': alt, 'Strength': .75, 'Distance': .05}).outputs[0]; on = s.n('ShaderNodeBump', {'Height': s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 5., 'Detail': 2.}).outputs[0], 'Strength': .05, 'Distance': .03}).outputs[0]; t = s.mistura(s.conta('MULTIPLY', po, .72), t, s.mistura(1., t, (.46, .43, .48, 1), 'MULTIPLY'))
     sh = s.n('ShaderNodeMixShader', {0: s.conta('ADD', .10, s.conta('MULTIPLY', po, .58)), 1: s.n('ShaderNodeBsdfDiffuse', {0: t, 'Normal': nb}).outputs[0], 2: s.n('ShaderNodeMixShader', {0: po, 1: s.n('ShaderNodeBsdfGlossy', {0: (.9, .9, .95, 1), 'Roughness': .38, 'Normal': nb}).outputs[0], 2: s.n('ShaderNodeBsdfGlossy', {0: (.92, .92, .97, 1), 'Roughness': .06, 'Normal': on}).outputs[0]}).outputs[0]}).outputs[0]; ce.malha('patio', [(-130, -70, 0), (130, -70, 0), (130, 220, 0), (-130, 220, 0)], [(0, 1, 2, 3)], s.fim(fl.com_nevoa(s, sh)))
     b = Bloco(); [b.caixa('ferro', (x-.10, -60, 0), (x+.10, 78, .10), 1.3) for x in (-11.4, -10.6, 10.6, 11.4)]; [b.caixa('zinco', (x, y, .004), (x+w, y+l, .03), g.uniform(.5, 1.)) for x, y, w, l in zip(g.uniform(-9, 8, 46), g.uniform(-40, 70, 46), g.uniform(1, 3.4, 46), g.uniform(1, 3, 46))]; b.obj('trilho')
 LUZES = []; ANIMA = []
+CORES_CONT = [tuple(np.array(srgb(h)[:3])*2.1) for h in ('#c8583a', '#4f8f9c', '#d8a848', '#6a9a6a', '#9a9aa4', '#8a5a94')]
+def porto():
+    """AS DOCAS DE CARREGAMENTO, na boca da cidade: DOCA 9 pintado no pátio, faixas, pilhas de contêineres, carretas com farol aceso, barracas de toldo listrado e refletores. É o que enche a vista do alto"""
+    g = RND(91); b = Bloco(); sc = bpy.context.scene
+    for t, y, e in (('DOCA', -44.5, 7.6), ('9', -60.5, 17.)):
+        cu = bpy.data.curves.new('pintura_chao', 'FONT'); cu.body = t; cu.size = e; cu.align_x = 'CENTER'
+        try: cu.font = bpy.data.fonts.load('/usr/share/fonts/opentype/inter/InterDisplay-Black.otf', check_existing=True)
+        except RuntimeError: pass
+        cu.materials.append(MT['tinta']); o = bpy.data.objects.new('pintura_chao', cu); o.location = (0, y, .035); sc.collection.objects.link(o)
+    for y in np.arange(-66, 72, 4.): # faixas da pista e vagas
+        for x in (-8.7, 8.7): b.caixa('tinta', (x-.13, y, .012), (x+.13, y+2.5, .03))
+    for l in (-1, 1): [b.caixa('tinta', (l*11.2-2.4, y, .012), (l*11.2+2.4, y+.2, .03)) for y in np.arange(-66, -30, 3.2)]
+    def pilha(x, y, a, n):
+        for k in range(n): c = CORES_CONT[g.integers(6)]; d = g.normal(0, .12); b.caixa('cont' if g.random() < .75 else 'lata', (x-1.25+d, y-3.05, k*2.6+.02), (x+1.25+d, y+3.05, k*2.6+2.55), c, (0, 0, a+g.normal(0, .015))); [b.caixa('ferro', (x+d+q-.05, y-3.11, k*2.6+.15), (x+d+q+.05, y-3.04, k*2.6+2.4), 1.2) for q in (-.55, .55)]
+        if g.random() < .30: b.rolo('verm' if g.random() < .5 else 'farol', (x, y, n*2.6), (x, y, n*2.6+.5), .24, 7)
+    for l in (-1, 1):
+        for x in np.arange(17.5, 104, 3.05):
+            for y in (-63, -56.6, -50.2, -43.8):
+                rua = 26 < x < 29.5 or 46 < x < 50 or 70 < x < 75
+                if not rua and g.random() < (.86 if y < -45 else .5) and not (y > -46 and x > 13 and g.random() < .5): pilha(l*x, y+g.normal(0, .12), 0, int(g.integers(1, 5)))
+        for y in (-62, -53, -38.5): # carreta com cabine, farol e lanterna
+            x = l*11.4; c = CORES_CONT[g.integers(6)]; b.caixa('cont', (x-1.3, y-4.6, 1.2), (x+1.3, y+4.2, 4.0), c); b.caixa('ferro', (x-1.2, y-6.8, .7), (x+1.2, y+4.3, 1.15), .8); b.caixa('lata', (x-1.25, y-6.9, .9), (x+1.25, y-4.9, 3.5), CORES_CONT[g.integers(6)]); b.caixa('jan', (x-1.05, y-6.95, 2.2), (x+1.05, y-6.88, 3.2), .1); [b.rolo('farol', (x+q, y-7.02, 1.35), (x+q, y-6.9, 1.35), .2, 9) for q in (-.85, .85)]; [b.rolo('verm', (x+q, y+4.25, 1.5), (x+q, y+4.36, 1.5), .16, 7) for q in (-1., 1.)]; [b.rolo('breu', (x+q, y+w, .5), (x+q*1.22, y+w, .5), .5, 12) for q in (-1.05, 1.05) for w in (-6, -3.4, 2., 3.3)]
+        for y in np.arange(-64, -36, 9.): # refletor alto
+            x = l*15.; b.rolo('ferro', (x, y, 0), (x, y, 11), .13, 6); b.caixa('ferro', (x-1.1, y-.2, 10.8), (x+1.1, y+.2, 11.5)); [b.rolo('farol', (x+q-l*.05, y, 10.72), (x+q-l*.05, y, 10.85), .28, 8) for q in (-.7, 0, .7)]
+        [ce.luz((l*13.6, y, 10.), c, 5200, .5) for y, c in ((-59.5, '#ffd8a0'), (-41.5, '#ffc070'))]; [ce.luz((l*x, -54, 14.), c, 11000, 1.) for x, c in ((28, '#ffa850'), (48, '#58c0e0'), (73, '#ff9444'))]
+    for _ in range(46): # barracas: toldo listrado visto de cima
+        x, y = g.uniform(-13.4, 13.4), g.uniform(-33, 74)
+        if abs(x) < 3.6 or (x > 1 and -24 < y < 6) or (x > 4 and 6 < y < 36): continue
+        w, d = g.uniform(1.3, 2.1), g.uniform(1.1, 1.6); z = g.uniform(2.35, 2.8); c1 = srgb(('#d84a34', '#e8a83a', '#3f98a4', '#6fa052', '#9a5a9a', '#e87a30')[g.integers(6)])[:3]; n = 8
+        for k in range(n): a0, a1 = x-w+2*w*k/n, x-w+2*w*(k+1)/n; b.poe('pano', [(a0, y-d, z), (a1, y-d, z), (a1, y, z+.7), (a0, y, z+.7), (a1, y+d, z), (a0, y+d, z), (a0, y-d, z-.28), (a1, y-d, z-.28)], [(0, 1, 2, 3), (3, 2, 4, 5), (6, 7, 1, 0)], c1 if k % 2 else (.90, .84, .70))
+        [b.rolo('ferro', (x+p*w*.94, y+q*d*.94, 0), (x+p*w*.94, y+q*d*.94, z), .035, 5) for p in (-1, 1) for q in (-1, 1)]; b.caixa('chapa', (x-w*.85, y-d*.7, .1), (x+w*.85, y-d*.15, .95), (1.1, .9, .7)); b.rolo('lamp', (x, y-.1, z+.02), (x, y-.1, z+.24), .11, 7); [b.caixa('pano', (x+q-.14, y-d*.6, .95), (x+q+.14, y-d*.3, 1.2), CORES_CONT[g.integers(6)]) for q in np.linspace(-w*.6, w*.6, 4)]
+    b.obj('porto')
 def bola(b, m, c, r, cor=1., n=9, ac=1.):
     c = V(c); P = [c+V((0, 0, r*ac))]+[c+V((math.cos(j/n*6.2832)*math.sin(t)*r, math.sin(j/n*6.2832)*math.sin(t)*r, math.cos(t)*r*ac)) for t in (.62, 1.25, 1.9, 2.55) for j in range(n)]+[c-V((0, 0, r*ac))]; k = len(P)-1
     b.poe(m, P, [(0, 1+j, 1+(j+1) % n) for j in range(n)]+[(1+i*n+j, 1+(i+1)*n+j, 1+(i+1)*n+(j+1) % n, 1+i*n+(j+1) % n) for i in range(3) for j in range(n)]+[(1+3*n+j, k, 1+3*n+(j+1) % n) for j in range(n)], cor)
@@ -319,7 +351,7 @@ def cidade(perto=True, tudo=True):
     for _ in range(90 if perto else 40): l = g.choice([-1, 1]); y = g.uniform(-34, 74); cabo(b, (l*g.uniform(17, 24), y, g.uniform(9, 18)), (l*g.uniform(30, 31), y+g.uniform(-6, 6), g.uniform(12, 26)), g.uniform(.5, 2.), .035, 10)
     for _ in range(9): # varal de lâmpadas por cima da praça
         y = g.uniform(-12, 70); P = cabo(b, (-17, y, g.uniform(9, 15)), (17, y+g.uniform(-5, 5), g.uniform(9, 15)), g.uniform(2, 3.6), .03, 16); [b.rolo('lamp', q-V((0, 0, .24)), q-V((0, 0, .06)), .075, 8) for q in P[1:-1]]
-    b.obj('fiacao'); LUZES.clear(); vida(RND(77), perto)
+    b.obj('fiacao'); LUZES.clear(); vida(RND(77), perto); porto()
     for x, y, z, c, e in ((-12, 6, 9, '#ffa04a', 5200), (12, 16, 9, '#ffb060', 5200), (-12, 44, 10, '#ff9440', 7000), (12, 58, 10, '#ffa854', 7000), (0, 78, 12, '#ffb868', 12000), (27, 10, 9, '#ff9a48', 2600), (27, 40, 10, '#5fd8d0', 2400), (-27, 20, 10, '#ff8a3c', 2600), (-27, 55, 11, '#ff7a90', 2400), (-42, 30, 24, '#ffa050', 9000), (42, 40, 24, '#ffa050', 9000), (-30, 108, 26, '#ff9a4a', 26000), (30, 100, 18, '#ffb060', 24000), (0, 140, 40, '#ff8a40', 40000)): ce.sc = bpy.context.scene; LUZES.append(ce.luz((x, y, z), c, e*2.2, 1.2))
     return teto() if tudo else None
 AR = dict(noite=dict(amb='#23405e', famb=.8, lua='#6fa8d8', fl=.55, nev=('#173550', '#a8623c', 26, 330, 70)), alto=dict(amb='#2c5078', famb=.9, lua='#8fc0f4', fl=2.0, nev=('#1e4270', '#a05a38', 80, 900, 58)))
