@@ -102,12 +102,23 @@ class Folhas:
         for f0, w, k, v, d in E:
             for _ in range(k): a = g.uniform(0, 6.283); r = g.uniform(.3, 1.); s.L.append((f0, V((w.x+math.cos(a)*.10, w.y+math.sin(a)*.10, .02)), V((math.cos(a)*v*.55*r, math.sin(a)*v*.55*r, v*g.uniform(.5, 1.15)))+V((d.x, d.y, 0)), g.random(4)))
         for _ in range(90): a = g.uniform(0, 6.283); r = 1.9*math.sqrt(g.random()); s.L.append((172+g.uniform(0, 16), V((ARVORE[0]+r*math.cos(a), ARVORE[1]-.3+r*math.sin(a), g.uniform(2.6, 4.2))), V((0, 0, 0)), g.random(4)))
-        s.o = [malha('voa', [(0, -.050, 0), (.024, -.008, .007), (.016, .030, .004), (0, .052, 0), (-.016, .030, .004), (-.024, -.008, .007)], [(0, 1, 2, 3, 4, 5)], cores[i % len(cores)]) for i in range(len(s.L))]
+        n = len(s.L); s.base = np.array([(0, -.050, 0), (.024, -.008, .007), (.016, .030, .004), (0, .052, 0), (-.016, .030, .004), (-.024, -.008, .007)])*1.15; s.o = malha('voa', [(i*.01, 0, -9-j*.01) for i in range(n) for j in range(6)], [tuple(range(i*6, i*6+6)) for i in range(n)], cores[0]); [s.o.data.materials.append(c) for c in cores[1:]]; s.o.data.polygons.foreach_set('material_index', [i % len(cores) for i in range(n)])
+        s.f0 = np.array([x[0] for x in s.L], float); s.p = np.array([tuple(x[1]) for x in s.L]); s.v = np.array([tuple(x[2]) for x in s.L]); s.q = np.array([x[3] for x in s.L]); s.sob = s.v[:, 2] > 0
     def pose(s, t):
-        for o, (f0, p, v, q) in zip(s.o, s.L):
-            d = t-f0
-            if d < 0 or d > 95: o.location = (0, 0, -9); continue
-            k = (1-.93**d)/.07; queda = .021+.012*q[0]; z = p.z+v.z*k*1.25-queda*max(0, d-(5 if v.z else 0))*(1 if v.z else 1.1); bal = min(1, d/10)*.10; x, y = p.x+v.x*k+bal*math.sin(d*.23+q[1]*6), p.y+v.y*k+bal*math.sin(d*.19+q[2]*6); chao = Luta.chao(x, y)+.035; no = z+chao > chao+.01; o.location = (x, y, chao+max(z, 0)); m = d if no else 30; o.rotation_euler = (m*.21*(1+q[1])+q[0]*6, m*.17*(1+q[2]), m*.11+q[3]*6) if no else (.1*q[0], .1*q[1], q[3]*6); o.scale = (1.15,)*3
+        d = t-s.f0; ok = (d >= 0) & (d <= 95); d = np.maximum(d, 0); k = (1-.93**d)/.07; q = s.q; z = s.p[:, 2]+s.v[:, 2]*k*1.25-(.021+.012*q[:, 0])*np.where(s.sob, np.maximum(0, d-5), d*1.1); bal = np.minimum(1, d/10)*.10
+        x = s.p[:, 0]+s.v[:, 0]*k+bal*np.sin(d*.23+q[:, 1]*6); y = s.p[:, 1]+s.v[:, 1]*k+bal*np.sin(d*.19+q[:, 2]*6); ch = np.array([Luta.chao(a, b) for a, b in zip(x, y)])+.035; no = z > .01
+        a = np.where(no, d*.21*(1+q[:, 1])+q[:, 0]*6, .1*q[:, 0]); b = np.where(no, d*.17*(1+q[:, 2]), .1*q[:, 1]); c = np.where(no, d*.11, 0)+q[:, 3]*6; B = s.base[None].repeat(len(d), 0)
+        def gira(B, w, i, j): C, S_ = np.cos(w)[:, None], np.sin(w)[:, None]; u, v = B[..., i].copy(), B[..., j].copy(); B[..., i] = u*C-v*S_; B[..., j] = u*S_+v*C
+        gira(B, a, 1, 2); gira(B, b, 2, 0); gira(B, c, 0, 1); B += np.stack([x, y, ch+np.maximum(z, 0)], 1)[:, None]; B[~ok] = (0, 0, -9); s.o.data.vertices.foreach_set('co', B.astype(np.float32).ravel()); s.o.data.update()
+def junta_estatico():
+    """floresta parada em poucas malhas: o Blender administra dezenas de objetos, não milhares"""
+    import collections; G = collections.defaultdict(list); vl = bpy.context.view_layer
+    for x in bpy.context.scene.objects:
+        if x.type == 'MESH' and not x.modifiers and not x.parent and not x.animation_data and x.data.users == 1 and x.name.startswith(('tronco', 'copa', 'ramos', 'cipo', 'galho', 'muda', 'samam', 'casca', 'monte')): G[x.name.split('.')[0], x.visible_shadow].append(x)
+    for L in G.values():
+        if len(L) < 2: continue
+        with bpy.context.temp_override(active_object=L[0], object=L[0], selected_objects=L, selected_editable_objects=L): bpy.ops.object.join()
+    print('objetos', len(bpy.context.scene.objects), flush=True)
 def monta_floresta(o, cam, n):
     import floresta as fl, ambiente as amb, cenarios as ce, cena_mundo as CM
     h0 = fl.altura; fl.altura = lambda x, y: h0(x, y)*suave((math.hypot(x, y-1)-6)/4)   # clareira plana, chão ondula longe
@@ -115,9 +126,10 @@ def monta_floresta(o, cam, n):
     def livre(x, y, r): return all(math.hypot(x-c.x, y-c.y) > r+.55 for c in P) and not (abs(y) < .75+r and abs(x) < 6.2) and not (-.8-r < x < 1.3+r and -1.6 < y < ARVORE[1]+1.1)
     finos = [(R*math.cos(math.radians(a)), R*math.sin(math.radians(a)), r) for a, R, r in ((-152, 1.75, .045), (-116, 6.2, .13), (-126, 7.6, .16))]; finos = [q for q in finos if abs(q[1]) > .55]
     fora = [(x, y, r) for x, y, r in ((-3.4, -1.15, .13), (3.7, 1.7, .30), (-3.9, 2.4, .34), (3.9, -2.9, .32), (-4.3, -3.2, .30), (1.2, -4.6, .34), (-1.6, 5.4, .30), (2.6, 5.6, .34)) if livre(x, y, r-.25) or abs(y) == 1.15 or abs(y) == 1.35]
-    fl.montar_volta([ARVORE]+finos+fora, livre, n=105, dentro=4.6, folhas_n=52000); amb.VENTO.clear(); amb.clima('tarde', o, 9.); CM.ceu_do_mundo('tarde'); amb.vento(40)
+    fl.montar_volta([ARVORE]+finos+fora, livre, n=105, dentro=4.6, folhas_n=52000); amb.VENTO.clear(); amb.clima('tarde', o, 9.); CM.ceu_do_mundo('tarde'); 
     for x in list(bpy.context.scene.objects):
         if x.name.startswith('bruma'): bpy.data.objects.remove(x)
+    import collections; c0 = collections.Counter((x.name.split('.')[0], bool(x.modifiers), bool(x.parent)) for x in bpy.context.scene.objects); print(c0.most_common(12)); junta_estatico()
     return CM, [ce.liso_('voa%d' % i, c) for i, c in enumerate(('#d98a34', '#c0642a', '#e0b046', '#a8482a', '#93a03c'))], ce.malha
 if __name__ == '__main__':
     modo, D, a, b, ps = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:6]); LG = int(sys.argv[6]) if len(sys.argv) > 6 else 360; AM = int(sys.argv[7]) if len(sys.argv) > 7 else 5; os.makedirs(D, exist_ok=True); T = linha_do_tempo(); t0 = time.time(); l = coreografa(); print('contatos', contatos(l), 'quadros', len(T), flush=True); cam = Camera(l, T); b = min(b, len(T))
@@ -136,25 +148,27 @@ if __name__ == '__main__':
         w.node_tree.nodes['Background'].inputs[0].default_value = srgb('#5a6684'); bpy.ops.mesh.primitive_plane_add(size=30); ch = No('chaot'); x = ch.n('ShaderNodeTexChecker', {'Scale': 60., 1: srgb('#7d86a0'), 2: srgb('#69728c')}).outputs[0]; bpy.context.object.data.materials.append(ch.fim(ch.n('ShaderNodeEmission', {0: x}).outputs[0])); k.use_denoising = False; k.max_bounces = 0; P = [M2.lia(), M2.teo_cidade()]
     else:
         CM, cores, malha = monta_floresta(o, cam, len(T)); fo = Folhas(l, malha, cores); P = [M2.lia(), M2.teo_cidade()]; [setattr(x, 'default_value', srgb('#f2d6bc')) for x in M.LZ.values()]; CM.liga_na_luz(.62, .24); k.use_denoising = True; k.max_bounces = 2; k.diffuse_bounces = 1; k.glossy_bounces = 1; k.sample_clamp_indirect = 3.; r.use_motion_blur = os.environ.get('BORRA', '1') == '1'; r.motion_blur_shutter = .30
-    LZ = []
+    LZ = []; P = P
     for cor in ('#58c8ff', '#ff8a2c'): # a luz do poder que nasce na mão pinta chão, tronco e sombra
         x = bpy.data.lights.new('mao', 'POINT'); x.color = srgb(cor)[:3]; x.energy = 0; x.shadow_soft_size = .06; q = bpy.data.objects.new('mao', x); sc.collection.objects.link(q); LZ.append(q)
-    print('monta', round(time.time()-t0), flush=True); mo = [Mola(), Mola()]; de = [Dedos(), Dedos()]; ant = [None, None]; ro = None; SO = set(map(int, os.environ['SO'].split(','))) if 'SO' in os.environ else None; faz = lambda f: f >= a and ((f in SO) if SO else (f-a) % ps == 0) and not os.path.exists(f'{D}/{f:05d}.jpg')
-    def poe(f, q, chave):
-        global ro
-        c, al, le, gi = cam(q, cam.tomada(f)); R = ((al-c).to_track_quat('-Z', 'Y'))@Euler((0, 0, gi)).to_quaternion(); R = -R if ro and ro.dot(R) < 0 else R; ro = R; o.location = c; o.rotation_quaternion = R; cd.lens = le
-        if chave: o.keyframe_insert('location', frame=q); o.keyframe_insert('rotation_quaternion', frame=q)
-    for f in range(b):
+    print('monta', round(time.time()-t0), flush=True); r.fps = 30; r.filepath = D+'/#####'; r.use_overwrite = False; r.use_placeholder = False; LEN = {}; ro = None
+    mo = [Mola(), Mola()]; de = [Dedos(), Dedos()]; ant = [None, None]; TQ = []
+    for f in range(len(T)): # tudo que tem memória (pano, dedos) roda antes, desde o quadro 0
         Q = [l.pose(q, T[f]) for q in l.L]
-        for i, q in enumerate(Q): # pano e dedos têm memória: rodam desde o começo
-            v = V(q['pos'])-ant[i] if ant[i] else V((0, 0, 0)); ant[i] = V(q['pos']); q['pano'] = mo[i].passo((Rz(q['giro']).transposed()@v)*.8); Q[i] = de[i].passo(q, f, f == 0)
-        if not faz(f): continue
-        for q in (f-.5, f, f+.5): poe(f, q, r.use_motion_blur)
+        for i, q in enumerate(Q): v = V(q['pos'])-ant[i] if ant[i] else V((0, 0, 0)); ant[i] = V(q['pos']); q['pano'] = mo[i].passo((Rz(q['giro']).transposed()@v)*.8); Q[i] = de[i].passo(q, f, f == 0)
+        TQ.append(Q)
+    for f in range(a, b): # câmera e corpo com três pontos por quadro: borrão certo, sem borrar o corte
+        for q in (f-.2, f, f+.2):
+            c, al, le, gi = cam(q, cam.tomada(f)); R = ((al-c).to_track_quat('-Z', 'Y')@Euler((0, 0, gi)).to_quaternion()); R = -R if ro and ro.dot(R) < 0 else R; ro = R; o.location = c; o.rotation_quaternion = R; o.keyframe_insert('location', frame=q); o.keyframe_insert('rotation_quaternion', frame=q); LEN[f] = le
+            for i, p in enumerate(P): d = q-f; w = l.pose(l.L[i], lim(T[f]+d*(T[min(f+1, len(T)-1)]-T[max(0, f-1)])/2, 0, FIM)); p.raiz.location = w['pos']; p.raiz.rotation_euler = (0, 0, w['giro']); p.raiz.keyframe_insert('location', frame=q); p.raiz.keyframe_insert('rotation_euler', frame=q)
+    feito = [None]
+    def poe(sc_, *_):
+        f = sc_.frame_current
+        if sc_.frame_subframe > 1e-4 or feito[0] == f or not 0 <= f < len(T): return
+        feito[0] = f; Q = TQ[f]; cd.lens = LEN.get(f, 24)
         for p, q in zip(P, Q): p.pose(**q)
-        if r.use_motion_blur: # corpo inteiro borra na direção em que viaja
-            for i, p in enumerate(P):
-                for d in (-.5, .5): q = l.pose(l.L[i], lim(T[f]+d*(T[min(f+1, len(T)-1)]-T[max(0, f-1)])/2, 0, FIM)); p.raiz.location = q['pos']; p.raiz.rotation_euler = (0, 0, q['giro']); p.raiz.keyframe_insert('location', frame=f+d); p.raiz.keyframe_insert('rotation_euler', frame=f+d)
         if fo:
             fo.pose(T[f])
             for i, (x, m) in enumerate(zip(LZ, ('maoD', 'maoE'))): kk = suave((T[f]-226-i*3)/10); x.data.energy = (26, 34)[i]*kk*(.75+.25*math.sin(f*(2.9, 1.3)[i])+.2*math.sin(f*(5.1, 2.2)[i])); q = Q[i]; x.location = V(q['pos'])+Rz(q['giro'])@(V(q[m])+V((0, -.06, .10)))
-        poe(f, f, False); r.filepath = f'{D}/{f:05d}.jpg'; sc.frame_set(f); bpy.ops.render.render(write_still=True); print('QUADRO', f, round(time.time()-t0), flush=True)
+    bpy.app.handlers.frame_change_pre.append(poe); bpy.app.handlers.render_write.append(lambda s_, *_: print('QUADRO', s_.frame_current, round(time.time()-t0), flush=True))
+    sc.frame_start, sc.frame_end, sc.frame_step = a, b-1, ps; bpy.ops.render.render(animation=True)
