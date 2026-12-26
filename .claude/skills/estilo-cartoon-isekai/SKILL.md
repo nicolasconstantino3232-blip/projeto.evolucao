@@ -19,7 +19,7 @@ A corrida de `assets/padrao-corrida-tarde.mp4` e `assets/padrao-corrida-noite.mp
 | desenhar ou atuar personagem | `01-personagens-e-atuacao.md` |
 | animar golpe, corrida, queda, objeto | `02-fisica-e-animacao.md` |
 | fazer fogo, faísca, impacto, magia, onda | `03-efeitos-e-particulas.md` |
-| montar floresta ou outro lugar (8 ambientes prontos em `blender/cenarios.py`) | `04-cenarios-e-florestas.md` |
+| montar floresta ou outro lugar (8 ambientes prontos em `blender/cenarios.py`; personagem andando dentro deles: `blender/cena_mundo.py`, acabamento e som em `efeitos/acaba_mundo.py` e `som_mundo.py`) | `04-cenarios-e-florestas.md` |
 | dar um superpoder ao personagem (17 prontos em `efeitos/poderes_extra.py`) | `03-efeitos-e-particulas.md` |
 | criar monstro | `05-monstros-e-criaturas.md` |
 | planejar câmera e transição | `06-camera-cortes-transicoes.md` |
@@ -30,7 +30,7 @@ A corrida de `assets/padrao-corrida-tarde.mp4` e `assets/padrao-corrida-noite.mp
 | achar o tempo exato de um movimento | `13-diario-quadro-a-quadro.md` |
 | revisar ou escrever prompt para gerador | `12-checklists-e-prompts.md` |
 
-Os 13 capítulos são o **livro de regras**, com 289 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
+Os 13 capítulos são o **livro de regras**, com 291 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
 
 ## As 12 regras que fazem o estilo
 1. Cabeça-bola grande, rosto pequeno, corpo-tábua, contorno escuro (P1–P4).

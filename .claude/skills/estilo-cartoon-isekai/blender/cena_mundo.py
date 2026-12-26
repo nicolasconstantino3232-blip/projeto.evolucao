@@ -71,6 +71,8 @@ def cam(f):
         q = [np.array(k[i], float) if hasattr(k[i], '__len__') else np.array([k[i]], float) for k in CAM]; t = [k[0] for k in CAM]; j = min(len(t)-2, max(0, int(np.searchsorted(t, f, 'right'))-1)); h = t[j+1]-t[j]; m = [(q[min(a+1, len(q)-1)]-q[max(a-1, 0)])/(t[min(a+1, len(q)-1)]-t[max(a-1, 0)]) for a in (j, j+1)]; u = (f-t[j])/h; return (2*u**3-3*u*u+1)*q[j]+(u**3-2*u*u+u)*h*m[0]+(-2*u**3+3*u*u)*q[j+1]+(u**3-u*u)*h*m[1]
     p, a, l = ch(1), ch(2), ch(3); tr = lambda s: np.array([math.sin(f*.061+s)+.5*math.sin(f*.143+2*s), math.sin(f*.053+1.7*s), math.sin(f*.077+.6*s)+.4*math.sin(f*.17+s)])*.008; p[2] += sobe(p[0], p[1]); 
     if Z['cam']: q = anda(f)[2]; a = np.array([q.x+a[0], q.y+a[1], q.z+a[2]])   # o olhar da câmera é medido a partir dele
+    else: # tomada longa: a câmera tem trilho próprio, mas o olhar gruda nele e o trilho acompanha o passo
+        q = anda(f)[2]; d = (.039-VEL)*min(f, 222); p[1] -= d; k = (.75+.20*suave((f-100)/40))*(1-suave((f-215)/40)); a[0] += (q.x-a[0])*k; a[1] += (q.y+.15-a[1])*k-d*(1-k)
     return V(p+tr(0)), V(a+tr(2)), float(l[0])   # leve mão humana
 def ceu_do_mundo(modo):
     """céu em cilindro parado no mundo: quando a câmera vira, ele fica no lugar"""
@@ -155,6 +157,7 @@ def monta(L=720):
     if c: ceu_do_mundo(NOME)
     a = getattr(M, Z['quem'])(); [setattr(t, 'default_value', srgb(c['pele'] if c else '#bcb4f4')) for t in M.LZ.values()]; liga_na_luz(Z['emite'], Z['recebe']); so = av = Nada()
     global EXTRA; EXTRA = [Ar(t, g) for t in Z['ar'] if t in AR]; mr = Marcas(*Z['marca']) if Z['marca'] else Nada()
+    [setattr(x, 'hide_render', True) for x in s.objects if x.name.startswith('vergalhao')]   # ferros finos que cruzavam a lente
     if NOME == 'abandonada': amb.poca(*POCA, s=2); [setattr(x, 'hide_render', True) for x in s.objects if x.name.startswith('ave')]; av = Aves(g); so = Solto(g)
     if NOME == 'deserto': [setattr(x.location, 'x', 1.6) for x in s.objects if x.name.startswith('cacto') and max(abs(b[0]-1.75) for b in x.bound_box) < 1.2 and min(b[1] for b in x.bound_box) < 3]   # tira o cacto do trilho da câmera
     if NOME in LADOS: print('lado', fundo_do_lado(*LADOS[NOME]), sorted({x.name.split('.')[0] for x in s.objects})[:60], flush=True)
@@ -178,5 +181,5 @@ def quadros(s, o, a, av, so, B, faz):
         for q in (-.5, .5): _, _, O2, _ = anda(f+q); a.raiz.location = O2; a.raiz.keyframe_insert('location', frame=f+q)
         s.frame_set(f); yield f
 if __name__ == '__main__':
-    import time; usa(sys.argv[1]); D, A, B = sys.argv[2], int(sys.argv[3]), min(N, int(sys.argv[4])); PS = int(sys.argv[5]) if len(sys.argv) > 5 else 1; L = int(sys.argv[6]) if len(sys.argv) > 6 else 720; AM = int(sys.argv[7]) if len(sys.argv) > 7 else 20; os.makedirs(D, exist_ok=True); s, o, a, av, so = monta(L); r = s.render; r.use_persistent_data = True; r.use_motion_blur = True; r.motion_blur_shutter = .4; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 96; s.cycles.samples = AM; s.cycles.max_bounces = 2; t = time.time()
+    import time; usa(sys.argv[1]); D, A, B = sys.argv[2], int(sys.argv[3]), min(N, int(sys.argv[4])); PS = int(sys.argv[5]) if len(sys.argv) > 5 else 1; L = int(sys.argv[6]) if len(sys.argv) > 6 else 720; AM = int(sys.argv[7]) if len(sys.argv) > 7 else 20; os.makedirs(D, exist_ok=True); s, o, a, av, so = monta(L); r = s.render; r.use_persistent_data = True; r.use_motion_blur = os.environ.get('BORRA', '1') == '1'; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('NUCLEOS', 4)); r.motion_blur_shutter = .4; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 96; s.cycles.samples = AM; s.cycles.max_bounces = 2; t = time.time()
     for f in quadros(s, o, a, av, so, B, lambda f: f >= A and (f-A) % PS == 0): r.filepath = f'{D}/{f:05d}.jpg'; bpy.ops.render.render(write_still=True); print('QUADRO', f, round(time.time()-t, 1), flush=True); t = time.time()
