@@ -343,7 +343,11 @@ def _meio_termo(a, b, q, c, r, f): # forma de luz entre dois corpos
 def animais(E):
     """lobo, águia e leão em 3D (blender/cena_bichos.py): aqui entram a troca de forma, a poeira, a sombra, a relva na frente das patas e o rugido"""
     f = E.f; z = ZB*ESC; pe = E.pe; D = f'{GT}/{NP}/bichos'; T = [(20, 25, None, 'lobo'), (92, 97, 'lobo', 'aguia'), (154, 159, 'aguia', 'leao')]
-    def info(n, q): return json.load(open(f'{D}/{n}_{int(np.clip(q, *dict(lobo=(25, 97), aguia=(96, 157), leao=(157, 216))[n])):03d}.json'))
+    def info(n, q):
+        j = json.load(open(f'{D}/{n}_{int(np.clip(q, *dict(lobo=(25, 97), aguia=(96, 157), leao=(157, 216))[n])):03d}.json')); j['esc'] = j.get('esc', 1.)/ESC   # pontos gravados na medida de 720 de largura
+        for k in ('pe', 'centro', 'boca'):
+            if k in j: j[k] = [v*ESC for v in j[k]]
+        return j
     def pega(n, q, sombra=False):
         if n is None: return gente(q), E.pei, PROF, None
         j = info(n, q); a = f'{D}/{n}_{int(np.clip(q, *dict(lobo=(25, 97), aguia=(96, 157), leao=(157, 216))[n])):03d}'
