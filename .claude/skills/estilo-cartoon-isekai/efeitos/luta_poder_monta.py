@@ -89,7 +89,10 @@ def um(f):
                 c = xy(p_)+(((i-.5)*2*-tam(.5, p_[2]), 0) if len(cs) > 1 else (0, 0)); R = tam(1.5, p_[2]); lz += (np.exp(-((xx-c[0])**2+(yy-c[1])**2)/R**2)*np.exp(-((Z-p_[2])/1.3)**2)*F)[..., None]*(np.asarray(co['fora'])*.6+np.asarray(co['meio'])*.4).astype(np.float32)
     im = im*(1+lz*2.2)+lz*.035
     if t > 211: t_ = Tela(W, H); [brasas(t_, (W*u, H*(.98-.1*(j % 2))), int((t-208)*1.1), j*7+1, 34, .9, 62, FOGO, 3.4, 2.2, 90+j) for j, u in enumerate((.2, .7, .4, .9, .55, .1))]; cola(t_, 1.7, .2, .3)
-    im = G.junta(im); im = im+(1-im)*np.array((1., .93, .80), np.float32)*min(1, flash)**1.3
+    im = G.junta(im)
+    if flash > .01: # o clarão nasce no poder e cai com a distância; branco parelho na tela vira véu cinza no chão
+        ce = [xy(x) for n in ('final', 'choque', 'nucleo', 'raio', 'estouro', 'escudo') for e in E if e[0] == n for x in [[y for y in e if isinstance(y, list)][-1 if n == 'raio' else 0]]]; ce = ce[0] if ce else np.array((W/2, H*.4))
+        fl = min(1, flash); v = np.exp(-((xx-ce[0])**2+(yy-ce[1])**2)/(H*(.26+.75*fl**2))**2)[..., None].astype(np.float32); im = im*(1+.55*fl*v); im = im+(1-np.clip(im, 0, 1))*np.array((1., .93, .80), np.float32)*fl**1.3*v
     im = np.clip(im, 0, 1)**(1/2.2); br = np.clip(im-.84, 0, 1); im = im+cv2.GaussianBlur(br, (0, 0), 10)*.22; im = im*canto; l = im.mean(2, keepdims=True); im = np.clip(l+(im-l)*1.12, 0, 1); im = im+(im*im*(3-2*im)-im)*.36
     for ti in IMPACTO: # quadro de impacto
         w = f-next(i for i, x in enumerate(Q) if x['t'] >= ti-.01)

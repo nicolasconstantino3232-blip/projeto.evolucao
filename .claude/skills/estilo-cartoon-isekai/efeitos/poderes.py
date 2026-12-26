@@ -53,7 +53,7 @@ def raio(t, a, b, f, larg=9., forca=1., ramos=5, amp=.10, cor=RAIO, troca=2, sem
     for _ in range(ramos): i = int(g0.uniform(.08, .82)*n); s_ = g0.choice([-1, 1])*g0.uniform(.35, 1.); d = (b-a)*g0.uniform(.14, .34); ramo(P[min(i, n-1)], np.array([d[0]*np.cos(s_)-d[1]*np.sin(s_), d[0]*np.sin(s_)+d[1]*np.cos(s_)]), larg*e*forca*.50, 1)
     if larg > 7: # plasma: dois fios que se enrolam no corpo do raio
         d = (b-a)/(np.linalg.norm(b-a)+1e-6); nn = np.array([-d[1], d[0]]); [M.append(_fita(P+np.outer(np.sin(u*15+f*.9+h)*larg*e*2.1*np.sin(u*np.pi), nn), np.full(n, 1.5*e)*forca)) for h in (0, 3.14)]
-    corpo = t.mascara(F); t.soma(cv2.GaussianBlur(corpo, (0, 0), larg*.55*e), cor['fora'], .9*forca); t.soma(corpo, cor['fora'], .45*forca); t.soma(t.mascara(M), cor['meio'], .8*forca); t.soma(t.mascara(N), cor['nucleo'], 1.6, True); return P
+    corpo = t.mascara(F); t.soma(cv2.GaussianBlur(corpo, (0, 0), max(.3, float(larg*.55*e))), cor['fora'], .9*forca); t.soma(corpo, cor['fora'], .45*forca); t.soma(t.mascara(M), cor['meio'], .8*forca); t.soma(t.mascara(N), cor['nucleo'], 1.6, True); return P
 def agarra(t, alfa, f, forca=1., n=7, cor=RAIO, sem=0):
     """eletricidade que corre pela silhueta de quem apanhou"""
     c, _ = cv2.findContours((alfa > .5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
