@@ -76,3 +76,6 @@ Regra-mãe **F0 [O]**: *carga longa, golpe curtíssimo, consequência longa*. O 
 - **F35 [O]** Material pesado ganha peso no ar: primeiro a festa, depois o braço puxa o corpo para o chão em ~12 quadros (V4:266–302).
 - **F36 [O]** Pisão que age longe: joelho 6 quadros, batida 3, anel, linha correndo no chão, espera, e só então a raiz irrompe (V3:895–969).
 - **F37 [O]** Reação de multidão nunca é junta: cada um pula ou se abaixa em um tempo (V2:2451–2506).
+- **F38 [pedido do usuário]** Luta frenética: um contato a cada 5 a 15 quadros, sem pose parada entre eles. A volta de um golpe já é a carga do outro (`Lutador.soco(carga=0)`), e as curvas atravessam as chaves com velocidade (`trilho`).
+- **F39 [M do nosso render]** Todo golpe tem alvo no corpo do outro: a mão ou o pé chega a menos de 9 cm do ponto no quadro do contato. Confira com `cena_luta.py conta` antes de renderizar.
+- **F40 [O]** Quem apanha responde em cadeia: cabeça, depois tronco, depois quadril, com mola que passa do ponto. O golpe forte congela 2 a 3 quadros; a esquiva e o giro ganham câmera lenta curta.

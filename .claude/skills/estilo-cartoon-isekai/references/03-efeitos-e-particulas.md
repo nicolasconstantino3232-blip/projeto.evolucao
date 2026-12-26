@@ -107,3 +107,7 @@ Ordem para montar: `blender/cena_poderes.py` (fundo, besouro, lia, forma) → `e
 Código pronto: `scripts/efeitos.js` (`impacto`, `estrela`, `anel`, `poeira`, `brasas`, `chama`, `luz`, `tremor`). Cenas de teste: `kit3d/` (completa) e `assets/cena-exemplo.html` (simples).
 
 Poderes avulsos: `blender/gestos_poderes.py` (atuação) → `efeitos/poderes_extra.py` (efeito) → `efeitos/som_poderes.py`.
+
+- **E51 [pedido do usuário]** Poder existe no mundo 3D: a posição dele acende luz da própria cor em chão, tronco, roupa e sombra (`cena_poder.luzes`), e o desenho é recortado pela profundidade do render, para passar atrás de árvore e de gente (`efeitos/luta_poder_monta.py`).
+- **E52 [O]** Antes de um duelo de poderes, escureça e esfrie o ambiente para perto de metade em ~20 quadros. Com o céu claro o raio e o fogo somem.
+- **E53 [O]** Fumaça e onda perto da lente viram borrão e bolha de sabão: apague a fumaça quando a câmera estiver dentro dela e deixe a onda redonda por no máximo 8 quadros.
