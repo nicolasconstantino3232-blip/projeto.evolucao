@@ -22,3 +22,5 @@
 3. Arquivo `.skill` atualizado
 
 O código fica em `.claude/skills/estilo-cartoon-isekai/`.
+
+- `bestiario/`: 12 monstros de RPG da floresta (imagens, ainda sem vídeo). Aguardando aprovação.

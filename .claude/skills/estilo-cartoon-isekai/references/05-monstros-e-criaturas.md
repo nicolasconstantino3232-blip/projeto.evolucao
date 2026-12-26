@@ -41,5 +41,14 @@
 - **M22** Só ~5% do corpo acende: rachadura, junta e olho com fenda. Uma luz quente fraca embaixo dele pinta o chão da mesma cor.
 - **M23** Traço comum em peça com luz de verdade escurece o próprio bicho. Use `traco_leve()`.
 
+## Bestiário de RPG da floresta (pedido do usuário: "monstro de jogo de RPG", da floresta, "que dá medo")
+Código: `blender/classicos.py` (goblin, troll, cavaleiro, dragão), `blender/terrores.py` (os outros oito), motor em `blender/monstros.py`. Teste: `teste_monstro.py <Classe> saida.png 25`. Na mata: `cena_terror.py <Classe> pasta ini fim`. Placa: `efeitos/ficha_rpg.py`.
+- **M24** Medo vem de medida errada em corpo quase humano: braço até o chão, dente demais, olho onde não devia, cabeça tombada.
+- **M25** O bicho é feito do lugar onde vive: casca, raiz, musgo, cogumelo, osso, folha. Assim ele se esconde no cenário e a revelação funciona.
+- **M26** Pupila pequena assusta; pupila grande fica fofa.
+- **M27** Pele sem brilho. Brilho forte em corpo inteiro vira plástico; reserve para olho, língua e metal.
+- **M28** Pouca luz na frente, contorno frio atrás, e a luz do próprio monstro no rosto e no chão, na cor dele.
+- **M29** Placa de chefe: nome, nível, barra de vida e poder em uma frase que já é ameaça.
+
 ## Criar um monstro novo
 Preencha: animal ou objeto base · poder visível · material (3 palavras) · única cor acesa · som · golpe (carga/golpe/pausa em quadros) · fraqueza que a ciência explica · o que o herói ganha · o que isso custa.
