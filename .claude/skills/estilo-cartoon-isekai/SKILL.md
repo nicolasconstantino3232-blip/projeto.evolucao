@@ -70,6 +70,7 @@ Os 13 capítulos são o **livro de regras**, com 309 regras numeradas. Cada regr
 - `blender/ambiente.py`: céu pintado com sol ou lua, sombra, névoa, poças que refletem, folhas voando e pó. `blender/cena_corrida.py` mostra tudo junto.
 - `blender/besouro.py`: monstro detalhado com brasa; `blender/teste_besouro.py` gera 3 ângulos.
 - `historias/alavanca/`: storyboard completo de exemplo (`roteiro.json`, `quadros.py` desenha, `prancha.cjs` monta PNG e PDF).
+- `historias/doca9/`: storyboard da série Doca 9, episódio 1 "Não Fecha" (16 quadros). `quadros.py` monta a cidade de sucata (`blender/doca9.py`) e o elenco (`blender/elenco_doca9.py`: Magna, Conferente, ferrugem, gente de ferro); `fora.py` faz o outro lado do buraco; `acaba.py` desenha os poderes por cima; `prancha.cjs` monta as páginas. O modo `servidor` do `quadros.py` mantém a cidade montada e relê as cenas do disco, para testar enquadramento sem esperar.
 - `texturas/pintadas/`: 252 texturas em 39 grupos (mato, grama, casca, chão, tijolo, telhado, parede, piso, porta, fachada, carro, pneu, rua, pedra, castelo, metal, lava, gelo, neve, tecido…), já com cara de pintura e licença CC0. Veja `texturas/catalogo.jpg` antes de escolher; origem em `texturas/creditos.csv`.
   - No Blender: `from texturas import textura; mat = textura('casa_tijolo', 1, escala=1.2)`.
   - Mais texturas: `texturas/baixar.py` (Poly Haven), `texturas/baixar_ambientcg.py`, depois `texturas/pintar.py`. Foto crua não entra em cena: passe sempre pelo `pintar.py`. No personagem não use textura: a pele é lisa (P42).

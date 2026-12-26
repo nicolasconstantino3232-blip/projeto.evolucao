@@ -1,0 +1,61 @@
+"""python acaba.py <pasta dos .exr> <saída> [quadros]: desenha os poderes (cortados pela profundidade), clareia e grava NN.jpg"""
+import sys, os, json, glob; A_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); sys.path.insert(0, os.path.join(A_, 'efeitos')); from poderes import *; from poderes import _fita; from fluido import pinta_fogo; import OpenEXR; from multiprocessing import Pool
+P, S = sys.argv[1:3]; FG = os.environ.get('FOGO', ''); os.makedirs(S, exist_ok=True); J = {}; [J.__setitem__(k, v) for f in glob.glob(P+'/pontos_*.json') for k, v in json.load(open(f)).items() if v.get('hora', 0) >= J.get(k, {}).get('hora', 0)]
+FI = {k: (lambda z: (z['T'], z['D']))(np.load(f'{FG}/{k}.npz')) for k in ('estouro', 'tocha', 'cometa', 'labareda')}; AZUL = dict(nucleo=hx('#f4fcff'), meio=hx('#a8dcff'), fora=hx('#3f8fe0')); VERM = dict(nucleo=hx('#ffe0d0'), meio=hx('#ff5a3c'), fora=hx('#ff1c10'))
+def filme(t, nome, q, c, px, ang=0., alt=1., cor=FOGO, forca=1., brilho=1.):
+    T, D = FI[nome]; i = int(q) % len(T); ax, ay = dict(estouro=(160, 214), tocha=(160, 230), cometa=(236, 160), labareda=(160, 280))[nome]; ca, sa = np.cos(ang), np.sin(ang); k = .5; A = np.array([[ca*px, -sa*px*alt], [sa*px, ca*px*alt]])*k; M = np.hstack([A, (np.array(c)*k-A@np.array([ax, ay]))[:, None]]); W, H = t.W, t.H; z = lambda x: cv2.warpAffine(x.astype(np.float32)/150., M, (W//2, H//2), flags=cv2.INTER_LINEAR); pinta_fogo(t, z(T[i]), z(D[i]), cor, forca, brilho=brilho)
+def um(n):
+    ch = {k: v for z in OpenEXR.File(f'{P}/{n:02d}.exr', separate_channels=True).parts for k, v in z.channels.items()}; pega = lambda s: [v.pixels for k, v in ch.items() if k.endswith(s)][0]; im = np.stack([pega('Combined.'+c) for c in 'RGB'], -1).astype(np.float32); Z = pega('.Z').astype(np.float32); W, H = 720, 1280
+    im = np.clip(cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4), 0, 4); Z = cv2.resize(np.minimum(Z, 400), (W, H), interpolation=cv2.INTER_LINEAR); q = J[str(n)]; ln = q['lente']; G = Tela(W, H); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); xy = lambda p: np.array((p[0]*H, p[1]*H)); tam = lambda r, d: r*H*ln/max(d, .25); f = 40+n; g = rg(n, 5); lz = np.zeros_like(im)
+    def cola(k, d, folga=.12, mole=.10):
+        o = np.clip((Z-d+folga)/mole+.5, 0, 1)[..., None]; a = k.tinta[..., 3:]*o; G.tinta[..., :3] = G.tinta[..., :3]*(1-a)+k.tinta[..., :3]*o; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-a); G.luz += k.luz*o; G.nitido += k.nitido*o; G.halo += k.halo*(.10+.90*o); G.dx += k.dx; G.dy += k.dy; G.torto |= k.torto
+    def banha(p, cor, F, raio_=1.2):
+        c = xy(p); R = tam(raio_, p[2]); lz[...] += (np.exp(-((xx-c[0])**2+(yy-c[1])**2)/R**2)*np.exp(-((Z-p[2])/(raio_*1.1))**2)*F)[..., None]*(cor['fora']*.6+cor['meio']*.4).astype(np.float32)
+    for e in q['e']:
+        k, t = e[0], Tela(W, H); L = [x for x in e[1:] if isinstance(x, list)]; a = xy(L[0]) if L else None; d = L[0][2] if L else 0
+        if k == 'fogo': r = tam(e[2], d); filme(t, 'tocha', f*1.2, a+(0, r*.5), r/30, 0, 1.25); brasas(t, a, f, f-14, 26, 1., 30, FOGO, 2.2, max(.3, r/70), 1); cola(t, d, .15, .12); banha(L[0], FOGO, .9, e[2]*5)
+        elif k == 'buraco': # facho azul que atravessa a poeira
+            b = xy(L[1]); r = tam(e[2], d); v = b-a; l = np.hypot(*v); v = v/l; s = ((xx-a[0])*v[0]+(yy-a[1])*v[1])/l; w = np.abs(-(xx-a[0])*v[1]+(yy-a[1])*v[0]); lg = r*.55*(1+1.9*np.clip(s, 0, 2)); m = np.clip(1-w/lg, 0, 1)**.8*np.clip(s*7+.4, 0, 1)*np.exp(-np.clip(s, 0, 9)*1.9); m *= 1+.35*np.sin(w/r*9+2)*np.exp(-s); o = np.clip((Z-d*.86)/(d*.12)+.5, .25, 1); G.luz += (m*o*.42)[..., None]*AZUL['fora']; G.luz += (np.exp(-((xx-a[0])**2+(yy-a[1])**2)/(r*1.5)**2)*.30*o)[..., None]*AZUL['meio']
+            for _ in range(70): u = g.uniform(0, 1.1); c = a+v*l*u+np.array((-v[1], v[0]))*g.uniform(-.8, .8)*r*(1+1.6*u); t.soma(t.mascara([[(c[0]+np.cos(h)*z, c[1]+np.sin(h)*z) for h in np.arange(8)*.785] for z in (g.uniform(.8, 2.6),)]), AZUL['nucleo'], .7*np.exp(-u), True)
+            cola(t, d*.8); banha(L[0], AZUL, .7, 1.6)
+        elif k == 'brilho_buraco': r = tam(e[2], d); G.luz += (np.exp(-((xx-a[0])**2+(yy-a[1])**2)/(r*1.7)**2)*.20)[..., None]*AZUL['fora']; banha(L[0], AZUL, .35, 1.6); [t.soma(t.mascara([[(c[0]+np.cos(h)*z, c[1]+np.sin(h)*z) for h in np.arange(8)*.785] for z in (g.uniform(1, 3.4),)]), AZUL['nucleo'], .6, True) for c in (a+g.normal(0, 1.3, (60, 2))*r)]; cola(t, d*.8)
+        elif k == 'faisca': brasas(t, a, f, f-9, 90, 1.3, 26, FOGO, .4, tam(.10, d)/14, 1); brasas(t, a, f, f-20, 60, 1.2, 34, FOGO, .3, tam(.10, d)/11, 2); estrela(t, a, 1, 0, tam(.32, d), LUZ, 12); cola(t, d, .3); banha(L[0], FOGO, .8)
+        elif k == 'riscos': riscos(G, (W*.5, H*.42), f, 40, e[1]*.55, hx('#ffe6c4'), .46)
+        elif k in ('raio', 'arco', 'ima'):
+            b = xy(L[1]); co = RAIO if k == 'raio' else ROXO
+            if k == 'ima': [raio(t, a+g.normal(0, 14, 2), b+g.normal(0, 20, 2), f+i*7, 2.5, .6, 3, .16, co, 1, i) for i in range(3)]
+            else: raio(t, a, b, f, e[3], 1., 6, .15, co, 1, 1); raio(t, a, b, f+9, e[3]*.5, .8, 4, .24, co, 1, 2); faiscas_eletricas(t, a, max(12, tam(.16, d)), f, 7, 1., co, 3); estrela(t, b, 1, 0, max(30, tam(.35, L[1][2])), co); banha(L[0], co, .8); banha(L[1], co, .7)
+            cola(t, min(d, L[1][2]), .5, .4)
+        elif k == 'raio_mao': r = tam(e[2], d); esfera_energia(t, a, r*.4, f, RAIO, .8); faiscas_eletricas(t, a, r*1.7, f, 9, 1., RAIO, 3); [raio(t, a, a+np.array((np.cos(h), np.sin(h)))*r*g.uniform(1.4, 3.), f, 4, .9, 2, .2, RAIO, 1, i) for i, h in enumerate(g.uniform(0, 6.28, 4))]; cola(t, d, .15); banha(L[0], RAIO, .9, .9)
+        elif k == 'vapor': # nuvem mole que sobe
+            r = tam(e[2], d); m = np.zeros((H, W), np.float32); [cv2.circle(m, I(a+np.array((g.normal(0, .35)*r*(1+u), -u*r*1.9))), int(r*(.20+.34*u)*16), float(.42*(1-u)), -1, cv2.LINE_AA, 4) for u in np.linspace(0, .95, 16)]; m = cv2.GaussianBlur(m, (0, 0), r*.16); t.pinta(m*.55, hx('#e8c6a4')*.6); cola(t, d, .4, .8)
+        elif k == 'sirene': # giroflex: dois fachos vermelhos
+            co = VERM; r = max(8, tam(.5, d)); G.luz += (np.exp(-((xx-a[0])**2+(yy-a[1])**2)/(r*3)**2)*1.1)[..., None]*co['meio']
+            for s_ in (-1, 1): an = -.35*s_+(0 if s_ > 0 else 3.14); v = (np.cos(an), np.sin(an)); s = (xx-a[0])*v[0]+(yy-a[1])*v[1]; w = np.abs(-(xx-a[0])*v[1]+(yy-a[1])*v[0]); G.luz += (np.clip(1-w/(6+np.clip(s, 0, 9e9)*.20), 0, 1)*(s > 0)*np.exp(-np.clip(s, 0, 9e9)/(H*.30))*.50)[..., None]*co['fora']
+        elif k in ('laser', 'leitura'): # leque de leitura
+            b = xy(L[1]); v = b-a; l = np.hypot(*v)+1; v = v/l; nn = np.array((-v[1], v[0])); ab = l*(.42 if k == 'laser' else .20); q0 = [a+nn*l*.06, b+nn*ab, b-nn*ab, a-nn*l*.06]; m = t.mascara([q0]); s = np.clip(((xx-a[0])*v[0]+(yy-a[1])*v[1])/l, 0, 1); t.soma(m*(1-s*.75 if k == 'laser' else 1-.3*s), VERM['fora'], .34); bd = [_l(q0[0], q0[1]), _l(q0[3], q0[2])]; t.soma(t.mascara([_fita(x, np.full(len(x), 3.)) for x in bd])*(1-s*.8), VERM['meio'], .8)
+            if k == 'leitura': x = _l(q0[1], q0[2]); t.soma(t.mascara([_fita(x, np.full(len(x), 9.))]), VERM['nucleo'], 1.2, True); t.soma(cv2.GaussianBlur(t.mascara([_fita(x, np.full(len(x), 22.))]), (0, 0), 7), VERM['fora'], 1.); banha(L[1], VERM, 1.1, .6)
+            estrela(t, a, 1, 0, max(26, tam(.30, d)), VERM, 8); cola(t, min(d, L[1][2]) if k == 'leitura' else d-.3, .3, .5); banha(L[0], VERM, .8, .9)
+        elif k == 'some': [raio(t, a, a+np.array((-1.1, .1+.5*h))*H*.10*g.uniform(.6, 1.5), f, 3., .55, 2, .25, ROXO, 1, i) for i, h in enumerate(g.uniform(-1, 1, 4))]; brasas(t, a, f, f-16, 70, .9, 40, ROXO, 1.2, 1.3, 2); cola(t, d, .4)
+        elif k == 'uniao': # fogo e raio trançados
+            r = tam(e[2], d); topo = a+np.array((0, -r*2.9)); T = np.linspace(0, 1, 70)
+            filme(t, 'tocha', f*1.3, a+(r*.10, r*.2), r/52, .10, 2.0); filme(t, 'labareda', 9, a+(0, r*.2), r/70, 0, 2.2, FOGO, .8)
+            for h in (0, 2.1, 4.2): X = np.stack([a[0]+np.sin(T*11+h)*r*(.14+.42*T), a[1]-T*r*2.9], 1); [raio(t, X[i], X[i+10], f+i, 8*(1-.5*T[i]), 1., 2, .10, RAIO, 1, i+int(h)) for i in range(0, 60, 10)]
+            for h in (1., 3.1, 5.2): X = np.stack([a[0]+np.sin(T*11+h)*r*(.12+.36*T), a[1]-T*r*2.7], 1); t.soma(t.mascara([_fita(X, 12*(1-.7*T)*(.55+.45*np.cos(T*11+h)))]), FOGO['meio'], .9)
+            esfera_energia(t, a, r*.34, f, LUZ, 1.1); estrela(t, a, 1, 0, r*1.5, LUZ, 16); onda(t, a, 4, 0, r*2.1, 14, LUZ, 1., 14); brasas(t, a, f, f-16, 110, 1.2, 40, FOGO, 2., r/90, 4); brasas(t, a, f, f-12, 60, 1.1, 34, RAIO, 1.2, r/90, 5); cola(t, d, .35, .15); banha(L[0], FOGO, 1.3, 1.3); banha(L[0], RAIO, 1., 1.3)
+        elif k == 'feixe':
+            b = xy(L[1]); m_ = e[3]; feixe(t, a, b, f, m_, 1., dict(LUZ, fora=FOGO['fora'])); [raio(t, a, b, f+i*5, 9-2*i, 1., 9, .07+.03*i, RAIO, 1, i+40) for i in range(3)]; v = b-a; [filme(t, 'cometa', f*1.4+i*11, a+v*u, 1.1, np.arctan2(v[1], v[0]), 1.2, FOGO, .9) for i, u in enumerate((.25, .5, .78))]; estrela(t, a, 1, 0, 90, LUZ, 14); brasas(t, a, f, f-14, 50, 1.2, 30, FOGO, .8, 1., 3); G.tinta[...] = t.tinta; G.luz += t.luz; G.nitido += t.nitido; G.halo += t.halo
+        elif k == 'rasgo': # o teto se abre: luz do dia entrando
+            r = tam(e[2], d); V_ = []; nb = 34; an = np.arange(nb)/nb*6.283; ra = r*(.62+.55*np.where(np.arange(nb) % 2, g.uniform(.5, 1.2, nb), g.uniform(0, .3, nb))); pol = [(a[0]+np.cos(h)*z*.80, a[1]+np.sin(h)*z*1.15) for h, z in zip(an, ra)]
+            m = t.mascara([pol]); G.tinta[..., :3] = G.tinta[..., :3]*(1-m[..., None])+hx('#c4e8ff')*m[..., None]*1.0; G.tinta[..., 3] = np.maximum(G.tinta[..., 3], m); m2 = cv2.GaussianBlur(m, (0, 0), r*.12); G.luz += m2[..., None]*AZUL['meio']*.7
+            for h in g.uniform(0, 6.283, 26): z = g.uniform(.02, .07); D_ = r*g.uniform(2.4, 6.5); t.soma(t.mascara([[a, a+np.array((np.cos(h-z), np.sin(h-z)))*D_, a+np.array((np.cos(h+z), np.sin(h+z)))*D_]])*np.exp(-np.hypot(xx-a[0], yy-a[1])/(r*2.4)), AZUL['meio'], .42)
+            filme(t, 'estouro', 9, a+(0, r*.9), r/70, .3, 1., FOGO, .9); onda(t, a, 5, 0, r*3.2, 14, LUZ, 1., 22); brasas(t, a, f, f-18, 150, 1.4, 46, FOGO, -1., r/60, 6); cacos(t, a, 9, 0, 40, r/70, dict(nucleo=hx('#c89a6a'), meio=hx('#8a5a3a'), fora=hx('#5a3424'), fim=hx('#2a1812')), r*.5); G.tinta[..., :3] = G.tinta[..., :3]*(1-t.tinta[..., 3:])+t.tinta[..., :3]; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-t.tinta[..., 3:]); G.luz += t.luz; G.nitido += t.nitido; G.halo += t.halo; lz += (np.exp(-np.hypot(xx-a[0], yy-a[1])/(H*.34))*.55)[..., None]*AZUL['meio'].astype(np.float32)
+    im = im*(1+lz*2.2)+lz*.03; im = G.junta(im)
+    if n == 16: # a chapa fecha: sobra uma fresta, com a solda brilhando na beira
+        x0 = np.array(((W*.475, -20), (W*.555, H+20))); an = lambda y: x0[0][0]+(x0[1][0]-x0[0][0])*(y/H)+7*np.sin(y*.05)+4*np.sin(y*.13); m = np.clip((an(yy)-xx)/2+.5, 0, 1); ch = np.clip(.030+.020*np.sin(xx*.018)*np.sin(yy*.011), 0, 1); im = im*(1-m[..., None])+(ch[..., None]*np.array((.9, .55, .45), np.float32))*m[..., None]; ds = np.abs(an(yy)-xx); q_ = np.clip((yy/H-.62)*6+.5, 0, 1); im += (np.exp(-ds/5)*q_*1.6)[..., None]*np.array((1., .75, .35), np.float32)+(np.exp(-ds/40)*q_*.28)[..., None]*np.array((1., .42, .12), np.float32); t = Tela(W, H); c = (an(H*.62), H*.62); brasas(t, c, f, f-10, 90, 1.3, 26, FOGO, .4, 1.5, 1); estrela(t, c, 1, 0, 170, LUZ, 14); im = t.junta(im)
+    im = np.clip(im, 0, 4); im = np.where(im > .70, .70+.30*(1-np.exp(-(im-.70)/.42)), im); im = np.clip(im, 0, 1)**(1/2.2); br = np.clip(im-.82, 0, 1); im = im+cv2.GaussianBlur(br, (0, 0), 12)*.30; canto = 1-.34*np.clip(np.hypot((xx/W-.5)*1.15, (yy/H-.5)*1.05)-.38, 0, 1)[..., None]*1.5; im = im*canto; l = im.mean(2, keepdims=True); im = np.clip(l+(im-l)*1.12, 0, 1); im = im+(im*im*(3-2*im)-im)*.30
+    cv2.imwrite(f'{S}/{n:02d}.jpg', (np.clip(im, 0, 1)*255).astype('uint8')[..., ::-1], [1, 94]); return n
+def _l(a, b, n=20): return np.array(a)+np.linspace(0, 1, n)[:, None]*(np.array(b)-np.array(a))
+if __name__ == '__main__':
+    N = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else sorted(int(k) for k in J); N = [n for n in N if os.path.exists(f'{P}/{n:02d}.exr') and str(n) in J]
+    with Pool(int(os.environ.get('NUCLEOS', 3))) as p: print('prontos', list(p.imap_unordered(um, N, 1)))

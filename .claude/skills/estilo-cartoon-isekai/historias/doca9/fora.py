@@ -1,0 +1,55 @@
+"""python fora.py <pasta> [14,15] [largura] [amostras]: o OUTRO LADO do buraco, 80 anos depois. O quadro 15 usa <pasta>/17.jpg (o Téo daquela noite) dentro do buraco."""
+import sys, os, time, json; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'blender'))
+from base import *; import doca9 as d9, cenarios as ce, floresta as fl, ambiente as amb, elenco_doca9 as E9, modelo as M, modelo2 as M2; from movimento import MAO as MA; from modelo import pil_img; from texturas import textura; from PIL import Image, ImageDraw; from bpy_extras.object_utils import world_to_camera_view as wcv
+D = sys.argv[1]; Q = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else [14, 15]; W = int(sys.argv[3]) if len(sys.argv) > 3 else 720; AM = int(sys.argv[4]) if len(sys.argv) > 4 else 28; PI = math.pi; t0 = time.time(); os.makedirs(D, exist_ok=True)
+amb.CLIMAS['fora'] = dict(alto='#2b7fd8', meio='#8accf2', baixo='#fdf0cf', nuvem='#ffffff', nsomb='#b8cce8', disco='#ffffff', halo='#fff2c0', pos=(.70, .16), r=.05, sol='#ffedc4', forca=8.5, dir=(.7, .95), amb='#a8c8ec', famb=.85, nevoa=('#cfe2ea', 12, 78), pele='#fbf0e6', cheia='#fff0dc', borda='#fff6d8', baixa=(1, 1, 1), cheiaE=260)
+limpar(); cam = d9.camera(W, AM); sc = bpy.context.scene; r = sc.render; fo = r.image_settings; fo.media_type = 'MULTI_LAYER_IMAGE'; fo.file_format = 'OPEN_EXR_MULTILAYER'; fo.color_depth = '16'; fo.exr_codec = 'DWAA'; sc.view_layers[0].use_pass_z = True; sc.cycles.transparent_max_bounces = 24; r.threads = int(os.environ.get('NUCLEOS', 4)); d9.materiais(); d9.kit(); g = np.random.default_rng(6); B = d9.Bloco
+fl.NBAIXA[:] = (1, 1, 1); fl.altura = lambda x, y: .07*math.sin(x*1.1+y*.6)+.05*math.sin(x*2.3-y*1.4)-7.5*suave(lim((y-4.2)/13)) if y > -8 else 0.
+VE = ('#2f6a2c', '#5a9434', '#94bc44', '#d0dc6c'); ce.terreno(fl.altura, ce.pinta('relva', ('#356a2c', '#5a9238', '#8cb848', '#c0d460'), 1.4, relevo=.12), (-46, 46), (-8, 60), (240, 240)); ce.mat_mato()
+def sorteia(n, x, y): return [(a, b, e) for a, b, e in zip(g.uniform(*x, n), g.uniform(*y, n), g.uniform(.6, 1.4, n))]
+ANT = set(sc.objects); GR = {}
+def grupo(k): global ANT; GR[k] = [o for o in sc.objects if o not in ANT]; ANT = set(sc.objects)
+if 14 in Q:
+    ce.mato(g, sorteia(900, (-4.2, 4.2), (-3.4, 5.0)), VE, .36, 13, .013); ce.flores(g, [p for p in sorteia(260, (-4, 4), (-3, 4.8))], ('#fff4d0', '#ffd24c', '#e8607a', '#c8a0ff'), .34)
+    K, vid = ce.rua(g, False); [K.d.pop(k) for k in list(K.d)]; par = [textura('casa_parede', 'plastered_wall', 2.6, '#e0d8c8', nevoa=True), textura('casa_tijolo', 'red_bricks_04', 1.6, '#d8c0ac', nevoa=True), textura('calcada', 'PavingStones128', 2.4, '#c0bcb0', nevoa=True), textura('casa_parede', 'painted_plaster_wall', 2.4, '#c4ccb8', nevoa=True)]; tops = []
+    for x, y, w, h in ((-10.5, 19, 5, 8), (8.6, 20, 5, 9), (-4.6, 25, 4, 6), (3.8, 27, 4.4, 11), (-15, 29, 6, 13), (14, 30, 6, 14), (-8.6, 35, 5, 15), (9.4, 38, 5, 12), (0, 41, 5, 17), (-19, 43, 6, 18), (19, 45, 6, 17), (-5.4, 48, 4, 12), (5.6, 49, 5, 20)): tp = ce.predio(K, x-w/2, x+w/2, y, y+4, h, par[int(g.integers(4))], vid, 1 if x < 0 else -1, g, acesas=0, ruina=g.uniform(.62, .90)); tops += [(x-w/2+w*(i+.5)/max(1, sum(k[0] == 'y' for k in tp)), y, 1.9+k_*1.55-7.5, w) for (ax, i), k_ in tp.items() if ax == 'y']
+    for o in K.fim(): o.location.z = -7.5
+    ms = fl.mat_casca(1); L = []; pal = [np.array(srgb(c)) for c in VE]
+    for x, y, z, w in tops: # hera que escorre e copa que nasceu no telhado
+        for _ in range(5):
+            u = x+g.normal(0, .6); h = g.uniform(2, 8)
+            for _ in range(int(h*26)): v = g.random(); c = pal[min(3, int(g.random()*2.4+1.1*(1-v)))]*g.uniform(.7, 1.2); c[3] = 1; L.append(((u+g.normal(0, .3*(1-.5*v)), y-.12-g.random()*.1, z-h*v), np.array(Matrix.Rotation(g.normal(0, .5), 3, 'Z')@Matrix.Rotation(1.3+g.normal(0, .3), 3, 'X')@Matrix.Rotation(g.uniform(0, 6.28), 3, 'Z')), g.uniform(.12, .22), tuple(c), int(g.choice([0, 1, 2]))))
+    fl.folhas('hera', L, fl.mat_folha('folha_hera', .4, .06)); ce.copa(g, [(x+g.normal(0, .5), y+.8, z+g.uniform(.1, .7), g.uniform(.8, 1.5)) for x, y, z, w in tops if g.random() < .7]+[(x, y, -7.5+z, q) for x, y in zip(g.uniform(-24, 24, 60), g.uniform(15, 48, 60)) for z, q in ((g.uniform(1.4, 3.4), g.uniform(1.4, 2.6)),)], VE, 420, f=(.14, .26), forma=2)
+    fe = ce.pinta('ferrugem_', ('#5a3424', '#8a4e2c', '#b87040', '#7a7060'), 3., topo=('#5a9238', '#94bc44')); b = B(); [b.rolo('ferro', (x, 23, -7.5), (x+.6, 23, 3.2+i), .16, 8) for i, x in enumerate((-1.2, 1.0))]; b.obj('poste')
+    for i in range(9): x, y, z = -5+i*1.05+g.normal(0, .3), 26+i, 7.0+g.normal(0, 1.4); ce.malha('ave', [(x, y, z), (x-.34, y, z+.17), (x-.66, y, z+.02), (x-.32, y, z+.07), (x+.34, y, z+.17), (x+.66, y, z+.02), (x+.32, y, z+.07)], [(0, 1, 2, 3), (0, 6, 5, 4)], ce.liso_('ave_', '#3a4458'))
+grupo('ruina')
+if 15 in Q: # a parede vista de fora
+    HY, HZ, PY = 0., 1.36, 3.; b = B(); g2 = np.random.default_rng(12); n = 30; an = np.sort((np.arange(n)+g2.uniform(-.36, .36, n))/n*2*PI); ra = .50*(1+.20*np.sin(an*2+.6)*.6+.16*np.sin(an*3+2)*.7+.20*np.where(np.arange(n) % 2, 1, -.5)*g2.uniform(.1, 1.2, n)); RB = [(-math.cos(a)*q*.92, math.sin(a)*q*1.08) for a, q in zip(an, ra)]
+    def quad(a, L=1.32): c, s = math.cos(a), math.sin(a); k = L/max(abs(c), abs(s)); return -c*k, s*k
+    for x in np.arange(-9, 9, 2.1):
+        for z in np.arange(-.6, 13, 2.3):
+            if abs(x+1.05) < 2.1 and abs(z+1.1-HZ) < 2.2: continue
+            w, h = g.uniform(2.2, 2.8), g.uniform(2.4, 3.0); y = PY+g.uniform(.02, .14); q = g.uniform(.8, 1.3); b.caixa(('chapa', 'zinco', 'ferro', 'lata')[g.integers(4)], (x-.1, y, z), (x+w, y+.04, z+h), (q, q, q), (0, g.normal(0, .02), 0)); [b.rolo('ferro', (x+k, y-.03, z+h-.2), (x+k, y+.02, z+h-.2), .045, 7, 1.5) for k in (.2, w/2, w-.3)]
+    P = [(x, PY-.12, HZ+z) for x, z in RB]+[(x*1.22, PY, HZ+z*1.22) for x, z in RB]+[(x, PY, HZ+z) for x, z in (quad(a) for a in an)]; b.poe('chapa', P, [(k*n+i, k*n+(i+1) % n, (k+1)*n+(i+1) % n, (k+1)*n+i) for k in (0, 1) for i in range(n)], (1.25, 1.15, 1.05)); b.caixa('zinco', (-2.1, PY-.02, HZ+1.2), (2.0, PY+.04, HZ+2.5), 1.1); [b.caixa('lata', (x, PY-.03, -.4), (x+1.0, PY+.04, HZ+1.4), 1.) for x in (-2.1, 1.2)]; b.caixa('ferro', (-1.4, PY-.02, -.5), (1.4, PY+.05, HZ-1.2), 1.); b.obj('parede')
+    f17 = D+'/17.jpg'; im = Image.open(f17).convert('RGB') if os.path.exists(f17) else Image.new('RGB', (90, 160), '#d08040'); s = No('noite_la'); tx = s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}, image=pil_img('noite_la', im)); a, h = .5625*1.125, 1.125; ce.malha('breu_atras', [(-3, PY+.30, -1), (3, PY+.30, -1), (3, PY+.30, 5), (-3, PY+.30, 5)], [(0, 1, 2, 3)], ce.liso('breu_noite', '#0a0608', False)); ce.malha('noite', [(-a, PY+.05, HZ-h), (a, PY+.05, HZ-h), (a, PY+.05, HZ+h), (-a, PY+.05, HZ+h)], [(0, 1, 2, 3)], s.fim(s.n('ShaderNodeEmission', {0: tx.outputs[0], 1: 1.}).outputs[0]), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    im = Image.new('RGBA', (1500, 520), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.text((750, 260), 'DOCA 9', font=ce.fonte(330), fill='#efe4cc', anchor='mm'); px = np.asarray(im).copy(); ru = np.asarray(Image.fromarray((np.random.default_rng(2).random((40, 110))*255).astype('uint8')).resize((1500, 520), Image.BICUBIC)); px[..., 3] = (px[..., 3]*(ru > 105)).astype('uint8'); s = No('doca9_'); tx = s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}, image=pil_img('doca9_', Image.fromarray(px))); m = s.fim(s.n('ShaderNodeMixShader', {0: tx.outputs[1], 1: s.n('ShaderNodeBsdfTransparent').outputs[0], 2: s.n('ShaderNodeBsdfDiffuse', {0: tx.outputs[0]}).outputs[0]}).outputs[0]); ce.malha('letra', [(-1.62, PY-.09, 2.60), (.78, PY-.09, 2.60), (.78, PY-.09, 3.43), (-1.62, PY-.09, 3.43)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)])
+    L = []; pal = [np.array(srgb(c)) for c in VE]
+    for x, z0, hh, la in ((-2.6, 6., 5.6, .40), (-1.75, 6.5, 3.6, .30), (2.0, 6.4, 5.2, .42), (1.35, 6.6, 3.2, .26), (3.0, 6, 5.5, .5), (-3.5, 6, 5.8, .5), (-.5, 7, 2.4, .35), (.5, 7, 2.2, .3)):
+        for _ in range(int(hh*190)): v = g.random(); c = pal[min(3, int(g.random()*2.4+1.0*(1-v)))]*g.uniform(.7, 1.25); c[3] = 1; L.append(((x+g.normal(0, la*(1-.5*v)), PY-g.uniform(.10, .26), max(.05, z0-hh*v)), np.array(Matrix.Rotation(g.normal(0, .5), 3, 'Z')@Matrix.Rotation(1.25+g.normal(0, .3), 3, 'X')@Matrix.Rotation(g.uniform(0, 6.28), 3, 'Z')), g.uniform(.05, .09), tuple(c), int(g.choice([0, 1, 2]))))
+    fl.folhas('hera', L, fl.mat_folha('folha_hera', .4, .06)); ce.mato(g, sorteia(420, (-3.6, 3.6), (.2, 2.9)), VE, .34, 13, .012, nome='mato2'); ce.flores(g, sorteia(130, (-3.4, 3.4), (.3, 2.8)), ('#fff4d0', '#ffd24c', '#e8607a', '#c8a0ff'), .32)
+grupo('muro')
+teo, lia = M2.teo_cidade(), M2.lia(); E9.enferruja(teo, .55); E9.enferruja(lia, .48); E9.liga_na_luz(.66, .22); [setattr(o, 'hide_render', True) for o in sc.objects if o.name.startswith(('lenb1', 'lenf5', 'lenf6', 'lenf7', 'lenf8', 'lenf9'))]
+def mira(de, para, lente, rola=0., lado=(.6, .5, .5)): d9.mira(cam, de, para, lente, rola); bpy.context.view_layer.update(); R_ = cam.matrix_world.to_3x3(); E9.luz_desenho(R_@V((lado[0], lado[2], lado[1])), '#fbf0e6')
+def em(h, pos, giro, **q):
+    R_ = Matrix.Rotation(-giro, 3, 'Z')
+    for c in 'ED':
+        if 'mao'+c+'w' in q: q['mao'+c] = tuple(R_@(V(q.pop('mao'+c+'w'))-V(pos)))
+    h.pose(pos=pos, giro=giro, **q); bpy.context.view_layer.update()
+z = lambda x, y: fl.altura(x, y)+.0; J = {}; CLIMA_ = False
+print('mundo', round(time.time()-t0), flush=True)
+for n in Q:
+    t = time.time(); [setattr(o, 'hide_render', (k == 'ruina') != (n == 14)) for k, L in GR.items() for o in L]
+    if n == 14: mira((.35, -4.6, 1.15), (.0, 9., 2.15), 19, .0); em(teo, (-.48, .55, z(-.48, .55)), PI+.10, maoE=(-.30, -.08, .84), maoD=(.28, -.04, .84), dedosE=MA['aberta'], dedosD=MA['solta'], queixo=-.10, pano=(.16, .10, .05), peE=(-.12, .05, 0), peD=(.12, -.06, 0)); em(lia, (.50, .95, z(.5, .95)), PI-.35, maoE=(-.12, -.22, 1.44), dedosE=MA['aberta'], maoD=(.27, -.05, .84), queixo=-.06, olhar=-.25)
+    if n == 15: mira((1.42, -.35, 1.62), (-.16, 2.75, 1.42), 21, .03, (.4, .5, .6)); em(teo, (-.92, 2.42, z(-.92, 2.42)), PI-1.12, maoEw=(-.60, 2.90, 1.66), maoDw=(-.40, 2.80, .96), cotE=(-1, .3, .2), cotD=(1, .5, -.5), dedosE=MA['garra'], dedosD=MA['garra'], inclina=.16, queixo=-.04, olhar=-.42, rosto=dict(boca='grito', olho=1.2, sobr=.6, sobry=.7, px=.5), peE=(-.12, .10, 0), peD=(.14, -.12, 0), pano=(-.05, .05, .02)); lia.raiz.location = (0, 0, -300)
+    if not CLIMA_: amb.clima('fora', cam, 14.); CLIMA_ = True; d9.nevoa('#c4dcec', '#d4e4d4', 18, 118); [bpy.data.objects.remove(x) for x in list(sc.objects) if x.name.startswith('bruma')]
+    r.filepath = f'{D}/{n:02d}.exr'; bpy.ops.render.render(write_still=True); J[n] = dict(lente=cam.data.lens/24, e=[], hora=time.time()); json.dump(J, open(f'{D}/pontos_fora.json', 'w')); print('quadro', n, round(time.time()-t), flush=True)
