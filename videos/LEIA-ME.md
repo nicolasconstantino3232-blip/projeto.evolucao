@@ -29,3 +29,7 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 - `luta-corpo-a-corpo.mp4`: Lia contra Téo na floresta, 9 s, com câmera em volta dos dois. Aprovada pelo usuário em 26/12/2026.
 - `luta-de-poderes.mp4`: raio da Lia contra o fogo do Téo, 10 s. Aprovada pelo usuário em 26/12/2026.
 - `lutas-juntas.mp4`: as duas em sequência, 19 s.
+
+## Série Doca 9 (pasta `doca9/`)
+- `storyboard-doca9.pdf` e `storyboard-0.png` a `-5.png`: episódio 1, "Não Fecha", 65 s, 16 quadros, com capa e página das pistas. Aguardando sua opinião.
+- `abertura.jpg`: Doca 9 inteira acesa à noite, com o Téo no alto.
