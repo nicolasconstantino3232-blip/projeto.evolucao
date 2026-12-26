@@ -8,6 +8,7 @@
 | `filme-poderes.mp4` | Luta com poderes já com a câmera girando no poder máximo, 17 s, com som | Entregue |
 | `teo-pelos-mundos.mp4` | O Téo anda de verdade pelos 8 cenários, filmado por uma câmera que se move na mesma cena 3D, 34 s, com som | Aguardando sua opinião |
 | `personagens-antes-depois.jpg` | Téo e Lia redesenhados: olhos, cabelo em mechas, roupa e tênis | Aguardando sua opinião |
+| `personagens-novos.mp4` | Téo e Lia redesenhados andando na cidade neon e no reino das nuvens, 7 s, com som | Aguardando sua opinião |
 | `cenarios.mp4` | 8 cenários: cidade neon, deserto, pântano, neve, vulcão, gruta, cidade abandonada e reino nas nuvens | Entregue |
 | `poderes-17.mp4` | 17 poderes, um por cena, 47 s, com som | Entregue |
 | `forma-animal.mp4` | Transformação em lobo, águia e leão, animais em 3D, quarta versão, com pelo arredondado, 1080p, 7 s, com som | Aguardando sua opinião |
@@ -16,9 +17,8 @@
 | `nina-javali.mp4` | Primeira cena de teste | Reprovada, guardada só como histórico |
 
 ## Pedidos em andamento, um de cada vez
-1. Personagens com mais detalhe (olhos, cabelo, roupa, tênis)
-2. Luta corpo a corpo realista, com movimento fluido
-3. Storyboard com a luz, as árvores e o besouro novos
-4. Arquivo `.skill` atualizado
+1. Luta corpo a corpo realista, com movimento fluido
+2. Storyboard com a luz, as árvores e o besouro novos
+3. Arquivo `.skill` atualizado
 
 O código fica em `.claude/skills/estilo-cartoon-isekai/`.
