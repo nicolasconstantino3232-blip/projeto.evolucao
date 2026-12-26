@@ -144,12 +144,12 @@ def ceu(cor='#7fa0da'):
 def fachos(g, n=7):
     q = No('facho'); u = q.n('ShaderNodeSeparateXYZ', {0: q.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); f = q.conta('MULTIPLY', q.conta('SINE', q.conta('MULTIPLY', u.outputs[0], 3.1416)), q.conta('POWER', u.outputs[1], 1.3)); m = q.fim(q.n('ShaderNodeMixShader', {0: q.conta('MULTIPLY', f, .17), 1: q.n('ShaderNodeBsdfTransparent').outputs[0], 2: q.n('ShaderNodeEmission', {0: srgb('#b9d0ff'), 1: 1.}).outputs[0]}).outputs[0])
     for i in range(n): x = -6+12*i/(n-1)+g.normal(0, .5); y = 5+g.random()*8; w = .35+.6*g.random(); o = malha('facho', [(x-w-2, y, 0), (x+w-2, y, 0), (x+w+1.6, y, 11), (x-w+1.6, y, 11)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False; o.visible_diffuse = False
-def montar_volta(perto, livre, semente=5, R=24., n=70, folhas_n=46000):
+def montar_volta(perto, livre, semente=5, R=24., n=70, folhas_n=46000, dentro=6.4):
     """floresta para todos os lados, para a câmera girar dentro dela. perto = troncos escolhidos à mão; livre(x, y, r) = False onde não pode haver árvore (caminho da câmera)"""
     ARV.clear(); g = np.random.default_rng(semente); ms = [mat_casca(i) for i in (1, 2)]; pos = []
     for x, y, r in perto: tronco(x, y, r, abs(x*3+y+7), ms[len(pos) % 2], H=16.); pos.append((x, y, r))
     for i in range(1500):
-        d = 6.4+g.random()**.8*(R-6.4); a = g.uniform(0, 6.283); x, y = d*math.cos(a), d*math.sin(a); r = g.uniform(.20, .52) if d < 14 else g.uniform(.14, .34)
+        d = dentro+g.random()**.8*(R-dentro); a = g.uniform(0, 6.283); x, y = d*math.cos(a), d*math.sin(a); r = g.uniform(.20, .52) if d < 14 else g.uniform(.14, .34)
         if len(pos) > n: break
         if livre(x, y, r) and all(math.hypot(x-p, y-q) > 1.2+r+c for p, q, c in pos): tronco(x, y, r, i, ms[i % 2], H=22., toco=d < 11); pos.append((x, y, r))
     veste(g, [(x, y, r, H, tx, ty) for x, y, r, H, tx, ty in ARV], galhadas(g)); B = []
