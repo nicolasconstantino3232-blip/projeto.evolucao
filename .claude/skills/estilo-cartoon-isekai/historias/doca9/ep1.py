@@ -14,6 +14,7 @@ e = lambda t, a, b: suave(lim((t-a)/(b-a))); v3 = lambda a, b, u: V(a).lerp(V(b)
 def treme(f, k): return V((math.sin(f*2.13)+.6*math.sin(f*3.71+1), math.sin(f*2.57+2)*.5, math.sin(f*2.91+4)+.6*math.sin(f*4.3)))*k
 def fogo_(f, k=1.): return k*(.86+.14*math.sin(f*1.7)+.10*math.sin(f*2.9+1))
 G_ = globals().get('G_', {}); VEL = {}; EXTRA = {}
+if 'gaiv' not in G_: import types; m_ = types.ModuleType('d9b'); x_ = open(d9.__file__).read(); i_ = x_.index('def m_gaivota'); exec(x_[i_:x_.index('def fora()')], d9.__dict__); G_['gaiv'] = d9.m_gaivota(); [setattr(a_[1], 'data', G_['gaiv']) for a_ in d9.ANIMA if a_[0] == 'ave']
 def spline(K, t):
     """caminho liso (Hermite monótono não: Catmull-Rom com tempos) por pontos (t, valores...)"""
     K = [(k[0], np.array(sum((list(x) if hasattr(x, '__len__') else [x] for x in k[1:]), []), float)) for k in K]; t = max(K[0][0], min(K[-1][0], t)); i = max(0, min(len(K)-2, sum(1 for k in K if k[0] <= t)-1)); (a, p), (b, q) = K[i], K[i+1]; h = b-a; u = (t-a)/h

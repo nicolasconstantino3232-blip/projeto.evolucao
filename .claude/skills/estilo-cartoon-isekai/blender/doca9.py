@@ -293,8 +293,18 @@ def vida(g, perto=True):
         l = -1 if i % 2 else 1; x, y, h = l*(15.6 if i < 6 else 28.4), -30+i*10.4+5.1, 13 if i < 6 else 26; b = Bloco(); [b.rolo('ferro', (x, y+k, 0), (x, y+k, h+2), .06, 6) for k in (-.8, .8)]; b.obj('trilho_elev'); e = Bloco(); e.caixa('faixa', (-.7, -.7, 0), (.7, .7, .12)); e.caixa('faixa', (-.7, -.7, 2.0), (.7, .7, 2.1)); [e.rolo('ferro', (a, c, 0), (a, c, 2.), .04, 6) for a in (-.66, .66) for c in (-.66, .66)]; e.rolo('lamp', (0, 0, 1.86), (0, 0, 1.98), .12, 8); o = e.obj('elevador', (x, y, 0)); p = por(G[0][i % 5], (x, y, .12), -l*math.pi/2); ANIMA.append(('sobe', o, h, i*.29, 7+i % 4, p))
     for i in range(30): # ventiladores de parede
         l = g.choice([-1, 1]); r = g.uniform(.5, 1.3); x, y, z = l*(16.3 if i < 20 else 29.4), g.uniform(-34, 72), g.uniform(3, 15 if i < 20 else 26); b = Bloco(); an = np.arange(20)/20*6.2832; b.rolo('ferro', (0, .02, 0), (0, .25, 0), r*1.12, 20, .8); b.rolo('breu', (0, .0, 0), (0, .03, 0), r, 20); c = b.obj('caixa_vent', (x, y, z), (0, 0, -math.pi/2 if l > 0 else math.pi/2)); b = Bloco(); [b.poe('zinco', [(math.cos(a)*.10, -.04, math.sin(a)*.10), (math.cos(a-.16)*r*.9, -.09, math.sin(a-.16)*r*.9), (math.cos(a+.30)*r*.9, -.01, math.sin(a+.30)*r*.9)], [(0, 1, 2)], 1.3) for a in np.arange(5)*1.2566]; b.rolo('ferro', (0, -.12, 0), (0, 0, 0), .14*r, 8); o = b.obj('pas', (x, y, z)); o.rotation_euler = c.rotation_euler; ANIMA.append(('gira', o, g.uniform(3, 9)*g.choice([-1, 1]), g.uniform(0, 6)))
-    pr = ce.liso('passaro_', '#1a1622')
-    for i in range(26): m = bpy.data.meshes.new('passaro'); m.from_pydata([(0, -.22, 0), (0, .24, 0), (-.62, .04, .10), (.62, .04, .10), (0, .02, .05)], [], [(0, 4, 2), (4, 1, 2), (0, 3, 4), (4, 3, 1)]); a = m.attributes.new('cor', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', [1.]*20); m.materials.append(pr); o = por(m, (0, 0, -300), 0, 1.15); ANIMA.append(('ave', o, g.uniform(-7, 7), g.uniform(-6, 6), g.uniform(-3, 3), g.uniform(0, 6)))
+    ga = m_gaivota()
+    for i in range(26): o = por(ga, (0, 0, -300), 0, 1.15); ANIMA.append(('ave', o, g.uniform(-7, 7), g.uniform(-6, 6), g.uniform(-3, 3), g.uniform(0, 6)))
+def m_gaivota():
+    """gaivota do porto: corpo em gota, bico amarelo, cauda em leque, asa em M com ponta preta e penas recortadas. Cabeça para -y; anima_cidade bate a asa pela escala"""
+    b = Bloco(); R_ = [(-.255, .004, .004), (-.225, .012, .0), (-.205, .030, .004), (-.165, .044, .008), (-.115, .040, .004), (-.03, .062, 0), (.07, .058, 0), (.16, .034, .004), (.23, .012, .006)]; n = 10; br, ci, pt = (.95, .97, 1.05), (.50, .55, .68), (.05, .05, .08)
+    P = [(math.cos(j/n*6.2832)*r, y, z+math.sin(j/n*6.2832)*r*.62) for y, r, z in R_ for j in range(n)]; [b.poe('pano', P[i*n:(i+2)*n], [(j, (j+1) % n, n+(j+1) % n, n+j) for j in range(n)], (1.1, .72, .16) if i < 2 else br) for i in range(len(R_)-1)]
+    b.poe('pano', [(0, .15, .01), (-.055, .33, .012), (-.02, .345, .014), (.02, .345, .014), (.055, .33, .012)], [(0, 1, 2), (0, 2, 3), (0, 3, 4)], br)
+    for l in (-1, 1):
+        z = lambda x: .012+.055*math.sin(min(1, x/.34)*1.57)+.045*max(0, x-.34)/.36; bo = [(.03, -.085), (.12, -.115), (.24, -.155), (.34, -.150), (.46, -.085), (.58, .005), (.71, .125)]; fu = [(.03, .085), (.12, .105), (.23, .085), (.32, .060), (.43, .075), (.54, .105), (.71, .125)]
+        for i in range(6): p, q, r, t = bo[i], bo[i+1], fu[i+1], fu[i]; m = ((r[0]+t[0])/2, (r[1]+t[1])/2+.028); Q = [(l*x, y, z(x)) for x, y in (p, q, r, m, t)]; b.poe('pano', Q, [(0, 1, 2, 3, 4)], pt if i >= 5 else tuple(k*(1.-.10*i) for k in ci) if i < 4 else (.34, .37, .47))
+    [b.rolo('pano', (sx*.036, -.185, .012), (sx*.043, -.185, .014), .008, 6, (.03, .03, .05)) for sx in (-1, 1)]
+    return b.me('gaivota')
 def fora():
     """o que o drone vê antes de entrar: mar seco rachado, navios tombados, pátio de contêineres, estrada de lâmpadas até a boca da cidade, poças que brilham verde e as costas da Casca com antenas, tanques e frestas de luz. Devolve os objetos"""
     sc = bpy.context.scene; ce.sc = sc; a0 = set(sc.objects); g = RND(77); zt = lambda x, y: 80-.0042*x*x-.0006*max(0, y-60)**2
