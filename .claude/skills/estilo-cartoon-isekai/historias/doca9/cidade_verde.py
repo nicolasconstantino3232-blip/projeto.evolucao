@@ -186,13 +186,25 @@ def sorteia(n, dens): # pontos na praia e na rua: dens(margem, x, y) diz a chanc
     return np.array(L)
 TR = lambda x, y: math.exp(-((margem(x, y)-11.2-.9*math.sin(y*.12))/1.25)**2)   # trilha gasta por onde os cervos passam
 man = lambda x, y: .5+.5*math.sin(x*.8+1.3*math.sin(y*.35))*math.sin(y*.55+.7*math.sin(x*.6))
-p = sorteia(15000, lambda d, x, y: (.10+.90*man(x, y)**1.5)*suave_((d-4.6)/2.2)*(1-.93*TR(x, y))); semeia('capim', p, np.tile((0, 0, 1.), (len(p), 1))+g.normal(0, .12, (len(p), 3)), g.uniform(.45, 1.25, len(p)), g, 'mato'); p = sorteia(1500, lambda d, x, y: man(x+2, y)**3*suave_((d-6)/2)*(1-TR(x, y))); semeia('flor', p, np.tile((0, 0, 1.), (len(p), 1))+g.normal(0, .15, (len(p), 3)), g.uniform(.7, 1.35, len(p)), g, 'florzinha'); p = sorteia(420, lambda d, x, y: man(x-1, y+3)**4*suave_((d-7)/2)*(1-min(1, 1.6*TR(x, y)))); semeia('tufo', p, np.tile((0, 0, 1.), (len(p), 1))+g.normal(0, .2, (len(p), 3)), g.uniform(.35, .85, len(p)), g, 'moita')
+p = sorteia(15000, lambda d, x, y: (.10+.90*man(x, y)**1.5)*suave_((d-4.6-1.3*(y < 77))/1.6)*(1-.93*TR(x, y))); semeia('capim', p, np.tile((0, 0, 1.), (len(p), 1))+g.normal(0, .12, (len(p), 3)), g.uniform(.45, 1.25, len(p)), g, 'mato'); p = sorteia(1500, lambda d, x, y: man(x+2, y)**3*suave_((d-6)/2)*(1-TR(x, y))); semeia('flor', p, np.tile((0, 0, 1.), (len(p), 1))+g.normal(0, .15, (len(p), 3)), g.uniform(.5, .95, len(p)), g, 'florzinha'); p = sorteia(420, lambda d, x, y: man(x-1, y+3)**4*suave_((d-7)/2)*(1-min(1, 1.6*TR(x, y)))); semeia('tufo', p, np.tile((0, 0, 1.), (len(p), 1))+g.normal(0, .2, (len(p), 3)), g.uniform(.35, .85, len(p)), g, 'moita')
+p = np.array([(a, c_, piso(a, c_)-.02) for a, c_ in zip(-9.6+g.normal(0, 1.5, 900), 73.4+g.normal(0, 1.5, 900)) if math.hypot(a+9.1, c_-71.1) > .9]); semeia('capim', p, np.tile((0, 0, 1.), (len(p), 1))+g.normal(0, .15, (len(p), 3)), g.uniform(.3, .75, len(p)), g, 'mato_perto')
 b = B() # lajes de asfalto que a grama partiu, e pedra de rio na beira
 for _ in range(120):
     y = g.uniform(56, 118); d = g.uniform(8.5, 18); x = RIO(y)-15.5-d; w_ = g.uniform(.7, 1.9); h_ = g.uniform(.7, 1.9); z = piso(x, y)+.015; an = np.sort(g.uniform(0, 2*PI, 7)); P = [(x+math.cos(a)*w_*.6, y+math.sin(a)*h_*.6) for a in an]; b.poe('asf', [(u, v, piso(u, v)+.022) for u, v in P]+[(u, v, piso(u, v)-.2) for u, v in P], [tuple(range(7))]+[(i, (i+1) % 7, (i+1) % 7+7, i+7) for i in range(7)], g.uniform(1., 1.5))
-for _ in range(260): y = g.uniform(54, 118); d = 3.6+g.exponential(1.1); x = RIO(y)-15.5-d; d9.bola(b, 'pedra', (x, y, piso(x, y)), g.uniform(.05, .22)*(1 if g.random() < .9 else 2), g.uniform(.7, 1.2), 7)
-b.obj('chao_da_rua'); hp, hn, ht = [], [], []
-for x, y, a, m in ((-14.6, 84.5, 1.35, 0), (-17.8, 77.5, .25, 2), (-3.2-8.6, 97.5, 2.0, 3), (-16.6, 94., 1.0, 1), (-9.6, 64.5, .9, 4)): # carros parados há oitenta anos: roda afundada, hera por cima
+from mathutils import noise as nz_m
+def seixo(b, x, y, r_, c): # pedra rolada: esfera amassada, lisa, meio enterrada
+    o = V((g.uniform(0, 50), g.uniform(0, 50), 0)); e_ = V((1, g.uniform(.65, 1.), g.uniform(.45, .7))); a = g.uniform(0, 6); m, q = 9, 14; P = []
+    for i in range(m+1):
+        for j in range(q): t_, f_ = PI*i/m, 2*PI*j/q; v = V((math.sin(t_)*math.cos(f_), math.sin(t_)*math.sin(f_), math.cos(t_))); v = v*(1+.30*nz_m.noise(v*1.1+o)+.10*nz_m.noise(v*2.7+o)); P.append(V((x, y, piso(x, y)+r_*.12))+Matrix.Rotation(a, 3, 'Z')@V((v.x*e_.x, v.y*e_.y, v.z*e_.z))*r_)
+    b.poe('pedra', P, [(i*q+j, (i+1)*q+j, (i+1)*q+(j+1) % q, i*q+(j+1) % q) for i in range(m) for j in range(q)], c)
+n_ = 0
+while n_ < 240:
+    y = g.uniform(56, 118); d = 3.3+g.exponential(1.3); r_ = g.uniform(.04, .17)*(1 if g.random() < .9 else 2.2)
+    if y < 77 and (abs(d-5.3) < .75+r_ or (y < 67.5 and d < 6.5)): continue
+    seixo(b, RIO(y)-15.5-d, y, r_, g.uniform(.7, 1.2)); n_ += 1
+b.obj('chao_da_rua'); X_ = np.linspace(1.6, 7.6, 40); Y_ = np.linspace(54, 122, 200) # faixa de areia molhada na beira
+MT['areia_r'] = ce.pinta('areia_r', ('#5f5140', '#7f6c50', '#a18c68', '#bba67e'), .9, relevo=.35); ce.malha('areia', [(RIO(y)-15.5-d-.5*math.sin(y*.9)-.3*math.sin(y*2.3+1), y, piso(RIO(y)-15.5-d-.5*math.sin(y*.9)-.3*math.sin(y*2.3+1), y)+.03-.13*max(0, (d-6.4)/1.2)) for y in Y_ for d in X_], [(j*40+i, j*40+i+1, (j+1)*40+i+1, (j+1)*40+i) for j in range(199) for i in range(39)], MT['areia_r']); hp, hn, ht = [], [], []
+for x, y, a, m in ((-18.9, 86.5, 1.40, 0), (-18.6, 75.5, 1.15, 2), (-17.6, 105.5, 2.0, 3), (-17.2, 97., 1.0, 1), (-12.2, 63.0, .9, 4)): # carros parados há oitenta anos: roda afundada, hera por cima
     d9.por(d9.KIT['carro'][m % len(d9.KIT['carro'])], (x, y, piso(x, y)-.22), (g.normal(0, .03), g.normal(0, .04), a), 1.2)
     for _ in range(150): u, v = g.uniform(-2.2, 2.2), g.uniform(-.95, .95); h_ = (1.15 if abs(u) < 1.0 else .78)*(1 if abs(v) < .7 else g.random()); q = V((x, y, 0))+Matrix.Rotation(a, 3, 'Z')@V((u, v, 0)); hp.append((q.x, q.y, piso(x, y)+h_-.12)); hn.append((v*.6, 0, 1)); ht.append(g.uniform(.22, .5)*(1 if g.random() < .55 else .01))
 semeia('tufo', hp, hn, ht, g, 'hera_carro'); print('praia', round(time.time()-t0), flush=True)
@@ -200,11 +212,11 @@ semeia('tufo', hp, hn, ht, g, 'hera_carro'); print('praia', round(time.time()-t0
 # ---------- o Téo ----------
 teo = RO.teo_doca(); E9.enferruja(teo, .42); E9.liga_na_luz(); E9.luz_unica(); [setattr(o, 'pass_index', 1) for o in teo.raiz.children_recursive]; IDV = {teo.nome: 1}; SOL = ce.luz((0, 0, 0), '#ffe9bc', 5., tipo='SUN'); SOL.data.angle = .012; CHEIA = ce.luz((0, 0, 0), '#9fd0f0', 1., tipo='SUN'); CHEIA.data.angle = .6; CHEIA.data.use_shadow = False; d9.leve(); print('mundo', round(time.time()-t0), 'objetos', len(sc.objects), flush=True)
 # ==== daqui para baixo é relido a cada pedido do servidor ====
-CENAS = [('espia', 0, 150), ('cara', 150, 240), ('longe', 240, 345), ('manada', 345, 471), ('galope', 471, 627), ('cervos', 627, 765), ('capivaras', 765, 855)]; LONGE = (0, 0, -400); EF = []; EXTRA = {}; VEL = {}; E1 = open(os.path.join(AQ, 'ep1.py')).read(); exec(compile(AT[AT.index('lim = lambda x: max('):AT.index('def limpa(')], 'antes', 'exec'), globals()); exec(compile(T_[T_.index('def em('):T_.index('EF = []')], 'q', 'exec'), globals())
-def base(t):
+CENAS = [('espia', 0, 150), ('cara', 150, 240), ('longe', 240, 336), ('manada', 336, 462), ('galope', 462, 612), ('cervos', 612, 738), ('capivaras', 738, 828)]; LONGE = (0, 0, -400); EF = []; EXTRA = {}; VEL = {}; E1 = open(os.path.join(AQ, 'ep1.py')).read(); exec(compile(AT[AT.index('lim = lambda x: max('):AT.index('def limpa(')], 'antes', 'exec'), globals()); exec(compile(T_[T_.index('def em('):T_.index('EF = []')], 'q', 'exec'), globals())
+def base(t, az=-2.72, el=.56):
     CENA_[0] = next(c for c, a, b_ in CENAS if a <= sc.frame_current < b_)
     poe_valor('ferru', .45); poe_valor('queda_t', t)
-    d9.nevoa('#a9d3ea', '#dcebc4', 70, 2300, 150.); forca_ceu(.95, 1.); aponta(SOL, -1.95, .56, 6.2, '#ffe2a8'); aponta(CHEIA, .6, .7, .9, '#9fd0ff')
+    d9.nevoa('#a9d3ea', '#dcebc4', 70, 2300, 150.); forca_ceu(.95, 1.); aponta(SOL, az if CENA_[0] in VIVOS and CENA_[0] != 'longe' else -1.95, el, 6.2, '#ffe2a8'); aponta(CHEIA, .6, .7, .9, '#9fd0ff')
     for i, o in enumerate(AVE): h_ = RND(700+i); v = V((2.2, .9, .12)); o.location = V((-17+h_.uniform(-8, 8), 58+h_.uniform(-10, 18), 91+h_.uniform(-4, 9)))+v*t*1.6+V((0, 0, .5*math.sin(t+i))); b_ = math.sin(t*(5.5+h_.random())+i*1.7); o.scale = (2.1, 2.1, 2.1*(1.2+2.4*b_)); o.rotation_euler = (0, .2*math.sin(t+i), math.atan2(v.x, -v.y))
     [b_.mostra(False) for b_ in SOLTOS if b_ not in VIVOS.get(CENA_[0], ())]; AGUA.mostra(CENA_[0] in ('longe', 'manada', 'galope', 'capivaras'))
 VIVOS = dict(longe=CAV, manada=CAV, galope=CAV, cervos=CER, capivaras=CAP+CAV[:4]); CENA_ = ['']; EL = math.hypot
@@ -224,23 +236,23 @@ def passeia(b_, cam_, t, v, fa=0., dt=1/30, modo='cervo', **k): # anda por um ca
     b_.vive(P(t-dt), P(t)); b_.mostra(True); return V(P(t)['pos'])
 def longe(t, T, f, novo): # do teto: lá embaixo, a manada atravessa a avenida alagada
     base(t); s_ = e(t, .0, 3.4); em(teo, (.02, .06, Z0-1.00), PI-.10, maoEw=(.45, .34, Z0+.15), maoDw=(-.45, .36, Z0+.15), cotE=(-1, .3, -.5), cotD=(1, .3, -.5), dedosE=.45, dedosD=.45, queixo=.18*e(t, .1, .8), olhar=0., rosto=dict(boca='o', olho=1.15, sobry=.7), pano=(.13+.04*math.sin(t*3.1), .10, .06))
-    corre(bando(LONGE_, 176.), t+.6, 2.2); de = V((-.35, -1.9, Z0+2.2)).lerp(V((.5, 3.4, Z0+2.7)), s_); al = V((11.5, 150-8.3*t*.75, 0)); mira(de, al, mix(24, 62, e(t, .5, 3.3)), 0., '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .5; ef('polen', .8, t)
+    M = bando(LONGE_, 262.); corre(M, t+.6, 1.9); p, fr = M.onde(2, 8.3*(t+.6)); de = V((-.55, -2.1, Z0+1.95)).lerp(V((.9, 3.2, Z0+2.3)), s_); al = V((p[0], p[1]+4, mix(26, 6, s_))); mira(de, al, mix(24, 98, e(t, .4, 3.3)), 0., '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .5; ef('polen', .8, t)
 LONGE_ = ((0, 0., 0., .0), (1, 2.6, 2.2, .37), (2, -2.4, 3.4, .71), (3, 4.6, 5.0, .15), (4, .6, 6.2, .52), (5, -4.4, 7.3, .88), (6, 2.6, 9.6, .29), (7, -1.2, 8.4, .6))
 def manada(t, T, f, novo): # câmera no raso, recuando; a manada chega e passa dos dois lados
-    base(t); corre(bando(MAN_, 121.5), t, 1.35, vapor=.16); y = 97.5-3.4*t; de = V((RIO(y)+.1, y, ZR+mix(.62, .95, e(t, 1., 4.)))); mira(de, de+V((.0, 10, mix(1.55, 1.15, e(t, 0, 4)))), 25., .02*math.sin(t*2.3), '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .7; ef('polen', .5, t)
+    base(t, -3.0); corre(bando(MAN_, 121.5), t, 1.35, vapor=.16); y = 97.5-3.4*t; de = V((RIO(y)+.1, y, ZR+mix(.62, .95, e(t, 1., 4.)))); mira(de, de+V((.0, 10, mix(1.55, 1.15, e(t, 0, 4)))), 25., .02*math.sin(t*2.3), '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .7; ef('polen', .5, t)
 MAN_ = ((0, -1.75, 0., .0), (4, 1.95, 1.3, .37), (1, -3.9, 2.7, .71), (3, 4.2, 3.7, .15), (5, -1.9, 5.3, .52), (2, 1.8, 6.1, .88), (6, 4.6, 8.3, .29), (7, -3.7, 6.9, .6))
 def galope(t, T, f, novo): # travelling ao lado, do casco na água até a cabeça de quem lidera; o tempo corre a 3/4
-    k = .78; base(t); M = bando(GAL_, 176.); corre(M, t*k, 1.35, k/30, .12); p, fr = M.onde(0, M.v*t*k); p = V((p[0], p[1], ZR)); u = e(t, .2, 4.6)
-    de = p+v3((-4.4, 3.1, .42), (-4.3, -3.4, 1.75), u); al = p+v3((.4, 1.0, .75), (.3, -.55, 1.55), u); mira(de, al, mix(24, 27, u), 0., '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .5; ef('polen', .4, t)
+    k = .78; base(t, -3.0); M = bando(GAL_, 179.); corre(M, t*k, 1.35, k/30, .12); p, fr = M.onde(0, M.v*t*k); p = V((p[0], p[1], ZR)); u = e(t, .2, 4.6)
+    de = p+v3((-6.5, 2.2, .50), (-4.9, -6.2, 1.45), u); al = p+v3((1.0, -.15, 1.60), (.7, .5, 1.85), u); mira(de, al, mix(25, 27, u), 0., '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .5; ef('polen', .4, t)
 GAL_ = ((5, 0., 0., .0), (4, 2.3, 1.6, .37), (0, 4.4, -.4, .71), (1, .3, 4.3, .22), (3, 2.7, 5.9, .52), (2, 5.0, 4.0, .88), (7, 6.4, 2.2, .3), (6, 1.0, 8.8, .6))
 def cervos(t, T, f, novo): # família de cervos na rua que virou mato
     base(t); c_ = lambda la, y0: (lambda s_: (RIO(y0-s_)-15.5-11.2-.9*math.sin((y0-s_)*.12)+la, y0-s_)); olha = e(t, 1.8, 2.9)
-    p = passeia(CER[0], c_(0., 81.5), t+1, 1.12, 0., vira=lambda t_: .55*e(t_-1, 1.8, 2.9), pesc=lambda t_: -.10+.16*e(t_-1, 1.5, 2.6), orelha=lambda t_: .15*math.sin(t_*2.1)-.15); passeia(CER[1], c_(1.9, 84.6), t+1, 1.08, .4, vira=lambda t_: -.25*math.sin(t_*.8), pesc=lambda t_: -.18+.10*math.sin(t_*.9)); passeia(CER[2], c_(.75, 85.9), t+1, 1.10, .2, vira=lambda t_: .3*math.sin(t_*1.3), pesc=.0); passeia(CER[3], c_(-1.6, 87.8), t+1, 1.10, .7, vira=.1, pesc=-.12)
-    de = V((-8.6, 70.6, piso(-8.6, 70.6)+.62)).lerp(V((-9.6, 71.6, piso(-9.6, 71.6)+1.0)), e(t, 0, 4.6)); mira(de, V((-13.2, 82, 1.9)).lerp(V((-12.4, 80, 2.0)), e(t, 0, 4.6)), 27., 0., '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .9; EXTRA['foco'] = (9., .35); ef('polen', 1., t)
+    p = passeia(CER[0], c_(0., 81.5), t+1, 1.12, 0., vira=lambda t_: .55*e(t_-1, 1.8, 2.9), pesc=lambda t_: -.10+.16*e(t_-1, 1.5, 2.6), orelha=lambda t_: .15*math.sin(t_*2.1)-.15); passeia(CER[1], c_(2.5, 85.2), t+1, 1.08, .4, vira=lambda t_: -.25*math.sin(t_*.8), pesc=lambda t_: -.18+.10*math.sin(t_*.9)); passeia(CER[2], c_(1.35, 82.9), t+1, 1.10, .2, vira=lambda t_: .3*math.sin(t_*1.3), pesc=.0); passeia(CER[3], c_(-1.9, 86.6), t+1, 1.10, .7, vira=.1, pesc=-.12)
+    de = V((-8.7, 71.0, piso(-8.7, 71.0)+.62)).lerp(V((-9.0, 69.7, piso(-9.0, 69.7)+1.0)), e(t, 0, 4.4)); mira(de, V((-14.5, 82, 1.95)).lerp(V((-14.3, 80, 1.9)), e(t, 0, 4.4)), 26., 0., '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .9; EXTRA['foco'] = (9., .35); ef('polen', 1., t)
 def capivaras(t, T, f, novo): # fila de capivaras na beira; ao fundo, a manada passa no rio
-    base(t); corre(bando(LONGE_[:4], 168.), t, 1.6); c_ = lambda la, y0: (lambda s_: (RIO(y0-s_)-15.5-5.3+la, y0-s_))
+    base(t, -2.05, .88); corre(bando(LONGE_[:4], 168.), t, 1.6); c_ = lambda la, y0: (lambda s_: (RIO(y0-s_)-15.5-5.3+la, y0-s_))
     for i, (b_, la, y0, v, fa) in enumerate(((CAP[0], 0., 68.6, .55, 0.), (CAP[2], .25, 69.9, .55, .3), (CAP[3], -.1, 70.6, .55, .8), (CAP[4], .2, 71.35, .55, .55), (CAP[1], .1, 72.6, .55, .4))): passeia(b_, c_(la, y0), t+1, v, fa, modo='capivara', vira=lambda t_, i=i: .22*math.sin(t_*.9+i*2), pesc=lambda t_, i=i: .05*math.sin(t_*1.1+i))
-    y = 64.3; de = V((RIO(y)-15.5-3.2, y-.3*t, ZR+.55)); mira(de, V((RIO(74)-15.5-4.6, 74, ZR+1.35)), 25., 0., '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .7; ef('polen', .8, t)
+    y = 62.6; de = V((RIO(y)-15.5-3.9, y-.12*t, ZR+.62)); mira(de, V((RIO(70)-15.5-5.75, 70, ZR+1.15)), 33., 0., '#fff0d4', (-.72, -.10, .70), .62); EXTRA['raios'] = .7; ef('polen', .8, t)
 def espia(t, T, f, novo): # a câmera sobe por trás dele e mostra a cidade
     base(t); s_ = e(t, .2, 3.6); giro = PI-.30; em(teo, (.02, .06, Z0-1.00), giro, maoEw=(.46, .30, Z0+.15), maoD=(.15, -.27, 1.60), cotE=(-1, .4, -.7), cotD=(1, .1, -.1), dedosE=.45, dedosD=.12, queixo=-.10-.04*math.sin(t*1.1), olhar=.12*math.sin(t*.7)-.10, cabeca=.03*math.sin(t*1.3), rosto=dict(boca='o', olho=1.15, sobry=.7), pano=(.13+.04*math.sin(t*3.1), .10, .06+.03*math.sin(t*4.3)))
     mira(V((-.62, -1.75, Z0+1.05)).lerp(V((-.72, -2.45, Z0+2.30)), s_), V((.55, 9, Z0+.35)).lerp(V((1.1, 20, Z0-1.6)), s_), 19.5, 0., '#fff0d4', (-.72, -.10, .70), .62); EXTRA['ganho'] = 1.; EXTRA['raios'] = .9; [ef('rolo_vapor', (CX+3*math.sin(t*.5+i*2), CY-4, 4+i*3.2), 5.5+i*.6, .30, i) for i in range(4)]; ef('polen', 1., t)
