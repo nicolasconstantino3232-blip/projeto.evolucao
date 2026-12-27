@@ -21,7 +21,7 @@ T_BATUCA, T_ESCAPA, T_VOLTA, T_CHAPA, T_PAREDE, T_SELA = (.95, 3.72, 5.02), 5.44
 TOC = tuple(90.2+x for x in RITMO)   # na tela preta, o ritmo dele, do outro lado
 FECHO = (91.75, 93.9)
 # batidas escritas na tela, para quem assiste sem som: (segundo, texto, x, y, tamanho, cor). minúsculo = ele; maiúsculo e âmbar = a parede
-BATIDAS = [(TEO+b+x, 'toc', X+(k*62), Y-(k*20), 40, '#fff4dc') for b, X, Y in ((.95, 210, 760), (3.72, 150, 770)) for k, x in enumerate(RITMO)]+[(TEO+5.02, 'toc', 150, 770, 40, '#fff4dc')]+[(TEO+14.62+x, 'TOC', 150+k*40, 560+k*105, 84, '#ffbe3c') for k, x in enumerate(RITMO)]
+BATIDAS = [(TEO+b+x, 'toc', X+(k*62), Y-(k*20), 40, '#fff4dc') for b, X, Y in ((.95, 210, 760), (3.72, 150, 770)) for k, x in enumerate(RITMO)]+[(TEO+5.02, 'toc', 150, 770, 40, '#fff4dc')]+[(TEO+14.62+x, 'TOC', 122+k*22, 500+k*104, 84, '#ffbe3c') for k, x in enumerate(RITMO)]
 PAUSA = {'c1': (2.35, 1.39)}   # corta a fala neste segundo do arquivo e abre este silêncio: "o mar ferveu" na imagem do mar, "o ar virou veneno" na de quem tosse
 def palavras(k, texto, voz):
     """(palavra, segundo em que começa, linha, cartão). voz/tempos.json guarda onde cada frase e cada palavra começa; sem o tempo das palavras, reparte a frase pelo tamanho delas"""
