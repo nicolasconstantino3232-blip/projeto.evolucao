@@ -27,6 +27,10 @@
 
 - **N23 [pedido do usuário]** Série começa contando o que houve antes: como era, o que acabou com tudo, o que sobrou, o que construíram, o que a radiação deu, quanto custa, há quanto tempo é assim, qual é a lei. Só então entra o herói, fazendo o que a lei manda. Uma frase curta por imagem e nada dito que a imagem não mostre.
 - **N24 [O]** O prólogo planta o que o episódio colhe: o cachecol que passa de criança a idoso e chega ao herói, as estátuas de ferro que são gente, a lei "apareceu um buraco no teto, você fecha", e as três batidas no escuro logo depois que ele fecha.
+- **N25 [crítica do usuário e do crítico, Doca 9]** Leia a narração frase por frase e pergunte "estou vendo isso?". Se a voz diz "o mar ferveu", mostre o mar fervendo; se diz "o ar virou veneno", todos têm pano no rosto e alguém tosse.
+- **N26 [crítica do usuário e do crítico, Doca 9]** Cena de medo pede rosto: pelo menos 3 closes em 30 s de história, e o acontecimento refletido no olho.
+- **N27 [crítica do usuário e do crítico, Doca 9]** Número dito é número contável: nove bombas são nove clarões, um por batida, acelerando.
+- **N28 [crítica do usuário e do crítico, Doca 9]** Depois do acontecimento maior, 1 a 1,5 s de silêncio em um rosto.
 
 ## Esqueleto (90–135 s)
 | Tempo | Função |

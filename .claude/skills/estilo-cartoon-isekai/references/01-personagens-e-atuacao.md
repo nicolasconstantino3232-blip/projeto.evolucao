@@ -72,3 +72,6 @@ Crie pessoas novas para esses papéis. Não use os personagens, nomes ou canais 
 - **P49** Mantenha a cor de cada um ao trocar a roupa (Téo laranja, Lia verde-azulado, Magna roxo) e as peças que são pista da história (cachecol vermelho). O público reconhece pela cor antes do detalhe.
 - **P50** O poder nasce da roupa: raio sai pela bobina de cobre ligada à bateria, fogo sai da mão com couro queimado, ímã vai na fivela. Peça pendurada (bolsa, chave, etiqueta, aba do casaco) atrasa com o movimento.
 - **P51** Gente de fundo também trabalha: carrega caixa, solda, vende, anda. Nunca repita o herói na multidão; use `morador(0..3)` e, ao longe, `m_gente()` com colete, poncho, mochila e chapéu de sucata.
+- **P52 [crítica do usuário e do crítico, Doca 9]** Sobrancelha: ponta de dentro para cima é medo ou pena; para baixo é raiva. No código, `sobr` negativo é preocupado e positivo é bravo.
+- **P53 [crítica do usuário e do crítico, Doca 9]** Em perigo, ninguém fica parado: em meio segundo os adultos olham, abaixam e cobrem a criança com o corpo.
+- **P54 [crítica do usuário e do crítico, Doca 9]** Um objeto atravessa as épocas (o cachecol vermelho): gasto a cada idade, sempre à vista.

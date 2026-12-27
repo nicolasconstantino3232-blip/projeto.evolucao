@@ -30,7 +30,7 @@ A corrida de `assets/padrao-corrida-tarde.mp4` e `assets/padrao-corrida-noite.mp
 | achar o tempo exato de um movimento | `13-diario-quadro-a-quadro.md` |
 | revisar ou escrever prompt para gerador | `12-checklists-e-prompts.md` |
 
-Os 13 capítulos são o **livro de regras**, com 309 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
+Os 13 capítulos são o **livro de regras**, com 340 regras numeradas. Cada regra tem número (F6, E1, C5…) e marca: **[M]** medido, **[O]** visto, **[E]** estimativa, **[H]** hipótese. Cite o número ao justificar uma escolha. Regra sem marca é cuidado de produção, não achado.
 
 ## As 12 regras que fazem o estilo
 1. Cabeça-bola grande, rosto pequeno, corpo-tábua, contorno escuro (P1–P4).
@@ -53,7 +53,7 @@ Os 13 capítulos são o **livro de regras**, com 309 regras numeradas. Cada regr
 4. **Uma imagem parada** do cenário com personagem. Compare com P1–P7, C1–C10 e L1–L6. Só então anime.
 5. **Animação** com função do quadro: mesmo quadro, mesma imagem. Contatos e efeitos usam a mesma constante de tempo; não digite o momento duas vezes.
 6. **Teste os trechos difíceis primeiro** em baixa resolução: golpe principal, corrida, transição.
-7. **Revise medindo** (abaixo) e olhando folhas de quadros. Corrija, renderize, meça de novo.
+7. **Revise medindo** (abaixo) e olhando folhas de quadros. Corrija, renderize, meça de novo. Se a skill `critico-de-video` estiver disponível, passe o vídeo inteiro por ela: um erro grave reprova, e só vai para o usuário depois de corrigido.
 8. **Entregue** o vídeo e diga o que passou, o que não passou e o que não foi verificado.
 
 ## Código incluído
