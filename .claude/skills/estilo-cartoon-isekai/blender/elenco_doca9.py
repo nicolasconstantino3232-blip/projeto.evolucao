@@ -16,7 +16,7 @@ def peitoral(d, X, B, Y, c):
             d.line((x0+40, Y(b)-50, x0+120, Y(b)-130), fill='#a8562a', width=16)
     linha(d, [(X(-.7), Y(.94)), (X(0), Y(.90)), (X(.7), Y(.94))], es, 16)
 def magna(): return Heroi('magna', pele='#7a4a30', sombra='#cbbfc4', cabelo='#a9adc0', iris='#8a5ae0', risco='#7a7e96', cab=dict(semente=9, alto=(.0, .0), ondas=(8, .03), franja=.50, bico=0), penteado=rabo, rosto_=dict(cilios=1, labio='#9a4038'), roupa=dict(tronco='#5b4391', manga='#46346f', calca='#34364a', pe='#8a8f9c', punho='#a9adba', detalhe='#c9ccd8', friso='#8a5ae0', barra='#565a70', luva='#2c2a3a'), arte=dict(tronco=peitoral, manga=manga('#c9ccd8'), calca=cargo('#8a5ae0')))
-def enferruja(h, nivel=.5):
+def enferruja(h, nivel=.5, cores=('#d8763a', '#74381c')):
     """ferrugem que sobe pela mão: mancha marrom com beira laranja"""
     g = np.random.default_rng(4); feitos = set()
     for _, D, P in h.maos:
@@ -25,7 +25,7 @@ def enferruja(h, nivel=.5):
             if m.name in feitos: continue
             feitos.add(m.name); no = [n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE'][0]; im = no.image; w, a = im.size; px = np.empty(w*a*4, np.float32); im.pixels.foreach_get(px); px = px.reshape(a, w, 4); z = np.zeros((a, w), np.float32)
             for k, e in ((8, .55), (20, .3), (48, .15)): z += np.asarray(Image.fromarray(g.random((k, k)).astype(np.float32)).resize((w, a), Image.BICUBIC))*e
-            c = 1-nivel; n1 = np.clip((z-c*.62-.18)/.012, 0, 1)[..., None]; n2 = np.clip((z-c*.62-.225)/.012, 0, 1)[..., None]; cor = lambda x: np.array([int(x[i:i+2], 16)/255 for i in (1, 3, 5)], np.float32); px[..., :3] = px[..., :3]*(1-n1)+cor('#d8763a')*n1; px[..., :3] = px[..., :3]*(1-n2)+(cor('#74381c')*(.8+.5*z[..., None]))*n2; b = bpy.data.images.new(im.name+'_f', w, a, alpha=True); b.pixels.foreach_set(px.ravel()); b.pack(); no.image = b
+            c = 1-nivel; n1 = np.clip((z-c*.62-.18)/.012, 0, 1)[..., None]; n2 = np.clip((z-c*.62-.225)/.012, 0, 1)[..., None]; cor = lambda x: np.array([int(x[i:i+2], 16)/255 for i in (1, 3, 5)], np.float32); px[..., :3] = px[..., :3]*(1-n1)+cor(cores[0])*n1; px[..., :3] = px[..., :3]*(1-n2)+(cor(cores[1])*(.8+.5*z[..., None]))*n2; b = bpy.data.images.new(im.name+'_f', w, a, alpha=True); b.pixels.foreach_set(px.ravel()); b.pack(); no.image = b
 def congela(h, mat=None, nome='gente'):
     """cópia parada da pose atual. mat = um material só (estátua de ferro, vulto na multidão)"""
     bpy.context.view_layer.update(); L = []

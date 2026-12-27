@@ -378,7 +378,7 @@ def prova_vida():
     for a in list(ANIMA):
         k, o = a[0], a[1]
         if k == 'ave': continue
-        P = {'gente': (0., .7, 1.4), 'anda': np.arange(0, 4*a[5]/a[4], .55/a[4]) if k == 'anda' else 0, 'bonde': np.arange(0, 2*a[5], .7) if k == 'bonde' else 0, 'sobe': np.arange(0, 2*a[4], .5) if k == 'sobe' else 0, 'gira': (0., .13, .26, .39)}[k]; guarda = ANIMA[:]; ANIMA[:] = [a]
+        P = {'gente': np.arange(0, 14, .35), 'anda': np.arange(0, 4*a[5]/a[4], .28/a[4]) if k == 'anda' else 0, 'bonde': np.arange(0, 2*a[5], .7) if k == 'bonde' else 0, 'sobe': np.arange(0, 2*a[4], .5) if k == 'sobe' else 0, 'gira': (0., .13, .26, .39)}[k]; guarda = ANIMA[:]; ANIMA[:] = [a]
         def ruim():
             for t_ in P:
                 anima_cidade(float(t_))

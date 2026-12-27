@@ -109,8 +109,8 @@ def enferruja_navio(o, p, giro, tomb, quilha, e=1.):
     for i_, k_ in enumerate(nm):
         q_ = next((MT[b_] for a_, b_ in tr.items() if MT.get(a_) and MT[a_].name == k_), None)
         if q_: m.materials[i_] = q_
-    c_ = m.attributes['cor'].data; z_ = np.empty(len(c_)*4, np.float32); c_.foreach_get('color', z_); z_ = z_.reshape(-1, 4); z_[:, :3] = z_[:, :3]*.55+np.array([.42, .26, .16], np.float32)*.45*2*z_[:, :3].mean(1, keepdims=True)+.02; c_.foreach_set('color', z_.ravel()); s_ = d9.por(m, p, 0, e); s_.rotation_mode = 'XYZ'; s_.rotation_euler = (tomb, quilha, giro); return s_
-enferruja_navio(NAV[0], (-19, 112, -1.2), -PI/2+.62, .30, .03); enferruja_navio(NAV[1], (92, 330, -2.), PI*1.18, -.26, .04, 1.1); enferruja_navio(NAV[2], (-150, 420, -2.), PI*.1, .22, .03, 1.1)
+    c_ = m.attributes['cor'].data; z_ = np.empty(len(c_)*4, np.float32); c_.foreach_get('color', z_); z_ = z_.reshape(-1, 4); z_[:, :3] = z_[:, :3]*.72+np.array([.62, .36, .20], np.float32)*.34*z_[:, :3].mean(1, keepdims=True)+.03; c_.foreach_set('color', z_.ravel()); s_ = d9.por(m, p, 0, e); s_.rotation_mode = 'XYZ'; s_.rotation_euler = (tomb, quilha, giro); return s_
+enferruja_navio(NAV[0], (5.5, 101, -.9), -PI/2-.22, -.24, .02); enferruja_navio(NAV[1], (92, 330, -2.), PI*1.18, -.26, .04, 1.1); enferruja_navio(NAV[2], (-150, 420, -2.), PI*.1, .22, .03, 1.1)
 d9.guindaste(46, 220, e=1.2, giro=.9); [o for o in sc.objects if o.name.startswith('guindaste')][-1].rotation_euler = (.0, -.16, .9)
 b = B(); g = RND(21)
 for _ in range(70): x, y = g.uniform(-30, 30), g.uniform(6, 90); (abs(x) > 4 or y > 26) and b.caixa(('ferro', 'cont', 'lata', 'zinco')[g.integers(4)], (x-g.uniform(.2, 1.1), y-.4, alt(x, y)-.3), (x+g.uniform(.2, 1.1), y+.4, alt(x, y)+g.uniform(.1, .9)), g.uniform(.7, 1.1), tuple(g.uniform(-.5, .5, 3)))
