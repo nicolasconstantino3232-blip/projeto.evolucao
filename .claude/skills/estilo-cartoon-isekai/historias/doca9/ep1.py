@@ -4,11 +4,12 @@ Tudo é um lugar só: a mesma cidade em todas as cenas, e a luz de cada poder na
 import sys, os, time, json, math, traceback; PA = sys.argv[1]; SERV = sys.argv[2] == 'servidor'; ARGS = sys.argv[2:]
 sys.argv = ['quadros.py', PA, '1', 'rapido']; AQ = os.path.dirname(os.path.abspath(__file__)); T_ = open(os.path.join(AQ, 'quadros.py')).read(); T_ = T_[:T_.index("print('mundo'")]
 T_ = T_.replace("for y in np.arange(-62, -20.4, 2.3):", "for y in np.arange(-36, -20.4, 2.3):").replace("for z in np.arange(0, 82, 2.5):", "for z in np.arange(52, 80, 2.5):").replace("for y in np.arange(-60, -20, 6.): b.caixa('ferro', (PX+.0, y-.14, 26)", "for y in np.arange(-35, -20, 7.): b.caixa('ferro', (PX+.0, y-.14, 52)").replace("for z in np.arange(28, 78, 12) if not", "for z in np.arange(53, 76, 12) if y < -21 and not").replace("d9.ar()", "d9.ar('alto')")   # a parede do buraco vira um painel pendurado no teto, para o drone ver a cidade toda
-T_ = T_[:T_.index("# ---------- muro das est")]+T_[T_.index("# ---------- cont"):]; exec(compile(T_, 'quadros', 'exec'), globals()); r.use_persistent_data = True; sc.view_layers[0].use_pass_object_index = True; sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 1; sc.cycles.glossy_bounces = 2
+exec(compile(T_, 'quadros', 'exec'), globals()); r.use_persistent_data = True; sc.view_layers[0].use_pass_object_index = True; sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 1; sc.cycles.glossy_bounces = 2
 from elenco_doca9 import Bigorna
+d9.leve()
 print('mundo', round(time.time()-t0) if 't0' in globals() else '', flush=True)
 # ==== daqui para baixo é relido a cada pedido do servidor ====
-CENAS = [('drone', 0, 252), ('solda', 252, 408), ('cabo', 408, 516), ('mercado', 516, 606)]
+CENAS = [('poderes', 0, 285), ('muro', 285, 456), ('drone', 456, 951), ('solda', 951, 1251)]   # apresentação. Falta voltar com ('cabo', 108 quadros) e ('mercado', 90), mais lentos e sem bonde na parede
 for i, h in enumerate((teo, lia, mag, con, *POVO), 1): [setattr(o, 'pass_index', i) for o in h.raiz.children_recursive]
 e = lambda t, a, b: suave(lim((t-a)/(b-a))); v3 = lambda a, b, u: V(a).lerp(V(b), u); sen = lambda t, w, k=1., fase=0.: k*math.sin(t*w+fase)
 def treme(f, k): return V((math.sin(f*2.13)+.6*math.sin(f*3.71+1), math.sin(f*2.57+2)*.5, math.sin(f*2.91+4)+.6*math.sin(f*4.3)))*k
@@ -64,7 +65,7 @@ if 'oficina' not in GR:
     big = Bigorna(); GR['oficina'] = [o for o in sc.objects if o not in a0]
 CHAO = 63.012
 # ---------- o que acontece na plataforma (tb = segundos desde o primeiro plano) ----------
-GI = -PI/2; T_OUVE, T_OMBRO, T_PEGA, T_BATE, T_SELA = 1.15, 2.50, 3.10, 4.46, 4.62
+GI = -PI/2; T_OUVE, T_OMBRO, T_PEGA, T_BATE, T_SELA = 2.40, 5.10, 6.10, 7.80, 8.05
 pes = lambda p, g_, a=.12, d=.0: dict(peEw=tuple(V((*p, CHAO))+Matrix.Rotation(g_, 3, 'Z')@V((-a, d, 0))), peDw=tuple(V((*p, CHAO))+Matrix.Rotation(g_, 3, 'Z')@V((a, -d, 0))), pos=(*p, CHAO), giro=g_)
 SER, OUV, TANTO, FORCA, OK_ = dict(boca='traco', sobr=-.3, olho=.72), dict(boca='o', sobr=.2, sobry=.75, olho=1.12, px=-.8), dict(boca='traco', sobr=.30, sobry=.85, px=.4, olho=.8), dict(boca='dentes', sobr=-.7, olho=.8), dict(boca='sorriso', sobr=-.35, sobry=.2, px=.3)
 RZ = lambda x, y, z, a, b=0., c=0.: Matrix.Translation((x, y, z))@Matrix.Rotation(a, 4, 'Z')@Matrix.Rotation(b, 4, 'Y')@Matrix.Rotation(c, 4, 'X')
@@ -78,7 +79,7 @@ def tampa_em(t):
     return RZ(*[(2*u**3-3*u**2+1)*x+(u**3-2*u**2+u)*p+(3*u**2-2*u**3)*y+(u**3-u**2)*q for x, y, p, q in zip(a, b_, ma, mb if i < 2 else [0]*6)])
 def oficina(t, f, longe=False):
     """Téo, Bigorna e as coisas da plataforma: solda com o poder, escuta o buraco, dá de ombros, pega a chapa no corrimão, tampa e sela com a palma"""
-    M_ = tampa_em(t); TAMPA.matrix_world = M_; bt = max(0., t-T_BATE); so_ = t < T_OUVE; p = costura(1.4, 1.6+min(9.6, max(0, t+8.6))/9.6*4.6) if t < T_BATE-.05 else None; w = lambda y, z, x=.0: tuple(M_@V((x, y, z)))
+    M_ = tampa_em(t); TAMPA.matrix_world = M_; bt = max(0., t-T_BATE); so_ = t < T_OUVE; p = costura(1.4, 1.6+min(1., max(0, (t+16.5)/(16.5+T_OUVE)))*4.6) if t < T_BATE-.05 else None; w = lambda y, z, x=.0: tuple(M_@V((x, y, z)))
     j = V((.05*math.sin(f*1.1), .018*math.sin(f*1.7), .015*math.sin(f*2.3))) if so_ else V((0, 0, 0)); md = tuple((p if so_ else V((-2.1, -25.6, 64.7)))+V((.13, .04, -.01))+j)
     A, B_, C, D, E_, F_ = pes((-1.62, -25.14), GI+.50, .13, .05), pes((-1.70, -25.02), -.42, .15, .03), pes((-1.36, -25.02), -.20, .13), pes((-1.16, -24.84), 1.25, .14, .06), pes((-1.28, -24.86), -.35, .13, .02), pes((-1.42, -25.76), GI+.12, .16, .08); G_f = pes((-1.38, -25.56), -.62, .14, .02)
     K = [(-9., 'reto', dict(maoE=(-.24, -.10, .74), dedosE=MA['solta'], inclina=.10, tomba=0., torce=0., cabeca=-.04, queixo=.02, olhar=.10, rosto=SER, quadril=(0, 0, .872), **A)),
@@ -115,29 +116,66 @@ def cria_fora():
     if 'fora' not in GR: GR['fora'] = d9.fora()
     [setattr(o, 'hide_render', False) for o in GR['fora']]
 def monta_oficina():
+    'luva' in G_ and [setattr(n, 'image', G_['luva'][k]) for k, n in G_['fno'].items()]   # depois da cena da ferrugem, a luva volta
     limpa(('parede', 'oficina')); trapo(); [setattr(o, 'hide_render', True) for o in sc.objects if o.name.startswith(('trapo_c', 'pano_rasgado'))]; lampada((PX+.22, HY, HZ), AZ, 90, .32); lampada((-1.5, -25.5, 64.5), FO, 20, .05); lampada((PX+.58, -24.3, 65.5), '#ffb45a', 26, .05); lampada((-.45, -27.6, 65.6), '#cfdcf0', 170, .5); lampada((.7, -23.6, 65.8), '#ff9450', 150, .3); G_['l'] = list(LUZQ); G_['az'] = 90
-# ---------- CENA 1: o drone ----------
-CAMINHO = [(0., (28, -182, 150), (0, -20, 44), 19), (1.3, (20, -128, 112), (0, 2, 50), 19), (2.4, (10, -86, 84.5), (0, 14, 46), 18), (3.1, (5, -62.5, 74.0), (0, 18, 42), 17), (4.4, (.8, -44, 69.5), (-.6, 8, 45), 16.5), (5.9, (1.6, -36.4, 67.3), (-1.0, -14, 58), 17), (7.2, (.5, -31.2, 65.9), (-1.6, -24.7, 64.0), 17), (8.4, (-.50, -28.02, 64.78), (-1.86, -25.62, 64.22), 16.6)]
-def drone(t, f, novo):
+# ---------- quem tem poder: três retratos no mercado, um de cada vez ----------
+def poderes(t, f, novo):
+    A_, B_ = 3.15, 6.30
     if novo:
-        cria_fora()
-        if 'bonde_perto' not in GR: o = d9.por(d9.KIT['onibus'][1], (0, 0, -300)); c_ = d9.Bloco(); d9.cabo(c_, (-40, -29.0, 66.2), (44, -31.4, 64.6), .8, .06, 22); k_ = c_.obj('cabo_perto'); G_['bonde'] = o; G_['gan'] = d9.por(d9.m_gancho(), (0, 0, -300)); GR['bonde_perto'] = [o, k_, G_['gan']]
-        monta_oficina()
-    [setattr(o, 'hide_render', t > 3.5) for o in GR['fora']]; [setattr(o, 'hide_render', t < 2.6) for o in GR['bonde_perto']]
-    c = spline(CAMINHO, t); v = e(t, 0, .4)*(1-e(t, 5., 7.6)); mira(V(c[:3])+treme(f*.33, .05*v), V(c[3:6]), float(c[6]), .06*math.sin(t*.95+.3)*(1-e(t, 5.6, 8.)), '#c4d4e8', (-.9, -.1, .2), .62); dd = V((-.35, 1, .10)).normalized(); d9.anima_cidade(t+3, (V((1.5, -34, 61.5))-dd*9*7.9, dd, 9.))
-    x = 24-7.6*(t-3.2); zc = 64.6+(66.2-64.6)*(44-x)/84-.8*4*((44-x)/84)*(1-(44-x)/84); sw = .05*math.sin(t*2.2); G_['bonde'].location = (x, -30.9, zc-4.3); G_['bonde'].rotation_euler = (sw, 0, 0); G_['gan'].location = (x, -30.4+sw, zc-1.6)
-    oficina(t-8.4, f, True)
-    if t < 2.5: EF.clear()   # a solda ainda está debaixo do teto
-    if t < 1.8: [ef('nuvem', p, r_, a_) for p, r_, a_ in (((9, -158, 126), 13, .75), ((36, -152, 122), 15, .7), ((-14, -128, 108), 17, .6), ((46, -112, 100), 20, .55), ((8, -118, 88), 13, .5), ((-46, -70, 98), 26, .45), ((58, -30, 104), 30, .4))]
-    [ef('facho', p, (p[0]*.6+38*math.sin(t*w_+k_), p[1]+30*math.cos(t*w_*.8+k_), p[2]+64), c_) for p, w_, k_, c_ in (((-46, 44, 40), .55, .4, '#ffd8a0'), ((48, 70, 44), .48, 2., '#a8d4ff'), ((0, 104, 40), .60, 4., '#ffe0b0'))]
+        limpa(('mercado',)); G_['p'] = [lampada((0, 0, 0), FO, 0, .06), lampada((0, 0, 0), AZ, 0, .06), lampada((0, 0, 0), RX, 0, .12), lampada((X0-1.4, Y0-4.6, 2.7), '#ffdcb0', 110, .35), lampada((X0+1.8, Y0-1.2, 2.6), '#7fb4e8', 90, .3)]; G_['cr'] = d9.por(d9.KIT['carro'][2], (0, 0, 0)); LUZQ.append(G_['cr']); g_ = np.random.default_rng(8); G_['pl'] = []
+        for i in range(9): b = B(); w = g_.uniform(.10, .24); b.caixa(('chapa', 'lata', 'zinco')[i % 3], (-w, -.015, -w*.7), (w, .015, w*.7), 1.3); o = b.obj('placa_ima'); G_['pl'].append((o, g_.uniform(0, 6.28), g_.uniform(1.0, 1.7), g_.uniform(1.5, 2.9))); LUZQ.append(o)
+    d9.anima_cidade(t+40.); [setattr(l.data, 'energy', 0) for l in G_['p'][:3]]; cena = 0 if t < A_ else 1 if t < B_ else 2; [setattr(o, 'hide_render', cena != 2) for o in [G_['cr']]+[q[0] for q in G_['pl']]]; [setattr(h.raiz, 'location', LONGE) for h in (teo, lia, mag, *POVO)]; EXTRA['foco'] = (2.9, .62)
+    fundo = [(POVO[0], (X0-1.9, Y0+2.2, 0), 1.2), (POVO[1], (X0+1.5, Y0+3.4, 0), -.8), (POVO[3], (X0-.2, Y0+4.6, 0), .3)]; [em(h, p, g_+.05*math.sin(t*.8+i), maoE=(-.22, -.18, .98+.03*math.sin(t*1.7+i)), maoD=(.22, -.20, 1.0+.03*math.sin(t*1.3+i)), dedosE=.4, dedosD=.4, olhar=.2*math.sin(t*.6+i*2), quadril=(0, 0, .883+.004*math.sin(t*2.1+i)), rosto=dict(boca='traco')) for i, (h, p, g_) in enumerate(fundo)]
+    if cena == 0: # Téo: a chama nasce na palma e ele fecha a mão devagar
+        q = t; k = e(q, .35, 1.15); fk = fogo_(f)*k; P = (X0-.30, Y0-2.7, 0); em(teo, P, -.20, maoD=tuple(v3((.26, -.06, .95), (.37, -.26, 1.17+.012*math.sin(q*2)), e(q, 0, .9))), cotD=(1, .3, -.7), palmaD=1.2*e(q, .1, .9), dedosD=tuple(mix(.55, x, e(q, .3, 1.)) for x in MA['aberta']), abreD=.5*k, maoE=(-.24, .0, .86), dedosE=.4, olhar=.30*e(q, .2, .8), queixo=.12*e(q, .2, .8)*(1-e(q, 1.9, 2.4)), cabeca=.07*math.sin(q*.9), quadril=(.012*math.sin(q*.9), 0, .885+.004*math.sin(q*2.4)), rosto=dict(boca='traco', sobr=-.2, px=.6) if q < 1.95 else dict(boca='sorriso', sobr=-.4, sobry=.2, px=.1), pano=(.03+sen(q, 2.1, .02), .05, sen(q, 2.7, .012)))
+        h = V(mao(teo, 'D')); G_['p'][0].location = h+V((0, -.06, .16)); G_['p'][0].data.energy = 24*fk; k > .03 and ef('fogo', tuple(h+V((0, 0, .05))), .080*fk)
+        mira((X0-.72+.10*q, Y0-5.30+.11*q, 1.30+.02*q), (X0-.18, Y0-2.7, 1.42), 21.5, 0., '#f4d2ae', (-.6, .5, .5), .66)
+    elif cena == 1: # Lia: o arco vai de uma mão à outra
+        q = t-A_; k = e(q, .25, .8); P = (X0+.55, Y0-2.5, 0); ab = mix(.12, .33, e(q, .5, 1.7))+.012*math.sin(q*3); em(lia, P, .24, maoD=(ab, -.34, 1.12), maoE=(-ab, -.34, 1.10), cotD=(1, .35, -.6), cotE=(-1, .35, -.6), dedosD=MA['aberta'], dedosE=MA['aberta'], abreD=.6*k, abreE=.6*k, palmaD=.5, palmaE=-.5, olhar=0., queixo=.14*(1-e(q, 1.7, 2.2)), cabeca=.06*math.sin(q*1.1+1), quadril=(-.012*math.sin(q*.9), 0, .885+.004*math.sin(q*2.4)), rosto=dict(boca='sorriso', sobr=-.4, py=.4) if q < 1.8 else dict(boca='riso', sobr=-.45, sobry=.2))
+        a_, c_ = V(mao(lia, 'E')), V(mao(lia, 'D')); m = a_.lerp(c_, .5); G_['p'][1].location = m+V((0, -.10, .04)); G_['p'][1].data.energy = 13*k*(.75+.35*math.sin(f*2.7)*math.sin(f*1.3)); k > .05 and (ef('raio', tuple(a_), tuple(c_), 3.4*k), ef('raio', tuple(c_+V((0, 0, .03))), tuple(a_+V((0, 0, -.03))), 2.2*k))
+        mira((X0+1.42-.10*q, Y0-5.05+.10*q, 1.22+.02*q), (X0+.52, Y0-2.5, 1.38), 21.5, 0., '#d8dcf0', (.6, .4, .5), .62)
+    else: # Magna: um carro inteiro sobe por cima dela
+        q = t-B_; k = e(q, .20, 2.2); P = (X0+.05, Y0-2.3, 0); em(mag, P, -.06, maoE=tuple(v3((-.38, -.22, 1.02), (-.50, -.16, 1.72), k)), maoD=tuple(v3((.38, -.22, 1.02), (.50, -.16, 1.74), k)), cotE=(-1, .2, -.4), cotD=(1, .2, -.4), dedosE=MA['garra'], dedosD=MA['garra'], queixo=mix(.05, -.16, k), quadril=(0, 0, .872+.004*math.sin(q*2.6)), peE=(-.18, .06, 0), peD=(.18, -.06, 0), rosto=dict(boca='dentes', sobr=-.7) if .5 < q < 2.3 else dict(boca='sorriso', sobr=-.5), pano=(0, .06+.05*k, .03*k))
+        z = mix(1.35, 2.62, k)+.03*math.sin(q*2.2)*k; G_['cr'].location = (X0+.05, Y0-.95, z); G_['cr'].rotation_euler = (.16*k+.02*math.sin(q*1.7), .10*math.sin(q*1.2)*k, .28+.10*q); G_['p'][2].location = (X0+.05, Y0-1.9, 2.25); G_['p'][2].data.energy = 130*k*fogo_(f); a_, c_ = V(mao(mag, 'E')), V(mao(mag, 'D')); k > .05 and [ef('arco', tuple(o), tuple(V(G_['cr'].location)+V(p)), 4.*k) for o, p in ((a_, (-1.1, -.5, .1)), (c_, (1.1, -.5, .15)))]
+        for i, (o, a, ra, h) in enumerate(G_['pl']): an = a+q*.7; o.location = (X0+.05+math.cos(an)*ra, Y0-1.7+math.sin(an)*ra*.55, mix(.10, h, e(q, .1+.1*i, 1.4+.1*i))+.04*math.sin(q*2+i)); o.rotation_euler = (q*.8+i, i*.7, an)
+        mira((X0-.62+.10*q, Y0-6.35+.12*q, .72+.03*q), (X0+.05, Y0-1.9, 1.92), 19.5, -.02, '#e4c8e0', (.5, .2, .6), .60); EXTRA['foco'] = (4.2, .6)
+    ef('vapor', (X0-2.6, Y0+4.5, 1.2), 1.1); ef('vapor', (X0+3., Y0+1.4, 1.2), .9)
+# ---------- o preço: a mão dele enferruja, e atrás há uma parede inteira de gente ----------
+def ferrugem_niveis():
+    """8 estágios da ferrugem na mão nua do Téo: mancha que cresce sem pular"""
+    from elenco_doca9 import enferruja
+    if 'fn' in G_: return
+    G_['fn'] = []; ms = {t.o.data.materials[0].name: [n for n in t.o.data.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE'][0] for t in teo.maos[1][1]+[teo.maos[1][2]]}; G_['luva'] = {k: n.image for k, n in ms.items()}; G_['fno'] = ms
+    pe_ = {}
+    for k, n in ms.items(): w, a = n.image.size; p = np.ones((a, w, 4), np.float32); p[..., :3] = np.array([0xa8, 0x6f, 0x47], np.float32)/255; i_ = bpy.data.images.new('nua', w, a, alpha=True); i_.pixels.foreach_set(p.ravel()); i_.pack(); pe_[k] = i_
+    for nv in np.linspace(.18, .86, 14):
+        [setattr(n, 'image', pe_[k]) for k, n in ms.items()]; mk = teo.maos; teo.maos = [mk[1]]; enferruja(teo, float(nv)); teo.maos = mk; G_['fn'].append({k: n.image for k, n in ms.items()})
+def muro(t, f, novo):
+    if novo: limpa(('muro',)); ferrugem_niveis(); G_['p'] = [lampada((0, 0, 0), FO, 0, .08), lampada((-4.5, MY-4, 4.5), '#4a7ab0', 220, .5), lampada((2.6, MY-4.6, 2.8), '#ffb47a', 46, .3), lampada((-.2, MY-2.6, 4.4), '#ffcf9a', 0, .4), lampada((-.5, MY-3.7, 2.1), '#ffd0a0', 0, .15)]
+    d9.anima_cidade(t+60.); u = e(t, 1.6, 3.5); L_ = G_['fn'][int(round(u*(len(G_['fn'])-1)))]; [setattr(n, 'image', L_[k]) for k, n in G_['fno'].items()]
+    # primeiro a mão (a ferrugem cresce nela), depois ele vira com o fogo e a câmera recua até caber a parede
+    P = (.55, MY-2.25, 0); o_ = e(t, 3.15, 4.25); gi = PI*1.16*o_-.10*(1-o_); pa = math.sin(o_*PI); mexe = lambda i: .10*math.sin(t*1.7+i*.8)+.10*math.sin(t*3.9+i)*u
+    em(teo, P, gi, maoD=tuple(v3((.20, -.33, 1.36+.008*math.sin(t*2.1)), (.22, -.44, 1.42), o_)), cotD=tuple(v3((1, -.15, -1.1), (.9, .3, -.7), o_)), palmaD=mix(.0, 1.0, o_), dedosD=tuple(max(0, mix((.10, .06, .08, .12, .20)[i]+mexe(i), MA['aberta'][i], o_)) for i in range(5)), abreD=.55, maoE=tuple(v3((.05, -.30, 1.14), (-.25, -.02, .85), o_)), dedosE=.5, olhar=mix(.12, .42*math.sin(o_*PI)+.10, o_), queixo=mix(.10, -.14, o_), cabeca=.04*math.sin(t), quadril=(0, 0, .885+.004*math.sin(t*2.3)-.02*pa), rosto=dict(boca='traco', sobr=.55, sobry=.2, px=.5, py=.1) if u < .45 else dict(boca='o', olho=1.12, sobr=.6, sobry=.5, px=.5), peE=(-.10, .10*o_, .07*pa*(o_ < .5)), peD=(.10, -.10*o_, .07*pa*(o_ >= .5)), pano=(.03+.12*pa, .05+sen(t, 2.1, .015)+.10*pa, .04*pa))
+    a = V(mao(teo, 'D')); ac = e(t, 3.35, 3.85); fk = fogo_(f)*ac; ac > .03 and ef('fogo', tuple(a+V((0, 0, .07))), .125*fk); G_['p'][0].location = a+V((0, -.02, .24)); G_['p'][0].data.energy = 330*fk; G_['p'][3].data.energy = 210*o_; G_['p'][4].data.energy = 26*(1-o_)
+    h0 = V(P)+V((.22, -.34, 1.42)); c = spline([(0., tuple(h0+V((-.30, -1.18, .10))), tuple(h0+V((-.10, .02, -.01))), 25.), (2.9, tuple(h0+V((-.24, -1.04, .08))), tuple(h0+V((-.07, .02, .01))), 25.), (4.5, (-.02, MY-4.9, 1.42), (-.05, MY, 1.74), 20.), (5.7, (-.10, MY-5.45, 1.32), (-.05, MY, 1.94), 19.5)], t); mira(V(c[:3]), V(c[3:6]), float(c[6]), .01*math.sin(t*.8), '#f0c49c', (.5, .3, .4), .60); EXTRA['foco'] = (mix(1.25, 3.6, e(t, 2.9, 4.4)), .7)
+# ---------- CENA 1: o drone ----------
+CAMINHO = [(0., (22, -168, 138), (0, -20, 44), 19), (3., (17.5, -128, 110.5), (0, 2, 50), 19), (6., (10.5, -91, 87.5), (0, 14, 46), 18), (8.3, (5.8, -67, 75.8), (0, 18, 42), 17), (10.7, (2.0, -49, 70.2), (-.4, 10, 45), 16.5), (13.1, (1.5, -38., 67.5), (-.9, -10, 56), 16.8), (15.1, (.55, -31.6, 65.95), (-1.6, -24.7, 64.0), 17), (16.5, (-.50, -28.02, 64.78), (-1.80, -25.62, 64.22), 16.6)]
+def drone(t, f, novo):
+    if novo: cria_fora(); monta_oficina()
+    [setattr(o, 'hide_render', t > 10.2) for o in GR['fora']]
+    c = spline(CAMINHO, t); mira(V(c[:3])+V((.05*math.sin(t*1.1), 0, .04*math.sin(t*.9+1)))*(1-e(t, 13., 16.)), V(c[3:6]), float(c[6]), .025*math.sin(t*.45+.3)*(1-e(t, 11., 16.)), '#c4d4e8', (-.9, -.1, .2), .62); dd = V((.45, 1, .04)).normalized(); d9.anima_cidade(t+3, (V((7., -46, 65.5))-dd*5*14.2, dd, 5.))
+    oficina(t-16.5, f, True)
+    if t < 7.6: EF.clear()   # a solda ainda está debaixo do teto
+    if t < 6.: [ef('nuvem', p, r_, a_) for p, r_, a_ in (((7, -146, 116), 11, .75), ((30, -138, 112), 14, .7), ((-12, -118, 100), 16, .6), ((40, -104, 94), 19, .55), ((4, -106, 84), 11, .45), ((-46, -70, 98), 26, .45), ((58, -30, 104), 30, .4))]
+    [ef('facho', p, (p[0]*.6+38*math.sin(t*w_+k_), p[1]+30*math.cos(t*w_*.8+k_), p[2]+64), c_) for p, w_, k_, c_ in (((-46, 44, 40), .28, .4, '#ffd8a0'), ((48, 70, 44), .24, 2., '#a8d4ff'), ((0, 104, 40), .30, 4., '#ffe0b0'))]
     [ef('vapor', p, w_) for p, w_ in (((-24, 6, 26), 5), ((26, 34, 30), 6), ((-34, 62, 50), 8), ((12, 84, 18), 7), ((42, 96, 58), 9), ((-8, 110, 50), 10), ((30, -8, 34), 5))]
-    EXTRA['ganho'] = mix(1.38, 1.08, e(t, 1.8, 3.4))
-    if t < 3.2: EXTRA['ceu'] = 1
+    EXTRA['ganho'] = mix(1.38, 1.08, e(t, 5.6, 9.2))
+    if t < 9.4: EXTRA['ceu'] = 1
 # ---------- CENA 2: solda, escuta, tampa ----------
 def solda(t, f, novo):
-    if novo and 'l' not in G_ or novo: monta_oficina(); [setattr(o, 'hide_render', True) for k in ('fora', 'bonde_perto') for o in GR.get(k, [])]
-    bt = t-T_BATE; tr = .05*math.exp(-bt*6) if bt > 0 else 0; u = e(t, 0, 2.6); u2 = e(t, T_PEGA+.2, T_BATE+.3); d9.anima_cidade(t+11.4)
-    c_ = spline([(0., (-.50, -28.02, 64.78), (-1.80, -25.62, 64.22), 16.6), (1.2, (-.62, -27.86, 64.62), (-1.76, -25.58, 64.16), 16.8), (T_OMBRO, (-.95, -27.52, 64.40), (-1.74, -25.42, 64.14), 17.4), (T_PEGA+.30, (-1.30, -27.52, 64.36), (-1.22, -25.20, 64.02), 17.2), (T_PEGA+.80, (-1.16, -27.72, 64.46), (-1.36, -25.40, 64.08), 17.), (T_BATE+.05, (-.72, -27.74, 64.54), (-1.86, -25.66, 64.22), 17.4), (5.3, (-.66, -27.52, 64.48), (-1.80, -25.62, 64.18), 17.8)], t)
+    if novo and 'l' not in G_ or novo: monta_oficina(); [setattr(o, 'hide_render', True) for o in GR.get('fora', [])]
+    bt = t-T_BATE; tr = .05*math.exp(-bt*6) if bt > 0 else 0; u = e(t, 0, 2.6); u2 = e(t, T_PEGA+.2, T_BATE+.3); d9.anima_cidade(t+19.5)
+    c_ = spline([(0., (-.50, -28.02, 64.78), (-1.80, -25.62, 64.22), 16.6), (2.6, (-.62, -27.86, 64.62), (-1.76, -25.58, 64.16), 16.8), (T_OMBRO, (-.95, -27.52, 64.40), (-1.74, -25.42, 64.14), 17.4), (T_PEGA+.30, (-1.30, -27.52, 64.36), (-1.22, -25.20, 64.02), 17.2), (T_PEGA+1.05, (-1.16, -27.72, 64.46), (-1.36, -25.40, 64.08), 17.), (T_BATE+.05, (-.72, -27.74, 64.54), (-1.86, -25.66, 64.22), 17.4), (10., (-.66, -27.52, 64.48), (-1.80, -25.62, 64.18), 17.8)], t)
     mira(V(c_[:3])+treme(f, tr), V(c_[3:6]), float(c_[6]), .02*math.sin(t*.9), '#d8dcea', (-.70, .30, .45), .70); EXTRA['foco'] = (2.4, .8); oficina(t, f)
 # ---------- CENA 3: pula da plataforma, corre no teto do bonde, atravessa a cidade ----------
 RUMO = [(0., (-1.15, -23.1, 63.01), (0, 0, 0), 0), (.34, (-1.08, -21.85, 63.01), (0, 0, 0), 0), (.60, (-.95, -20.2, 62.75), (0, 0, 0), 0), (.95, (-.2, -15.6, 58.9), (0, 0, 0), 0), (1.45, (2.3, -6.0, 50.2), (0, 0, 0), 0), (1.95, (5.2, 5.6, 42.2), (0, 0, 0), 0), (2.36, (7.6, 15.4, 37.1), (0, 0, 0), 0), (2.48, (8.05, 17.4, 36.88), (0, 0, 0), 0), (2.86, (8.75, 24.4, 36.88), (0, 0, 0), 0), (3.12, (9.1, 30., 35.4), (0, 0, 0), 0), (3.7, (9.9, 42., 26.5), (0, 0, 0), 0)]
@@ -218,7 +256,7 @@ def mercado(t, f, novo):
     G_['pant'] = pos.copy()
 def poca_mat():
     m = bpy.data.materials.new('poca_ep'); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (.012, .014, .020, 1); p.inputs['Roughness'].default_value = .05; p.inputs['Specular IOR Level'].default_value = 1.; no = m.node_tree.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 5.; bu = m.node_tree.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .05; m.node_tree.links.new(no.outputs[0], bu.inputs['Height']); m.node_tree.links.new(bu.outputs[0], p.inputs['Normal']); return m
-FN = dict(drone=drone, solda=solda, cabo=cabo, mercado=mercado)
+FN = dict(poderes=poderes, muro=muro, drone=drone, solda=solda, cabo=cabo, mercado=mercado)
 def converte():
     s_ = []
     for x in EF:
@@ -243,6 +281,24 @@ def roda(D, QA, QB, PASSO=1, LG=432, AMO=6):
             t1 = time.time(); EF.clear(); VEL.clear(); EXTRA.clear(); novo = atual != c; atual = c; novo and luz_cheia(True); sc.frame_set(f); FN[c]((f-a)/30, f, novo)
             if novo: EF.clear(); VEL.clear(); EXTRA.clear(); FN[c]((f-a)/30, f, False)
             bpy.context.view_layer.update(); t2 = time.time(); W_ = cam.matrix_world.inverted(); J[f] = dict(lente=cam.data.lens/24, e=converte(), hora=time.time(), f=f, sem=a+1, cena=c, cam=[list(x) for x in W_][:3], vel={str(k): v for k, v in VEL.items()}, **EXTRA); r.filepath = f'{D}/{f:03d}.exr'; bpy.ops.render.render(write_still=True); json.dump(J, open(arq+'.t', 'w')); os.replace(arq+'.t', arq); print('quadro', f, c, round(time.time()-t1, 1), 'pose', round(t2-t1, 1), 'render', round(time.time()-t2, 1), flush=True)
+def varre(QA=0, QB=1251, PASSO=30):
+    """prova de que NADA ATRAVESSA PAREDE: em cada quadro pedido, cruza triângulo por triângulo tudo que se mexe com a cidade parada, e mede a folga da câmera"""
+    from mathutils.bvhtree import BVHTree as BT
+    def arv(L): vs, fs = [], []; [(fs.extend(tuple(len(vs)+i for i in p.vertices) for p in o.data.polygons), vs.extend(o.matrix_world@v.co for v in o.data.vertices)) for o in L if o.type == 'MESH']; return BT.FromPolygons(vs, fs) if fs else None
+    t0_ = time.time(); bpy.context.view_layer.update(); A1 = arv(d9.FIXO); print('árvore', round(time.time()-t0_), flush=True); ruim = {}; tot = 0; atual = None; mv = [(a, [a[1]]+([a[6]] if a[0] == 'bonde' else [])) for a in d9.ANIMA]; ant = None
+    for c, a, b in CENAS:
+        for f in range(a, b, PASSO):
+            if not QA <= f < QB: continue
+            EF.clear(); EXTRA.clear(); novo = atual != c; atual = c; FN[c]((f-a)/30, f, novo); bpy.context.view_layer.update()
+            if novo: A2 = arv([o for k in ('parede', 'oficina', 'muro', 'mercado', 'fora') for o in GR.get(k, []) if not o.hide_render and o.name not in ('tampa', 'lampiao') and o.parent is None and (k != 'fora' or f < 760)]); ant = None
+            for k, L in mv:
+                for o in L:
+                    if o.location.z < -100 or o.hide_render: continue
+                    dz = .07 if k[0] in ('gente', 'anda') else 0; M_ = o.matrix_world; T_v = [M_@v.co+V((0, 0, dz)) for v in o.data.vertices]; B_ = BT.FromPolygons(T_v, [tuple(p.vertices) for p in o.data.polygons]); tot += 1; n = sum(len(B_.overlap(x)) for x in (A1, A2) if x)
+                    if n: ruim.setdefault((k[0], o.name), []).append((f, n))
+            p = cam.matrix_world.translation.copy(); d = min((x.find_nearest(p)[3] or 99) for x in (A1, A2) if x); cor = ant is not None and any(x.ray_cast(ant, (p-ant).normalized(), (p-ant).length)[0] for x in (A1, A2) if x and (p-ant).length > 1e-4); ant = p
+            if d < .25 or cor: ruim.setdefault(('câmera', c), []).append((f, round(d, 2), cor))
+    print('VARRIDA', tot, 'posições;', len(ruim), 'problemas', {k: v[:3] for k, v in ruim.items()}, round(time.time()-t0_), 's', flush=True)
 # ==== fim da parte relida ====
 if SERV:
     os.makedirs(PA+'/fila', exist_ok=True); print('pronto', flush=True)
@@ -252,6 +308,6 @@ if SERV:
         if not L: time.sleep(.3); continue
         try: p_ = open(PA+'/fila/'+L[0]).read().split(); os.remove(PA+'/fila/'+L[0])
         except (FileNotFoundError, IndexError): continue
-        try: x_ = open(os.path.join(AQ, 'ep1.py')).read(); exec(compile(x_[x_.index('# ==== daqui'):x_.index('# ==== fim da')], 'ep1', 'exec'), globals()); roda(p_[0], *[int(x) for x in p_[1:]]); print('FEITO', p_[1:], flush=True)
+        try: x_ = open(os.path.join(AQ, 'ep1.py')).read(); exec(compile(x_[x_.index('# ==== daqui'):x_.index('# ==== fim da')], 'ep1', 'exec'), globals()); (varre if p_[0] == 'varre' else lambda *a: roda(p_[0], *a))(*[int(x) for x in p_[1:]]); print('FEITO', p_[1:], flush=True)
         except Exception: traceback.print_exc(); sys.stderr.flush(); print('ERRO', flush=True)
 else: roda(PA, *[int(x) for x in ARGS])
