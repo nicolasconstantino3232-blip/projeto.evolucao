@@ -48,7 +48,7 @@ def um(f):
     return (np.clip(im, 0, 1)*255+.5).astype(np.uint8)
 if __name__ == '__main__':
     if SO: [cv2.imwrite(f'{SAI}_{f:04d}.jpg', um(f)[..., ::-1], [1, 92]) for f in SO]; sys.exit()
-    from multiprocessing import Pool; cv2.setNumThreads(1); lo = '-af loudnorm=I=-14:TP=-1.5:LRA=11'.split()
+    from multiprocessing import Pool; cv2.setNumThreads(1); N = int(os.environ.get('ATE', N)); lo = ['-t', str(N/30), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11'+(f',afade=t=out:st={N/30-1.2}:d=1.2' if 'ATE' in os.environ else '')]   # ATE=1005 monta só o prólogo
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-i', SOM, '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', *lo, '-ar', '48000', '-c:a', 'aac', '-b:a', '224k', '-movflags', '+faststart', '-shortest', SAI], stdin=subprocess.PIPE)
     with Pool(int(os.environ.get('NUCLEOS', 4))) as P_: [p.stdin.write(x.tobytes()) for x in P_.imap(um, range(N), 4)]
     p.stdin.close(); p.wait(); print('vídeo', SAI, N, 'quadros', os.path.getsize(SAI)//1024, 'KB')
