@@ -38,5 +38,6 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 - `abertura-em-6-quadros.jpg`: prévia antiga em imagens, ainda com as roupas de antes.
 - `apresentacao-em-8-quadros.jpg`: prévia em imagens da apresentação nova (porto, bombas, mar seco, cidade, poderes, ferrugem, voo e Téo). O vídeo está em render.
 - `episodio1-apresentacao.mp4`: o começo do episódio 1, 94 s, com narração do ElevenLabs, legenda e som: o passado de Doca 9, os três poderes, a ferrugem, o voo sobre a cidade e o Téo no buraco que devolve o parafuso. O crítico aprovou, mas o usuário viu um erro grave: a voz fala em buraco no teto e o Téo solda uma parede. Em correção. Substitui a `apresentacao-parte1.mp4`, que tinha só o passado.
+- `cidade-verde.jpg` e `cidade-verde-teo.jpg`: ideia do usuário para a cena do buraco. O Téo põe a cabeça para fora do teto e encontra uma cidade enorme, vazia e tomada pelo mato. Imagens paradas, aguardando aprovação antes de animar.
 - `critica-episodio1.md`: crítica desse vídeo, com o que foi pego e corrigido e o que ficou.
 - `critica-parte1.md`, `critica-parte1-a.jpg` e `-b.jpg`: crítica da primeira versão, reprovada, com os erros marcados e como refazer. `critica-parte1-refeita.md`: crítica da versão atual, aprovada.

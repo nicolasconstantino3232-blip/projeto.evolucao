@@ -76,9 +76,10 @@ def calor(im, L, f, W, H):
     return cv2.remap(im, xx+dx, yy+dx*.4, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 def filme(t, nome, q, c, px, ang=0., alt=1., cor=FOGO, forca=1., brilho=1.):
     T, D = FI[nome]; i = int(q) % len(T); ax, ay = dict(estouro=(160, 214), tocha=(160, 230), cometa=(236, 160), labareda=(160, 280))[nome]; ca, sa = np.cos(ang), np.sin(ang); k = .5; A = np.array([[ca*px, -sa*px*alt], [sa*px, ca*px*alt]])*k; M = np.hstack([A, (np.array(c)*k-A@np.array([ax, ay]))[:, None]]); W, H = t.W, t.H; z = lambda x: cv2.warpAffine(x.astype(np.float32)/150., M, (W//2, H//2), flags=cv2.INTER_LINEAR); pinta_fogo(t, z(T[i]), z(D[i]), cor, forca, brilho=brilho)
+LARG = int(os.environ.get('LARG', 720))
 ARQ = lambda n: next((x for x in (f'{P}/{n:04d}.exr', f'{P}/{n:03d}.exr') if os.path.exists(x)), f'{P}/{n:03d}.exr')
 def um(n):
-    q = J[str(n)]; video = 'cena' in q; ch = {k: v for z in OpenEXR.File(ARQ(n) if video else f'{P}/{n:02d}.exr', separate_channels=True).parts for k, v in z.channels.items()}; pega = lambda s: [v.pixels for k, v in ch.items() if k.endswith(s)][0]; im = np.stack([pega('Combined.'+c) for c in 'RGB'], -1).astype(np.float32); Z = pega('.Z').astype(np.float32); W, H = 720, 1280
+    q = J[str(n)]; video = 'cena' in q; ch = {k: v for z in OpenEXR.File(ARQ(n) if video else f'{P}/{n:02d}.exr', separate_channels=True).parts for k, v in z.channels.items()}; pega = lambda s: [v.pixels for k, v in ch.items() if k.endswith(s)][0]; im = np.stack([pega('Combined.'+c) for c in 'RGB'], -1).astype(np.float32); Z = pega('.Z').astype(np.float32); W, H = LARG, LARG*16//9
     im = np.clip(cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4), 0, 4); Z = cv2.resize(np.minimum(Z, 400), (W, H), interpolation=cv2.INTER_LINEAR); ln = q['lente']; G = Tela(W, H); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); xy = lambda p: np.array((p[0]*H, p[1]*H)); tam = lambda r, d: r*H*ln/max(d, .25); f = 40+q['f'] if video else 40+n; g = rg(q['sem'] if video else n, 5); lz = np.zeros_like(im); im_c = np.zeros((H, W), np.float32)
     ID_ = next((v.pixels for k, v in ch.items() if 'Object Index' in k or 'IndexOB' in k), None)
     if video: im = oclusao(im, Z, q, W, H)*1.10*q.get('ganho', 1.); im = foco(im, Z, *q['foco']) if q.get('foco') else im; im, Z = borra(im, Z, n, q, W, H, ID_)
@@ -167,6 +168,10 @@ def um(n):
             for i in range(int(230*e[1])):
                 pr = g.uniform(.25, 1.); vx, vy = g.uniform(-26, -8)*pr, g.uniform(34, 70)*pr; x_ = (g.uniform(0, W)+vx*e[2]+22*pr*np.sin(e[2]*g.uniform(.6, 1.6)+g.uniform(0, 6))) % (W+40)-20; y_ = (g.uniform(0, H)+vy*e[2]) % (H+40)-20; z_ = g.uniform(1.2, 3.0)*pr**1.6*1.5; an = e[2]*g.uniform(-2, 2)+i; Pp = [(x_+np.cos(an+q0)*z_*k0, y_+np.sin(an+q0)*z_*k0) for q0, k0 in ((0, 1.2), (1.4, .7), (2.9, 1.1), (4.5, .8))]; t.pinta(t.mascara([Pp]), hx('#efe6cc') if i % 3 else hx('#6a5a48'), .30+.45*pr) if i < 90 else cv2.fillPoly(im_c, [np.array(Pp, np.float32).astype(np.int32)], 1.)
             G.tinta[..., :3] = G.tinta[..., :3]*(1-t.tinta[..., 3:])+t.tinta[..., :3]; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-t.tinta[..., 3:]); m = cv2.GaussianBlur(im_c, (0, 0), .8)[..., None]*.42; G.tinta[..., :3] = G.tinta[..., :3]*(1-m)+hx('#efe6cc')*m; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-m)
+        elif k == 'polen': # pólen e semente que boiam no sol: poucos perto e moles, muitos longe e miúdos
+            for i in range(int(90*e[1])):
+                pr = g.random()**2; vx, vy = g.uniform(8, 26)*(.4+pr), g.uniform(-9, 5)*(.4+pr); x_ = (g.uniform(0, 1.1)*W+vx*e[2]*W/720+W*.015*np.sin(e[2]*g.uniform(.5, 1.3)+i)) % (W*1.1)-W*.05; y_ = (g.uniform(0, 1.1)*H+vy*e[2]*W/720+W*.012*np.sin(e[2]*g.uniform(.6, 1.5)+i*2)) % (H*1.1)-H*.05; z_ = W/720*(1.1+4.6*pr**2); br_ = (.55+.45*np.sin(e[2]*g.uniform(1, 3)+i))*(.75-.45*pr); x0, x1, y0, y1 = int(max(0, x_-z_*3)), int(min(W, x_+z_*3+1)), int(max(0, y_-z_*3)), int(min(H, y_+z_*3+1))
+                if x1 > x0 and y1 > y0: G.luz[y0:y1, x0:x1] += (np.clip(1.25-np.hypot(xx[y0:y1, x0:x1]-x_, yy[y0:y1, x0:x1]-y_)/z_, 0, 1)*br_)[..., None]*hx('#ffe9b0')
         elif k == 'facho': # holofote que varre o ar da cidade
             b = xy(L[1]); v = b-a; l = np.hypot(*v)+1; v = v/l; s = ((xx-a[0])*v[0]+(yy-a[1])*v[1])/l; w = np.abs(-(xx-a[0])*v[1]+(yy-a[1])*v[0]); m = np.clip(1-w/(4+np.clip(s, 0, 3)*l*.10), 0, 1)**1.2*(s > 0)*np.exp(-np.clip(s, 0, 9)*1.7)*np.clip((Z-d*.9)/(d*.25)+.5, 0, 1); G.luz += (m*.20)[..., None]*hx(e[3]); G.luz += (np.exp(-((xx-a[0])**2+(yy-a[1])**2)/60.)*.8)[..., None]*hx(e[3])
         elif k == 'ponto': # luz que anda na cidade
@@ -210,6 +215,8 @@ def um(n):
         c_ = np.clip(im.max(2)-.45, 0, 1)*(Z > 390); s4 = cv2.resize(c_.astype(np.float32), (W//4, H//4), interpolation=cv2.INTER_AREA); so = np.zeros_like(s4); hh, ww = s4.shape; cx, cy = ww*.5, -hh*.55
         for i in range(28): z = 1+.030*i; so += cv2.warpAffine(s4, np.array([[z, 0, cx*(1-z)], [0, z, cy*(1-z)]], np.float32), (ww, hh))*.93**i
         im = im+cv2.resize(cv2.GaussianBlur(so/9, (0, 0), 3), (W, H), interpolation=cv2.INTER_CUBIC)[..., None]*hx('#ffdf9c')*.42*q['frestas']*np.clip(Z/22, 0, 1)[..., None]
+    if q.get('raios'): # sol de lado: feixes largos que descem da esquerda e só aparecem no ar entre as coisas
+        an_ = .62; u_ = ((xx+W*.55)*np.cos(an_)-(yy+H*.10)*np.sin(an_)*.62)/W; am_ = np.interp(u_, np.linspace(-1.6, 2.2, 90), cv2.GaussianBlur(np.random.default_rng(21).random((90, 1)), (0, 0), 1.5)[:, 0]+.10*np.sin(np.arange(90)*.9+f*.01)); fx_ = np.clip((am_-.50)*4.2, 0, 1)*np.clip((Z-14)/160, 0, 1)*np.clip(1.15-yy/H*1.05, 0, 1)*np.clip(1.25-xx/W*.75, .2, 1); im = im+(cv2.GaussianBlur(fx_.astype(np.float32), (0, 0), 3*W/720)*.30*q['raios'])[..., None]*hx('#ffe6a8')
     im = im*(1+lz*2.2)+lz*.03; im = G.junta(im)
     if q.get('choque') is not None: # a onda de choque vem pelo mar: parede de pó branco e o que ela já passou
         zc = max(q['choque'], .3); hy = q.get('hor', .5)*H; nu_ = max(5, int(W/72)|1); Zs = cv2.morphologyEx(Z.astype(np.float32), cv2.MORPH_CLOSE, np.ones((nu_, nu_))); fio_ = cv2.GaussianBlur(cv2.dilate(((Zs-Z > 5) & (Z >= 8)).astype(np.float32), np.ones((3, 3))), (0, 0), .8); Zs = np.where(Z < 8, Z, Zs)   # fio fino some dentro do pó em vez de virar pontilhado
