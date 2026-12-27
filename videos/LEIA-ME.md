@@ -33,4 +33,5 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 ## Série Doca 9 (pasta `doca9/`)
 - `storyboard-doca9.pdf` e `storyboard-0.png` a `-5.png`: episódio 1, "Não Fecha", 65 s, 16 quadros, com capa e página das pistas. Aguardando sua opinião.
 - `abertura.jpg`: Doca 9 inteira acesa à noite, com o Téo no alto.
-- `abertura-em-6-quadros.jpg`: prévia em imagens dos primeiros 20 s do episódio 1. O vídeo está em produção.
+- `figurino.jpg`: roupas novas de Téo, Lia, Magna, Conferente e quatro moradores, todas feitas do que a cidade tem. Aguardando sua opinião.
+- `abertura-em-6-quadros.jpg`: prévia em imagens dos primeiros 20 s do episódio 1, ainda com as roupas antigas. O vídeo com o figurino novo está em produção.

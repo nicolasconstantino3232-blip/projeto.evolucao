@@ -1,7 +1,7 @@
 """python quadros.py <pasta> [quadros] [rapido]: STORYBOARD de Doca 9, episódio 1. Cada quadro é uma câmera dentro da mesma cidade 3D.
 Saída: NN.exr (cor + profundidade) e pontos.json com os poderes de cada quadro na tela; acaba.py desenha os poderes por cima. Quadros 14 e 15 ficam em fora.py"""
 import sys, os, time, json; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'blender'))
-from base import *; import doca9 as d9, cenarios as ce, elenco_doca9 as E9, modelo as M, modelo2 as M2; from movimento import MAO as MA, corre; from modelo import pil_img, linha; from PIL import Image, ImageDraw; from bpy_extras.object_utils import world_to_camera_view as wcv
+from base import *; import doca9 as d9, cenarios as ce, elenco_doca9 as E9, roupas_doca9 as RO, modelo as M, modelo2 as M2; from movimento import MAO as MA, corre; from modelo import pil_img, linha; from PIL import Image, ImageDraw; from bpy_extras.object_utils import world_to_camera_view as wcv
 D = sys.argv[1]; Q = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else [q for q in range(1, 17) if q not in (14, 15)]+[17]; RAP = 'rapido' in sys.argv; os.makedirs(D, exist_ok=True); t0 = time.time(); PI = math.pi
 def escrita(d, x, y, h, cor, w=None, txt='TÉO'):
     """a letra do Téo: a mesma no remendo do teto e na etiqueta"""
@@ -11,7 +11,7 @@ def escrita(d, x, y, h, cor, w=None, txt='TÉO'):
         x += h*.74
 # ---------- mundo ----------
 limpar(); LARG = 360 if RAP else 720; cam = d9.camera(LARG, 8 if RAP else 28); sc = bpy.context.scene; d9.cidade(True); d9.ar(); r = sc.render; r.threads = int(os.environ.get('NUCLEOS', 4)); fo = r.image_settings; fo.media_type = 'MULTI_LAYER_IMAGE'; fo.file_format = 'OPEN_EXR_MULTILAYER'; fo.color_depth = '16'; fo.exr_codec = 'DWAA'; sc.view_layers[0].use_pass_z = True; sc.cycles.transparent_max_bounces = 16
-teo, lia, mag, con = M2.teo_cidade(), M2.lia(), E9.magna(), E9.Conferente(); E9.enferruja(teo, .42); E9.enferruja(lia, .36); E9.liga_na_luz(); GR = {}
+teo, lia, mag, con = RO.teo_doca(), RO.lia_doca(), RO.magna_doca(), E9.Conferente(); E9.enferruja(teo, .42); E9.enferruja(lia, .36); POVO = [RO.morador(i).alivia() for i in range(4)]; E9.liga_na_luz(); E9.luz_unica(); GR = {}
 def grupo(nome):
     """tudo que for criado até o próximo grupo() só aparece nos quadros que pedirem"""
     global ANT; bpy.context.view_layer.update(); GR.setdefault(ATUAL[0], []).extend([o for o in sc.objects if o not in ANT]) if ATUAL[0] else None; ANT = set(sc.objects); ATUAL[0] = nome
@@ -80,7 +80,7 @@ LUZQ = []
 def lampada(p, cor, e, raio=.12): LUZQ.append(ce.luz(p, cor, e, raio)); return LUZQ[-1]
 LONGE = (0, 0, -400)
 def limpa(gr):
-    for h in (teo, lia, mag): h.raiz.location = LONGE
+    for h in (teo, lia, mag, *POVO): h.raiz.location = LONGE
     con.raiz.location = LONGE; bus.location = LONGE; [bpy.data.objects.remove(o) for o in LUZQ]; LUZQ.clear()
     for k, L in GR.items():
         for o in L: o.hide_render = k not in gr
@@ -100,16 +100,16 @@ def trapo():
         vs = [(PX+x+dx, HY+y+s_*w*k, HZ+z+(.012*(k-1)*3 if j == 0 else -.02*(k-1)*3 if j == 4 else 0)) for j, (x, y, z, w) in enumerate(c) for s_ in (-1, 1)]; ce.malha(nm, vs, [(2*j, 2*j+1, 2*j+3, 2*j+2) for j in range(4)], m)
 def mira(de, para, lente, rola=0., pele='#f0d0b0', lado=(-.72, .35, .62), brilho=.6):
     """lado = de onde vem a luz do desenho, visto da câmera (direita, para a câmera, cima)"""
-    d9.mira(cam, de, para, lente, rola); bpy.context.view_layer.update(); R_ = cam.matrix_world.to_3x3(); E9.luz_desenho(R_@V((lado[0], lado[2], lado[1])), pele); E9.brilho_gente(brilho)
+    d9.mira(cam, de, para, lente, rola); R_ = cam.matrix_basis.to_3x3(); E9.luz_desenho(R_@V((lado[0], lado[2], lado[1])), pele); E9.brilho_gente(brilho)
 def em(h, pos, giro, **q):
     """pose com as mãos em pontos do mundo: maoDw, maoEw"""
     R_ = Matrix.Rotation(-giro, 3, 'Z')
     for c in 'ED':
         if 'mao'+c+'w' in q: q['mao'+c] = tuple(R_@(V(q.pop('mao'+c+'w'))-V(pos)))
-    h.pose(pos=pos, giro=giro, **q); bpy.context.view_layer.update(); return h
+    return h.pose(pos=pos, giro=giro, **q)   # sem recalcular a cidade: quem precisa de posição usa mao(), que faz a conta à parte
 EF = []
 def ef(tipo, *a): EF.append([tipo]+[V(x) if isinstance(x, (tuple, V)) and len(x) == 3 else x for x in a])
-def mao(h, c): i = 'ED'.index(c); bpy.context.view_layer.update(); return h.maos[i][0].matrix_world@V((0, 0, .11))
+def mao(h, c): i = 'ED'.index(c); return h.raiz.matrix_basis@h.maos[i][0].matrix_basis@V((0, 0, .11))
 BRAVO, MEDO, SUSTO = dict(boca='dentes', sobr=-.8, sobry=-.1, olho=1.05), dict(boca='grito', olho=1.2, sobr=.6, sobry=.7), dict(boca='o', olho=1.2, sobry=.8)
 FO, AZ, RX, RO = '#ff8a2c', '#6fc8ff', '#9a5cff', '#ff2a1c'
 # ---------- os quadros ----------

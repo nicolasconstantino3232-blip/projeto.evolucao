@@ -110,12 +110,12 @@ def um(n):
             r = tam(e[2], d); w_ = e[3]; g2 = rg(5, 31); GO = []
             if w_ < 24:
                 for i in range(90):
-                    h_ = g2.uniform(0, 6.283); fo = g2.random()**2.2; vx, vy = np.cos(h_)*(.02+.11*g2.random())*r, -(.035+.20*fo)*r; w0 = w_-g2.uniform(0, 2.5); y0 = np.sin(h_)*.16*r; z_ = r*g2.uniform(.006, .030)*(1.3-fo)
+                    h_ = g2.uniform(0, 6.283); fo = g2.random()**2.2; vx, vy = np.cos(h_)*(.02+.11*g2.random())*r, -(.035+.20*fo)*r; w0 = w_-g2.uniform(0, 2.5); y0 = np.sin(h_)*.16*r; z_ = r*g2.uniform(.004, .021)*(1.3-fo)
                     if w0 < 0: continue
                     p_ = lambda w: np.array((a[0]+np.cos(h_)*.20*r+vx*w, a[1]+y0+vy*w+.0115*r*w*w))
                     if p_(w0)[1] > a[1]+y0+.05*r and w0 > 2: continue
                     p1 = p_(w0); v_ = p1-p_(max(0, w0-.9)); l_ = np.hypot(*v_)+1e-3; nn = np.array((-v_[1], v_[0]))/l_; GO.append([tuple(p1-v_*g2.uniform(.4, 1.1))]+[tuple(p1+nn*np.cos(q_)*z_+v_/l_*np.sin(q_)*z_) for q_ in np.linspace(3.14, 0, 7)])
-                if GO: m = t.mascara(GO); t.pinta(m, hx('#8fb0c8'), .72); t.soma(m, hx('#ffd8a0'), .16)
+                if GO: m = t.mascara(GO); t.pinta(m, hx('#9fbcd0'), .52); t.soma(m, hx('#ffd8a0'), .20)
             for w1 in (w_, w_-5, w_-11):
                 if 0 <= w1 < 26: z_ = np.zeros((H, W), np.float32); cv2.ellipse(z_, (I2(a[0]), I2(a[1])), (I2(r*(.18+.045*w1)), I2(r*(.18+.045*w1)*.30)), 0, 0, 360, float((1-w1/26)**1.5), max(1, int(r*.010)), cv2.LINE_AA); t.soma(z_, hx('#bcd8ec'), .45)
             cola(t, d-.3, .3, .2)

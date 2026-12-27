@@ -212,7 +212,7 @@ def chao():
     lu = s.n('ShaderNodeRGBToBW', {0: s.rampa(q_, [(.36, (0, 0, 0)), (.68, (1, 1, 1))])}).outputs[0]; t = s.mistura(lu, s.mistura(1., img('concrete042c_cor', 5.2), (1.12, 1.02, .95, 1), 'MULTIPLY'), s.mistura(1., img('asphalt025c_cor', 3.1), (1.9, 1.72, 1.62, 1), 'MULTIPLY')); alt = s.n('ShaderNodeRGBToBW', {0: s.mistura(lu, img('concrete042c_alt', 5.2, False), img('asphalt025c_alt', 3.1, False))}).outputs[0]
     po = s.n('ShaderNodeRGBToBW', {0: s.rampa(s.conta('SUBTRACT', n, s.conta('MULTIPLY', alt, .035)), [(.535, (0, 0, 0)), (.60, (1, 1, 1))])}).outputs[0]; nb = s.n('ShaderNodeBump', {'Height': alt, 'Strength': .75, 'Distance': .05}).outputs[0]; on = s.n('ShaderNodeBump', {'Height': s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 5., 'Detail': 2.}).outputs[0], 'Strength': .05, 'Distance': .03}).outputs[0]; t = s.mistura(s.conta('MULTIPLY', po, .72), t, s.mistura(1., t, (.46, .43, .48, 1), 'MULTIPLY'))
     sh = s.n('ShaderNodeMixShader', {0: s.conta('ADD', .10, s.conta('MULTIPLY', po, .58)), 1: s.n('ShaderNodeBsdfDiffuse', {0: t, 'Normal': nb}).outputs[0], 2: s.n('ShaderNodeMixShader', {0: po, 1: s.n('ShaderNodeBsdfGlossy', {0: (.9, .9, .95, 1), 'Roughness': .38, 'Normal': nb}).outputs[0], 2: s.n('ShaderNodeBsdfGlossy', {0: (.92, .92, .97, 1), 'Roughness': .06, 'Normal': on}).outputs[0]}).outputs[0]}).outputs[0]; ce.malha('patio', [(-130, -70, 0), (130, -70, 0), (130, 220, 0), (-130, 220, 0)], [(0, 1, 2, 3)], s.fim(fl.com_nevoa(s, sh)))
-    b = Bloco(); [b.caixa('ferro', (x-.10, -60, 0), (x+.10, 78, .10), 1.3) for x in (-11.4, -10.6, 10.6, 11.4)]; [b.caixa('zinco', (x, y, .004), (x+w, y+l, .03), g.uniform(.5, 1.)) for x, y, w, l in zip(g.uniform(-9, 8, 46), g.uniform(-40, 70, 46), g.uniform(1, 3.4, 46), g.uniform(1, 3, 46))]; b.obj('trilho')
+    b = Bloco(); [b.caixa('ferro', (x-.10, -60, 0), (x+.10, 78, .10), 1.3) for x in (-11.4, -10.6, 10.6, 11.4)]; [b.caixa('zinco', (x, y, .004), (x+w, y+l, .031+.0004*k), g.uniform(.5, 1.)) for k, x, y, w, l in zip(range(46), g.uniform(-9, 8, 46), g.uniform(-40, 70, 46), g.uniform(1, 3.4, 46), g.uniform(1, 3, 46))]; b.obj('trilho')
 LUZES = []; ANIMA = []
 CORES_CONT = [tuple(np.array(srgb(h)[:3])*2.1) for h in ('#c8583a', '#4f8f9c', '#d8a848', '#6a9a6a', '#9a9aa4', '#8a5a94')]
 def porto():
@@ -222,7 +222,7 @@ def porto():
         cu = bpy.data.curves.new('pintura_chao', 'FONT'); cu.body = t; cu.size = e; cu.align_x = 'CENTER'
         try: cu.font = bpy.data.fonts.load('/usr/share/fonts/opentype/inter/InterDisplay-Black.otf', check_existing=True)
         except RuntimeError: pass
-        cu.materials.append(MT['tinta']); o = bpy.data.objects.new('pintura_chao', cu); o.location = (0, y, .035); sc.collection.objects.link(o)
+        cu.materials.append(MT['tinta']); o = bpy.data.objects.new('pintura_chao', cu); o.location = (0, y, .052); sc.collection.objects.link(o)
     for y in np.arange(-66, 72, 4.): # faixas da pista e vagas
         for x in (-8.7, 8.7): b.caixa('tinta', (x-.13, y, .012), (x+.13, y+2.5, .03))
     for l in (-1, 1): [b.caixa('tinta', (l*11.2-2.4, y, .012), (l*11.2+2.4, y+.2, .03)) for y in np.arange(-66, -30, 3.2)]
@@ -257,6 +257,16 @@ def m_gente(g, pose=0):
     mk = {0: ((-.27, -.04, .82), (.27, -.04, .82)), 1: ((-.27, -.04, .82), (.44, -.16, 1.98)), 2: ((-.24, -.62, 1.02), (.24, -.62, 1.02)), 3: ((-.20, -.42, 1.10), (.20, -.42, 1.10)), 4: ((-.25, -.26, .92), (.25, .22, .92))}[pose]
     for o, m_ in zip(om, mk): m_ = V(m_); q = (o+m_)/2+V((0, .10, -.04)); b.rolo('pano', o, q, .062, 7, cas, .055); b.rolo('pano', q, m_, .055, 7, cas, .045); bola(b, 'pano', m_, .062, pele, 7)
     [(bola(b, 'pano', (sx*.068, h(1.7)-.165, 1.715), .046, (.95, .95, .95), 7), bola(b, 'pano', (sx*.066, h(1.7)-.203, 1.715), .020, (.05, .03, .06), 6)) for sx in (-1, 1)]; b.caixa('pano', (-.045, h(1.7)-.192, 1.605), (.045, h(1.7)-.170, 1.625), (.25, .06, .06)); bola(b, 'pano', (0, h(1.7)-.195, 1.665), .030, tuple(k*.86 for k in pele), 6)
+    q = np.random.default_rng(int(abs(cas[0]+cab[1]+pele[2])*1e6)+pose*7+len(b.v)); Q_ = lambda *L: srgb(L[q.integers(len(L))])[:3]; k = q.random(); hq = h(1.05)   # roupa da cidade: colete refletivo, poncho de lona, avental, mochila de lata e chapéu de sucata (sorteio próprio, não muda o resto da cidade)
+    if k < .42: [b.rolo('pano', (0, h(z), z), (0, h(z+.07), z+.07), .213-.030*(z-.8), 10, (1., .97, .74), .210-.030*(z-.8)) for z in (1.00, 1.22)]
+    elif k < .68: b.rolo('pano', (0, h(1.02), 1.02), (0, h(1.47), 1.47), .315, 11, Q_('#5a7a5c', '#8a5a3a', '#4c6f78', '#a8562a'), .15); b.rolo('pano', (0, h(1.08), 1.08), (0, h(1.12), 1.12), .305, 11, Q_('#e8b52c', '#e8d8b0'), .290)
+    elif k < .86: b.caixa('pano', (-.13, hq-.215, .62), (.13, hq-.150, 1.36), Q_('#6e4630', '#4f6e58', '#5a4632'))
+    b.rolo('pano', (0, h(.88), .87), (0, h(.95), .94), .212, 10, (.10, .06, .05), .208); [b.rolo('pano', (sx*.10, (.22*sx if pose == 4 else 0), .10), (sx*.10, (.18*sx if pose == 4 else 0), .32), .092, 8, (.16, .09, .06)) for sx in (-1, 1)]
+    if q.random() < .40: b.caixa('lata', (-.15, h(1.2)+.17, .98), (.15, h(1.2)+.33, 1.40), (1.1, .9, .6))
+    z = 1.80; k = q.random(); y = h(1.8)+.02
+    if k < .26: b.rolo('pano', (0, y-.03, z), (0, y-.03, z+.025), .27, 12, Q_('#e8b52c', '#d85a2c', '#e6e4d6')); bola(b, 'pano', (0, y, z+.04), .215, Q_('#e8b52c', '#d85a2c'), 10, .82)
+    elif k < .46: b.rolo('pano', (0, y, z+.01), (0, y, z+.20), .36, 14, Q_('#a87a4a', '#8a4a3a', '#c8b27a'), .03)
+    elif k < .60: [bola(b, 'zinco', (sx*.075, y-.215, z+.05), .052, 1.6, 7) for sx in (-1, 1)]; b.rolo('pano', (0, y, z+.02), (0, y, z+.07), .222, 12, (.10, .06, .08))
     if pose == 3: b.caixa('lata', (-.24, -.72, .96), (.24, -.34, 1.26), (1.2, 1.1, .9))
     if g.random() < .35: b.rolo('pano', (0, h(1.86), 1.86), (0, h(1.94), 1.95), .21, 10, R_('#d09a34', '#c84a3a', '#3a4a6a'), .16)
     return b.me('gente%d' % pose)
