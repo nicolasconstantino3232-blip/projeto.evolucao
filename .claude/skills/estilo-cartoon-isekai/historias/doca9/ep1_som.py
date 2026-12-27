@@ -61,6 +61,7 @@ poe(536, sopro(.24, 300, 3000), .22); d = .8; poe(542, ru(d, 350, 5000)*np.exp(-
 poe(550, estr(.35, 2500, 12000), .16, .4); poe(557, zap(.9), .75, .35); poe(557, boom(1., 150, 40), .5, .3); t = T(.75); poe(560, np.tanh(3*som(56+44*np.minimum(1, t*2.4)))*env(.75, [(0, 0), (.3, .7), (.6, .7), (.75, .0)]), .16, .5)   # a máquina pega
 [poe(552+i*8, metal(.5, 330+60*i, 10), .07, .1) for i in range(3)]   # sucata da Magna girando
 d = (606-577)/30; t = T(d); s = np.tanh(2.6*(som(330+260*np.minimum(1, t/.55)**.7)+.55*som(165+130*np.minimum(1, t/.55)**.7)))*np.minimum(1, t*7); s = filtra(s, 180, 3200); poe(577, s, .34, -.1); [poe(577+a, s, v, p) for a, v, p in ((5, .13, .8), (10, .09, -.8))]; poe(577, boom(1.2, 90, 26), .9); poe(590, boom(.9, 75, 25), .8); poe(603, boom(.5, 75, 25), .5)
+[poe(587.5+q_, metal(.7, f_, 7), v_, p_) for q_, f_, v_, p_ in ((0, 280, .26, -.15), (1.6, 410, .20, .1), (2.6, 345, .15, .0), (4.4, 520, .10, .2))]   # Magna solta as chapas
 du = np.ones(N); [du.__setitem__(slice(int(a/30*R), int(b/30*R)), np.minimum(du[int(a/30*R):int(b/30*R)], v)) for a, b, v in ((288, 322, .45), (386, 398, .5), (577, 606, .35))]; du = filtra(np.r_[np.ones(R)*du[0], du, np.ones(R)*du[-1]], 0, 5)[R:R+N]
 o = o+(amb+mus)*du[:, None]; e = np.zeros_like(o); [e.__setitem__(slice(d_, None), e[d_:]+o[:-d_]*v) for d_, v in ((2300, .11), (4900, .08), (9400, .06), (15800, .035))]; o = np.tanh((o+e)*1.15)*.74
 o[:int(.12*R)] *= np.linspace(0, 1, int(.12*R))[:, None]; o[-int(.10*R):] *= np.linspace(1, 0, int(.10*R))[:, None]
