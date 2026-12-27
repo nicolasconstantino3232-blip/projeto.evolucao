@@ -26,7 +26,7 @@ def corte(q, v):
     """a câmera pulou de um plano para outro? No corte não existe borrão: sem isto, o último quadro de cada plano sai esticado na direção do plano seguinte"""
     A, B = (np.array(m['cam'])[:, :3] for m in (q, v)); a, b = (-R_.T@np.array(m['cam'])[:, 3] for R_, m in ((A, q), (B, v))); g_ = np.degrees(np.arccos(np.clip((np.trace(A@B.T)-1)/2, -1, 1)))
     return bool(abs(q['lente']/v['lente']-1) > .02 or g_ > 5 or np.linalg.norm(a-b) > (2.5 if a[2] > 70 else .35))
-def borra(im, Z, n, q, W, H, ID):
+def borra(im, Z, n, q, W, H, ID, MX=None):
     """borrão de movimento pela profundidade: onde cada ponto estava no quadro vizinho, contando a câmera e quem anda"""
     v = next((J[str(k)] for k in (n+1, n-1) if str(k) in J and J[str(k)].get('cena') == q['cena'] and not corte(q, J[str(k)])), None)
     if v is None: return im, Z
@@ -34,8 +34,9 @@ def borra(im, Z, n, q, W, H, ID):
     if q.get('vel') and ID is not None:
         i_ = cv2.resize(np.asarray(ID, np.float32), (W, H), interpolation=cv2.INTER_NEAREST)
         for k, w in q['vel'].items(): D[..., :3] += (np.abs(i_-int(k)) < .3)[..., None]*(B[:3, :3]@np.array(w)*sg).astype(np.float32)
+    if MX is not None: D[..., :3] += (MX@B[:3, :3].T.astype(np.float32))*sg   # cada pata e cada gota com a velocidade dela
     z = np.maximum(-D[..., 2], .05); dx = (D[..., 0]/z*K2+W/2-xx)*sg; dy = (-D[..., 1]/z*K2+H/2-yy)*sg; m = np.hypot(dx, dy); k = np.minimum(1, 96/np.maximum(m, 1e-3))*.62
-    if np.percentile(m, 98) < 1.: return im, Z
+    if (np.percentile(m, 98) if MX is None else np.percentile(m, 99.8)) < 1.: return im, Z
     dx, dy = cv2.blur(dx*k, (9, 9)), cv2.blur(dy*k, (9, 9)); N = 15 if m.max() > 30 else 9 if m.max() > 12 else 5; mv = np.hypot(dx, dy).astype(np.float32); G = np.stack([Zs, mv], -1)
     def junta(a, U, esc):
         """soma ao longo do movimento. Quem está na frente e quase parado não entra no borrão do fundo (senão a perna deixa um fantasma)"""
@@ -82,7 +83,8 @@ def um(n):
     q = J[str(n)]; video = 'cena' in q; ch = {k: v for z in OpenEXR.File(ARQ(n) if video else f'{P}/{n:02d}.exr', separate_channels=True).parts for k, v in z.channels.items()}; pega = lambda s: [v.pixels for k, v in ch.items() if k.endswith(s)][0]; im = np.stack([pega('Combined.'+c) for c in 'RGB'], -1).astype(np.float32); Z = pega('.Z').astype(np.float32); W, H = LARG, LARG*16//9
     im = np.clip(cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4), 0, 4); Z = cv2.resize(np.minimum(Z, 400), (W, H), interpolation=cv2.INTER_LINEAR); ln = q['lente']; G = Tela(W, H); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); xy = lambda p: np.array((p[0]*H, p[1]*H)); tam = lambda r, d: r*H*ln/max(d, .25); f = 40+q['f'] if video else 40+n; g = rg(q['sem'] if video else n, 5); lz = np.zeros_like(im); im_c = np.zeros((H, W), np.float32)
     ID_ = next((v.pixels for k, v in ch.items() if 'Object Index' in k or 'IndexOB' in k), None)
-    if video: im = oclusao(im, Z, q, W, H)*1.10*q.get('ganho', 1.); im = foco(im, Z, *q['foco']) if q.get('foco') else im; im, Z = borra(im, Z, n, q, W, H, ID_)
+    MX = [v.pixels for c_ in 'RGB' for k, v in ch.items() if k.endswith('mexe.'+c_)]; MX = cv2.resize(np.stack(MX, -1).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR) if len(MX) == 3 else None
+    if video: im = oclusao(im, Z, q, W, H)*1.10*q.get('ganho', 1.); im = foco(im, Z, *q['foco']) if q.get('foco') else im; im, Z = borra(im, Z, n, q, W, H, ID_, MX)
     def cola(k, d, folga=.12, mole=.10):
         o = np.clip((Z-d+folga)/mole+.5, 0, 1)[..., None]; a = k.tinta[..., 3:]*o; G.tinta[..., :3] = G.tinta[..., :3]*(1-a)+k.tinta[..., :3]*o; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-a); G.luz += k.luz*o; G.nitido += k.nitido*o; G.halo += k.halo*(o if video else .10+.90*o); G.dx += k.dx; G.dy += k.dy; G.torto |= k.torto
     def banha(p, cor, F, raio_=1.2):
