@@ -43,6 +43,7 @@ Tire o som na cabeça: dá para entender? Depois leia a narração frase por fra
 | Procure | Como refazer |
 |---|---|
 | A imagem desmente a voz ("o ar virou veneno" e ninguém tapa o rosto) | Mostrar a consequência no corpo das pessoas |
+| A voz dá nome a um lugar, objeto, direção ou número e a imagem mostra outro ("um buraco no teto" e a pessoa solda uma parede). Sublinhe cada substantivo da narração e ache-o na tela naquele segundo | Grave. Refazer a cena no lugar que a voz diz ou, se a história não perder nada, trocar a palavra |
 | A voz conta algo grande que a imagem pula ("o mar secou" e ele já aparece seco) | Dar 2 a 4 s para a transformação |
 | Passagem de tempo que parece troca de pessoa | Mesmo lugar, mesmo gesto, mesmo objeto cada vez mais gasto, e o rosto à vista |
 | Coisas acontecem sem ninguém fazer | Pôr gente agindo: puxando, soldando, carregando |

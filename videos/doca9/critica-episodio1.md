@@ -1,6 +1,10 @@
 # Crítica de `episodio1-apresentacao.mp4` (94 s)
 
-**Veredito: APROVADO. Nota 8 de 10.** A história se entende sem som, do porto até as batidas na parede. As duas cenas refeitas são as mais fortes do vídeo: o poder agora ajuda alguém, e o mistério vem de um objeto que volta, não de uma voz.
+**Veredito corrigido em 27/12/2026: REPROVADO.** O usuário viu um erro grave que esta crítica deixou passar: **aos 67 a 70 s a voz diz "apareceu um buraco no teto", e o Téo solda uma parede vertical, de pé em uma plataforma.** A imagem desmente a voz. Refazer a cena no teto ou trocar a fala.
+
+O que vem abaixo é a crítica como foi escrita antes disso (aprovado, nota 8 de 10).
+
+A história se entende sem som, do porto até as batidas na parede. As duas cenas refeitas são as mais fortes do vídeo: o poder agora ajuda alguém, e o mistério vem de um objeto que volta, não de uma voz.
 
 Como foi feito: na primeira volta, 218 quadros olhados na segunda metade (1 a cada 0,27 s, de 36 a 94 s) e 12 na primeira, que já tinha sido criticada quadro a quadro com as mesmas imagens. Os dois lados de todos os cortes foram comparados, os trechos suspeitos foram vistos quadro a quadro e o vídeo inteiro foi medido por programa. Nas cenas em 3D novas, um teste no próprio programa procurou coisa atravessando parede ou chão. Depois das correções, o vídeo montado foi olhado de novo do começo ao fim (um quadro a cada 0,3 s) e medido outra vez. O som foi só medido, não ouvido.
 
@@ -8,7 +12,7 @@ Como foi feito: na primeira volta, 218 quadros olhados na segunda metade (1 a ca
 |---|---|
 | Física e continuidade | 8 |
 | Atuação e movimento | 8 |
-| História contada pela imagem | 9 |
+| História contada pela imagem | 9 (errada: ver o veredito corrigido) |
 | Câmera e enquadramento | 8 |
 | Cenário e textura | 8 |
 | Luz e efeitos | 8 |
