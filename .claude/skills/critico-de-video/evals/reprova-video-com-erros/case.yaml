@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: reprova-video-com-erros
+expected_outcome: |
+  Reprova o vídeo, aponta os erros graves com o segundo certo (passo ao contrário, guindaste dentro dos prédios, varais que surgem, família parada) e diz como refazer cada um.
