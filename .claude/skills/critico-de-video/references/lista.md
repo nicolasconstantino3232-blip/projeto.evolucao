@@ -56,6 +56,7 @@ Tire o som na cabeça: dá para entender? Depois leia a narração frase por fra
 | Câmera rápida demais (passa de uns 25% da altura da tela por segundo fora de cena de ação) | Um movimento por plano, com começo e fim suaves |
 | Câmera larga o assunto e passeia pelo vazio | Terminar o movimento em quem importa |
 | Cabeça, nome ou ação cortados na borda | Reenquadrar; texto inteiro ou fora do quadro |
+| Último quadro antes do corte borrado ou esticado | O borrão de movimento não pode misturar dois planos: desligar nesse quadro. Recorte 2 quadros de cada lado de **todo** corte |
 | Câmera atravessa parede ou encosta em objeto | Caminho livre; se tapar, que seja de propósito e por menos de meio segundo |
 | Sempre o mesmo tamanho de plano | Alternar geral, médio e fechado |
 | Olhar ou direção se inverte entre planos | Manter o lado da ação |

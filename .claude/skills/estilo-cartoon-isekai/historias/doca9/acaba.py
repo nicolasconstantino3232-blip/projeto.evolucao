@@ -22,9 +22,13 @@ def _ruido():
 def jorro(t, a, f, n, forca, vida, cor, sobe, abre, sem, cada=4):
     """brasas que nascem sem parar: uma rajada pequena a cada 4 quadros"""
     [brasas(t, a, f, i, max(2, round(n*cada/vida*1.6)), forca, vida, cor, sobe, abre, sem+i % 97) for i in range((f//cada)*cada, f-int(vida*1.2)-5, -cada)]
+def corte(q, v):
+    """a câmera pulou de um plano para outro? No corte não existe borrão: sem isto, o último quadro de cada plano sai esticado na direção do plano seguinte"""
+    A, B = (np.array(m['cam'])[:, :3] for m in (q, v)); a, b = (-R_.T@np.array(m['cam'])[:, 3] for R_, m in ((A, q), (B, v))); g_ = np.degrees(np.arccos(np.clip((np.trace(A@B.T)-1)/2, -1, 1)))
+    return bool(abs(q['lente']/v['lente']-1) > .02 or g_ > 5 or np.linalg.norm(a-b) > (2.5 if a[2] > 70 else .35))
 def borra(im, Z, n, q, W, H, ID):
     """borrão de movimento pela profundidade: onde cada ponto estava no quadro vizinho, contando a câmera e quem anda"""
-    v = next((J[str(k)] for k in (n+1, n-1) if str(k) in J and J[str(k)].get('cena') == q['cena']), None)
+    v = next((J[str(k)] for k in (n+1, n-1) if str(k) in J and J[str(k)].get('cena') == q['cena'] and not corte(q, J[str(k)])), None)
     if v is None: return im, Z
     sg = 1 if v['f'] > q['f'] else -1; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); A, B = (np.vstack([np.array(m['cam']), [0, 0, 0, 1]]) for m in (q, v)); K = q['lente']*H; K2 = v['lente']*H; Zs = cv2.medianBlur(np.minimum(Z, 400).astype(np.float32), 5); c = np.stack([(xx-W/2)/K*Zs, -(yy-H/2)/K*Zs, -Zs, np.ones_like(Zs)], -1); M = B@np.linalg.inv(A); D = c@M.T.astype(np.float32)
     if q.get('vel') and ID is not None:
