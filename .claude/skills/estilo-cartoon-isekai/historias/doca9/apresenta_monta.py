@@ -27,6 +27,13 @@ def nomes(im, t):
         if not a <= t < b: continue
         u = suave((t-a)/.35); s_ = lim((b-t)/.25); cam = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(cam); c = tuple(int(co[i:i+2], 16) for i in (1, 3, 5)); al = int(255*u*s_); x = 54-(1-u)*60; f1, f2 = fonte(74), fonte(34, 'Bold'); escreve(d, x, 838, no, f1, (255, 255, 255), al, 7); w = d.textlength(no, f1); d.rounded_rectangle((x-2, 884, x-2+max(4, w*suave((t-a-.12)/.45)), 893), 4, c+(al,)); escreve(d, x, 922, po, f2, c, int(al*suave((t-a-.25)/.3)), 5); im = cola(im, cam, .5, 12)
     return im
+def batidas(im, t):
+    """toc… toc-toc escrito na tela: entra grande, assenta, sobe um pouco e some"""
+    v = [b for b in BATIDAS if 0 <= t-b[0] < .95]
+    if not v: return im
+    cam = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(cam)
+    for a, tx, x, y, ta, co in v: u = lim((t-a)/.12); escreve(d, x, y-26*(t-a), tx, fonte(int(ta*(1.35-.35*suave(u)))), tuple(int(co[i:i+2], 16) for i in (1, 3, 5)), int(255*lim((.95-(t-a))/.30)), 6, 'mm')
+    return cola(im, cam, .5, 10)
 def fecho(t):
     im = np.zeros((H, W, 3), np.float32); cam = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(cam); fo = fonte(92); s_ = lim((FECHO[0]-.12-t)/.2)
     for i, a in enumerate(TOC): # cada batida entra grande e assenta
@@ -44,7 +51,7 @@ def um(f):
         for q, (en, sa) in PRETO.items():
             if en and q <= f < q+en: im = im*suave((f-q+1)/en)
             if sa and q-sa <= f < q: im = im*suave((q-f)/(sa+1))
-        im = legenda(nomes(titulo(im, f), t), t)
+        im = legenda(batidas(nomes(titulo(im, f), t), t), t)
     return (np.clip(im, 0, 1)*255+.5).astype(np.uint8)
 if __name__ == '__main__':
     if SO: [cv2.imwrite(f'{SAI}_{f:04d}.jpg', um(f)[..., ::-1], [1, 92]) for f in SO]; sys.exit()

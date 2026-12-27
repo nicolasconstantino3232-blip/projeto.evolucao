@@ -230,7 +230,9 @@ def cachecol(cor='#b5382f', dt='#f0c46a'):
             v = V(p['pano']); an = np.linspace(0, 2*math.pi, 25); a.mover([s.L(.084*math.sin(q), -.074*math.cos(q)-.006, .482-.012*math.cos(q)) for q in an], [(.022, .022), (.028, .024), (.022, .022)], (0, 0, 1), 1); a2.mover([s.L(.094*math.sin(q), -.083*math.cos(q)-.006, .452-.018*math.cos(q)) for q in an], [(.018, .020), (.023, .022), (.018, .020)], (0, 0, 1), 1)
             no.mover([s.L(.014, -.098, .474), s.L(.030, -.106, .448), s.L(.036, -.100, .420)], [(.020, .016), (.026, .021), (.021, .016)], s.Q@V((0, -1, 0)), .75)
             for i, t in enumerate(b):
-                c = (.165, .120)[i]; o = s.L(.030+.012*i, -.098+.006*i, .434); fim = o+s.Q@V((.016+.034*i, -.008, -c))+v*(1.+.25*i); m = o+s.Q@V((.012+.016*i, -.018, -c*.5))+v*.45; t.mover([o, m, fim], [(.017, .009), (.027, .008), (.031, .007)], s.Q@V((0, -1, 0)), .9); d = (fim-m).normalized(); w = d.cross(s.Q@V((0, -1, 0))).normalized()
+                c = (.165, .120)[i]; o = s.L(.030+.012*i, -.098+.006*i, .434); fim = o+s.Q@V((.016+.034*i, -.008, -c))+v*(1.+.25*i); m = o+s.Q@V((.012+.016*i, -.018, -c*.5))+v*.45
+                if i == 0 and p.get('ponta'): fim = V(p['ponta']); m = V(p['pega']) if p.get('pega') else (o+fim)/2+V((0, 0, -.030))+s.Q@V((0, -.035, 0))   # a mão segura a ponta do cachecol
+                t.mover([o, m, fim], [(.017, .009), (.027, .008), (.031, .007)], s.Q@V((0, -1, 0)), .9); d = (fim-m).normalized(); w = d.cross(s.Q@V((0, -1, 0))).normalized()
                 for k in range(5): q = fim+w*(k-2)*.0125-d*.004; F[i*5+k].mover([q, q+d*.012+v*.04, q+d*.026+v*.10], [(.0045, .004), (.0030, .003)], (0, -1, 0), .8)
         return f
     return cria

@@ -1,5 +1,5 @@
 """Som da apresentação: narração por cima de música e efeitos sintetizados, tudo preso ao relógio de roteiro_apresenta.py. python apresenta_som.py <saida.wav>
-Um tema só atravessa o filme: caixinha de música no porto, nota sozinha no deserto, orquestra grande no voo. O chiado do buraco é a voz abafada de "não fecha"; na tela preta ela volta."""
+Um tema só atravessa o filme: caixinha de música no porto, nota sozinha no deserto, orquestra grande no voo. A cena do Téo não tem fala: toc… toc-toc é o ritmo dele, a parede devolve o mesmo ritmo, e na tela preta ele volta."""
 import numpy as np, sys, os, wave
 AQ = os.path.dirname(os.path.abspath(__file__)); from roteiro_apresenta import *
 t_ = open(os.path.join(AQ, 'ep1_som.py')).read(); exec(t_[t_.index('import numpy'):t_.index('# ---------- ambiente')].replace('DUR = 606/30', 'DUR = N/30').replace('N = int(R*DUR)', 'NA = int(R*DUR)').replace('(N, 2)', '(NA, 2)').replace('max(0, N-i)', 'max(0, NA-i)'), globals())
@@ -59,9 +59,16 @@ P(36.9, sino(D4, 1.6, 2.4), .07, 0, mus); P(36.3, gente(1.9, np.random.default_r
 # ---------- 5. quem tem poder (38 a 47,5) ----------
 Z = 38.0; d = 9.9; [P(Z, gente(d, np.random.default_rng(i))*env(d, [(0, 0), (.4, 1), (9.2, 1), (9.9, 0)]), .17, p, amb) for i, p in ((2, -.7), (3, .7))]; P(Z, ru(d, 45, 260)*env(d, [(0, 0), (.4, 1), (9.4, 1), (9.9, 0)]), .16, 0, amb)
 for s, F in ((0., (D3/2, D3, A3)), (3.15, (F3/2, C4/2, F3, C4)), (6.3, (G3/2, D3, G3, 233.1))): acorde(Z+s, 3.5, F, .085, .5, 1200); P(Z+s, boom(1.4, 88, 34), .42, 0, mus)
-P(Z+.35, sopro(.55, 90, 1500, .5), .55, .2); P(Z+.55, ru(2.6, 70, 620)*(.7+.3*(ru(2.6, 6, 22)))*env(2.6, [(0, 0), (.3, 1), (2.3, .9), (2.6, 0)]), .30, .2); P(Z+.7, estr(2.3, 900, 7000, .9), .10, .2)
-P(Z+3.15+.28, zap(.9), .55, 0); [P(Z+3.15+s, zap(.5), .26, p) for s, p in ((.95, -.3), (1.45, .3), (1.95, -.1), (2.5, .3))]; t = T(2.8); P(Z+3.4, np.tanh(3*som(58+0*t)+som(116+0*t))*(.5+.5*(rg_.random(len(t)//900+1).repeat(900)[:len(t)]))*env(2.8, [(0, 0), (.3, 1), (2.5, .9), (2.8, 0)]), .07)
-t = T(3.1); P(Z+6.45, (som(46+22*np.minimum(1, t/2))+.5*som(92.6+44*np.minimum(1, t/2)))*(.6+.4*np.sin(2*np.pi*7*t))*env(3.1, [(0, 0), (.6, 1), (2.8, .9), (3.1, 0)]), .34); [P(Z+6.3+s, metal(1.4, f, 4), v, p) for s, f, v, p in ((.35, 92, .34, -.1), (.8, 128, .22, .3), (1.3, 105, .24, -.3), (1.9, 84, .30, 0))]; [P(Z+6.6+i*.22, metal(.35, 520+70*i, 18), .06, -.6+.15*i) for i in range(8)]
+# Téo: tremem de frio, a chama nasce, voa e o latão pega
+for i in range(3): P(Z+.05+i*.30, ru(.22, 700, 3600)*np.sin(np.pi*T(.22)/.22)*(.5+.5*np.sign(np.sin(2*np.pi*17*T(.22)))), .045, .2-.2*i)
+P(Z+.24, sopro(.30, 200, 2400), .22, -.2); P(Z+.66, sopro(.36, 160, 2600), .42, -.1); P(Z+.92, sopro(.75, 70, 1500, .3), .75, 0); P(Z+.92, boom(1.3, 96, 34), .55); P(Z+.95, ru(2.2, 70, 620)*(.7+.3*(ru(2.2, 6, 22)))*env(2.2, [(0, 0), (.12, 1), (1.9, .8), (2.2, 0)]), .34); P(Z+1.0, estr(2.1, 900, 7000, .9), .11, .1); P(Z+1.05, gente(1.3, np.random.default_rng(12))*env(1.3, [(0, 0), (.2, 1), (1.3, 0)]), .20, .2)
+# Lia: a rua no escuro, a palma na caixa, e as luzes acendem uma a uma
+Q = Z+3.15; P(Q+.45, sopro(.32, 200, 2400), .16); P(Q+.80, passo(80), .45, .3); P(Q+.80, metal(.9, 210, 7), .30, .3); P(Q+.78, zap(1.0), .62, .2); P(Q+.80, boom(1.4, 90, 30), .55)
+for i, a in enumerate((.94, 1.10, 1.24, 1.44, 1.66, 1.92, 2.24)): P(Q+a, metal(.28, 640-40*i, 24), .10, (.5, -.3, .2, -.5, .4, -.6, 0)[i]); P(Q+a, tique(.05, 3000, 11000), .16, (.5, -.3, .2, -.5, .4, -.6, 0)[i]); P(Q+a, sino((D4, F4, G4, A4, C4*2, D5, F4*2)[i], 1.5, 3.2), .07, (.5, -.3, .2, -.5, .4, -.6, 0)[i], mus)
+t = T(2.3); P(Q+.85, np.tanh(3*som(58+0*t)+som(116+0*t))*env(2.3, [(0, 0), (.3, 1), (1.9, .8), (2.3, 0)]), .055); P(Q+1.3, gente(1.85, np.random.default_rng(14))*env(1.85, [(0, 0), (.4, 1), (1.4, .9), (1.85, 0)]), .30, -.2)
+# Magna: o cabo estoura, o carro despenca e para no ar
+Q = Z+6.30; P(Q-.05, metal(.5, 780, 12), .40, .2); P(Q, sopro(.42, 90, 2600, .85), .60); P(Q+.10, ru(.25, 500, 2800)*np.sin(np.pi*T(.25)/.25), .09, .2); P(Q+.36, boom(2., 96, 24), 1.05); P(Q+.36, metal(2.0, 92, 2.6), .50, -.1); P(Q+.38, metal(1.5, 133, 3.6), .30, .3); P(Q+.95, metal(1.4, 71, 3.), .20, -.2)
+t = T(2.75); P(Q+.36, (som(46+16*np.minimum(1, t/2))+.5*som(92.6+32*np.minimum(1, t/2)))*(.6+.4*np.sin(2*np.pi*7*t))*env(2.75, [(0, .6), (.1, 1), (2.4, .85), (2.75, 0)]), .36); [P(Q+.42+i*.13, metal(.35, 520+70*i, 18), .07, -.6+.15*i) for i in range(8)]; P(Q+2.35, gente(.8, np.random.default_rng(16))*env(.8, [(0, 0), (.2, 1), (.8, .3)]), .20, .2)
 # ---------- 6. o preço (47,5 a 54,4): a pele estala, o fogo ilumina a parede de gente ----------
 Z = 47.5; d = 7.1; P(Z, ru(d, 60, 420)*env(d, [(0, 0), (.5, .7), (6.4, .8), (7.1, 0)]), .09, 0, amb); P(Z, nota(D3/2, 7., 1.2, 360), .085, 0, mus); P(Z+4.2, coro(D3, 2.8, .9), .20, -.3, mus); P(Z+4.2, coro(F3, 2.8, .9), .16, .3, mus); P(Z+4.5, coro(A3*1.005, 2.5, .9), .12, 0, mus)
 for i in range(26): P(Z+1.9+2.3*(i/26)**.8, ru(.05, 1800, 9000)*np.exp(-T(.05)*90)+.4*metal(.05, 900+60*i, 60), .10+.05*rg_.random(), rg_.uniform(-.3, .5))
@@ -76,18 +83,26 @@ for i in range(10): P(Z+.7+i*.82, boom(1., 92, 34), (.52 if i % 2 == 0 else .28)
 P(Z+.75, estr(1.5, 1800, 12000, .6)*env(1.5, [(0, .3), (.3, 1), (1.2, .9), (1.5, 0)]), .22, -.1); P(Z+1.9, metal(1.6, 180, 3), .20)   # o título é soldado
 P(Z+7.6, sopro(1.7, 120, 2000), .42, .2); [P(Z+s, metal(.8, f, 7), .05, p, amb) for s, f, p in ((7.9, 520, -.6), (8.8, 410, .5), (9.9, 640, .7), (10.7, 380, -.4), (12., 560, .2), (13.1, 450, -.7), (14., 610, .6))]
 t = T(3.2); P(Z+5.4, (np.sin(2*np.pi*87*t)+.6*np.sin(2*np.pi*131*t)+.3*np.sign(np.sin(2*np.pi*87*t)))*np.sin(np.pi*t/3.2)**.6*.5, .10, .3, amb); d = 6.4; P(Z+10.4, estr(d, 1800, 11000)*env(d, [(0, .02), (4., .4), (6.4, .8)]), .20, -.2); P(Z+10.4, ru(d, 80, 420)*env(d, [(0, 0), (4, .4), (6.4, .7)]), .14)
-# ---------- 8. a solda (70,9 a 80,9) ----------
-Z = 70.9; d = 2.5; P(Z, estr(d, 1600, 12000, .5)*env(d, [(0, 1), (2.15, .9), (2.35, .1), (2.5, 0)]), .26, -.25); P(Z, ru(d, 90, 700)*env(d, [(0, .8), (2.2, .8), (2.5, 0)]), .22, -.1); P(Z+2.42, sopro(.35, 200, 2400), .16); P(Z, ru(10., 60, 300)*env(10., [(0, .5), (9.4, .5), (10, 0)]), .13, 0, amb)
-SIL = [(.05, .30, (420, 1250, 2500), 1.), (.40, .24, (480, 1900, 2600), 1.18), (.68, .40, (760, 1250, 2550), .92)]
-def chiado(v, p, s0, claro=0.): d = 1.2; s = fala(SIL, d); s = filtra(s, 300, 1500+900*claro)*(.55+.45*(ru(d, 6, 26) > -.1))+(.35-.2*claro)*ru(d, 1800, 7000)*env(d, [(0, .3), (.4, 1), (1.2, .2)]); P(s0, s, v*.30, p); P(s0+.13, s, v*.10, -p)
-chiado(.55, -.5, Z+3.32); chiado(.40, -.5, Z+4.45); chiado(.25, -.5, Z+6.3)
-t = T(9.); P(Z, (som(523+3*np.sin(t*5))+.6*som(784+4*np.sin(t*4)))*env(9., [(0, .3), (2.4, 1), (5.5, .8), (7.75, .5), (7.82, 0), (9, 0)]), .018, -.6)
-P(Z+2.9, passo(60), .16, .4); t = T(.22); [P(Z+q, np.sign(som(330+120*np.sin(t*30)))*np.exp(-t*16)*.6+metal(.22, 900, 30), .06, .5) for q in (4.5, 4.68)]
-P(Z+5.12, sopro(.3, 300, 2600), .15); [P(Z+q, passo(), .20) for q in (5.6, 5.95, 6.35, 7.15, 7.4)]; P(Z+6.3, metal(.7, 260, 8), .26, .4); P(Z+6.45, sopro(.9, 150, 1800), .20, .2); P(Z+7.5, sopro(.32, 150, 2600), .40)
-P(Z+7.8, boom(1.6, 120, 34), .95, -.2); P(Z+7.8, metal(1.8, 172, 3.2), .85, -.25); P(Z+7.82, metal(1.2, 415, 6), .40, .2); d = 1.7; P(Z+8.05, estr(d, 1800, 12000, .5)*env(d, [(0, .4), (.3, 1), (1.7, .2)]), .30, -.2); P(Z+8.05, sopro(d, 90, 900), .30, -.2)
-P(Z+.2, nota(D3/2, 7.4, 1.6, 300), .08, 0, mus); P(Z+2.6, coro(A3*.5, 4.6, 1.6), .07, .2, mus)
-# ---------- 9. tela preta: a voz do outro lado da chapa ----------
-Z = 80.9; P(Z+.05, boom(2., 60, 22), .5); [(P(s, metal(.7, 150, 7), .50, p), P(s, boom(.5, 130, 50), .55, p)) for s, p in zip(TOC, (-.15, .1, 0))]; chiado(1.1, 0., 82.22, .6); P(FECHO[0], nota(D3/2, 1.7, .5, 500), .16, 0, mus); P(FECHO[0], sino(D4, 1.8, 2.2), .10, 0, mus)
+# ---------- 8. o parafuso que volta (70,9 a 89,3): ninguém fala, e o silêncio faz o susto ----------
+Z = TEO; d = T_ESCAPA+.15; P(Z, estr(d, 1600, 12000, .5)*env(d, [(0, 1), (d-.3, .8), (d-.1, .1), (d, 0)]), .20, -.25); P(Z, ru(d, 90, 700)*env(d, [(0, .8), (d-.3, .8), (d, 0)]), .19, -.1); P(Z, ru(18.4, 60, 300)*env(18.4, [(0, .5), (T_ESCAPA, .5), (T_ESCAPA+.5, .28), (T_PAREDE-1., .25), (T_PAREDE-.3, .06), (18.4, .10)]), .13, 0, amb)
+def parafuso(s, v=1., p=-.2, f=1250): P(s, metal(.32, f, 20), .34*v, p); P(s, ru(.05, 900, 6000)*np.exp(-T(.05)*70), .22*v, p)
+def parede(s, v=1., p=-.1): P(s, metal(.9, 148, 6), .62*v, p); P(s, boom(.7, 132, 46), .75*v, p); P(s, metal(.6, 233, 9), .24*v, p)
+for b in T_BATUCA[:2]: [(parafuso(Z+b+x, (1., .85, 1.)[k]), P(Z+b+x+.02, sopro(.16, 180, 1500), .16, -.3)) for k, x in enumerate(RITMO)]
+parafuso(Z+T_BATUCA[2]); P(Z+T_BATUCA[2]+.02, sopro(.16, 180, 1500), .16, -.3)
+P(Z+T_ESCAPA, metal(.5, 1680, 13), .34, -.3); P(Z+T_ESCAPA+.13, metal(.4, 1420, 15), .22, -.35); P(Z+T_ESCAPA+.08, sopro(.3, 300, 2600), .16, -.1); t = T(.9); P(Z+T_ESCAPA+.30, som(900-620*(t/.9)**.7)*np.exp(-t*3.2)*np.minimum(1, t*30), .035, -.4)   # cai, e a queda some sem chegar em nada
+[P(Z+q, passo(), .16, .1) for q in (6.05, 7.72)]; P(Z+6.55, ru(.7, 500, 2400)*np.sin(np.pi*T(.7)/.7)**1.5, .035); t = T(.34); P(Z+7.45, np.sign(som(520+190*np.sin(np.pi*t/.34)))*np.sin(np.pi*t/.34)*.5, .035, .5)   # ele prende o ar; o cachorro estranha
+P(Z+T_VOLTA-.10, sopro(.42, 260, 3200, .7), .42, -.4); [(P(Z+T_VOLTA+a, metal(.7*v+.2, f, 9), .52*v, p), P(Z+T_VOLTA+a, passo(110), .35*v, p)) for a, v, f, p in ((.44, 1., 940, -.1), (.74, .55, 1060, 0), (.92, .3, 1180, .05), (1.02, .18, 1240, .05))]; P(Z+T_VOLTA+.12, passo(), .22, .2); P(Z+T_VOLTA+.30, passo(), .22, .3); P(Z+T_VOLTA+.32, ru(.30, 500, 3000)*np.sin(np.pi*T(.30)/.30)**1.4, .10, .1)
+t = T(.16); [P(Z+T_VOLTA+q, np.tanh(3*som(300-500*t)+ru(.16, 300, 2400))*np.exp(-t*18)*np.minimum(1, t*200), .16, .5) for q in (.62, .86)]   # o cachorro late duas vezes
+P(Z+10.30, ru(.5, 900, 6000)*np.sin(np.pi*T(.5)/.5), .045); P(Z+10.92, ru(.4, 900, 6000)*np.sin(np.pi*T(.4)/.4), .05); P(Z+11.35, boom(1.8, 66, 26), .42, 0, mus); P(Z+10.2, nota(D3/2, 3.3, .9, 280), .10, 0, mus); P(Z+11.35, coro(A3, 2.1, .5), .10, -.3, mus); P(Z+11.35, coro(A3*1.059, 2.1, .7), .08, .3, mus); [P(Z+10.45+k*.62, sino(f, 1.8, 2.6), .07, .1, mus) for k, f in enumerate((D5, A4, 466.2))]   # três notas do tema, a última torta
+P(Z+12.72, ru(.36, 500, 2600)*np.sin(np.pi*T(.36)/.36)**1.3, .07); P(Z+13.36, metal(.7, 260, 8), .16, .2); P(Z+13.40, sopro(.26, 150, 2400), .30)
+P(Z+T_CHAPA, boom(1.2, 118, 38), .72, -.2); P(Z+T_CHAPA, metal(1.0, 172, 5.5), .55, -.25); P(Z+T_CHAPA+.04, metal(.7, 415, 9), .22, .2)
+for k, x in enumerate(RITMO): parede(Z+T_PAREDE+x, (1., .9, 1.05)[k], -.25); P(Z+T_PAREDE+x+.03, ru(.4, 1500, 8000)*np.exp(-T(.4)*9), .05, -.2)
+P(Z+T_PAREDE+.28, ru(.30, 600, 3200)*np.sin(np.pi*T(.30)/.30)**1.3, .09, .1); t = T(2.2); P(Z+T_PAREDE+.7, np.sin(2*np.pi*2790*t)*np.minimum(1, t*2)*np.exp(-t*.8), .012); [P(Z+T_PAREDE+q, boom(.35, 72, 38), v) for q, v in ((1.0, .26), (1.24, .18), (1.62, .28), (1.84, .20), (2.16, .30), (2.36, .22))]   # coração
+P(Z+T_SELA-.40, sopro(.40, 150, 2600), .42); P(Z+T_SELA, boom(1.8, 118, 32), 1.05); P(Z+T_SELA, metal(1.6, 160, 3.6), .85); P(Z+T_SELA+.02, metal(1.1, 397, 6), .36, .2); d = .95; P(Z+T_SELA+.05, estr(d, 1800, 12000, .5)*env(d, [(0, .4), (.1, 1), (.75, .8), (.95, 0)]), .28); P(Z+T_SELA+.05, sopro(d, 90, 900), .22)
+t = T(17.); P(Z, (som(523+3*np.sin(t*5))+.6*som(784+4*np.sin(t*4)))*env(17., [(0, .3), (2.4, .8), (T_ESCAPA, .9), (T_CHAPA-.05, .8), (T_CHAPA+.05, .22), (T_SELA-.1, .2), (T_SELA, 0)]), .015, -.6); P(Z+.1, nota(D3/2, 5.6, 1.2, 300), .07, 0, mus); [P(Z+.95+k*.69, sino(f*.5, 1.6, 3.), .06, .15, mus) for k, f in enumerate((D5, A4, B4, FS4, G4, D4))]   # a caixinha do porto, assobiada pela solda
+# ---------- 9. tela preta: silêncio, e o ritmo dele vem do outro lado ----------
+for k, s in enumerate(TOC): parede(s, (1.1, 1., 1.2)[k], 0.)
+P(FECHO[0], nota(D3/2, 2.1, .5, 500), .16, 0, mus); P(FECHO[0], sino(D4, 1.9, 2.2), .10, 0, mus); P(FECHO[0], boom(1.6, 60, 24), .4)
 # ---------- narração e mistura ----------
 voz = np.zeros(NA)
 for k, s, _ in FALAS:

@@ -2,143 +2,303 @@
 "a1": [
 [
 0.05,
-1.582,
-"Antes de tudo isso,"
+1.649,
+"Antes de tudo isso,",
+[
+0.12,
+0.48,
+0.66,
+1.02
+]
 ],
 [
-1.842,
-2.998,
-"aqui tinha mar."
+2.009,
+3.515,
+"aqui tinha mar.",
+[
+2.075,
+2.415,
+2.755
+]
 ]
 ],
 "a2": [
 [
 0.05,
-1.875,
-"Era o maior porto do mundo."
+1.955,
+"Era o maior porto do mundo.",
+[
+0.098,
+0.218,
+0.318,
+0.938,
+1.318,
+1.498
+]
 ],
 [
 2.215,
-5.038,
-"Nove docas, e navio chegando de todo lugar."
+5.539,
+"Nove docas, e navio chegando de todo lugar.",
+[
+2.285,
+2.645,
+3.605,
+3.685,
+4.045,
+4.525,
+4.845,
+5.105
+]
 ]
 ],
 "b1": [
 [
 0.05,
-2.183,
-"Até a noite em que o céu acendeu…"
+2.252,
+"Até a noite em que o céu acendeu…",
+[
+0.12,
+0.4,
+0.56,
+0.92,
+1.04,
+1.14,
+1.34,
+1.56
+]
 ],
 [
-2.843,
-3.888,
-"nove vezes."
+2.912,
+3.965,
+"nove vezes.",
+[
+2.982,
+3.402
+]
 ]
 ],
 "c1": [
 [
 0.05,
-1.738,
-"O mar ferveu até sumir."
+2.072,
+"O mar ferveu até sumir.",
+[
+0.102,
+0.282,
+0.582,
+1.142,
+1.562
+]
 ],
 [
-2.328,
-3.736,
-"O ar virou veneno."
+2.662,
+4.132,
+"O ar virou veneno.",
+[
+2.729,
+2.949,
+3.229,
+3.549
+]
 ]
 ],
 "d1": [
 [
 0.05,
-2.595,
-"Quem sobrou não tinha tijolo, nem madeira."
+2.885,
+"Quem sobrou não tinha tijolo, nem madeira.",
+[
+0.072,
+0.312,
+0.812,
+0.992,
+1.272,
+2.152,
+2.332
+]
 ],
 [
-3.035,
-4.15,
-"Só sucata."
+3.375,
+4.177,
+"Só sucata.",
+[
+3.445,
+3.645
+]
 ]
 ],
 "d2": [
 [
 0.05,
-2.123,
-"Então ergueu uma cidade com ela."
+2.022,
+"Então ergueu uma cidade com ela.",
+[
+0.12,
+0.5,
+0.8,
+1.04,
+1.6,
+1.84
+]
 ],
 [
-2.613,
-4.326,
-"E, por cima, fechou o céu."
+2.512,
+4.458,
+"E, por cima, fechou o céu.",
+[
+2.545,
+2.665,
+2.905,
+3.545,
+4.005,
+4.165
+]
 ]
 ],
 "e1": [
 [
 0.05,
-2.912,
-"Mas a radiação já estava dentro da gente."
+2.738,
+"Mas a radiação já estava dentro da gente.",
+[
+0.087,
+0.267,
+0.347,
+1.107,
+1.227,
+1.727,
+2.087,
+2.287
+]
 ],
 [
-3.432,
-4.658,
-"E virou poder."
+3.328,
+4.446,
+"E virou poder.",
+[
+3.36,
+3.5,
+3.9
+]
 ]
 ],
 "f1": [
 [
 0.05,
-1.454,
-"Só que o poder cobra."
+1.356,
+"Só que o poder cobra.",
+[
+0.12,
+0.26,
+0.34,
+0.44,
+0.92
+]
 ],
 [
-1.914,
-3.839,
-"Quem usa demais, enferruja…"
+1.896,
+4.026,
+"Quem usa demais, enferruja…",
+[
+1.921,
+2.181,
+2.401,
+3.261
+]
 ],
 [
-4.379,
-5.776,
-"até virar parede."
+4.666,
+6.031,
+"até virar parede.",
+[
+4.736,
+5.076,
+5.436
+]
 ]
 ],
 "g1": [
 [
 0.05,
-1.746,
-"Isso faz oitenta anos."
+1.935,
+"Isso faz oitenta anos.",
+[
+0.12,
+0.48,
+0.8,
+1.5
+]
 ],
 [
-2.336,
-3.821,
-"Ninguém nunca saiu."
+2.595,
+3.853,
+"Ninguém nunca saiu.",
+[
+2.665,
+3.105,
+3.465
+]
 ]
 ],
 "g2": [
 [
 0.05,
-1.809,
-"E aqui só existe uma lei:"
+1.985,
+"E aqui só existe uma lei:",
+[
+0.075,
+0.195,
+0.835,
+1.015,
+1.535,
+1.775
+]
 ],
 [
-2.299,
-4.306,
-"apareceu um buraco no teto…"
+2.525,
+4.263,
+"apareceu um buraco no teto…",
+[
+2.595,
+3.135,
+3.255,
+3.675,
+3.875
+]
 ],
 [
-4.846,
-6.003,
-"você fecha."
+4.903,
+5.76,
+"você fecha.",
+[
+4.968,
+5.348
+]
 ]
 ],
 "h1": [
 [
 0.05,
-1.091,
-"Esse é o Téo."
+0.813,
+"Esse é o Téo.",
+[
+0.12,
+0.32,
+0.38,
+0.52
+]
 ],
 [
-1.611,
-2.907,
-"É ele quem fecha."
+1.403,
+2.448,
+"É ele quem fecha.",
+[
+1.473,
+1.633,
+1.813,
+2.073
+]
 ]
 ]
 }

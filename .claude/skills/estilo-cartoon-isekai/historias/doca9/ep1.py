@@ -10,7 +10,7 @@ d9.leve()
 for a_ in [a for a in d9.ANIMA if a[1].name in ('gente0.071', 'gente1.015', 'gente4.034')]: d9.ANIMA.remove(a_); bpy.data.objects.remove(a_[1])   # os três que a varredura ainda pegou
 print('mundo', round(time.time()-t0) if 't0' in globals() else '', flush=True)
 # ==== daqui para baixo é relido a cada pedido do servidor ====
-CENAS = [('poderes', 0, 285), ('muro', 285, 492), ('drone', 492, 987), ('solda', 987, 1287)]   # apresentação. Falta voltar com ('cabo', 108 quadros) e ('mercado', 90), mais lentos e sem bonde na parede
+CENAS = [('poderes', 0, 285), ('muro', 285, 492), ('drone', 492, 987), ('solda', 987, 1539)]   # apresentação. Falta voltar com ('cabo', 108 quadros) e ('mercado', 90), mais lentos e sem bonde na parede
 for i, h in enumerate((teo, lia, mag, con, *POVO), 1): [setattr(o, 'pass_index', i) for o in h.raiz.children_recursive]
 e = lambda t, a, b: suave(lim((t-a)/(b-a))); v3 = lambda a, b, u: V(a).lerp(V(b), u); sen = lambda t, w, k=1., fase=0.: k*math.sin(t*w+fase)
 def treme(f, k): return V((math.sin(f*2.13)+.6*math.sin(f*3.71+1), math.sin(f*2.57+2)*.5, math.sin(f*2.91+4)+.6*math.sin(f*4.3)))*k
@@ -120,26 +120,64 @@ def monta_oficina():
     'luva' in G_ and [setattr(n, 'image', G_['luva'][k]) for k, n in G_['fno'].items()]   # depois da cena da ferrugem, a luva volta
     limpa(('parede', 'oficina')); trapo(); [setattr(o, 'hide_render', True) for o in sc.objects if o.name.startswith(('trapo_c', 'pano_rasgado'))]; lampada((PX+.22, HY, HZ), AZ, 90, .32); lampada((-1.5, -25.5, 64.5), FO, 20, .05); lampada((PX+.58, -24.3, 65.5), '#ffb45a', 26, .05); lampada((-.45, -27.6, 65.6), '#cfdcf0', 170, .5); lampada((.7, -23.6, 65.8), '#ff9450', 150, .3); G_['l'] = list(LUZQ); G_['az'] = 90
 # ---------- quem tem poder: três retratos no mercado, um de cada vez ----------
+APAGA = globals().get('APAGA', {})   # força original de cada luz de tubo do mercado: a rua começa sem energia e a Lia religa
+def rua(k):
+    """k(ordem) = 0 apagado … 1 aceso: lâmpadas do mercado, placas de neon e luzes de verdade, cada uma na sua vez"""
+    if not APAGA:
+        for m in bpy.data.materials:
+            if m.name in ('dia', 'vento_latao', 'farol') or not m.node_tree or not m.users: continue
+            for n in m.node_tree.nodes:
+                if n.type == 'EMISSION' and not n.inputs[1].is_linked and n.inputs[1].default_value > .3: APAGA[(m.name, n.name)] = (n.inputs[1], n.inputs[1].default_value, dict(neon_CARGA=.62, neon_MERCADO=1.0).get(m.name, .40+.95*((sum(map(ord, m.name))*37) % 100)/100))   # cada letreiro e cada tipo de lâmpada tem a sua vez
+        print('LUZES DA RUA', {k[0]: (round(v[1], 1), round(v[2], 2)) for k, v in APAGA.items()}, flush=True)
+    for a, v, o_ in APAGA.values(): a.default_value = v*k(o_)
+    for o in sc.objects:
+        if 'cheia' in o: o.data.energy = o['cheia']*k(.18*(o.matrix_world.translation-V((X0+1.2, Y0-.4, 2))).length**.8)
 def poderes(t, f, novo):
-    A_, B_ = 3.15, 6.30
+    """cada um usa o que tem para alguém: Téo acende o latão de quem está com frio, Lia religa a rua, Magna segura o carro que ia cair em duas pessoas"""
+    A_, B_ = 3.15, 6.30; TW, TL, TM = .92, .80, .36   # fogo pega · luz volta · carro para
     if novo:
-        limpa(('mercado',)); G_['p'] = [lampada((0, 0, 0), FO, 0, .06), lampada((0, 0, 0), AZ, 0, .06), lampada((0, 0, 0), RX, 0, .12), lampada((X0-1.4, Y0-4.6, 2.7), '#ffdcb0', 110, .35), lampada((X0+1.8, Y0-1.2, 2.6), '#7fb4e8', 90, .3)]; G_['cr'] = d9.por(d9.KIT['carro'][2], (0, 0, 0)); LUZQ.append(G_['cr']); g_ = np.random.default_rng(8); G_['pl'] = []
+        limpa(('mercado',)); G_['p'] = [lampada((0, 0, 0), FO, 0, .10), lampada((0, 0, 0), AZ, 0, .06), lampada((0, 0, 0), RX, 0, .12), lampada((X0-1.4, Y0-4.6, 2.7), '#ffdcb0', 110, .35), lampada((X0+1.8, Y0-1.2, 2.6), '#7fb4e8', 90, .3)]; G_['cr'] = d9.por(d9.KIT['carro'][2], (0, 0, 0)); LUZQ.append(G_['cr']); g_ = np.random.default_rng(8); G_['pl'] = []
         for i in range(9): b = B(); w = g_.uniform(.10, .24); b.caixa(('chapa', 'lata', 'zinco')[i % 3], (-w, -.015, -w*.7), (w, .015, w*.7), 1.3); o = b.obj('placa_ima'); G_['pl'].append((o, g_.uniform(0, 6.28), g_.uniform(1.0, 1.7), g_.uniform(1.5, 2.9))); LUZQ.append(o)
-    d9.anima_cidade(t+40.); [setattr(l.data, 'energy', 0) for l in G_['p'][:3]]; cena = 0 if t < A_ else 1 if t < B_ else 2; [setattr(o, 'hide_render', cena != 2) for o in [G_['cr']]+[q[0] for q in G_['pl']]]; [setattr(h.raiz, 'location', LONGE) for h in (teo, lia, mag, *POVO)]; EXTRA['foco'] = (2.9, .62)
-    fundo = [(POVO[0], (X0-1.9, Y0+2.2, 0), 1.2), (POVO[1], (X0+1.5, Y0+3.4, 0), -.8), (POVO[3], (X0-.2, Y0+4.6, 0), .3)]; [em(h, p, g_+.05*math.sin(t*.8+i), maoE=(-.22, -.18, .98+.03*math.sin(t*1.7+i)), maoD=(.22, -.20, 1.0+.03*math.sin(t*1.3+i)), dedosE=.4, dedosD=.4, olhar=.2*math.sin(t*.6+i*2), quadril=(0, 0, .883+.004*math.sin(t*2.1+i)), rosto=dict(boca='traco')) for i, (h, p, g_) in enumerate(fundo)]
-    if cena == 0: # Téo: a chama nasce na palma e ele fecha a mão devagar
-        q = t; k = e(q, .35, 1.15); fk = fogo_(f)*k; P = (X0-.30, Y0-2.7, 0); em(teo, P, -.20, maoD=tuple(v3((.26, -.06, .95), (.37, -.26, 1.17+.012*math.sin(q*2)), e(q, 0, .9))), cotD=(1, .3, -.7), palmaD=1.2*e(q, .1, .9), dedosD=tuple(mix(.55, x, e(q, .3, 1.)) for x in MA['aberta']), abreD=.5*k, maoE=(-.24, .0, .86), dedosE=.4, olhar=.30*e(q, .2, .8), queixo=.12*e(q, .2, .8)*(1-e(q, 1.9, 2.4)), cabeca=.07*math.sin(q*.9), quadril=(.012*math.sin(q*.9), 0, .885+.004*math.sin(q*2.4)), rosto=dict(boca='traco', sobr=-.2, px=.6) if q < 1.95 else dict(boca='sorriso', sobr=-.4, sobry=.2, px=.1), pano=(.03+sen(q, 2.1, .02), .05, sen(q, 2.7, .012)))
-        h = V(mao(teo, 'D')); G_['p'][0].location = h+V((0, -.06, .16)); G_['p'][0].data.energy = 24*fk; k > .03 and ef('fogo', tuple(h+V((0, 0, .05))), .080*fk)
-        mira((X0-.72+.10*q, Y0-5.30+.11*q, 1.30+.02*q), (X0-.18, Y0-2.7, 1.42), 21.5, 0., '#f4d2ae', (-.6, .5, .5), .66)
-    elif cena == 1: # Lia: o arco vai de uma mão à outra
-        q = t-A_; k = e(q, .25, .8); P = (X0+.55, Y0-2.5, 0); ab = mix(.12, .33, e(q, .5, 1.7))+.012*math.sin(q*3); em(lia, P, .24, maoD=(ab, -.34, 1.12), maoE=(-ab, -.34, 1.10), cotD=(1, .35, -.6), cotE=(-1, .35, -.6), dedosD=MA['aberta'], dedosE=MA['aberta'], abreD=.6*k, abreE=.6*k, palmaD=.5, palmaE=-.5, olhar=0., queixo=.14*(1-e(q, 1.7, 2.2)), cabeca=.06*math.sin(q*1.1+1), quadril=(-.012*math.sin(q*.9), 0, .885+.004*math.sin(q*2.4)), rosto=dict(boca='sorriso', sobr=-.4, py=.4) if q < 1.8 else dict(boca='riso', sobr=-.45, sobry=.2))
-        a_, c_ = V(mao(lia, 'E')), V(mao(lia, 'D')); m = a_.lerp(c_, .5); G_['p'][1].location = m+V((0, -.10, .04)); G_['p'][1].data.energy = 13*k*(.75+.35*math.sin(f*2.7)*math.sin(f*1.3)); k > .05 and (ef('raio', tuple(a_), tuple(c_), 3.4*k), ef('raio', tuple(c_+V((0, 0, .03))), tuple(a_+V((0, 0, -.03))), 2.2*k))
-        mira((X0+1.42-.10*q, Y0-5.05+.10*q, 1.22+.02*q), (X0+.52, Y0-2.5, 1.38), 21.5, 0., '#d8dcf0', (.6, .4, .5), .62)
-    else: # Magna: um carro inteiro sobe por cima dela
-        q = t-B_; k = e(q, .20, 2.2); P = (X0+.05, Y0-3.95, 0); G_['p'][3].location.y = Y0-6.2; em(mag, P, -.06, maoE=tuple(v3((-.38, -.22, 1.02), (-.50, -.16, 1.72), k)), maoD=tuple(v3((.38, -.22, 1.02), (.50, -.16, 1.74), k)), cotE=(-1, .2, -.4), cotD=(1, .2, -.4), dedosE=MA['garra'], dedosD=MA['garra'], queixo=mix(.05, -.16, k), quadril=(0, 0, .872+.004*math.sin(q*2.6)), peE=(-.18, .06, 0), peD=(.18, -.06, 0), rosto=dict(boca='dentes', sobr=-.7) if .5 < q < 2.3 else dict(boca='sorriso', sobr=-.5), pano=(0, .06+.05*k, .03*k))
-        z = mix(.03, 2.62, k)+.03*math.sin(q*2.2)*k; G_['cr'].location = (X0-.15, Y0-2.48, z); G_['cr'].rotation_euler = (.12*k+.02*math.sin(q*1.7)*k, .08*math.sin(q*1.2)*k, .10+.03*q); G_['p'][2].location = (X0+.05, Y0-3.5, 2.25); G_['p'][2].data.energy = 130*k*fogo_(f); a_, c_ = V(mao(mag, 'E')), V(mao(mag, 'D')); k > .05 and [ef('arco', tuple(o), tuple(V(G_['cr'].location)+V(p)), 4.*k) for o, p in ((a_, (-1.1, -.5, .1)), (c_, (1.1, -.5, .15)))]
-        for i, (o, a, ra, h) in enumerate(G_['pl']): u_ = e(q, .1+.1*i, 1.4+.1*i); o.location = (X0+.05+(1 if i % 2 else -1)*(.62+.42*ra), Y0-4.5-.13*(i % 5), mix(.05, .15+h*.78, u_)+.04*math.sin(q*2+i)*u_); o.rotation_euler = ((1.57*(1-u_)+(q*.5+i)*u_), .3*u_*math.sin(i), a)   # só pelos lados, na frente do carro: nunca cruzam com ela
-        mira((X0-.62+.10*q, Y0-8.0+.12*q, .72+.03*q), (X0+.05, Y0-3.55, 1.92), 19.5, -.02, '#e4c8e0', (.5, .2, .6), .60); EXTRA['foco'] = (4.2, .6)
+        b = B(); b.rolo('ferro', (0, 0, 0), (0, 0, .80), .285, 22, 1.25); b.rolo('breu', (0, 0, .795), (0, 0, .802), .262, 22); [b.rolo('ferro', (0, 0, z), (0, 0, z+.035), .300, 22, 1.7) for z in (.0, .25, .52, .765)]; [b.rolo('madeira' if 'madeira' in getattr(d9, 'MT', {}) else 'borr', (math.cos(a)*.06, math.sin(a)*.06, .62), (math.cos(a)*.20, math.sin(a)*.20, .98+.05*math.sin(a*3)), .026, 7, (1.5, 1.0, .7)) for a in np.arange(6)*1.047]; [b.caixa('breu', (math.cos(a)*.283-.03, math.sin(a)*.283-.03, z), (math.cos(a)*.283+.03, math.sin(a)*.283+.03, z+.06), 1.) for a in ()  for z in ()]; G_['latao'] = b.obj('latao', (X0-.10, Y0-2.95, 0)); LUZQ.append(G_['latao']); G_['vento'] = []
+        for nome in ('breu', 'vento_latao'):
+            b = B(); [b.caixa('breu', (math.cos(a)*.279-.016, math.sin(a)*.279-.016, z), (math.cos(a)*.279+.016, math.sin(a)*.279+.016, z+.11), 1., (0, 0, a), (math.cos(a)*.279, math.sin(a)*.279, z)) for a in np.arange(-2.9, .1, .36) for z in (.09, .34, .60)]; o = b.obj('vento', (X0-.10, Y0-2.95, 0)); LUZQ.append(o); G_['vento'].append(o)
+        o.data.materials.clear(); o.data.materials.append(bpy.data.materials.get('vento_latao') or ce.aceso('vento_latao', '#ff9a34', 3.2))
+    d9.anima_cidade(t+40.); [setattr(l.data, 'energy', 0) for l in G_['p'][:3]]; cena = 0 if t < A_ else 1 if t < B_ else 2; [setattr(o, 'hide_render', cena != 2) for o in [G_['cr']]+[q[0] for q in G_['pl']]]; G_['latao'].hide_render = cena != 0; [setattr(o, 'hide_render', cena != 0 or (t >= TW+.06) != bool(i)) for i, o in enumerate(G_['vento'])]; [setattr(h.raiz, 'location', LONGE) for h in (teo, lia, mag, *POVO)]; EXTRA['foco'] = (3.2, .62); est, cat, sol, fei = POVO; mole = lambda *a: tuple(v3(*a))
+    if cena != 1: rua(lambda o_: 1.)
+    if cena == 0: # duas pessoas tremem em volta de um latão apagado. ele joga a chama e o fogo pega
+        q = t; D_ = V((X0-.10, Y0-2.95, 0)); pal = e(q, .20, .48); jo = e(q, .62, .80); w = q-TW; ac = e(q, TW, TW+.22); fk = fogo_(f); G_['p'][3].data.energy = 42; G_['p'][4].data.energy = 70; frio = 1-e(q, TW+.05, TW+.45); tr = .007*frio*math.sin(f*2.9)
+        em(teo, (D_.x-.72, D_.y+.10, 0), 1.02, inclina=.10+.16*jo*(1-e(q, 1.25, 1.8)), torce=-.16*pal*(1-jo), quadril=(0, 0, .872-.03*jo+.004*math.sin(q*2.4)), peE=(-.14, .10, 0), peD=(.15, -.12, 0), maoD=mole(mole((.24, -.04, .92), (.36, -.14, 1.30), pal), mole((.12, -.52, 1.16), (.26, -.20, 1.02), e(q, 1.45, 2.1)), jo), cotD=(1, .3, -.6), dedosD=tuple(mix(.5, x, pal) for x in MA['aberta']), abreD=.6*pal, maoE=(-.25, .02, .86), dedosE=.45, olhar=.05+.22*e(q, 1.5, 1.9), queixo=.12*(1-e(q, 1.5, 1.9)), cabeca=-.05*e(q, 1.5, 2.), rosto=dict(boca='traco', sobr=-.4, px=.4) if q < TW else dict(boca='sorriso', sobr=-.4, sobry=.2, px=.5), pano=(.03+sen(q, 2.1, .02), .05+.08*jo, sen(q, 2.7, .012)))
+        for i, (h, pos, gi) in enumerate(((cat, (D_.x+.20, D_.y+.76, 0), -.12), (est, (D_.x+.76, D_.y+.06, 0), -1.16))):
+            es = e(q, TW+.12+.12*i, TW+.75+.12*i); sus = e(q, TW, TW+.10)*(1-e(q, TW+.30, TW+.60)); em(h, pos, gi, quadril=(tr*(1 if i else -1), .05*sus, .842+.034*es), inclina=.20*frio-.10*sus+.05, tomba=.03*math.sin(q*1.3+i)*es, maoE=mole((-.075, -.27, 1.20+tr*2), (-.19, -.37-.02*math.sin(q*3+i), 1.12), es), maoD=mole((.075, -.27, 1.19-tr*2), (.19, -.37+.02*math.sin(q*3+i), 1.13), es), cotE=(-1, .3, -.9), cotD=(1, .3, -.9), palmaE=.5*es, palmaD=-.5*es, dedosE=tuple(mix(.75, x, es) for x in MA['aberta']), dedosD=tuple(mix(.75, x, es) for x in MA['aberta']), queixo=.20*frio+.06, olhar=.0 if q < TW+.9 else -.30*(1 if i == 0 else -1.2)*e(q, TW+.9, TW+1.3), rosto=dict(boca='traco', sobr=.35, sobry=.1, olho=.55) if q < TW else dict(boca='o', sobr=.4, sobry=.9, olho=1.2) if q < TW+.45 else dict(boca='riso', sobr=-.3, sobry=.4, olho=.95))
+        h_ = V(mao(teo, 'D')); L_ = G_['p'][0]; bo = D_+V((0, 0, .86)); chama = e(q, .22, .55)*(1-e(q, TW+.02, TW+.22)); L_.location = tuple((h_+V((.02, -.05, .14))).lerp(bo+V((0, -.05, .30)), e(q, .74, TW+.05))); L_.data.energy = 16*chama*fk*(1-ac)+(92+120*math.exp(-max(0, w)*5))*ac*fk
+        chama > .03 and ef('fogo', tuple(h_+V((0, 0, .05))), .070*fk*chama)
+        if .70 < q < TW+.16: ef('jato', tuple(h_), tuple(h_.lerp(bo, e(q, .70, TW))), .060)
+        if ac > 0: su = .115*math.exp(-w*3.2); [ef('fogo', tuple(bo+V((dx, dy, dz))), (z_+su*k_)*fogo_(f+i*3)*ac) for i, (dx, dy, dz, z_, k_) in enumerate(((-.02, 0, .04, .112, 1.2), (-.12, .04, .01, .080, .7), (.10, -.03, .01, .084, .8)))]
+        if 0 <= w < .5: ef('po', tuple(bo), .30, w*30)
+        c_ = spline([(0., (X0-.36, Y0-6.45, 1.78), (X0-.06, Y0-2.75, 1.17), 26.5), (3.2, (X0-.16, Y0-5.95, 1.80), (X0-.04, Y0-2.75, 1.21), 27.5)], q); mira(V(c_[:3])+treme(f, .02*math.exp(-max(0, w)*8)*(w > 0)), V(c_[3:6]), float(c_[6]), 0., '#f4d2ae' if q > TW else '#c9d2ea', (-.6, .5, .5), mix(.44, .62, ac)); EXTRA['foco'] = (3.5, .62)
+    elif cena == 1: # a rua está sem luz. ela bate a palma na caixa de força e tudo acende, da caixa para o fundo
+        q = t-A_; w = q-TL; toque = V((X0+.945, Y0-.36, 1.50)); im_ = e(q, .52, TL)**1.5; ps = e(q, .12, .50); solta_ = e(q, 1.75, 2.25)
+        def k(o_):
+            u = (q-TL-.10-o_*.95)/.16
+            return 0. if u <= 0 else 1. if u >= 1 else (1.25 if (f//2) % 2 else .25)
+        rua(lambda o_: .03+.97*k(o_)); G_['p'][3].data.energy = 26+150*k(.3); G_['p'][4].data.energy = 30+96*k(.1); alto = e(q, TL+.42, TL+.95)
+        em(lia, (X0+.36, Y0-.72, 0), mix(.42, -.02, solta_), maoDw=mole(mole((X0+.62, Y0-.92, .95), (X0+.52, Y0-.98, 1.62), ps), tuple(toque) if solta_ == 0 else mole(tuple(toque), (X0+.70, Y0-1.06, 1.10), solta_), im_), cotD=(.8, .5, -.4), palmaD=1.1*im_*(1-solta_), dedosD=MA['aberta'], abreD=.8*ps, maoE=(-.24, -.04, .88), dedosE=.45, torce=.16*ps*(1-im_)-.12*im_*(1-solta_), tomba=-.05*im_*(1-solta_), inclina=.05+.08*math.exp(-max(0, w)*4)*(w > 0), olhar=mix(.50, -.12, alto), queixo=-.24*alto*(1-e(q, 2.35, 2.8)), cabeca=-.05+.10*alto, quadril=(0, 0, .885-.02*im_*(1-solta_)+sen(q, 3., .004)), peE=(-.14, .05, 0), peD=(.14, -.06, 0), rosto=dict(boca='sorriso', sobr=-.5, px=.7) if w < 0 else dict(boca='dentes', sobr=-.5, olho=1.05, px=.6) if w < .42 else dict(boca='riso', sobr=-.35, sobry=.35, py=.3 if q < 2.4 else 0.))
+        for i, (h, pos, gi, o_) in enumerate(((fei, (X0-.66, Y0+1.35, 0), .30, .35), (sol, (X0-1.30, Y0+2.75, 0), .30, .6), (est, (X0+.02, Y0+4.3, 0), -.1, .8))): a = e(q, TL+.35+o_*.6, TL+.85+o_*.6); pul = abs(math.sin((q-TL)*7+i))*.05*a; em(h, (pos[0], pos[1], pul), gi, maoE=mole((-.23, -.03, .86), (-.34, -.14, 1.78), a), maoD=mole((.23, -.03, .86), (.34, -.12, 1.80), a), dedosE=MA['aberta'], dedosD=MA['aberta'], queixo=mix(.10, -.28, a), quadril=(0, 0, .882+sen(q, 2., .004, i)), rosto=dict(boca='traco', sobr=.2) if a < .1 else dict(boca='riso', sobry=.6, olho=1.1))
+        h_ = V(mao(lia, 'D')); on = 0. if w < -.18 else (.35 if w < 0 else math.exp(-w*1.9)*(1-solta_)); G_['p'][1].location = h_+V((-.10, -.22, .08)); G_['p'][1].data.energy = (70 if 0 <= w < .10 else 30)*on*(.75+.35*math.sin(f*2.7)*math.sin(f*1.3))
+        if on > .05: cx = [V((X0+1.18, Y0-.60, 1.72)), V((X0+1.45, Y0-.60, 1.62)), V((X0+1.60, Y0-.60, 1.92)), V((X0+1.02, Y0-.60, 1.22))]; [ef('raio', tuple(h_), tuple(cx[(i+f//3) % 4]), wd*on**.5) for i, wd in enumerate((4.4, 3., 2.4))]
+        if 0 <= w < .62: # a energia corre pelos cabos
+            for p0, p1 in ((V((X0+1.3, Y0, 2.)), V((X0+5, Y0+7, 9))), (V((X0+1.3, Y0, 2.)), V((X0-5, Y0+16, 11)))): u0, u1 = max(0, w/.62-.22), min(1, w/.62+.05); cab = lambda u: tuple(p0.lerp(p1, u)-V((0, 0, (.8 if p1.x > X0 else 1.2)*4*u*(1-u)))); ef('raio', cab(u0), cab(u1), 6.)
+        if 0 <= w < .05: EXTRA['clarao'] = .25
+        c_ = spline([(0., (X0+.02, Y0-3.75, 1.38), (X0+.58, Y0-.55, 1.40), 27.), (TL, (X0-.02, Y0-3.85, 1.38), (X0+.56, Y0-.55, 1.42), 26.), (3.2, (X0-.40, Y0-5.05, 1.62), (X0+.22, Y0+.2, 1.98), 20.5)], q); mira(V(c_[:3])+treme(f, .03*math.exp(-max(0, w)*9)*(w > 0)), V(c_[3:6]), float(c_[6]), 0., '#aebfe8' if w < .1 else '#d8dcf0', (.6, .4, .5), mix(.30, .74, e(w, .05, .8))); EXTRA['foco'] = (3.4 if q < 1.6 else 4.0, .62)
+    else: # um carro despenca em cima de duas pessoas. ela ergue as mãos e ele para no ar
+        q = t-B_; w = q-TM; fr_ = e(q, .10, TM); k = e(q, TM-.06, TM+.03); al = e(q, TM+.75, TM+1.45); z0 = 2.10; z = z0+4.9*(1-(q/TM)**1.6) if q < TM else z0-.20*math.exp(-w*5)*math.sin(min(w*13, 40))+.42*e(q, TM+.9, 2.8)+.02*math.sin(q*2.2)
+        G_['p'][3].location.y = Y0-6.2; ex = .05*math.exp(-max(0, w)*6)*(w > 0); em(mag, (X0-.98, Y0-3.55, 0), .98, maoE=mole((-.30, -.10, 1.0), (-.30, -.40, 1.72-ex*2), fr_), maoD=mole((.30, -.10, 1.0), (.36, -.36, 1.74-ex*2), fr_), cotE=(-1, .2, -.5), cotD=(1, .2, -.5), dedosE=MA['garra'], dedosD=MA['garra'], queixo=-.20*fr_, olhar=.06+.34*e(q, 2.0, 2.4), inclina=-.06*fr_, quadril=(0, 0, .872-ex*3-.05*fr_+.05*al+.004*math.sin(q*2.6)), peE=(-.20, .16, 0), peD=(.20, -.12, 0), rosto=dict(boca='grito', sobr=-.6, olho=1.15) if w < 0 else dict(boca='dentes', sobr=-.8) if q < 1.9 else dict(boca='sorriso', sobr=-.5, px=.5), pano=(0, .06+.10*math.exp(-max(0, w)*3)*(w > 0), .03+.12*math.exp(-max(0, w)*3)*(w > 0)))
+        G_['cr'].location = (X0+.18, Y0-2.62, z); G_['cr'].rotation_euler = (.10*(1-k)+.02*math.sin(q*1.7)+.10*math.exp(-max(0, w)*4)*math.sin(w*9)*(w > 0), .13+.05*math.exp(-max(0, w)*4)*math.sin(w*11)*(w > 0), .12+.02*q); G_['p'][2].location = (X0-.25, Y0-3.7, 1.95); G_['p'][2].data.energy = (150 if w < .12 else 96)*k*fogo_(f)
+        for i, (h, pos, gi) in enumerate(((cat, (X0+.02, Y0-2.80, 0), .10), (fei, (X0+.62, Y0-2.62, 0), -.25))): u = e(q, TM+.62+.18*i, TM+1.35+.18*i); em(h, pos, gi, quadril=(.004*(1-u)*math.sin(f*2.7), .04, mix(.50, .80, u)), inclina=mix(.42, .02, u), peE=(-.15, .06, 0), peD=(.15, -.10, 0), maoE=mole((-.15, -.10, 1.18), (-.27, -.18, .98), u), maoD=mole((.15, -.10, 1.20), (.27, -.18, 1.00), u), cotE=(-1, -.3, .2) if u < .5 else (-1, .3, -.5), cotD=(1, -.3, .2) if u < .5 else (1, .3, -.5), dedosE=.3, dedosD=.3, queixo=mix(.34, -.30, u) if q < 2.45 else mix(-.30, .0, e(q, 2.45, 2.8)), olhar=0. if q < 2.45 else -.55*e(q, 2.45, 2.8), rosto=dict(boca='dentes', olho=.1, sobr=.5) if u < .25 else SUSTO if q < 2.45 else dict(boca='riso', sobry=.4))
+        a_, c_ = V(mao(mag, 'E')), V(mao(mag, 'D')); k > .05 and [ef('arco', tuple(o), tuple(V(G_['cr'].location)+V(p)), (7. if w < .15 else 4.)*k) for o, p in ((a_, (-1.0, -.45, .12)), (c_, (-.35, -.62, .15)))]
+        for i, (o, a, ra, h) in enumerate(G_['pl']): lado = 1 if i % 2 else -1; h1 = .55+h*.62; o.location = (X0+.18+lado*(1.05+.30*ra), Y0-2.9-.13*(i % 5), (h1+5.2*(1-(q/TM)**1.5) if q < TM else h1-.10*math.exp(-w*5)*math.sin(min(w*12+i, 40))+.04*math.sin(q*2+i))); o.rotation_euler = (q*3+i if q < TM else TM*3+i+.5*w, .3*math.sin(i), a)   # as peças que vinham junto também param no ar, dos dois lados
+        if 0 <= w < 1.2: ef('po', (X0+.18, Y0-2.7, 2.0), .75, w*30)
+        c__ = spline([(0., (X0-.10, Y0-7.70, .62), (X0-.12, Y0-3.0, 1.98), 24.), (TM, (X0-.10, Y0-7.66, .62), (X0-.12, Y0-3.0, 1.94), 24.), (3.2, (X0-.34, Y0-7.20, .72), (X0-.10, Y0-3.0, 1.84), 24.8)], q); mira(V(c__[:3])+treme(f, .075*math.exp(-max(0, w)*7)*(w > 0)), V(c__[3:6]), float(c__[6]), -.02, '#e4c8e0', (.5, .2, .6), .60); EXTRA['foco'] = (4.3, .6)
     ef('vapor', (X0-2.6, Y0+4.5, 1.2), 1.1); ef('vapor', (X0+3., Y0+1.4, 1.2), .9)
 # ---------- o preço: a mão dele enferruja, e atrás há uma parede inteira de gente ----------
 def ferrugem_niveis():
@@ -165,19 +203,134 @@ def drone(t, f, novo):
     if novo: cria_fora(); monta_oficina()
     [setattr(o, 'hide_render', t > 10.2) for o in GR['fora']]
     c = spline(CAMINHO, t); mira(V(c[:3])+V((.05*math.sin(t*1.1), 0, .04*math.sin(t*.9+1)))*(1-e(t, 13., 16.)), V(c[3:6]), float(c[6]), .025*math.sin(t*.45+.3)*(1-e(t, 11., 16.)), '#c4d4e8', (-.9, -.1, .2), .62); dd = V((.45, 1, .04)).normalized(); d9.anima_cidade(t+3, (V((7., -46, 65.5))-dd*5*14.2, dd, 5.))
-    oficina(t-16.5, f, True)
+    if t < 12.9: oficina(t-16.5, f, True)   # de longe, igual ao que já estava pronto
+    else: coisas(); [setattr(o, 'hide_render', True) for o in sc.objects if o.name.startswith('trapo')]; teo_solda(t-16.5, f)
     if t < 7.6: EF.clear()   # a solda ainda está debaixo do teto
     if t < 6.: [ef('nuvem', p, r_, a_) for p, r_, a_ in (((7, -146, 116), 11, .75), ((30, -138, 112), 14, .7), ((-12, -118, 100), 16, .6), ((40, -104, 94), 19, .55), ((4, -106, 84), 11, .45), ((-46, -70, 98), 26, .45), ((58, -30, 104), 30, .4))]
     [ef('facho', p, (p[0]*.6+38*math.sin(t*w_+k_), p[1]+30*math.cos(t*w_*.8+k_), p[2]+64), c_) for p, w_, k_, c_ in (((-46, 44, 40), .28, .4, '#ffd8a0'), ((48, 70, 44), .24, 2., '#a8d4ff'), ((0, 104, 40), .30, 4., '#ffe0b0'))]
     [ef('vapor', p, w_) for p, w_ in (((-24, 6, 26), 5), ((26, 34, 30), 6), ((-34, 62, 50), 8), ((12, 84, 18), 7), ((42, 96, 58), 9), ((-8, 110, 50), 10), ((30, -8, 34), 5))]
     EXTRA['ganho'] = mix(1.38, 1.08, e(t, 5.6, 9.2))
     if t < 9.4: EXTRA['ceu'] = 1
-# ---------- CENA 2: solda, escuta, tampa ----------
+# ---------- CENA 2: o parafuso que volta ----------
+# Ninguém fala. Ele solda batucando toc… toc-toc; o parafuso cai no buraco e não faz barulho; o buraco devolve o parafuso amarrado num pano igual à ponta do cachecol dele, queimado; ele vai batucar na chapa e a parede bate o ritmo primeiro.
+BAT = (0., .42, .63)   # o ritmo dele, em segundos. som e tela preta usam o mesmo
+B0, B1, B2 = .95, 3.72, 5.02   # as três vezes em que ele batuca; na última, a segunda batida pega na beira e o parafuso escapa
+CORTE = dict(perto=3.25, ouve=6.15, chao=8.35, mao=10.35, rosto=12.05, chapa=13.35, dentro=16.15)   # começo de cada plano
+T_CAI, T_VEM, T_POE, T_TOC, T_FECHA = B2+BAT[1], 8.62, 13.62, 14.62, 17.05
+def coisas():
+    """o parafusão, a tira que volta do buraco (mesma ponta listrada do cachecol, com a outra ponta queimada) e a luz deles"""
+    if 'paraf' in G_: return
+    from modelo import Peca, chapado
+    b = B(); b.rolo('zinco', (0, 0, 0), (0, 0, .105), .0125, 10, 1.7); [b.rolo('ferro', (0, 0, .022+.013*k), (0, 0, .027+.013*k), .0150, 10, 1.5) for k in range(6)]; b.rolo('zinco', (0, 0, -.026), (0, 0, 0), .0275, 6, 2.0); b.rolo('ferro', (0, 0, -.004), (0, 0, .001), .0315, 14, 1.5); G_['paraf'] = b.obj('parafuso')
+    im = Image.new('RGB', (512, 512), '#a83227'); d = ImageDraw.Draw(im); [(d.rectangle((0, y, 512, y+34), fill='#d9b264'), d.rectangle((0, y+50, 512, y+60), fill='#d9b264')) for y in (60, 190)]; [d.line((x, 0, x, 512), fill='#8d2a21', width=5) for x in range(10, 512, 28)]; g_ = np.random.default_rng(3)
+    for _ in range(60): x, y, w_ = g_.uniform(0, 512), g_.uniform(20, 470)**1.0, g_.uniform(5, 20); d.ellipse((x-w_, y-w_*.6, x+w_, y+w_*.6), fill=('#6d2119', '#57201a', '#7c2a1c')[int(g_.integers(3))])
+    def bola(cx, cy, rx, ry, c, m): d.polygon([(cx+math.cos(a)*rx*m*k_, cy+math.sin(a)*ry*m*k_) for a, k_ in zip(np.arange(18)*.349, .82+.18*np.sin(np.arange(18)*2.3))], fill=c)
+    for cx, cy, rx, ry in ((268, 262, 74, 78), (0, 330, 60, 58), (110, 285, 24, 20), (256, 8, 40, 26)): [bola(cx, cy, rx, ry, c, m) for c, m in (('#7a3a1c', 1.30), ('#3a1a14', 1.12), ('#120a0c', .92))]   # as mordidas do fogo, na metade da imagem que é a frente do pano
+    mt = teo.mt; m0 = chapado('tira', '#a83227', pil_img('tira', im), '#c9aab8'); m1 = chapado('tirab', '#1c1012', None, '#6a4a48'); m2 = chapado('tirac', '#a83227', None, '#c9aab8'); G_['tira'] = Peca('tira0', m0, mt, 22, 18, 3, .0032, None); G_['toco'] = Peca('tira1', m1, mt, 14, 14, 3, .0032, None); G_['no'] = Peca('tirano', m2, mt, 10, 16, 2.2, .0032, None); G_['franja'] = [Peca('tiraf%d' % k, m2, None, 6, 6, 2) for k in range(3)]   # duas pontas da franja o fogo comeu
+def arruma(M_, balanco=(0, 0), solto=False, tira=True, some=False, comp=.175):
+    """põe o parafuso (matriz M_: z = da cabeça para a ponta) e, se tira, o pano amarrado nele: um lado listrado com franja, o outro queimado"""
+    P_ = G_['paraf']; P_.matrix_world = M_; P_.hide_render = some; L_ = [G_['tira'], G_['toco'], G_['no'], *G_['franja']]; [setattr(q.o, 'hide_render', some or not tira) for q in L_]
+    if some or not tira: return
+    o = M_@V((0, 0, .046)); ez = (M_.to_3x3()@V((0, 0, 1))).normalized(); bx = V((balanco[0], balanco[1], 0)); vi = (cam.matrix_world.translation-o); vi.z *= .3; vi.normalize(); la = vi.cross(V((0, 0, 1))).normalized()
+    if solto: # caído no chão: a tira esparrama
+        d0 = V((balanco[0], balanco[1], 0)).normalized(); lt = V((-d0.y, d0.x, 0)); fr = V((0, 0, 1)); fim = o+d0*comp+lt*.020; m = o+d0*comp*.5-lt*.016; z0 = CHAO+.008; [setattr(q, 'z', max(z0, z0)) for q in (fim, m)]; m.z += .016; fq = o-d0*.070-lt*.030; fq.z = z0; w = lt
+    else: fr = vi; fim = o+bx+la*.030-V((0, 0, comp)); m = o+bx*.4+la*.024-V((0, 0, comp*.5)); fq = o-la*.052+bx*.5-V((0, 0, .078)); w = la
+    G_['no'].mover([o-ez*.017, o, o+ez*.017], [(.0205, .0200), (.0260, .0250), (.0205, .0200)], fr, .8)
+    G_['tira'].mover([o+fr*.014, m+fr*.010, fim], [(.014, .0060), (.0265, .0060), (.0310, .0055)], fr, .9); G_['toco'].mover([o+fr*.012, (o+fq)/2+fr*.010, fq], [(.012, .0060), (.020, .0055), (.013, .0040)], fr, .35); d = (fim-m).normalized()
+    for k, q in enumerate(G_['franja']): a = fim+w*(k-2)*.0135-d*.004; q.mover([a, a+d*.013+bx*.05, a+d*.028+bx*.10], [(.0046, .0042), (.0030, .003)], fr, .8)
+def aponta(o, d, giro=0.):
+    """matriz do parafuso com a ponta para d"""
+    return Matrix.Translation(o)@V(d).normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()@Matrix.Rotation(giro, 4, 'Z')
+def longe_da_parede(t, T_, amp=.125):
+    """distância da ponta do parafuso até a chapa: encosta em cada batida e volta"""
+    return amp*min(suave(lim(abs(t-(b_+x))/.15)) for b_ in T_ for x in BAT)
+def voa(t):
+    """o parafuso devolvido: sai do buraco, bate no chão, quica duas vezes e para de lado perto da câmera. devolve posição, giro e se já parou"""
+    q = t-T_VEM; z0 = CHAO+.030; A = [(0., V((PX-.30, HY+.10, HZ-.02))), (.44, V((-1.52, -26.42, z0))), (.74, V((-1.30, -26.72, z0))), (.92, V((-1.22, -26.83, z0))), (1.02, V((-1.18, -26.87, z0)))]; h = (.34, .17, .055, .012)
+    if q >= A[-1][0]: return A[-1][1], 0., True
+    i = max(k for k in range(4) if A[k][0] <= max(0, q)); (a, p), (b, r_) = A[i], A[i+1]; u = (max(0, q)-a)/(b-a); o = p.lerp(r_, u); o.z += h[i]*4*u*(1-u); return o, (1.02-q)*17., False
+ASS, ATE, MED = dict(boca='o', sobr=.35, sobry=.9, olho=1.2, px=-.6), dict(boca='traco', sobr=.10, sobry=.5, olho=1.0, px=-.7), dict(boca='dentes', sobr=.45, sobry=1., olho=1.28, px=-.9)
 def solda(t, f, novo):
-    if novo and 'l' not in G_ or novo: monta_oficina(); [setattr(o, 'hide_render', True) for o in GR.get('fora', [])]
-    bt = t-T_BATE; tr = .05*math.exp(-bt*6) if bt > 0 else 0; u = e(t, 0, 2.6); u2 = e(t, T_PEGA+.2, T_BATE+.3); d9.anima_cidade(t+19.5)
-    c_ = spline([(0., (-.50, -28.02, 64.78), (-1.80, -25.62, 64.22), 16.6), (2.6, (-.62, -27.86, 64.62), (-1.76, -25.58, 64.16), 16.8), (T_OMBRO, (-.95, -27.52, 64.40), (-1.74, -25.42, 64.14), 17.4), (T_PEGA+.30, (-1.30, -27.52, 64.36), (-1.22, -25.20, 64.02), 17.2), (T_PEGA+1.05, (-1.16, -27.72, 64.46), (-1.36, -25.40, 64.08), 17.), (T_BATE+.05, (-.72, -27.74, 64.54), (-1.86, -25.66, 64.22), 17.4), (10., (-.66, -27.52, 64.48), (-1.80, -25.62, 64.18), 17.8)], t)
-    mira(V(c_[:3])+treme(f, tr), V(c_[3:6]), float(c_[6]), .02*math.sin(t*.9), '#d8dcea', (-.70, .30, .45), .70); EXTRA['foco'] = (2.4, .8); oficina(t, f)
+    if novo: monta_oficina(); [setattr(o, 'hide_render', True) for o in GR.get('fora', [])]; coisas(); [setattr(o, 'hide_render', True) for o in sc.objects if o.name.startswith('trapo')]; G_['fria'] = lampada((PX+.10, HY, HZ), AZ, 0, .25); G_['quente'] = lampada((-.7, -26.6, 64.6), '#ffcf98', 0, .25); G_['dentro'] = lampada((PX-.75, HY-.5, HZ+.95), AZ, 0, .15)
+    d9.anima_cidade(t+19.5); C_ = CORTE; pl = max((v, k) for k, v in [('largo', -1.)]+[(k, v) for k, v in C_.items()] if v <= t)[1]; q = t-max(0, C_.get(pl, 0.)); teo_solda(t, f, pl, q)
+    tr = lambda a, k, v=9.: k*math.exp(-(t-a)*v) if t > a else 0.
+    if pl == 'largo': c_ = spline([(0., (-.50, -28.02, 64.78), (-1.80, -25.62, 64.22), 16.6), (3.3, (-.66, -27.62, 64.52), (-1.80, -25.52, 64.20), 18.2)], t); foco = (2.3, .7)
+    elif pl == 'perto': c_ = spline([(0., (-1.52, -27.02, 64.16), (-1.78, -25.32, 64.22), 21.), (1.75, (-1.56, -26.94, 64.14), (-1.80, -25.32, 64.20), 21.6), (2.35, (-1.52, -26.94, 64.16), (-1.90, -25.42, 64.17), 21.), (2.9, (-1.50, -26.94, 64.16), (-1.90, -25.42, 64.17), 21.)], q); foco = (1.4, .75)
+    elif pl == 'ouve': c_ = spline([(0., (-.98, -27.12, 64.44), (-1.80, -25.50, 64.32), 20.5), (2.2, (-1.06, -26.98, 64.42), (-1.76, -25.46, 64.36), 21.6)], q); foco = (1.7, .75)
+    elif pl == 'chao': c_ = spline([(0., (-.98, -27.62, 63.24), (-1.66, -25.60, 63.86), 15.2), (1.0, (-1.00, -27.56, 63.22), (-1.56, -25.60, 63.72), 15.2), (1.45, (-1.03, -27.46, 63.24), (-1.22, -26.10, 63.36), 16.6), (2.0, (-1.05, -27.46, 63.40), (-1.13, -26.45, 63.16), 18.4)], q); fo = e(q, .55, .95); foco = (mix(2.1, .62, fo), .75)
+    elif pl == 'mao': c_ = spline([(0., (-1.22, -26.46, 64.36), (-1.17, -25.30, 64.20), 35.), (1.7, (-1.21, -26.42, 64.35), (-1.17, -25.30, 64.21), 37.)], q); foco = (1.12, .6)
+    elif pl == 'rosto': c_ = spline([(0., (-1.34, -26.62, 64.40), (-1.22, -25.14, 64.49), 27.), (1.3, (-1.38, -26.50, 64.41), (-1.25, -25.14, 64.52), 30.)], q); foco = (1.35, .75)
+    elif pl == 'chapa': c_ = spline([(0., (-1.10, -27.36, 64.42), (-1.92, -25.52, 64.26), 19.), (1.05, (-1.14, -27.28, 64.40), (-1.93, -25.52, 64.30), 19.8), (2.8, (-1.22, -27.12, 64.40), (-1.88, -25.48, 64.38), 22.)], q); foco = (1.95, .72)
+    else: c_ = spline([(0., (PX-.98, HY+.12, HZ+.04), (PX+.6, HY+.56, HZ+.14), 22.), (.62, (PX-.92, HY+.16, HZ+.04), (PX+.6, HY+.58, HZ+.14), 24.), (1.20, (PX-.92, HY+.08, HZ+.03), (PX+.6, HY+.16, HZ+.06), 17.5), (2.0, (PX-.94, HY+.04, HZ+.02), (PX+.6, HY+.06, HZ+.03), 16.4)], q); foco = (1.6, .6)
+    k = tr(T_POE, .035)+sum(tr(T_TOC+x, .022, 14.) for x in BAT)+tr(T_FECHA, .05); mira(V(c_[:3])+treme(f, k), V(c_[3:6]), float(c_[6]), .012*math.sin(t*.9), '#d8dcea' if pl not in ('mao', 'rosto', 'dentro') else '#ecd6c4', (-.70, .30, .45) if pl not in ('mao', 'rosto') else (-.55, .55, .45), .70); EXTRA['foco'] = foco
+def teo_solda(t, f, pl='largo', q=0.):
+    """Téo, Bigorna, parafuso, chapa e luzes em cada plano da cena nova. t < 0 = visto de longe pelo drone, já batucando"""
+    fk = fogo_(f); G_.setdefault('fria', None); L_ = G_['l']; bat = [b_+x for b_ in (B0, B1, B2) for x in BAT]+[-1.85+x for x in BAT]; aberto = 1.
+    M_ = RZ(-.52, -24.70, CHAO+.665, PI, .20, 0.); p = None; pul_ = 0.; big_ = dict(alvo=None, senta=1., late=0, abana=.6, pata=0.); bp, bg = V((-.84, -25.62, CHAO)), -1.42
+    G_['paraf'].hide_render = False
+    if pl in ('largo', 'perto'):
+        # a solda na mão direita, o parafuso batucando na esquerda
+        s0 = 1.6+min(1., max(0, (t+16.5)/(16.5+T_CAI)))*4.6; p = costura(1.4, s0); j = V((.05*math.sin(f*1.1), .018*math.sin(f*1.7), .015*math.sin(f*2.3)))*(1-e(t, T_CAI, T_CAI+.2)); nv = e(t, -3.5, -2.2); md = tuple(p+V((.13, .04, -.01)).lerp(V((.17, .02, -.44)), nv)+j); le = e(t, -2.7, -2.05); d_ = longe_da_parede(t, (-1.85, B0, B1, B2)); ult = min((abs(t-x) for x in bat)); cai = t-T_CAI
+        toque = V((PX+.015, HY+.70, HZ-.42)); beira = V((PX+.03, HY+.545, HZ-.26)); alvo = toque.lerp(beira, e(t, B2+.12, T_CAI)); ponta = alvo+V((d_, .015*math.sin(t*2.), .25*d_)); hm = ponta+V((.118, .012, .030)); hm = V((-1.42, -25.34, CHAO+.80)).lerp(hm, le); solto_ = cai > 0
+        if solto_: hm = V((PX+.16, HY+.52, HZ-.25)).lerp(V((PX+.30, HY+.42, HZ-.30)), e(cai, 0, .16)).lerp(V((PX+.34, HY+.56, HZ-.40)), e(cai, .22, .75))
+        gin = .030*math.sin(max(0., 1-ult/.22)*PI) if ult < .22 else 0.; ri = dict(boca='sorriso', sobr=-.35, sobry=.15, olho=.80, px=-.2, py=-.1); ro = ri if cai < .04 else ASS
+        K = pes((mix(-1.62, -1.58, nv), mix(-25.14, -25.10, nv)), GI+mix(.50, .72, nv), .13, .05); base = dict(inclina=.10+.10*e(cai, .04, .3), tomba=.03*math.sin(t*2.2), torce=.02*math.sin(t*2.2), cabeca=(-.05+.10*math.sin((t-B0)*2*PI/1.38))*(cai < 0)*le-.10*e(cai, .02, .25), queixo=.04+.22*e(cai, .05, .35)+gin, olhar=.26-.34*e(cai, .02, .25)+.30*e(cai, .55, .80), rosto=ro, quadril=(.012*math.sin(t*2.3), 0, .872-gin*.35))
+        dd = tuple(hm); aq = {**{k: v for k, v in K.items() if k not in ('peEw', 'peDw')}, **base}; pp = {k: v for k, v in K.items() if k.endswith('w')}
+        age(teo, [(-99., 'reto', {**aq, 'dedosE': (.62, .74, .80, .85, .55) if not solto_ else MA['aberta'], 'maoE': (0, 0, 0), 'maoD': (0, 0, 0), **pp}), (99., 'reto', {**aq, **pp})], t, f, maoDw=md if cai < 0 else tuple(V(md).lerp(V((-1.62, -25.58, 63.98)), e(cai, .05, .4))), dedosD=MA['cinco'], maoEw=dd, cotE=(-.9, .35, -.7), cotD=(1, .3, -.4), pano=(.10+sen(t, 3.1, .04), .10, .03+sen(t, 4.3, .02)))
+        h = V(mao(teo, 'D')); ar = 1-e(cai, .03, .25)
+        if not solto_: arruma(aponta(V(mao(teo, 'E'))+V((-.012, -.004, -.004)), (-1, -.05, -.18), t*.5), tira=False, some=le < .4)
+        else: # quica na beira, roda no ar e entra na luz
+            u = cai/.62; o = beira+V((.05, 0, .02)); o = V((mix(o.x, PX-.33, u**1.15), mix(o.y, HY+.06, u**.9), o.z+.30*u-.62*u*u)); arruma(Matrix.Translation(o)@Matrix.Rotation(cai*19, 4, 'X')@Matrix.Rotation(cai*8+1., 4, 'Y'), tira=False, some=u >= 1.)
+        if ar > .03: L_[1].data.energy = 34*fk*ar*(1.5 if f % 5 < 2 else .8); L_[1].location = h+V((.10, -.04, .12)); ef('fogo', tuple(h), (.085 if pl == 'largo' else .052)*fk*ar); cai < .02 and (ef('jato', tuple(h), tuple(p), .035*fk), ef('solda', tuple(p), .8 if pl == 'largo' else .42))
+        else: L_[1].data.energy = 0
+        for x in bat: # cada batida cospe uma chama da emenda quente
+            a_ = t-x
+            if 0 <= a_ < .30 and x < T_CAI+.01: k = (1-a_/.30)**.8; [ef('fogo', tuple(COST[int(i)]+V((.03, 0, .02))), .105*k*w_*(.8 if t < 0 else 1. if pl == 'largo' else .62)) for i, w_ in ((max(1.6, s0-.6), 1.), (max(1.5, s0-2.0), .7))]; L_[1].data.energy += 60*k
+        big_ = dict(alvo=tuple(p) if cai < 0 else (PX, HY, HZ), senta=1., late=.25*abs(math.sin(t*6))*(cai < 0), abana=1. if cai < 0 else .2, pata=0.)
+    elif pl == 'ouve': # orelha no buraco, mão em concha. nada. olha para o cachorro
+        costura(1.4, 6.2); o_ = e(q, 1.25, 1.62); L_[1].data.energy = 0; A, C_2 = pes((-1.66, -25.06), -.42, .15, .03), pes((-1.58, -25.06), -.30, .15, .02)
+        K = [(0., 'reto', dict(inclina=.12, tomba=-.24, cabeca=-.40, queixo=.0, olhar=-.12, quadril=(-.05, 0, .850), rosto=OUV, maoE=(-.30, -.20, 1.33), **A)), (1.20, 'calma', dict(inclina=.14, tomba=-.29, cabeca=-.46, queixo=.05, olhar=-.16, quadril=(-.07, 0, .838), rosto=OUV, maoE=(-.31, -.19, 1.34), **A)), (1.62, 'passa', dict(inclina=.0, tomba=-.04, cabeca=.16, queixo=.10, olhar=.62, quadril=(0, 0, .876), rosto=dict(boca='traco', sobr=.30, sobry=.9, px=.7, olho=1.), maoE=(-.35, -.24, 1.12), **C_2)), (3., 'reto', dict(rosto=dict(boca='traco', sobr=.30, sobry=.9, px=.7, olho=1.), **C_2))]
+        pu = .5+.5*math.sin(t*3.); age(teo, K, q, f, cotE=(-.05, .25, -1) if q < 1.3 else (-1, .3, -.5), dedosE=(.10, .08, .12, .2, .15) if q < 1.3 else MA['aberta'], maoDw=(-1.46, -25.28, 63.92), dedosD=MA['solta'], pano=(.08+sen(t, 3.1, .03), .08, .03)); arruma(Matrix.Translation((PX, HY, HZ-9)), tira=False, some=True); big_ = dict(alvo=(PX+.3, HY+.1, HZ) if q < 1.45 else (-1.4, -25.1, 64.4), senta=1., late=0, abana=.12, pata=.5*e(q, .5, .8)); bp = V((-.62, -24.92, CHAO)); bg = -1.15; G_['quente'].data.energy = 16
+    elif pl == 'chao': # câmera no chão: o parafuso volta sozinho
+        costura(1.4, 6.2); L_[1].data.energy = 0; o, gi, parou = voa(t); saiu = t >= T_VEM; s_ = e(t, T_VEM+.10, T_VEM+.42); A, B_ = pes((-1.58, -25.06), -.30, .15, .02), pes((-1.36, -24.72), -.22, .17, .06); o2 = e(t, T_VEM+.50, T_VEM+.85)
+        K = [(0., 'reto', dict(inclina=.0, tomba=-.04, cabeca=.16, queixo=.08, olhar=.55, quadril=(0, 0, .876), rosto=dict(boca='traco', sobr=.30, sobry=.9, px=.7), maoE=(-.35, -.24, 1.12), maoD=(.28, -.08, .90), **A)), (T_VEM+.10, 'reto', dict(inclina=.0, tomba=-.04, cabeca=.16, queixo=.08, olhar=.55, quadril=(0, 0, .876), maoE=(-.35, -.24, 1.12), maoD=(.28, -.08, .90), rosto=dict(boca='traco', sobr=.30, sobry=.9, px=.7), **A)), (T_VEM+.36, 'sai', dict(inclina=-.20, tomba=.05, cabeca=-.05, queixo=-.10, olhar=-.45, quadril=(0, .03, .840), maoE=(-.44, -.26, 1.28), maoD=(.46, -.22, 1.24), rosto=ASS, **B_)), (T_VEM+.95, 'calma', dict(inclina=.12, tomba=.0, cabeca=.05, queixo=.42, olhar=-.02, quadril=(0, 0, .850), maoE=(-.38, -.22, 1.10), maoD=(.38, -.20, 1.08), rosto=ASS, **B_)), (99., 'reto', dict(rosto=ASS, **B_))]
+        age(teo, K, t, f, dedosE=MA['aberta'], dedosD=MA['aberta'], pano=(-.05*s_, .06, .05*s_*(1-o2)))
+        if parou: R_ = Matrix.Rotation(-.55, 4, 'Z')@Matrix.Rotation(PI/2-.10, 4, 'X')
+        else: R_ = Matrix.Rotation(-.55+gi*.35, 4, 'Z')@Matrix.Rotation(PI/2-.10+gi, 4, 'X')
+        arruma(Matrix.Translation(o)@R_, balanco=(.86, -.16) if parou else (.12*math.cos(gi*.4), .14), solto=parou or t > T_VEM+.92, some=not saiu); [ef('faisca', (x_, y_, CHAO+.03), .060*(1-(t-T_VEM-a_)/.16)) for a_, x_, y_ in ((.44, -1.52, -26.42), (.74, -1.30, -26.72)) if 0 <= t-T_VEM-a_ < .16]
+        big_ = dict(alvo=tuple(o) if saiu else (-1.4, -25.1, 64.4), senta=1-e(t, T_VEM+.12, T_VEM+.30), late=.9*(T_VEM+.5 < t)*abs(math.sin(t*17)), abana=.1, pata=0.); bg = -.95; bp = V((-.62, -24.92, CHAO))+V((.06, .20, 0))*e(t, T_VEM+.12, T_VEM+.45)+V((0, 0, .06*abs(math.sin(t*16))*(T_VEM+.12 < t < T_VEM+.45))); G_['quente'].location = (-.75, -26.9, 63.75); G_['quente'].data.energy = 9
+    elif pl in ('mao', 'rosto'): # o pano do buraco ao lado da ponta do cachecol dele: iguais
+        costura(1.4, 6.2); L_[1].data.energy = 0; w_ = t-CORTE['mao']; ju = e(w_, .55, 1.15); P_ = (-1.20, -25.02); hE = v3((-.150, -.235, 1.270), (-.104, -.262, 1.296), ju)+V((0, 0, .004*math.sin(t*2.4))); hD = v3((.17, -.215, 1.245), (.140, -.262, 1.262), ju)+V((0, 0, .004*math.sin(t*2.4+1)))
+        ol = e(t, CORTE['rosto']+.62, CORTE['rosto']+.86); ro = dict(boca='traco', sobr=.2, sobry=.6, olho=1.05, py=-.9, px=.45*(1-ju)-.3*ju) if w_ < 1.0 else ASS if ol < .5 else dict(boca='o', sobr=.45, sobry=1., olho=1.26, px=-1.)
+        if .5 > ol and w_ >= 1.0: ro = {**ASS, 'px': .35*math.sin((t-CORTE['rosto'])*7) if pl == 'rosto' else -.1, 'py': -.8}
+        K = [(0., 'reto', dict(inclina=.05, tomba=0., cabeca=.0, queixo=mix(.26, .06, ol), olhar=-.42*ol, quadril=(0, 0, .872), rosto=ro, **pes(P_, -.06, .12, .02)))]
+        ponta_ = tuple(hE+V((.012*math.sin(t*2.7+.6), -.036, -.150))); age(teo, K+[(99., 'reto', K[0][2])], t, f, maoE=tuple(hE), maoD=tuple(hD), cotE=(-1, .3, -.8), cotD=(1, .3, -.8), palmaE=.2, palmaD=-.2, dedosE=(.55, .62, .72, .80, .45), dedosD=(.55, .62, .72, .80, .45), ponta=ponta_, pega=tuple(hE+V((.004, -.034, -.010))), pano=(0, .02, 0)); a_ = V(mao(teo, 'D')); arruma(aponta(a_+V((.055, -.030, .018)), (-1, -.10, .10), .4), balanco=(.012*math.sin(t*2.7), -.012), comp=.150); G_['quente'].location = (-.80, -26.45, 64.75); G_['quente'].data.energy = 27; G_['fria'] and setattr(G_['fria'].data, 'energy', 16)
+        big_ = dict(alvo=tuple(a_), senta=1., late=0, abana=.1, pata=0.); bp = V((.10, -24.60, CHAO)); bg = -1.0
+    else: # a chapa vai torta, sobra uma fresta de luz azul; ele levanta o parafuso para batucar e a parede bate antes
+        L_[1].data.energy = 0; ab = -.30; po = e(t, T_POE-.30, T_POE)**1.6; fe = e(t, T_FECHA-.30, T_FECHA)**2; toc = [t-T_TOC-x for x in BAT]; pul = sum(math.exp(-a_*13)*math.sin(min(a_, .24)*13) for a_ in toc if a_ > 0)
+        X_ = mix(-1.72, PX+.050, po)+.085*pul; M_ = RZ(X_, HY+mix(-.24, ab, po)+.30*fe, HZ+.01, .10*(1-po)-.020*pul, -.12*(1-po)-.030*pul, .035*(1-fe)); w = lambda y, z, x=.0: V(M_@V((x, y, z))); aberto = mix(1., .30, po)*(1-fe); br = [q_ for q_ in (COST[int(i) % len(COST)].lerp(COST[(int(i)+1) % len(COST)], i % 1) for i in np.linspace(1.4, 6.2, 60)) if po < .5 or q_.y > HY+ab+.30*fe+.70]; len(br) > 1 and EF.append(['costura']+br[::max(1, len(br)//14)])   # a brasa que a chapa cobre some atrás dela
+        le = e(t, T_POE+.28, T_POE+.78); ge = e(t, T_TOC-.02, T_TOC+.10); re = e(t, T_TOC+.62, T_TOC+.95); emp = e(t, T_FECHA-.55, T_FECHA-.32); tremor = .006*ge*(1-emp)*math.sin(f*2.6)
+        alto = V((PX+.37, HY+.25, HZ+.02))+V((.075*re, .05*re, .015*re))+V((tremor, 0, tremor*.7)); hm = w(.10, -.46, .07).lerp(alto, le) if le < 1 else alto; ar = e(t, T_FECHA-.25, T_FECHA-.05)*(1-e(t, T_FECHA+.95, T_FECHA+1.1))
+        if emp > 0: hm = hm.lerp(V((PX+.42, HY+.70, HZ-.55)), emp)
+        ro = dict(boca='traco', sobr=.05, sobry=.35, olho=.95, px=-.6) if t < T_TOC+.02 else MED if t < T_FECHA-.35 else dict(boca='dentes', sobr=-.2, sobry=.8, olho=1.2, px=-.4)
+        if pl == 'dentro' and t < T_FECHA-.35: ro = {**MED, 'px': .0 if q > .55 else -.7+1.4*e(q, .15, .5), 'py': -.1, 'boca': 'traco'}
+        P0, P1 = pes((-1.64, -25.28), GI+.62, .14, .05), pes((-1.55, -25.21), GI+.70, .15, .07); P2 = pes((-1.52, -25.40), GI+.04, .14, .05); PP = P0 if t < T_TOC+.3 else P1
+        K = [(CORTE['chapa'], 'reto', dict(inclina=.02, tomba=0., cabeca=0., queixo=.0, olhar=.05, quadril=(0, .02, .880), rosto=ro, **P0)), (T_POE, 'bate', dict(inclina=.18, tomba=0., cabeca=0., queixo=.06, olhar=.08, quadril=(0, -.03, .846), rosto=ro, **P0)), (T_POE+.35, 'sai', dict(inclina=.08, cabeca=-.03, queixo=.02, olhar=.06, quadril=(0, 0, .868), rosto=ro, **P0)), (T_TOC-.02, 'calma', dict(inclina=.09, cabeca=-.05, queixo=.03, olhar=.06, quadril=(0, 0, .866), rosto=ro, **P0)), (T_TOC+.14, 'sai', dict(inclina=-.03, cabeca=-.02, queixo=-.03, olhar=.04, quadril=(0, .01, .872), rosto=ro, **P0)), (T_TOC+.95, 'calma', dict(inclina=-.13, cabeca=.04, queixo=-.04, olhar=.02, quadril=(0, .02, .858), rosto=ro, **P1)), (CORTE['dentro']-.02, 'reto', dict(inclina=-.13, tomba=0., cabeca=.04, queixo=-.04, olhar=.02, quadril=(0, .02, .858), rosto=ro, **P1))] if pl == 'chapa' else [(CORTE['dentro'], 'reto', dict(inclina=.06, tomba=.0, cabeca=.0, queixo=.05, olhar=.0, quadril=(0, 0, .850), rosto=ro, **P2)), (T_FECHA-.5, 'calma', dict(inclina=.14, tomba=.0, cabeca=.0, queixo=.05, olhar=.0, quadril=(0, 0, .846), rosto=ro, **P2)), (99., 'reto', dict(inclina=.14, rosto=ro, **P2))]
+        mD = w(.66, .16, .055) if pl == 'chapa' else w(.62, .46, .06); age(teo, K, t, f, maoDw=tuple(mD), dedosD=MA['cinco'] if t > T_POE else MA['garra'], cotD=(1, .4, -.4), maoEw=tuple(hm), dedosE=(.62, .74, .80, .85, .55), cotE=(-1, .35, -.5), pano=(.05, .05+.04*ge, .02))
+        se_ = V(mao(teo, 'E')); arruma(aponta(se_+V((-.012, -.004, -.004)), (-1, -.06, .10), .2), balanco=(.016*math.sin(t*3.1)+.02*pul, .014*math.sin(t*2.3)), some=t < T_POE+.05)
+        if pl == 'chapa':
+            G_['fria'].location = (PX+.06, HY+.48, HZ+.02); G_['fria'].data.energy = 15*po*(1+3.2*max(0, pul)); G_['quente'].location = (-.55, -26.1, 65.15); G_['quente'].data.energy = 13
+            if 0 <= t-T_POE < 1.: ef('po', (PX+.08, HY, HZ), .80, (t-T_POE)*30)
+            for a_ in toc: 0 <= a_ < .5 and ef('po', (PX+.09, HY+.10, HZ+.05), .45, a_*30)
+        else:
+            EF.clear(); [setattr(o, 'hide_render', True) for o in sc.objects if o.name.startswith('luz_buraco')]; G_['fria'].data.energy = 0; G_['dentro'].data.energy = 5.5; G_['quente'].location = (PX+.62, HY+.05, HZ+.62); G_['quente'].data.energy = 9*(1-fe); L_[2].data.energy = 26
+            if ar > .02: hd = V(mao(teo, 'D')); L_[1].location = hd+V((.10, .02, .10)); L_[1].data.energy = 24*ar*fk*(1-fe)
+            v_ = e(t, T_FECHA+.06, T_FECHA+.80); some_ = 1-e(t, T_FECHA+.92, T_FECHA+1.30)
+            if v_ > 0: n_ = max(2, int(30*v_)); pt = [V((PX-.02, HY+u*1.0, HZ+vv*1.0)) for u, vv in [RB[k % 30] for k in range(4, 5+n_)]]; EF.clear(); EF.append(['costura']+pt); v_ < .99 and ef('solda', tuple(pt[-1]), .7)
+            EXTRA['ganho'] = mix(1.05, .0, e(t, T_FECHA+.90, T_FECHA+1.28)) if t > T_FECHA+.85 else 1.05
+        pul_ = pul; big_ = dict(alvo=(PX+.1, HY, HZ), senta=1.-e(t, T_TOC, T_TOC+.2), late=.8*(t > T_TOC+.05)*abs(math.sin(t*15))*(t < T_TOC+.9), abana=.1, pata=0.); bp = V((-1.00, -24.42, CHAO))+V((.16, .10, 0))*e(t, T_TOC, T_TOC+.35); bg = -.95
+    TAMPA.matrix_world = M_; G_['l'][0].data.energy = G_['az']*aberto*(1+.05*math.sin(t*7))*(pl != 'dentro'); pl not in ('dentro', 'mao', 'rosto') and aberto > .02 and (ef('buraco', (PX, HY, HZ), .6, V((1, .28, -.42)), aberto*(.7 if t < 0 else .16 if pl == 'perto' else .30)*(1+(2.2*max(0, pul_) if pl == 'chapa' else 0))), ef('brilho_buraco', (PX, HY, HZ), (.5 if t < 0 else .20)*max(.3, aberto)))
+    a1 = .10*math.sin(t*2.2)+.10*(pl == 'ouve')*math.sin(t*5.); bt = t-T_POE; a2 = .40*math.exp(-bt*1.3)*math.sin(bt*7.4) if bt > 0 else 0.; LAMP.rotation_euler = (a1+a2*.5, .06*math.sin(t*1.7)+a2, 0); L_[2].location = LAMP.matrix_basis@V((0, 0, -.41)); big.pose(tuple(bp), bg, t=t, **big_); VEL.clear()
 # ---------- CENA 3: pula da plataforma, corre no teto do bonde, atravessa a cidade ----------
 RUMO = [(0., (-1.15, -23.1, 63.01), (0, 0, 0), 0), (.34, (-1.08, -21.85, 63.01), (0, 0, 0), 0), (.60, (-.95, -20.2, 62.75), (0, 0, 0), 0), (.95, (-.2, -15.6, 58.9), (0, 0, 0), 0), (1.45, (2.3, -6.0, 50.2), (0, 0, 0), 0), (1.95, (5.2, 5.6, 42.2), (0, 0, 0), 0), (2.36, (7.6, 15.4, 37.1), (0, 0, 0), 0), (2.48, (8.05, 17.4, 36.88), (0, 0, 0), 0), (2.86, (8.75, 24.4, 36.88), (0, 0, 0), 0), (3.12, (9.1, 30., 35.4), (0, 0, 0), 0), (3.7, (9.9, 42., 26.5), (0, 0, 0), 0)]
 OLHO_ = [(0., (.7, 4.7, 1.0), (.15, .2, .72), 18), (.40, (1.3, 3.5, .9), (0, 0, .75), 17.5), (.72, (2.4, 1.2, 2.2), (0, .1, .6), 16.5), (.88, (2.3, -1.0, 2.8), (0, .2, .5), 16.5), (1.04, (1.3, -2.9, 3.1), (.1, .9, .0), 16.5), (1.45, (-.9, -3.9, 2.7), (.5, 3., -.6), 17), (1.95, (-2.9, -2.9, 1.9), (.4, 1.3, .3), 17.5), (2.36, (-3.6, -.9, .85), (.2, .5, .85), 18), (2.86, (-3.2, 1.5, .55), (0, .1, .95), 18), (3.2, (-1.9, 3.4, .1), (0, -.2, 1.05), 18), (3.7, (-.9, 2.9, .5), (0, 0, 1.15), 18.5)]
@@ -282,7 +435,7 @@ def roda(D, QA, QB, PASSO=1, LG=432, AMO=6):
             t1 = time.time(); EF.clear(); VEL.clear(); EXTRA.clear(); novo = atual != c; atual = c; novo and luz_cheia(True); sc.frame_set(f); FN[c]((f-a)/30, f, novo)
             if novo: EF.clear(); VEL.clear(); EXTRA.clear(); FN[c]((f-a)/30, f, False)
             bpy.context.view_layer.update(); t2 = time.time(); W_ = cam.matrix_world.inverted(); J[f] = dict(lente=cam.data.lens/24, e=converte(), hora=time.time(), f=f, sem=a+1, cena=c, cam=[list(x) for x in W_][:3], vel={str(k): v for k, v in VEL.items()}, **EXTRA); r.filepath = f'{D}/{f:03d}.exr'; bpy.ops.render.render(write_still=True); json.dump(J, open(arq+'.t', 'w')); os.replace(arq+'.t', arq); print('quadro', f, c, round(time.time()-t1, 1), 'pose', round(t2-t1, 1), 'render', round(time.time()-t2, 1), flush=True)
-def varre(QA=0, QB=1287, PASSO=30):
+def varre(QA=0, QB=1539, PASSO=30):
     """prova de que NADA ATRAVESSA PAREDE: em cada quadro pedido, cruza triângulo por triângulo tudo que se mexe com a cidade parada, e mede a folga da câmera"""
     from mathutils.bvhtree import BVHTree as BT
     def arv(L): vs, fs = [], []; [(fs.extend(tuple(len(vs)+i for i in p.vertices) for p in o.data.polygons), vs.extend(o.matrix_world@v.co for v in o.data.vertices)) for o in L if o.type == 'MESH']; return BT.FromPolygons(vs, fs) if fs else None
