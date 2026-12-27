@@ -25,6 +25,9 @@
 - **N21 [O]** Silêncio com um objeto banal rolando é piada (V3:2170–2212).
 - **N22 [O]** Laço: o último quadro volta à pose do primeiro (V2:2701–2794).
 
+- **N23 [pedido do usuário]** Série começa contando o que houve antes: como era, o que acabou com tudo, o que sobrou, o que construíram, o que a radiação deu, quanto custa, há quanto tempo é assim, qual é a lei. Só então entra o herói, fazendo o que a lei manda. Uma frase curta por imagem e nada dito que a imagem não mostre.
+- **N24 [O]** O prólogo planta o que o episódio colhe: o cachecol que passa de criança a idoso e chega ao herói, as estátuas de ferro que são gente, a lei "apareceu um buraco no teto, você fecha", e as três batidas no escuro logo depois que ele fecha.
+
 ## Esqueleto (90–135 s)
 | Tempo | Função |
 |---|---|

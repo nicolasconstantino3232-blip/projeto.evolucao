@@ -44,3 +44,4 @@ O áudio foi **medido, não ouvido**. Voz, música e tipos de efeito não foram 
 - **H32 [O]** Balão branco de letra a letra é só para personagem de jogo antigo; o mundo vivo usa placa escura (V3:1201–1361).
 - **H33 [O]** Traço amarelo feito à mão circula o ponto fraco em ~10 quadros (V1:2656–2669).
 - **H34 [O]** A placa do inimigo fecha quando o assunto muda (V1:1612–1617). Texto para ler pede ~60 quadros de câmera parada (V3:2683–2767).
+- **H35 [O]** Narração de abertura respira: grave frase por frase com pausa de verdade entre elas (0,3 a 1,2 s), guarde o tempo de cada frase e acenda a palavra da legenda por ele (`historias/doca9/voz/gera_voz.py` grava, `roteiro_apresenta.py` marca). A voz fica pelo menos 6 dB acima da cama de som.

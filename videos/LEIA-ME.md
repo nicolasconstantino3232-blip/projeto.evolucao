@@ -34,5 +34,5 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 - `storyboard-doca9.pdf` e `storyboard-0.png` a `-5.png`: episódio 1, "Não Fecha", 65 s, 16 quadros, com capa e página das pistas. Aguardando sua opinião.
 - `abertura.jpg`: Doca 9 inteira acesa à noite, com o Téo no alto.
 - `figurino.jpg`: roupas novas de Téo, Lia, Magna, Conferente e quatro moradores, todas feitas do que a cidade tem. Aguardando sua opinião.
-- `episodio1-abertura.mp4`: os primeiros 20 s do episódio 1, com som, título, legendas e o figurino novo (voo de drone, solda, mergulho pelo cabo, mercado e sirene). Aguardando sua opinião.
+- `episodio1-abertura.mp4`: os primeiros 20 s do episódio 1, com som, título, legendas e o figurino novo (voo de drone, solda, mergulho pelo cabo, mercado e sirene). Reprovado no ritmo em 27/12/2026: rápido demais, com gente e bonde atravessando parede. Está sendo substituído pela apresentação da série, de 80 s, com narração.
 - `abertura-em-6-quadros.jpg`: prévia antiga em imagens, ainda com as roupas de antes.
