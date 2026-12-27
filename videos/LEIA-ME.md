@@ -38,3 +38,4 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 - `abertura-em-6-quadros.jpg`: prévia antiga em imagens, ainda com as roupas de antes.
 - `apresentacao-em-8-quadros.jpg`: prévia em imagens da apresentação nova (porto, bombas, mar seco, cidade, poderes, ferrugem, voo e Téo). O vídeo está em render.
 - `apresentacao-parte1.mp4`: os primeiros 33 s da apresentação (porto, nove bombas, mar seco e a cidade fechando o céu), já no acabamento final, com narração. O resto está em render.
+- `critica-parte1.md`, `critica-parte1-a.jpg` e `-b.jpg`: crítica da parte 1, reprovada, com os erros marcados e como refazer.
