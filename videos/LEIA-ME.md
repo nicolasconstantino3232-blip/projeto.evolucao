@@ -37,3 +37,4 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 - `episodio1-abertura.mp4`: os primeiros 20 s do episódio 1, com som, título, legendas e o figurino novo (voo de drone, solda, mergulho pelo cabo, mercado e sirene). Reprovado no ritmo em 27/12/2026: rápido demais, com gente e bonde atravessando parede. Está sendo substituído pela apresentação da série, de 80 s, com narração.
 - `abertura-em-6-quadros.jpg`: prévia antiga em imagens, ainda com as roupas de antes.
 - `apresentacao-em-8-quadros.jpg`: prévia em imagens da apresentação nova (porto, bombas, mar seco, cidade, poderes, ferrugem, voo e Téo). O vídeo está em render.
+- `apresentacao-parte1.mp4`: os primeiros 33 s da apresentação (porto, nove bombas, mar seco e a cidade fechando o céu), já no acabamento final, com narração. O resto está em render.
