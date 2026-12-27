@@ -31,6 +31,8 @@
 - **N26 [crítica do usuário e do crítico, Doca 9]** Cena de medo pede rosto: pelo menos 3 closes em 30 s de história, e o acontecimento refletido no olho.
 - **N27 [crítica do usuário e do crítico, Doca 9]** Número dito é número contável: nove bombas são nove clarões, um por batida, acelerando.
 - **N28 [crítica do usuário e do crítico, Doca 9]** Depois do acontecimento maior, 1 a 1,5 s de silêncio em um rosto.
+- **N29 [pedido do usuário, Doca 9]** Mistério não se fala, se devolve. Voz atrás da parede todo mundo já viu; um parafuso que cai no buraco e volta amarrado num pano igual ao do herói, não. Receita: um hábito do personagem (batucar *toc… toc-toc*), um objeto que some, o mesmo objeto de volta com uma prova de que quem devolveu o conhece, e o hábito repetido do outro lado antes de ele encostar. Tem que funcionar sem som.
+- **N30 [crítica nossa, Doca 9]** Poder se apresenta ajudando alguém, nunca posando para a câmera: problema (frio, rua escura, carro caindo), gesto, efeito, e o alívio no rosto de quem foi ajudado. Três segundos bastam.
 
 ## Esqueleto (90–135 s)
 | Tempo | Função |

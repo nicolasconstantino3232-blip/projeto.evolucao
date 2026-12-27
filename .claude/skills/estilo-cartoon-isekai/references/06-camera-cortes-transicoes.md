@@ -79,3 +79,4 @@
 - **K32 [crítica do usuário e do crítico, Doca 9]** Troca de época pelo objeto que passa colado na câmera: chapa pendurada, dois carregadores. Tela tapada por menos de meio segundo, corte no meio, um objeto diferente em cada troca.
 - **K33 [crítica do usuário e do crítico, Doca 9]** Mesmo lugar, mesma pose, mesma lente em cada idade: assim o público entende que o tempo passou e não que a pessoa trocou.
 - **K34 [crítica do usuário e do crítico, Doca 9]** O movimento da câmera acaba em quem importa. Nome do lugar entra inteiro na tela e fica por 1 s ou mais.
+- **K35 [O]** Voo que termina dentro da cena, sem corte: no ponto de encontro, câmera, pose, luz do personagem, brilho e fachos de fundo têm que ser iguais dos dois lados; só depois a luz da cena nova chega, em 1,5 s. Compare os dois quadros da emenda lado a lado antes de renderizar.
