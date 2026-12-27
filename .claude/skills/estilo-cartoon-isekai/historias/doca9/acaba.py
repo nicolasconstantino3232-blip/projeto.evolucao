@@ -79,7 +79,7 @@ def um(n):
     ID_ = next((v.pixels for k, v in ch.items() if 'Object Index' in k or 'IndexOB' in k), None)
     if video: im = oclusao(im, Z, q, W, H)*1.10*q.get('ganho', 1.); im = foco(im, Z, *q['foco']) if q.get('foco') else im; im, Z = borra(im, Z, n, q, W, H, ID_)
     def cola(k, d, folga=.12, mole=.10):
-        o = np.clip((Z-d+folga)/mole+.5, 0, 1)[..., None]; a = k.tinta[..., 3:]*o; G.tinta[..., :3] = G.tinta[..., :3]*(1-a)+k.tinta[..., :3]*o; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-a); G.luz += k.luz*o; G.nitido += k.nitido*o; G.halo += k.halo*(.10+.90*o); G.dx += k.dx; G.dy += k.dy; G.torto |= k.torto
+        o = np.clip((Z-d+folga)/mole+.5, 0, 1)[..., None]; a = k.tinta[..., 3:]*o; G.tinta[..., :3] = G.tinta[..., :3]*(1-a)+k.tinta[..., :3]*o; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-a); G.luz += k.luz*o; G.nitido += k.nitido*o; G.halo += k.halo*(o if video else .10+.90*o); G.dx += k.dx; G.dy += k.dy; G.torto |= k.torto
     def banha(p, cor, F, raio_=1.2):
         c = xy(p); R = tam(raio_, p[2]); lz[...] += (np.exp(-((xx-c[0])**2+(yy-c[1])**2)/R**2)*np.exp(-((Z-p[2])/(raio_*1.1))**2)*F)[..., None]*(cor['fora']*.6+cor['meio']*.4).astype(np.float32)
     for e in q['e']:
