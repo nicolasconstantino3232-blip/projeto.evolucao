@@ -32,7 +32,14 @@ def borra(im, Z, n, q, W, H, ID):
         for k, w in q['vel'].items(): D[..., :3] += (np.abs(i_-int(k)) < .3)[..., None]*(B[:3, :3]@np.array(w)*sg).astype(np.float32)
     z = np.maximum(-D[..., 2], .05); dx = (D[..., 0]/z*K2+W/2-xx)*sg; dy = (-D[..., 1]/z*K2+H/2-yy)*sg; m = np.hypot(dx, dy); k = np.minimum(1, 96/np.maximum(m, 1e-3))*.62
     if np.percentile(m, 98) < 1.: return im, Z
-    dx, dy = cv2.blur(dx*k, (9, 9)), cv2.blur(dy*k, (9, 9)); N = 15 if m.max() > 30 else 9 if m.max() > 12 else 5; return sum(cv2.remap(im, xx+dx*u, yy+dy*u, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for u in np.linspace(-.5, .5, N, dtype=np.float32))/N, Z
+    dx, dy = cv2.blur(dx*k, (9, 9)), cv2.blur(dy*k, (9, 9)); N = 15 if m.max() > 30 else 9 if m.max() > 12 else 5; mv = np.hypot(dx, dy).astype(np.float32); G = np.stack([Zs, mv], -1)
+    def junta(a, U, esc):
+        """soma ao longo do movimento. Quem está na frente e quase parado não entra no borrão do fundo (senão a perna deixa um fantasma)"""
+        so = np.zeros_like(a, np.float32); pe = np.zeros((H, W, 1), np.float32)
+        for u in U:
+            x_, y_ = xx+dx*u*esc, yy+dy*u*esc; g = cv2.remap(G, x_, y_, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE); w = np.where(g[..., 0] < Zs*.86, np.clip(g[..., 1]*.5-abs(u)*mv*esc+1.5, 0, 1), 1.)[..., None].astype(np.float32); so += cv2.remap(a, x_, y_, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)*w; pe += w
+        return np.where(pe > .5, so/np.maximum(pe, 1e-3), a)
+    b = junta(im.astype(np.float32), np.linspace(-.5, .5, N, dtype=np.float32), 1.); return (junta(b, np.linspace(-.5, .5, 5, dtype=np.float32), 1.25/N) if mv.max() > N*1.5 else b), Z   # a 2ª passada curta tampa os vãos (luz rápida não vira pente)
 def oclusao(im, Z, q, W, H, px=2):
     """OCLUSÃO DE AMBIENTE pela profundidade: três tamanhos de sombra (contato do pé no chão, canto entre peças, vão entre prédios). A sombra é fria e nunca cai no que emite luz"""
     w, h = W//px, H//px; z = cv2.medianBlur(cv2.resize(np.minimum(Z, 400).astype(np.float32), (w, h), interpolation=cv2.INTER_NEAREST), 3); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); K = q['lente']*h; P_ = np.stack([(xx-w/2)/K*z, (yy-h/2)/K*z, z], -1)
