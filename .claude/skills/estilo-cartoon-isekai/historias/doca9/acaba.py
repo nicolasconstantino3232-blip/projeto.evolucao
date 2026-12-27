@@ -101,7 +101,7 @@ def um(n):
             for i in range(n_-1): u = i/(n_-2); c = hx('#ff4a1c')*(1-u)+hx('#fff2c8')*u; m = t.mascara([_fita(_l(P_[i], P_[i+1], 6), np.full(6, e_*2))]); t.pinta(cv2.GaussianBlur(m, (0, 0), e_*1.6), hx('#ff6a1c')*(.7+.3*u), .8); t.pinta(m, c*1.15, 1.); t.soma(cv2.GaussianBlur(m, (0, 0), e_*3), FOGO['fora'], .35+.5*u)
             cola(t, d-.1, .3)
         elif k == 'solda': # arco da solda: pisca, solta fagulha que cai e quica
-            r = tam(.066*e[2], d); b_ = (1., .55, .85, .35, .95, .7)[f % 6]; estrela(t, a, 1+f*8, f*8, max(14, r*3.4)*(.7+.5*b_), LUZ, 11); t.soma(np.exp(-((xx-a[0])**2+(yy-a[1])**2)/(r*.55+2)**2), hx('#e8f6ff'), 2.2*b_); t.soma(np.exp(-((xx-a[0])**2+(yy-a[1])**2)/(r*3+4)**2), hx('#8fc4ff'), .38*b_); S_ = []
+            r = tam(.066*e[2], d); b_ = (1., .55, .85, .35, .95, .7)[f % 6]; bl_ = .72+(b_-.72)*.4; estrela(t, a, 1+f*8, f*8, max(14, r*3.4)*(.7+.5*b_), LUZ, 11); t.soma(np.exp(-((xx-a[0])**2+(yy-a[1])**2)/(r*.55+2)**2), hx('#e8f6ff'), 2.2*b_); t.soma(np.exp(-((xx-a[0])**2+(yy-a[1])**2)/(r*3+4)**2), hx('#8fc4ff'), .38*bl_); S_ = []
             for i in range(f, f-26, -1):
                 h_ = rg(i, 77)
                 for _ in range(7):
@@ -109,7 +109,7 @@ def um(n):
                     if w > vi: continue
                     p_ = lambda w: (a[0]+np.cos(an_)*vl*w*.9, a[1]+np.sin(an_)*vl*w*.75+.030*r*w*w*.42); S_.append(_fita(np.array([p_(max(0, w-1.1)), p_(w-.5 if w > .5 else 0), p_(w)]), np.array([.3, .8, 1.])*max(1.1, r*.055)*(1-w/vi)**.5))
             if S_: m = t.mascara(S_); t.soma(m, hx('#ffd890'), 1.5, True); t.soma(cv2.GaussianBlur(m, (0, 0), 5), FOGO['fora'], .9)
-            cola(t, d, .5, .3); banha(L[0], dict(meio=hx('#cfe6ff'), fora=hx('#8fc0ff')), 1.5*b_, 1.1)
+            cola(t, d, .5, .3); banha(L[0], dict(meio=hx('#cfe6ff'), fora=hx('#8fc0ff')), 1.5*bl_, 1.1)
         elif k == 'jato': # língua de fogo que sai da palma e toca a emenda
             b = xy(L[1]); w_ = max(3., tam(e[3], d)); v = b-a; l = np.hypot(*v)+1; nn = np.array((-v[1], v[0]))/l; u = np.linspace(0, 1, 16); X = a+np.outer(u, v)+np.outer(np.sin(u*9-f*1.9)*l*.05*np.sin(u*3.14), nn)
             for m_, c_, i_ in ((1.5, FOGO['fora'], .8), (.95, FOGO['meio'], 1.1), (.45, FOGO['nucleo'], 1.5)): m = t.mascara([_fita(X, w_*m_*(1.1-.7*u)*(1+.18*np.sin(u*14-f*2.7)))]); t.soma(cv2.GaussianBlur(m, (0, 0), max(1., w_*.22)), c_, i_, m_ < .5)

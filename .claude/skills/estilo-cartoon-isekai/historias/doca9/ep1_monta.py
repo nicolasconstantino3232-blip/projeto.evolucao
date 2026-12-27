@@ -39,7 +39,7 @@ def titulo(im, f):
     for t0, vx, vy, vi, e in FA:
         i = f-t0
         if 0 <= i < vi: s = lambda i: (X0+(X1-X0)*suave((t0-TI)/34)+vx*i, TY+30*np.sin(t0*2.4)+vy*i+.34*i*i); a_, b_ = s(max(0, i-1.1)), s(i); cv2.line(F, (int(a_[0]*8), int(a_[1]*8)), (int(b_[0]*8), int(b_[1]*8)), tuple(float(v) for v in (hx('#ffe9b0')*(1-i/vi)+hx('#ff6a1c')*(i/vi))*1.5), max(1, int(e)), cv2.LINE_AA, 3)
-    L = L+(F+cv2.GaussianBlur(F, (0, 0), 6)*.8)*some; s_ = (SUB*suave((f-TI-34)/12)*some)[..., None]; im = im*(1-cv2.GaussianBlur(s_[..., 0], (0, 0), 5)[..., None]*.7); im = im*(1-s_)+hx('#ffe2b4')*s_
+    L = L+(F+cv2.GaussianBlur(F, (0, 0), 6)*.8)*some; s_ = (SUB*suave((f-TI-34)/12)*some)[..., None]; im = im*(1-np.clip(cv2.GaussianBlur(cv2.dilate(s_[..., 0], np.ones((9, 9))), (0, 0), 9)[..., None]*.95, 0, .85)); im = im*(1-s_)+hx('#ffe2b4')*s_
     return 1-(1-np.clip(im, 0, 1))*np.exp(-L)
 # ---------- legendas: palavra a palavra, a palavra forte em âmbar ----------
 LEG = [(150, 196, 'Todo dia, a cidade|*enferruja*.'), (204, 250, 'E todo dia,|eu *remendo*.'), (288, 326, '…tem alguém|aí *dentro*?'), (330, 382, 'Regra número um|de *Doca 9*:'), (386, 416, 'apareceu um buraco,|você *FECHA*.'), (579, 604, '…a *sirene*?')]
