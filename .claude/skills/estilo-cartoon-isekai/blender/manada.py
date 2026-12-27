@@ -150,7 +150,7 @@ GAL = _galope(); AND = _andar(); AND_cervo = _andar(.76, 1.60, .9); AND_capivara
 ANDA_cervo = lambda fi, **k: andar(fi, AND_cervo, .76, **{**dict(pesc=.02, cab=-.04), **k}); ANDA_capivara = lambda fi, **k: andar(fi, AND_capivara, .36, **k)
 PASSADA = dict(galope=GAL[2], andar=AND[2], cervo=AND_cervo[2], capivara=AND_capivara[2])   # metros por volta, com esc=1
 # ---------- CAVALO ----------
-PELAGEM = dict(baio=('#a2572a', '#6a3218', '#c98a52', '#17100f', '#17100f', 0), alazao=('#c06a2c', '#8a4218', '#e0a060', '#b8622a', '#e8b870', 1), tordilho=('#e2ddd6', '#b4b0b8', '#f6f0e4', '#8c8894', '#f4eee2', 0), preto=('#2c2430', '#17121c', '#4a3c46', '#0f0b10', '#120e14', 1), palomino=('#e6bd80', '#bd8a4c', '#f8e2b4', '#d0a468', '#fff6e2', 1), pampa=('#8a4422', '#5a2814', '#b87440', '#efe6d6', '#1a1112', 2))
+PELAGEM = dict(baio=('#a2572a', '#6a3218', '#c98a52', '#17100f', '#17100f', 0), alazao=('#c06a2c', '#8a4218', '#e0a060', '#b8622a', '#e8b870', 1), tordilho=('#e2ddd6', '#b4b0b8', '#f6f0e4', '#8c8894', '#f4eee2', 0), preto=('#2c2430', '#17121c', '#4a3c46', '#0f0b10', '#120e14', 1), palomino=('#e6bd80', '#bd8a4c', '#f8e2b4', '#d0a468', '#ffe3aa', 1), pampa=('#8a4422', '#5a2814', '#b87440', '#efe6d6', '#1a1112', 2))
 class Cavalo(Solto):
     D = dict(bacia=(-.42, 1.26), meio=(-.06, 1.22), peito=(.30, 1.22), nuca=(.42, 1.36), cabeca=(.99, 1.90), queixo=(.1, -.1), orelha=(.058, -.02, .06), frente=[(.60, 1.10), (.43, .92), (.46, .505), (.46, .175), (.53, .078)], tras=[(-.53, 1.20), (-.34, .95), (-.71, .60), (-.64, .185), (-.565, .078)], xf=.165, xt=.150, rabo=[(-.78, 1.38), (-.88, 1.30)])
     def __init__(s, pelo='baio', sem=0, esc=1.):
