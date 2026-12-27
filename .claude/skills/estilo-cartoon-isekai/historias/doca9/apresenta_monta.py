@@ -10,6 +10,7 @@ for k, s, tx in FALAS:
     L, fim = palavras(k, tx, os.path.join(AQ, 'voz')); nc = max(c for *_, c in L)+1; C = [[(p, s+o_, li) for p, o_, li, c in L if c == j] for j in range(nc)]
     for j, c in enumerate(C): CART.append((c[0][1]-.05, min(C[j+1][0][1]-.05 if j+1 < nc else s+fim+.30, 1e9), c))
 for a, b, tx in CITA: P_ = [(p, li) for li, l_ in enumerate(tx.split('|')) for p in l_.split()]; CART.append((a, b, [(p, a+i*.13, li) for i, (p, li) in enumerate(P_)]))
+CART.sort(key=lambda c: c[0]); CART = [(a, min(b, CART[k+1][0]) if k+1 < len(CART) else b, C) for k, (a, b, C) in enumerate(CART)]   # a legenda antiga acaba antes de a nova entrar
 def legenda(im, t):
     for a, b, C in CART:
         if not a <= t < b: continue
@@ -25,7 +26,7 @@ def legenda(im, t):
 def nomes(im, t):
     for a, b, no, po, co in NOMES:
         if not a <= t < b: continue
-        u = suave((t-a)/.35); s_ = lim((b-t)/.25); cam = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(cam); c = tuple(int(co[i:i+2], 16) for i in (1, 3, 5)); al = int(255*u*s_); x = 54-(1-u)*60; f1, f2 = fonte(74), fonte(34, 'Bold'); escreve(d, x, 838, no, f1, (255, 255, 255), al, 7); w = d.textlength(no, f1); d.rounded_rectangle((x-2, 884, x-2+max(4, w*suave((t-a-.12)/.45)), 893), 4, c+(al,)); escreve(d, x, 922, po, f2, c, int(al*suave((t-a-.25)/.3)), 5); im = cola(im, cam, .5, 12)
+        u = suave((t-a)/.35); s_ = lim((b-t)/.25); cam = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(cam); c = tuple(int(co[i:i+2], 16) for i in (1, 3, 5)); al = int(255*u*s_); x = 54-(1-u)*60; f1, f2 = fonte(74), fonte(46, 'Bold'); escreve(d, x, 838, no, f1, (255, 255, 255), al, 7); w = d.textlength(no, f1); d.rounded_rectangle((x-2, 884, x-2+max(4, w*suave((t-a-.12)/.45)), 893), 4, c+(al,)); escreve(d, x, 926, po, f2, c, int(al*suave((t-a-.25)/.3)), 5); im = cola(im, cam, .5, 12)
     return im
 def batidas(im, t):
     """toc… toc-toc escrito na tela: entra grande, assenta, sobe um pouco e some"""
