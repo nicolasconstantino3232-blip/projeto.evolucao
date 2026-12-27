@@ -188,7 +188,7 @@ def povo(t, f, alto, novo):
 def mercado(t, f, novo):
     TC, TP, TR, TS = .30, .86, 1.36, 2.02   # cai no carro · pisa na poça · raio · sirene
     if novo:
-        q4(); G_['l'] = [x for x in LUZQ if x.type == 'LIGHT']; G_['ima'] = [x for x in LUZQ if x.name.startswith('ima')][0]; G_['carro'] = d9.por(d9.KIT['carro'][1], (0, 0, 0)); LUZQ.append(G_['carro']); lampada((X0-1.1, Y0-2.6, 2.6), '#ffcf98', 70, .3); lampada((X0-1.7, Y0+1.2, 3.4), RO, 0, .2); lampada((X0+2.2, Y0-3., 4.5), RO, 0, .3); G_['r'] = LUZQ[-2:]; G_['mq'] = lampada((X0+1.25, Y0-1.0, 1.8), '#ffe0a0', 0, .1); G_['lz'] = [(o, o.data.energy) for o in sc.objects if o.type == 'LIGHT' and o not in LUZQ and (o.matrix_world.translation-V((X0, Y0, 2))).length < 22]
+        q4(); G_['l'] = [x for x in LUZQ if x.type == 'LIGHT']; G_['ima'] = [x for x in LUZQ if x.name.startswith('ima')][0]; G_['carro'] = d9.por(d9.KIT['carro'][1], (0, 0, 0)); LUZQ.append(G_['carro']); lampada((X0-1.1, Y0-2.6, 2.6), '#ffcf98', 70, .3); lampada((X0-1.7, Y0+1.2, 3.4), RO, 0, .2); lampada((X0+2.2, Y0-3., 4.5), RO, 0, .3); G_['r'] = LUZQ[-2:]; G_['mq'] = lampada((X0+1.25, Y0-1.0, 1.8), '#ffe0a0', 0, .1); G_['lz'] = [(o, o['cheia']) for o in sc.objects if 'cheia' in o]
         b = B(); n_ = 26; g_ = np.random.default_rng(5); P_ = [(X0-.62+math.cos(a_)*q*1.15, Y0-1.32+math.sin(a_)*q*.55, .0) for a_, q in zip(np.arange(n_)/n_*6.283, .78+.14*np.sin(np.arange(n_)*1.7)+g_.uniform(-.05, .05, n_))]; ce.malha('poca_mercado', P_, [tuple(range(n_))], bpy.data.materials.get('poca_ep') or poca_mat()); pc_ = [o for o in sc.objects if o.name.startswith('poca_mercado')][-1]; LUZQ.append(pc_); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); teo.raiz.location = LONGE; hs = [sc.ray_cast(dg, V((x_, y_, .5)), V((0, 0, -1))) for x_, y_, _ in P_[::3]]; hs = [h_[1].z for h_ in hs if h_[0] and h_[1].z < .2]; pc_.location.z = max(hs+[0])+.004; print('poca z', pc_.location.z, flush=True)
     d9.anima_cidade(t+31.); C0 = V((X0-2.15, Y0-.35, 0)); q = t-TC; af = (-.13*math.exp(-q*5)*math.cos(q*15) if q > 0 else 0); q_ = t-.70; af += (.07*math.exp(-q_*5)*math.cos(q_*14) if q_ > 0 else 0); G_['carro'].location = C0+V((0, -.75, af)); G_['carro'].rotation_euler = (.0+af*.3, af*.35, .22); TETO = 1.20+af
     P0, P1 = V((X0-2.15, Y0-.55, 0)), V((X0-.62, Y0-1.20, 0)); FIC = V((X0-.55, Y0-.92, 0))
@@ -229,12 +229,18 @@ def converte():
             else: q.append(y)
         s_.append(q)
     return s_
+def luz_cheia(guarda=False):
+    """a sirene baixa as luzes do mercado: a força original fica guardada no próprio objeto e volta antes de cada cena, senão a rodada seguinte sai mais escura e o vídeo pisca"""
+    guarda and bpy.context.view_layer.update()
+    for o in sc.objects:
+        if guarda and 'cheia' not in o and o.type == 'LIGHT' and o not in LUZQ and (o.matrix_world.translation-V((X0, Y0, 2))).length < 22: o['cheia'] = o.data.energy
+        if 'cheia' in o: o.data.energy = o['cheia']
 def roda(D, QA, QB, PASSO=1, LG=432, AMO=6):
     os.makedirs(D, exist_ok=True); r.resolution_x, r.resolution_y = LG, LG*16//9; sc.cycles.samples = AMO; bpy.app.debug_value = 0; r.use_file_extension = True; J = {}; atual = None; arq = f'{D}/pontos_{QA}_{os.getpid()}.json'
     for c, a, b in CENAS:
         for f in range(a, b):
             if not QA <= f < QB or (f-QA) % PASSO or (os.path.exists(f'{D}/{f:03d}.exr') and not SERV): continue
-            t1 = time.time(); EF.clear(); VEL.clear(); EXTRA.clear(); novo = atual != c; atual = c; sc.frame_set(f); FN[c]((f-a)/30, f, novo)
+            t1 = time.time(); EF.clear(); VEL.clear(); EXTRA.clear(); novo = atual != c; atual = c; novo and luz_cheia(True); sc.frame_set(f); FN[c]((f-a)/30, f, novo)
             if novo: EF.clear(); VEL.clear(); EXTRA.clear(); FN[c]((f-a)/30, f, False)
             bpy.context.view_layer.update(); t2 = time.time(); W_ = cam.matrix_world.inverted(); J[f] = dict(lente=cam.data.lens/24, e=converte(), hora=time.time(), f=f, sem=a+1, cena=c, cam=[list(x) for x in W_][:3], vel={str(k): v for k, v in VEL.items()}, **EXTRA); r.filepath = f'{D}/{f:03d}.exr'; bpy.ops.render.render(write_still=True); json.dump(J, open(arq+'.t', 'w')); os.replace(arq+'.t', arq); print('quadro', f, c, round(time.time()-t1, 1), 'pose', round(t2-t1, 1), 'render', round(time.time()-t2, 1), flush=True)
 # ==== fim da parte relida ====
