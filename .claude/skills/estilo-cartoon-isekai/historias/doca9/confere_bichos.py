@@ -4,7 +4,7 @@ X = open(os.path.join(AQ, 'cidade_verde.py')).read(); __file__ = os.path.join(AQ
 def malha(o):
     m = o.data; n = len(m.vertices); v = np.empty(n*3); m.vertices.foreach_get('co', v); W = np.array(o.matrix_world); return v.reshape(-1, 3)@W[:3, :3].T+W[:3, 3]
 def faces(o): m = o.data; m.calc_loop_triangles(); t = np.empty(len(m.loop_triangles)*3, int); m.loop_triangles.foreach_get('vertices', t); return t.reshape(-1, 3)
-bpy.context.view_layer.update(); PELES = {id(b): [p[1] for p in b.P if p[0] == 'pele'] for b in CAV+CER+CAP}; DO = lambda P: next((getattr(P, k) for k in ('o', 'ob', 'obj') if hasattr(P, k)), None); VIVO = {DO(p[1]) for b in CAV+CER+CAP for p in b.P}
+bpy.context.view_layer.update(); PELES = {id(b): [p[1] for p in b.P if p[0] == 'pele'] for b in CAV+CER+CAP}; DO = lambda P: next((getattr(P, k) for k in ('o', 'ob', 'obj') if hasattr(P, k)), None); VIVO = {DO(p[1]) for b in CAV+CER+CAP for p in b.P}|{o for b in CAV+CER+CAP for o in b.objetos()}
 mole = ('capim', 'tufo', 'flor', 'folha', 'hera', 'mato', 'agua', 'polen', 'trilha', 'espuma', 'gota', 'reflexo', 'ceu', 'solo', 'chao', 'praia', 'areia', 'rio', 'margem', 'samamb', 'junco'); FIXO = {}; pulou = collections.Counter()
 for o in sc.objects:
     if o.type != 'MESH' or o in VIVO or not len(o.data.polygons): continue

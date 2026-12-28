@@ -60,6 +60,9 @@ def oclusao(im, Z, q, W, H, px=2):
     A = cv2.resize((so+tot*1e-4)/(pesos+1e-4), (W, H), interpolation=cv2.INTER_LINEAR); A = np.clip(A, 0, 1)*np.clip(1.25-im.max(2)*1.1, 0, 1)*np.clip((398-Z)/40, 0, 1); return im*(1-A[..., None]*np.array((.86, .82, .70), np.float32))
 def disco(r):
     r = max(1, int(r)); y, x = np.mgrid[-r:r+1, -r:r+1]; k = (np.hypot(x, y) <= r+.3).astype(np.float32); return k/k.sum()
+def macio(o, px=1.05):
+    """a profundidade vem sem suavização: recortar a névoa direto por ela deixa a borda do personagem em degraus"""
+    b = cv2.GaussianBlur(np.asarray(o, np.float32), (0, 0), px*LARG/720); x = np.clip((b-.12)/.76, 0, 1); return x*x*(3-2*x)
 def foco(im, Z, F, forca):
     """lente aberta: o que está longe do ponto de foco desmancha, e luz pequena vira bolinha"""
     for ri, z0, z1 in ((3, 1.35, 1.9), (7, 1.9, 3.6)):
@@ -86,7 +89,7 @@ def um(n):
     MX = [v.pixels for c_ in 'RGB' for k, v in ch.items() if k.endswith('mexe.'+c_)]; MX = cv2.resize(np.stack(MX, -1).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR) if len(MX) == 3 else None
     if video: im = oclusao(im, Z, q, W, H)*1.10*q.get('ganho', 1.); im = foco(im, Z, *q['foco']) if q.get('foco') else im; im, Z = borra(im, Z, n, q, W, H, ID_, MX)
     def cola(k, d, folga=.12, mole=.10):
-        o = np.clip((Z-d+folga)/mole+.5, 0, 1)[..., None]; a = k.tinta[..., 3:]*o; G.tinta[..., :3] = G.tinta[..., :3]*(1-a)+k.tinta[..., :3]*o; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-a); G.luz += k.luz*o; G.nitido += k.nitido*o; G.halo += k.halo*(o if video else .10+.90*o); G.dx += k.dx; G.dy += k.dy; G.torto |= k.torto
+        o = macio(np.clip((Z-d+folga)/mole+.5, 0, 1))[..., None]; a = k.tinta[..., 3:]*o; G.tinta[..., :3] = G.tinta[..., :3]*(1-a)+k.tinta[..., :3]*o; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-a); G.luz += k.luz*o; G.nitido += k.nitido*o; G.halo += k.halo*(o if video else .10+.90*o); G.dx += k.dx; G.dy += k.dy; G.torto |= k.torto
     def banha(p, cor, F, raio_=1.2):
         c = xy(p); R = tam(raio_, p[2]); lz[...] += (np.exp(-((xx-c[0])**2+(yy-c[1])**2)/R**2)*np.exp(-((Z-p[2])/(raio_*1.1))**2)*F)[..., None]*(cor['fora']*.6+cor['meio']*.4).astype(np.float32)
     for e in q['e']:
@@ -138,7 +141,7 @@ def um(n):
             r = tam(e[2], d); vi = float(np.clip((d-3)/14, 0, 1)); qd = 8; h_, w_ = H//qd, W//qd; m = np.zeros((h_, w_), np.float32); lu = np.zeros((h_, w_), np.float32); g2 = rg(int(e[2]*10), 21)
             if vi > .01 and abs(a[0]-W/2) < W+r*1.6 and abs(a[1]-H/2) < H+r*1.6:
                 for i in range(30): c = (a+np.array((g2.normal(0, .55), g2.normal(0, .20)))*r)/qd; z = r/qd*g2.uniform(.18, .42); dd = np.exp(-((np.arange(w_)[None]-c[0])**2+(np.arange(h_)[:, None]-c[1])**2)/(z*z)); m = 1-(1-m)*(1-dd*.42); lu += dd*np.clip(.5-(np.arange(h_)[:, None]-c[1])/(z*2), 0, 1)
-                nz = cv2.resize(cv2.GaussianBlur(np.random.default_rng(int(e[2])).random((24, 14)).astype(np.float32), (0, 0), 1.1), (w_, h_), interpolation=cv2.INTER_CUBIC); m = np.clip(m*(.55+.9*nz), 0, 1)*e[3]*vi; lu = np.clip(lu/2.2, 0, 1)[..., None]; c = hx('#93b4dc')*lu+hx('#5a4a5c')*(1-lu); up = lambda x: cv2.resize(x.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC); A = np.clip(up(m)*np.clip((Z-d*.92)/(d*.16)+.5, 0, 1), 0, 1)[..., None]; C_ = np.clip(up(c*np.ones((h_, w_, 1))), 0, 1)*.42; G.tinta[..., :3] = G.tinta[..., :3]*(1-A)+C_*A; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-A)
+                nz = cv2.resize(cv2.GaussianBlur(np.random.default_rng(int(e[2])).random((24, 14)).astype(np.float32), (0, 0), 1.1), (w_, h_), interpolation=cv2.INTER_CUBIC); m = np.clip(m*(.55+.9*nz), 0, 1)*e[3]*vi; lu = np.clip(lu/2.2, 0, 1)[..., None]; c = hx('#93b4dc')*lu+hx('#5a4a5c')*(1-lu); up = lambda x: cv2.resize(x.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC); A = np.clip(up(m)*macio(np.clip((Z-d*.92)/(d*.16)+.5, 0, 1)), 0, 1)[..., None]; C_ = np.clip(up(c*np.ones((h_, w_, 1))), 0, 1)*.42; G.tinta[..., :3] = G.tinta[..., :3]*(1-A)+C_*A; G.tinta[..., 3:] = 1-(1-G.tinta[..., 3:])*(1-A)
         elif k == 'cogumelo': # nuvem da bomba no horizonte: caule, saia e chapéu que sobem devagar, brasa por dentro
             esc = tam(e[2], d); w_ = e[3]; vr_ = int(e[5]) if len(e) > 5 else 0; q_ = 1-np.exp(-w_/1.5)+.045*w_; fr_ = np.exp(-w_/2.6); qd = 2; h_, wd = H//qd, W//qd; yq, xq = np.mgrid[0:h_, 0:wd].astype(np.float32); g2 = rg(int(e[2]*7), 13); al = esc*(.10+(.90, 1.16, .66)[vr_]*q_); lc = esc*(.10+((.30, .21, .40) if len(e) > 5 else (.34,)*3)[vr_]*q_); C_ = np.zeros((h_, wd, 3), np.float32); A_ = np.zeros((h_, wd), np.float32); L_ = []
             for i in range(34): u = i/33; L_.append((0, a[0]+g2.normal(0, .035)*esc*(.4+u), a[1]-al*u*.92, esc*(.050+.055*(1-u)**2+.03*u)*(.55+.45*q_), .55*(1-u)))   # caule
@@ -159,7 +162,7 @@ def um(n):
                 if X1_ > X0_+2 and Y1_ > Y0_+2:
                     sx, sy = xx[Y0_:Y1_, X0_:X1_]-a[0], yy[Y0_:Y1_, X0_:X1_]-a[1]; al_ = np.zeros_like(sx); cl_ = np.zeros_like(sx)
                     for i in range(11): h = g2.uniform(0, 6.283); q0 = g2.uniform(.1, 1.)*r; px, py, pr = np.cos(h)*q0*1.1, np.sin(h)*q0*.72, r*g2.uniform(.50, .85)*(1-.3*q0/r); dd = np.hypot(sx-px, sy-py)/pr; m = np.clip((1-dd)*2.6, 0, 1); lu_ = np.clip(.62-.55*(sy-py)/pr+.25*(sx-px)/pr, 0, 1); cl_ = cl_*(1-m)+lu_*m; al_ = 1-(1-al_)*(1-m*.72)
-                    al_ = al_*float(e[3])*np.clip((Z[Y0_:Y1_, X0_:X1_]-d)/max(.4, d*.07)+.6, 0, 1); c = hx('#b98a70')+(hx('#fff1dc')-hx('#b98a70'))*cl_[..., None]; m3 = al_[..., None]; G.tinta[Y0_:Y1_, X0_:X1_, :3] = G.tinta[Y0_:Y1_, X0_:X1_, :3]*(1-m3)+c*m3; G.tinta[Y0_:Y1_, X0_:X1_, 3:] = 1-(1-G.tinta[Y0_:Y1_, X0_:X1_, 3:])*(1-m3)
+                    al_ = al_*float(e[3])*macio(np.clip((Z[Y0_:Y1_, X0_:X1_]-d)/max(.4, d*.07)+.6, 0, 1)); c = hx('#b98a70')+(hx('#fff1dc')-hx('#b98a70'))*cl_[..., None]; m3 = al_[..., None]; G.tinta[Y0_:Y1_, X0_:X1_, :3] = G.tinta[Y0_:Y1_, X0_:X1_, :3]*(1-m3)+c*m3; G.tinta[Y0_:Y1_, X0_:X1_, 3:] = 1-(1-G.tinta[Y0_:Y1_, X0_:X1_, 3:])*(1-m3)
         elif k == 'olhos': # o que a pessoa está vendo aparece dentro do olho: cogumelos na linha do horizonte, ou a fresta do céu
             r = tam(e[2], d); o_ = np.clip((d+.04-Z)/.02, 0, 1)*0+1; mk = np.clip((1-np.hypot((xx-a[0])/r, (yy-a[1])/(r*1.12)))*r*.5, 0, 1)*(Z > d-.03)
             for dx, w_, qk in e[3]:

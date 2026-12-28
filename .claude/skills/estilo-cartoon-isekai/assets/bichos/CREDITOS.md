@@ -1,0 +1,13 @@
+# Bichos de artista
+
+Modelos 3D baixados do Sketchfab (pelo acervo Objaverse, no Hugging Face), publicados pelos autores com licença Creative Commons Atribuição (CC BY 4.0): dá para usar, mudar e publicar, inclusive em vídeo que ganha dinheiro, **desde que o autor seja citado**.
+
+| Bicho | Modelo | Autor | O que é dele e o que mudou |
+|---|---|---|---|
+| cavalo | [Horse Run Cycle On Place](https://sketchfab.com/3d-models/8451f03cb1564436bfaa3964dd619a86) | Amitesh Nandan | malha, textura e galope dele; pelagens, olho, crina, rabo e casco cravado feitos aqui |
+| cervo | [Walk Deer](https://sketchfab.com/3d-models/7d988ce63dae499297bc2c46007240f0) | Eseyeyo | malha e caminhada dele; pintura da pelagem e ajuste do passo feitos aqui |
+| capivara | [Capybara](https://sketchfab.com/3d-models/56845a31b9ec41f6b4124b9a7ecb64b8) | artoire | malha, pelo, textura e esqueleto dele; caminhada feita aqui |
+
+Texto pronto para a descrição do vídeo:
+
+> Modelos 3D: "Horse Run Cycle On Place" por Amitesh Nandan; "Walk Deer" por Eseyeyo; "Capybara" por artoire (Sketchfab, CC BY 4.0), modificados.
