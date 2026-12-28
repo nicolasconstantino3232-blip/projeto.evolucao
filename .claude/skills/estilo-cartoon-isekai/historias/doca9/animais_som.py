@@ -4,7 +4,7 @@ import numpy as np, sys, os, wave
 AQ = os.path.dirname(os.path.abspath(__file__)); NQ = 588; t_ = open(os.path.join(AQ, 'ep1_som.py')).read(); exec(t_[t_.index('import numpy'):t_.index('# ---------- ambiente')].replace('DUR = 606/30', 'DUR = NQ/30'), globals()); NA = N
 a_ = open(os.path.join(AQ, 'apresenta_som.py')).read(); exec(a_[a_.index('P = lambda s, x'):a_.index('# ---------- 1. o porto')], globals()); exec(a_[a_.index('def gaivota('):a_.index('for s, p, v, k in ((.4')], globals())
 C = dict(longe=0., manada=3.2, galope=7.4, cervos=12.4, capivaras=16.6, fim=19.6); k_ = np.random.default_rng(11)
-import re; cv_ = open(os.path.join(AQ, 'cidade_verde.py')).read(); LL = {n: eval(re.search(r'\n'+n+r' = (\(\(.*?\)\))\n', cv_).group(1)) for n in ('LONGE_', 'MAN_', 'GAL_')}; ESC = [1.03, 1., 1.02, .98, 1.04, .99, .97, .64]; PAS = 5.0; BATE = (0., .13, .40, .53)
+import re; cv_ = open(os.path.join(AQ, 'cidade_verde.py')).read(); LL = {n: eval(re.search(r'\n'+n+r' = (\(\(.*?\)\))\n', cv_).group(1)) for n in ('LONGE_', 'MAN_', 'GAL_')}; ESC = [1.03, 1., 1.02, .98, 1.04, .99, .97, .70]; Z_ = np.load(os.path.join(AQ, '..', '..', 'assets', 'bichos', 'cavalo.npz')); PAS = float(Z_['PASSO']); BATE = tuple(float(x[0]) for x in Z_['pes']); FRACA = (BATE[1], BATE[3])   # passada e batida de cada casco medidas no modelo de artista
 def casco(f=1.): # baque surdo do casco no fundo raso
     t = T(.20); return som((52+120*np.exp(-t*60))*f)*np.exp(-t*24)+.35*ru(.20, 200, 1400)*np.exp(-t*45)
 def agua(d=.42, a=700, b=7500): t = T(d); return ru(d, a, b)*np.minimum(1, t*160)*np.exp(-t*9.)*(1+.5*ru(d, 12, 50))
@@ -19,7 +19,7 @@ def tropel(nome, s0, d, passa, vol, pan, k=1., recuo=0.):
             for n in range(int(np.floor(f0-b))-1, int(np.floor(f0-b+8.3*k*d/A))+2):
                 t = (n+b-f0)*A/(8.3*k)
                 if not 0 <= t < d: continue
-                v = vol(t, i)*k_.uniform(.75, 1.15)*(.7 if b in (.13, .53) else 1.); p = float(np.clip(pan(t, i), -.85, .85)); P(s0+t, CASCO[k_.integers(12)], .34*v, p); P(s0+t, AGUA[k_.integers(12)], .20*v, p); v > .25 and P(s0+t+.12, GOTA[k_.integers(8)], .05*v, p)
+                v = vol(t, i)*k_.uniform(.75, 1.15)*(.7 if b in FRACA else 1.); p = float(np.clip(pan(t, i), -.85, .85)); P(s0+t, CASCO[k_.integers(12)], .34*v, p); P(s0+t, AGUA[k_.integers(12)], .20*v, p); v > .25 and P(s0+t+.12, GOTA[k_.integers(8)], .05*v, p)
 def bufo(f=1.): t = T(.42); return ru(.42, 260*f, 2100*f)*np.sin(np.pi*np.clip(t/.42, 0, 1))**.6*(1+.7*np.sign(np.sin(2*np.pi*27*t))*np.exp(-t*3))
 def pio(f=3200, n=3, passo_=.11, sobe=500): # passarinho
     x = np.zeros(int((n*passo_+.1)*R))
@@ -37,18 +37,19 @@ tropel('MAN_', C['manada'], 4.2, 0, lambda t, i: .12+1.05*perto(t, i), lambda t,
 tropel('GAL_', C['galope'], 5.0, 0, lambda t, i: .85 if i == 5 else .42, lambda t, i: (-next(x[2] for x in LL['GAL_'] if x[0] == i))/9.+.1, .78)
 for s, v, p, f in ((5.1, .10, -.5, 1.), (6.1, .15, .5, .9), (6.75, .13, -.4, 1.1), (8.1, .13, .1, 1.), (8.75, .11, -.3, .9), (9.4, .14, .1, 1.05), (10.6, .12, .3, .95), (11.4, .13, .1, 1.)): P(s, bufo(f), v, p)
 d = 9.2; P(C['manada'], ru(d, 35, 160)*(.7+.3*np.sin(2*np.pi*T(d)*6.6))*env(d, [(0, .1), (3.4, 1), (4.2, .8), (8.7, .6), (9.2, 0)]), .22, 0, amb)
-# ---------- os cervos (quatro patas, duas voltas a cada 2,4 s) e as capivaras ----------
-for v, esc, fa, vo, p in ((1.12, 1.06, 0., 1., -.2), (1.08, .96, .4, .5, .3), (1.10, .60, .2, .4, .4)):
-    A = .76*1.60*esc
-    for b in (0., .25, .5, .75):
-        for n in range(-1, 8):
+# ---------- os cervos e as capivaras: cada pata no instante em que pousa ----------
+Zc = np.load(os.path.join(AQ, '..', '..', 'assets', 'bichos', 'cervo.npz'))
+for v, esc, fa, vo, p in ((.74, 1.06, 0., 1., -.2), (.70, .94, .4, .5, .3), (.73, .60, .2, .4, .4), (.71, .94, .7, .4, -.4)):
+    A = float(Zc['PASSO'])*esc
+    for b in [float(x[0]) for x in Zc['pes']]:
+        for n in range(-1, 12):
             t = (n+b-fa)*A/v-1.
             if 0 <= t < 4.2: P(C['cervos']+t, capim(k_.uniform(.16, .28)), .085*vo, p); P(C['cervos']+t, casco(1.3)[:int(.1*R)], .05*vo, p)
 P(C['cervos']+2.7, bufo(1.3)[:int(.3*R)], .07, -.2)
-for v, esc, fa, vo, p in ((.55, 1., 0., 1., 0.), (.55, .5, .3, .4, -.2), (.55, .46, .8, .4, -.1), (.55, .94, .4, .6, -.3)):
-    A = .36*1.55*esc
+for v, esc, fa, vo, p in ((.40, 1., 0., 1., 0.), (.40, .5, .3, .4, -.2), (.40, .46, .8, .4, -.1), (.40, .94, .4, .6, -.3)):
+    A = .42*esc
     for b in (0., .25, .5, .75):
-        for n in range(-1, 14):
+        for n in range(-1, 16):
             t = (n+b-fa)*A/v-1.
             if 0 <= t < 3.: P(C['capivaras']+t, ru(.12, 300, 2400)*np.exp(-T(.12)*34), .05*vo, p)
 for s, f, p in ((17.1, 1500, -.2), (17.32, 1700, -.1), (18.3, 1600, .1), (18.5, 1850, 0.)): t = T(.11); P(s, som(f+700*np.sin(np.pi*t/.11))*np.sin(np.pi*t/.11), .035, p)   # assobio curto de filhote
