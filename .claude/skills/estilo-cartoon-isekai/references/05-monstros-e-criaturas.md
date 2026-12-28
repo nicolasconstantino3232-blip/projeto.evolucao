@@ -61,5 +61,9 @@ Código: `blender/manada.py` (`Cavalo`, `Cervo`, `Capivara`, `Manada`, `Respingo
 - **M36** Borrão de movimento por ponto do corpo: a pata que vai para a frente borra, a que está no chão fica nítida.
 - **M37** Bicho manso tem vida própria: o cervo anda, para, levanta a cabeça e olha para a câmera; o filhote corre atrás; a capivara anda em fila.
 
+- **M38 [O]** Bicho de verdade (cavalo, cervo, capivara) sai de **modelo 3D de artista**, não esculpido por código: o usuário reprovou três versões esculpidas. Procure licença que permita uso e mudança (CC0 ou CC BY), confira se não é peça tirada de jogo comercial nem repostada por várias contas, e guarde autor e endereço em `assets/bichos/CREDITOS.md`.
+- **M39 [M do nosso render]** Modelo baixado quase nunca pisa firme. Meça cada pata: no apoio ela escorrega no máximo 1,5 cm e nunca passa do chão. `cavalo_prepara.py` e `bichos_prepara.py` corrigem e guardam a hora exata em que cada pata pousa; o som e a água usam essa mesma hora.
+- **M40** O bicho baixado entra no traço da série: pintura própria ou textura do autor com cor puxada, contorno escuro fino, olho grande com brilho. Código: `cavalo_real.py`, `bichos3d.py` (cervo e capivara), `pinta_cervo.py`.
+
 ## Criar um monstro novo
 Preencha: animal ou objeto base · poder visível · material (3 palavras) · única cor acesa · som · golpe (carga/golpe/pausa em quadros) · fraqueza que a ciência explica · o que o herói ganha · o que isso custa.

@@ -66,7 +66,7 @@ def macio(o, px=1.05):
 def foco(im, Z, F, forca):
     """lente aberta: o que está longe do ponto de foco desmancha, e luz pequena vira bolinha"""
     for ri, z0, z1 in ((3, 1.35, 1.9), (7, 1.9, 3.6)):
-        m = np.clip((Z/F-z0)/(z1-z0), 0, 1).astype(np.float32); k = disco(ri*forca); lu = 1+np.clip(im.max(2, keepdims=True)-.5, 0, 2)*2.5; w = (m[..., None]+.002)*lu; b = cv2.filter2D(im*w, -1, k)/cv2.filter2D(w, -1, k)[..., None] if w.ndim == 2 else cv2.filter2D(im*w, -1, k)/cv2.filter2D(w[..., 0], -1, k)[..., None]; im = im*(1-m[..., None])+b*m[..., None]
+        m = np.clip((Z/F-z0)/(z1-z0), 0, 1).astype(np.float32); k = disco(ri*forca); lu = 1+np.clip(im.max(2, keepdims=True)-.5, 0, 2)*2.5; w = (m[..., None]+.002)*lu; b = cv2.filter2D(im*w, -1, k)/cv2.filter2D(w, -1, k)[..., None] if w.ndim == 2 else cv2.filter2D(im*w, -1, k)/cv2.filter2D(w[..., 0], -1, k)[..., None]; m = cv2.GaussianBlur(cv2.erode(m, np.ones((3, 3), np.uint8)), (0, 0), .9)[..., None]; im = im*(1-m)+b*m   # o pixel da borda, que já vem suavizado do render, não troca pelo fundo borrado: sem degrau no contorno
     m = np.clip((.55-Z/F)/.25, 0, 1).astype(np.float32); m = cv2.GaussianBlur(m, (0, 0), 5*forca)[..., None]; return im*(1-m)+cv2.filter2D(im, -1, disco(9*forca))*m if m.max() > .02 else im
 def lente(im, n, W, H):
     """o que uma lente de cinema faz: risco azul nas luzes fortes, halo, cor que abre nas bordas e grão"""
