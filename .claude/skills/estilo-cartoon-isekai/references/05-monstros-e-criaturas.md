@@ -50,5 +50,16 @@ Código: `blender/classicos.py` (goblin, troll, cavaleiro, dragão), `blender/te
 - **M28** Pouca luz na frente, contorno frio atrás, e a luz do próprio monstro no rosto e no chão, na cor dele.
 - **M29** Placa de chefe: nome, nível, barra de vida e poder em uma frase que já é ameaça.
 
+## Animais de verdade, soltos no cenário (pedido do usuário: "animais andando, cavalos correndo galopando")
+Código: `blender/manada.py` (`Cavalo`, `Cervo`, `Capivara`, `Manada`, `Respingos`). Prova: `manada.py saida.png cavalo vistas|galope|andar`. Cena pronta: `historias/doca9/cidade_verde.py`, som em `animais_som.py`.
+- **M30** Osso antes de pelo. O que o olho cobra no cavalo: cernelha marcada, garupa que cai para o rabo, perna fina e seca abaixo do joelho, boleto, casco. Barriga redonda e perna grossa viram brinquedo.
+- **M31** Galope tem quatro batidas e um voo: traseira, traseira com dianteira quase juntas, dianteira, e as quatro patas no ar **recolhidas** embaixo do corpo. As quatro esticadas ao mesmo tempo é erro clássico.
+- **M32** Pescoço e cabeça descem quando a dianteira apoia e sobem no voo; crina e rabo chegam atrasados. Sem isso o corpo parece um carrinho.
+- **M33** Casco no chão fica parado no mundo e o corpo passa por cima dele (F42). Meça: o casco de apoio não pode escorregar nem afundar em nenhuma pose do ciclo.
+- **M34** Manada não é cópia: cada animal tem pelagem, tamanho, fase e passada próprias. Dois cavalos no mesmo passo entregam o truque. Confira por programa a folga entre corpos vizinhos durante a cena inteira.
+- **M35** Casco na água levanta **jatos** inclinados para trás e um anel de espuma, no quadro exato da batida, e a batida é ouvida nesse mesmo quadro. Gota solta espalhada parece confete.
+- **M36** Borrão de movimento por ponto do corpo: a pata que vai para a frente borra, a que está no chão fica nítida.
+- **M37** Bicho manso tem vida própria: o cervo anda, para, levanta a cabeça e olha para a câmera; o filhote corre atrás; a capivara anda em fila.
+
 ## Criar um monstro novo
 Preencha: animal ou objeto base · poder visível · material (3 palavras) · única cor acesa · som · golpe (carga/golpe/pausa em quadros) · fraqueza que a ciência explica · o que o herói ganha · o que isso custa.
