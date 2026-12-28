@@ -21,6 +21,12 @@ for s, p in ((12.67, .4), (16.53, .3), (22.33, .4), (25.07, .3)): abre(s, 1.05, 
 bipe(25.62, (1047, 1319, 1568, 2093), .05, .3, .06, .25)   # nível 99
 # ---------- 4. a batida, o jogador 2, o rosto ----------
 E0 = 27.6; P(E0, ru(3.7, 200, 1500)*env(3.7, [(0, .9), (1., .8), (1.1, .25), (3.7, .15)]), .10, -.2, amb); [P(E0+s, pio(f, n), .03, p, amb) for s, f, n, p in ((.15, 3400, 3, -.5), (.6, 3900, 2, .4))]; acorde(E0, 1.3, (D3, FS3, A3), .09, .3, 1200)
+# capivaras: patinhas na areia (a mãe mais grave, os filhotes miúdos), assobio curto dos filhotes e um ronronado dela
+for i in range(11): P(24.66+i*.265+.02*(i % 3), ru(.12, 160, 1500)*np.exp(-T(.12)*30), .20, -.25); P(24.66+i*.265, boom(.16, 95, 60), .10, -.25)
+for i in range(19): P(24.62+i*.155+.03*(i % 2), ru(.06, 700, 4200)*np.exp(-T(.06)*60), .075, .45)
+def assobio(s, f, v, p): t = T(.13); P(s, np.sin(2*np.pi*np.cumsum(f*(1+.35*(t/.13)))/R)*np.sin(np.pi*t/.13)**1.2, v, p)
+[assobio(s, f, v, p) for s, f, v, p in ((24.95, 2050, .10, .5), (25.12, 2250, .08, .5), (26.32, 1900, .10, .4), (26.47, 2150, .09, .4), (26.62, 2350, .08, .55), (27.2, 2050, .07, .5))]
+t = T(.8); P(26.75, filtra(np.tanh(3*np.sin(2*np.pi*88*t))*(.5+.5*np.sign(np.sin(2*np.pi*23*t))), 70, 700)*np.sin(np.pi*t/.8)**1.2, .10, -.2)
 def toc(s, v=1.): P(s, metal(.55, 172, 9), .50*v, .25); P(s, boom(.45, 150, 62), .62*v, .2); P(s, ru(.04, 700, 5000)*np.exp(-T(.04)*90), .22*v, .25)
 for s in (1.0, 1.333, 1.467): toc(E0+s)
 P(E0+1.06, ru(.28, 500, 3600)*np.sin(np.pi*T(.28)/.28), .11, 0); [P(E0+s, zap(.16), .12, 0) for s in (1.12, 1.38)]

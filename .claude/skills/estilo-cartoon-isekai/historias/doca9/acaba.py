@@ -26,6 +26,7 @@ def corte(q, v):
     """a câmera pulou de um plano para outro? No corte não existe borrão: sem isto, o último quadro de cada plano sai esticado na direção do plano seguinte"""
     A, B = (np.array(m['cam'])[:, :3] for m in (q, v)); a, b = (-R_.T@np.array(m['cam'])[:, 3] for R_, m in ((A, q), (B, v))); g_ = np.degrees(np.arccos(np.clip((np.trace(A@B.T)-1)/2, -1, 1)))
     return bool(abs(q['lente']/v['lente']-1) > .02 or g_ > 5 or np.linalg.norm(a-b) > (2.5 if a[2] > 70 else .35))
+PELO_ALFA = {'capivaras'}
 def borra(im, Z, n, q, W, H, ID, MX=None):
     """borrão de movimento pela profundidade: onde cada ponto estava no quadro vizinho, contando a câmera e quem anda"""
     v = next((J[str(k)] for k in (n+1, n-1) if str(k) in J and J[str(k)].get('cena') == q['cena'] and not corte(q, J[str(k)])), None)
@@ -36,6 +37,7 @@ def borra(im, Z, n, q, W, H, ID, MX=None):
         for k, w in q['vel'].items(): D[..., :3] += (np.abs(i_-int(k)) < .3)[..., None]*(B[:3, :3]@np.array(w)*sg).astype(np.float32)
     if MX is not None: D[..., :3] += (MX@B[:3, :3].T.astype(np.float32))*sg   # cada pata e cada gota com a velocidade dela
     z = np.maximum(-D[..., 2], .05); dx = (D[..., 0]/z*K2+W/2-xx)*sg; dy = (-D[..., 1]/z*K2+H/2-yy)*sg; m = np.hypot(dx, dy); k = np.minimum(1, 96/np.maximum(m, 1e-3))*.62
+    if MX is not None and q.get('cena') in PELO_ALFA: li = 1-cv2.GaussianBlur((np.abs(MX).max(-1) > .002).astype(np.float32), (0, 0), 1.2); dx, dy, m = dx*li, dy*li, m*li   # pelo em lâminas transparentes soma a velocidade de cada camada: o corpo borrava e a perna ficava fantasma
     if (np.percentile(m, 98) if MX is None else np.percentile(m, 99.8)) < 1.: return im, Z
     dx, dy = cv2.blur(dx*k, (9, 9)), cv2.blur(dy*k, (9, 9)); N = 15 if m.max() > 30 else 9 if m.max() > 12 else 5; mv = np.hypot(dx, dy).astype(np.float32); G = np.stack([Zs, mv], -1)
     def junta(a, U, esc):
