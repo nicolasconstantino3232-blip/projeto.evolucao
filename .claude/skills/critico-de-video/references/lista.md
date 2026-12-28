@@ -10,6 +10,7 @@ Uma área por passada. Em cada linha: o que procurar, como provar e como refazer
 |---|---|---|
 | Objeto ou pessoa atravessa parede, chão, veículo ou outra pessoa | Siga a borda em quadros seguidos; em 3D, teste de colisão em todas as cenas, não só na principal | Mudar o caminho, afastar, ou pôr na frente. Guindaste, trem e carro precisam de corredor livre |
 | Algo surge ou some de um quadro para o outro | Lista de "estalos" do `mede.py` e recorte do quadro antes e depois | Entrar e sair com movimento, crescer, acender aos poucos, ou trocar atrás de algo que tapa a tela |
+| Objeto pequeno some da mão quando ela vai fazer outra coisa | O `mede.py` não pega: siga cada objeto segurado do primeiro ao último quadro em que aparece, e no plano seguinte | Mostrar guardando, largando ou entregando |
 | Coisa pesada que voa, cai sem causa ou para sem impacto | Pergunte quem empurra, segura ou puxa | Mostrar cabo, mão, roda. No pouso: baque, poeira e balanço curto |
 | Construção de cima para baixo, peça apoiada em nada | Pause no meio da montagem | Sempre de baixo para cima, uma por vez |
 | Objeto muda de forma, cor, lado ou tamanho entre planos | Ponha os dois planos lado a lado | Usar o mesmo modelo e envelhecer a tinta, não trocar o objeto |
