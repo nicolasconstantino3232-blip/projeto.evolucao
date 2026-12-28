@@ -1,0 +1,27 @@
+"""Som do começo do episódio inteiro: passado, poderes, voo, o Téo no teto (parafuso que cai para cima) e, emendado, a parte de jogo. python episodio_som.py <jogo.wav> <saida.wav>
+Usa apresenta_som.py até o voo e troca só a cena do Téo. Ninguém fala no teto: quem fala é o ritmo."""
+import sys, os, wave, numpy as np; AQ_ = os.path.dirname(os.path.abspath(__file__)); JOGO, SAIDA = sys.argv[1:3]; ABERTO = 2589; CAUDA = 45
+X = open(os.path.join(AQ_, 'apresenta_som.py')).read(); i = X.index('# ---------- 8. o parafuso'); j = X.index('# ---------- narração e mistura'); X = X.replace('from roteiro_apresenta import *', f'from roteiro_apresenta import *; N = {ABERTO+CAUDA}'); i = X.index('# ---------- 8. o parafuso'); j = X.index('# ---------- narração e mistura')
+NOVO = '''
+# ---------- 8. no teto: solda, batuca, o parafuso cai para cima, o pano volta, toc… toc-toc ----------
+Z = TEO; T0, T1, T2, T_CAI, T_VOLTA, T_PEITO, T_TOC, T_SOBE, FIMT = .95, 3.42, 4.72, 5.14, 8.35, 8.71, 12.15, 13.75, 15.4
+d = T_CAI+.15; P(Z, estr(d, 1600, 12000, .5)*env(d, [(0, 1), (d-.3, .8), (d-.1, .1), (d, 0)]), .20, -.2); P(Z, ru(d, 90, 700)*env(d, [(0, .8), (d-.3, .8), (d, 0)]), .19, -.1); P(Z, ru(16.4, 60, 300)*env(16.4, [(0, .5), (T_CAI, .5), (T_CAI+.4, .16), (T_TOC-.6, .10), (T_TOC-.2, .03), (T_SOBE, .2), (FIMT-.1, .5), (16.4, 0)]), .13, 0, amb)
+P(Z, ru(16.4, 500, 2600)*env(16.4, [(0, .10), (T_CAI, .16), (T_CAI+.5, .55), (T_CAI+1.2, .22), (T_TOC-.3, .10), (T_SOBE, .18), (FIMT, .9), (16.4, 0)])*(.75+.25*np.sin(2*np.pi*T(16.4)/2.3)), .07, .1, amb)   # o ar puxado para dentro do buraco
+def parafuso(s, v=1., p=-.2, f=1250): P(s, metal(.32, f, 20), .34*v, p); P(s, ru(.05, 900, 6000)*np.exp(-T(.05)*70), .22*v, p)
+def parede(s, v=1., p=-.1): P(s, metal(.9, 148, 6), .62*v, p); P(s, boom(.7, 132, 46), .75*v, p); P(s, metal(.6, 233, 9), .24*v, p)
+for b in (T0, T1): [(parafuso(Z+b+x, (1., .85, 1.)[k], .2), P(Z+b+x+.02, sopro(.16, 180, 1500), .16, -.2)) for k, x in enumerate(RITMO)]
+parafuso(Z+T2, 1., -.4); P(Z+T2+.02, sopro(.16, 180, 1500), .16, .2)
+P(Z+T_CAI, metal(.5, 1680, 13), .34, -.2); t = T(1.0); P(Z+T_CAI+.10, som(420+1250*(t/1.)**1.6)*np.exp(-t*2.2)*np.minimum(1, t*12)*np.minimum(1, (1.-t)/.3), .050, -.1); P(Z+T_CAI+.18, sopro(.75, 300, 4200, .8), .30, 0)   # assobio que SOBE e some: caiu para cima
+P(Z+6.35, ru(.7, 500, 2400)*np.sin(np.pi*T(.7)/.7)**1.5, .035); t = T(.34); P(Z+7.25, np.sign(som(520+190*np.sin(np.pi*t/.34)))*np.sin(np.pi*t/.34)*.5, .035, .5)   # ele prende o ar; o cachorro estranha
+P(Z+T_VOLTA-.12, sopro(.46, 260, 3200, .8), .40, 0); P(Z+T_PEITO, boom(.6, 105, 46), .62, 0); P(Z+T_PEITO, metal(.5, 940, 13), .20, 0); P(Z+T_PEITO+.03, ru(.26, 260, 1500)*np.exp(-T(.26)*14), .30); P(Z+T_PEITO+.34, ru(.30, 500, 3000)*np.sin(np.pi*T(.30)/.30)**1.4, .10, .1)
+t = T(.16); [P(Z+T_VOLTA+q, np.tanh(3*som(300-500*t)+ru(.16, 300, 2400))*np.exp(-t*18)*np.minimum(1, t*200), .16, .5) for q in (.72, .96)]   # o cachorro late duas vezes
+P(Z+10.15, ru(.5, 900, 6000)*np.sin(np.pi*T(.5)/.5), .045); P(Z+10.65, ru(.4, 900, 6000)*np.sin(np.pi*T(.4)/.4), .05); P(Z+10.95, boom(1.6, 66, 26), .40, 0, mus); P(Z+9.8, nota(D3/2, 2.4, .8, 280), .10, 0, mus); P(Z+10.95, coro(A3, 1.4, .4), .10, -.3, mus); P(Z+10.95, coro(A3*1.059, 1.4, .5), .08, .3, mus); [P(Z+10.05+k*.45, sino(f, 1.5, 2.8), .07, .1, mus) for k, f in enumerate((D5, A4, 466.2))]   # três notas do tema, a última torta
+for k, x in enumerate(RITMO): parede(Z+T_TOC+x, (1.05, .95, 1.1)[k], 0.); P(Z+T_TOC+x+.03, ru(.4, 1500, 8000)*np.exp(-T(.4)*9), .05, 0)
+P(Z+T_TOC+.80, ru(.34, 600, 3200)*np.sin(np.pi*T(.34)/.34)**1.3, .10, .1); [P(Z+T_TOC+q, boom(.35, 72, 38), v) for q, v in ((.95, .24), (1.15, .17), (1.55, .26), (1.75, .19), (2.10, .30), (2.28, .22), (2.60, .32), (2.78, .24))]   # coração
+P(Z+T_SOBE+.05, passo(), .22, -.2); P(Z+T_SOBE+.40, metal(.5, 210, 9), .16, -.3); P(Z+T_SOBE+.55, metal(.5, 236, 9), .14, .3); P(Z+T_SOBE+.85, passo(70), .22, .1); P(Z+T_SOBE+.75, sopro(1.1, 120, 3800, .85), .55, 0); d = 1.75; P(Z+T_SOBE, sum(np.sin(2*np.pi*f*T(d)+k) for k, f in enumerate((D4, A4, D5, FS4*2)))*env(d, [(0, 0), (1.5, 1), (1.65, .9), (1.75, 0)]), .035, 0, mus)
+t = T(T_CAI); P(Z, (som(523+3*np.sin(t*5))+.6*som(784+4*np.sin(t*4)))*env(T_CAI, [(0, .3), (2.4, .8), (T_CAI-.05, .9), (T_CAI, 0)]), .015, -.4); P(Z+.1, nota(D3/2, 5.0, 1.2, 300), .07, 0, mus); [P(Z+.95+k*.69, sino(f*.5, 1.6, 3.), .06, .15, mus) for k, f in enumerate((D5, A4, B4, FS4, G4, D4))]   # a caixinha do porto, assobiada pela solda
+'''
+sys.argv = ['x', SAIDA+'.aber.wav']; exec(compile(X[:i]+NOVO+X[j:], 'apresenta_som', 'exec'), dict(__name__='som', __file__=os.path.join(AQ_, 'apresenta_som.py')))
+def le(f): w = wave.open(f); r = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, w.getnchannels()).astype(float)/32768; return x if x.shape[1] == 2 else np.repeat(x, 2, 1), r
+a, r1 = le(SAIDA+'.aber.wav'); b, r2 = le(JOGO); assert r1 == r2, (r1, r2); i = int(ABERTO/30*r1); n = i+len(b); o = np.zeros((n, 2)); k = min(len(a), n); a = a[:k].copy(); m = k-i; a[i:] *= np.linspace(1, 0, m)[:, None]**1.5; o[:k] += a; o[i:] += b; o = np.tanh(o*1.02)/np.tanh(1.02)*.98 if abs(o).max() > .98 else o
+os.remove(SAIDA+'.aber.wav'); w = wave.open(SAIDA, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(r1); w.writeframes((np.clip(o, -1, 1)*32767).astype('<i2').tobytes()); print('episódio', round(n/r1, 2), 's; pico', round(float(abs(o).max()), 2))

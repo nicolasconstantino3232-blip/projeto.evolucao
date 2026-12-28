@@ -104,7 +104,7 @@ def um(n):
         elif k == 'faisca': (jorro(t, a, f, 130, 1.3, 26, FOGO, .4, tam(.10, d)/13, 1, 2) if video else (brasas(t, a, f, f-9, 90, 1.3, 26, FOGO, .4, tam(.10, d)/14, 1), brasas(t, a, f, f-20, 60, 1.2, 34, FOGO, .3, tam(.10, d)/11, 2))); estrela(t, a, 1+f//2*4*video, f//2*4*video, tam(.32, d)*(1+.25*np.sin(f*2.3)*video), LUZ, 12); cola(t, d, .3); banha(L[0], FOGO, .8)
         elif k == 'costura': # solda em brasa: do branco (acabou de fazer) ao vermelho
             P_ = np.array([xy(x) for x in L]); e_ = max(1.6, tam(.016, d)); n_ = len(P_)
-            for i in range(n_-1): u = i/(n_-2); c = hx('#ff4a1c')*(1-u)+hx('#fff2c8')*u; m = t.mascara([_fita(_l(P_[i], P_[i+1], 6), np.full(6, e_*2))]); t.pinta(cv2.GaussianBlur(m, (0, 0), e_*1.6), hx('#ff6a1c')*(.7+.3*u), .8); t.pinta(m, c*1.15, 1.); t.soma(cv2.GaussianBlur(m, (0, 0), e_*3), FOGO['fora'], .35+.5*u)
+            for i in range(n_-1): u = i/(n_-2); c = hx('#ff4a1c')*(1-u)+hx('#fff2c8')*u; m = np.maximum(t.mascara([_fita(_l(P_[i], P_[i+1], 6), np.full(6, e_*2))]), t.mascara([[(P_[q][0]+np.cos(h)*e_, P_[q][1]+np.sin(h)*e_) for h in np.arange(12)*.5236] for q in (i, i+1)])); t.pinta(cv2.GaussianBlur(m, (0, 0), e_*1.6), hx('#ff6a1c')*(.7+.3*u), .8); t.pinta(m, c*1.15, 1.); t.soma(cv2.GaussianBlur(m, (0, 0), e_*3), FOGO['fora'], .35+.5*u)
             cola(t, d-.1, .3)
         elif k == 'solda': # arco da solda: pisca, solta fagulha que cai e quica
             r = tam(.066*e[2], d); b_ = (1., .55, .85, .35, .95, .7)[f % 6]; bl_ = .72+(b_-.72)*.4; estrela(t, a, 1+f*8, f*8, max(14, r*3.4)*(.7+.5*b_), LUZ, 11); t.soma(np.exp(-((xx-a[0])**2+(yy-a[1])**2)/(r*.55+2)**2), hx('#e8f6ff'), 2.2*b_); t.soma(np.exp(-((xx-a[0])**2+(yy-a[1])**2)/(r*3+4)**2), hx('#8fc4ff'), .38*bl_); S_ = []
