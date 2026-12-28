@@ -7,7 +7,7 @@ fonte = lambda t, g='Black': ImageFont.truetype(f'/usr/share/fonts/opentype/inte
 AMB, VERDE, AZUL, VERM, VIDRO = (255, 190, 60), (120, 232, 120), (110, 214, 255), (255, 84, 66), (12, 22, 36)
 class Tela:
     """camada transparente no dobro do tamanho, com brilho próprio"""
-    def __init__(s): s.im = Image.new('RGBA', (W*Q, H*Q)); s.d = ImageDraw.Draw(s.im); s.br = Image.new('RGBA', (W*Q, H*Q)); s.b = ImageDraw.Draw(s.br)
+    def __init__(s): s.im = Image.new('RGBA', (W*Q, H*Q)); s.d = ImageDraw.Draw(s.im); s.br = Image.new('RGBA', (W*Q, H*Q)); s.b = ImageDraw.Draw(s.br); s.sombras = []
     def caixa(s, x0, y0, x1, y1, r=16, cor=VIDRO, a=.74, borda=(235, 245, 255), ba=.85, l=2.): s.d.rounded_rectangle([v*Q for v in (x0, y0, x1, y1)], r*Q, fill=cor+(int(255*a),), outline=borda+(int(255*ba),), width=int(l*Q))
     def texto(s, x, y, t, tam, cor=(255, 255, 255), a=1., anc='lm', g='Black', contorno=0., brilho=0.):
         f = fonte(tam, g); s.d.text((x*Q, y*Q), t, font=f, fill=cor+(int(255*a),), anchor=anc, stroke_width=int(contorno*Q), stroke_fill=(8, 12, 20, int(255*a))); brilho and s.b.text((x*Q, y*Q), t, font=f, fill=cor+(int(255*a*brilho),), anchor=anc)
@@ -16,17 +16,19 @@ class Tela:
         """painel nasce como luz: risco (0 a .35), caixa (.35 a .8); devolve quanto do texto já pode aparecer"""
         cy = (y0+y1)/2; cx = (x0+x1)/2; a = ss(u, 0, .35); b = ss(u, .30, .75); w = (x1-x0)/2*a; h = max(1.2, (y1-y0)/2*b); s.caixa(cx-w, cy-h, cx+w, cy+h, min(16, h), **k); b < 1 and s.b.line([(cx-w)*Q, cy*Q, (cx+w)*Q, cy*Q], fill=(255, 255, 255, int(230*(1-b))), width=5*Q); return ss(u, .70, 1.)
     def junta(s, x):
+        for x0, y0, x1, y1, f in s.sombras: # escurece de leve atrás do texto solto: branco sobre branco não se lê
+            m = np.zeros((H//4, W//4), np.float32); cv2.rectangle(m, (int(x0/4), int(y0/4)), (int(x1/4), int(y1/4)), float(f), -1); x = x*(1-cv2.resize(cv2.GaussianBlur(m, (0, 0), 7), (W, H))[..., None])
         a = np.asarray(s.im.resize((W, H), Image.LANCZOS), np.float32)/255; g = np.asarray(s.br.resize((W//2, H//2), Image.BILINEAR), np.float32)/255; g = g[..., :3]*g[..., 3:]; g = cv2.resize(cv2.GaussianBlur(g, (0, 0), 5)*1.1+cv2.GaussianBlur(g, (0, 0), 16)*.8, (W, H)); x = x*(1-a[..., 3:])+a[..., :3]*a[..., 3:]; return 1-(1-np.clip(x, 0, 1))*(1-np.clip(g, 0, 1))
 def coracao(d, cx, cy, r, cor): P = [(cx+r*16*np.sin(t)**3/16, cy-r*(13*np.cos(t)-5*np.cos(2*t)-2*np.cos(3*t)-np.cos(4*t))/15) for t in np.linspace(0, 6.283, 60)]; d.polygon([(a*Q, b*Q) for a, b in P], fill=cor)
 def heroi(T, u, k, pisca=0.): # círculo, linha, barras, valores (H5)
     x, y = 84, 178; a = quica(u/.35); r = 50*a; T.d.ellipse([(x-r)*Q, (y-r)*Q, (x+r)*Q, (y+r)*Q], fill=VIDRO+(215,), outline=AMB+(255,), width=4*Q); u > .25 and T.texto(x, y-7, '1', 46, a=ss(u, .25, .5), anc='mm'); u > .25 and T.texto(x, y+25, 'NÍVEL', 15, AMB, ss(u, .25, .5), 'mm', 'Bold')
     if u > .3:
-        v = ss(u, .3, .6); T.texto(x+62, y-36, 'TÉO', 30, a=v, contorno=1.6); [coracao(T.d, x+76+i*34*v, y+1, 14*v*(1+.10*np.sin(k*.21-i*.5)**8), (232, 48, 58, 255)) for i in range(3)]; w = 168*ss(u, .5, 1.); T.caixa(x+62, y+24, x+62+172*v, y+41, 8, (20, 16, 10), .85, l=1.5); w > 6 and T.d.rounded_rectangle([(x+64)*Q, (y+26)*Q, (x+64+w*.52)*Q, (y+39)*Q], 6*Q, fill=AMB+(255,)); u > .8 and T.texto(x+242, y+33, 'CARGA', 17, AMB, ss(u, .8, 1), 'lm', 'Bold', 1.8)
+        v = ss(u, .3, .6); T.texto(x+62, y-36, 'TÉO', 30, a=v, contorno=1.6); [(coracao(T.d, x+76+i*34*v, y+1, 17*v, (10, 14, 22, 200)), coracao(T.d, x+76+i*34*v, y+1, 14*v*(1+.10*np.sin(k*.21-i*.5)**8), (232, 48, 58, 255))) for i in range(3)]; w = 168*ss(u, .5, 1.); T.caixa(x+62, y+24, x+62+172*v, y+41, 8, (20, 16, 10), .85, l=1.5); w > 6 and T.d.rounded_rectangle([(x+64)*Q, (y+26)*Q, (x+64+w*.52)*Q, (y+39)*Q], 6*Q, fill=AMB+(255,)); u > .8 and T.texto(x+242, y+33, 'CARGA', 17, AMB, ss(u, .8, 1), 'lm', 'Bold', 1.8)
 def placa(T, u, sai, titulo, nome, sub, cor=AMB, y=330, tn=60): # área descoberta
     a = 1-sai; w = 300*ss(u, 0, .35); [T.d.polygon([((360-w)*Q, yy*Q), (360*Q, (yy-2.2)*Q), ((360+w)*Q, yy*Q), (360*Q, (yy+2.2)*Q)], fill=cor+(int(255*a),)) for yy in (y-52, y+52)]; v = ss(u, .3, .6)*a
     if v > 0:
         while Tela.larg(nome, tn) > 610: tn -= 1
-        T.texto(360, y-74, titulo, 21, cor, v, 'mm', 'Bold', 2.); T.texto(360, y+2, nome, tn, a=v, anc='mm', contorno=3.5, brilho=.35*(1-ss(u, .5, 1.))); T.texto(360, y+78, sub, 23, (235, 245, 255), ss(u, .6, 1.)*a, 'mm', 'Bold', 2.)
+        T.sombras += [(170, y-88, 550, y-62, .5*v), (170, y+66, 550, y+92, .5*ss(u, .6, 1.)*a)]; T.texto(360, y-76, titulo, 26, cor, v, 'mm', 'Black', 2.5); T.texto(360, y+2, nome, tn, a=v, anc='mm', contorno=3.5, brilho=.35*(1-ss(u, .5, 1.))); T.texto(360, y+79, sub, 27, (240, 247, 255), ss(u, .6, 1.)*a, 'mm', 'Bold', 2.5)
 def ficha(T, x, y, u, nome, nv, linha, cor, alvo=None, ang=1, lw=None): # placa do bicho ligada ao corpo por um fio
     lw = lw or max(270, Tela.larg(nome, 30)+138, Tela.larg(linha, 21, 'Bold')+40); x = min(max(x, 24), W-24-lw); e = T.abre(x, y, x+lw, y+98, u, cor=VIDRO)
     if alvo and u > .2 and 30 < alvo[0] < 690: v = ss(u, .2, .6); p = (min(max(alvo[0], x+24), x+lw-24), y+98 if alvo[1] > y else y); T.d.line([p[0]*Q, p[1]*Q, (p[0]+(alvo[0]-p[0])*v)*Q, (p[1]+(alvo[1]-p[1])*v)*Q], fill=(255, 255, 255, 215), width=int(2*Q)); r = 6*v; T.d.ellipse([(alvo[0]-r)*Q, (alvo[1]-r)*Q, (alvo[0]+r)*Q, (alvo[1]+r)*Q], outline=(255, 255, 255, int(255*v)), width=2*Q)
@@ -41,6 +43,7 @@ def legenda(T, k): # mesma legenda do episódio: até 4 palavras por vez, a que 
             if i < b: break
             a = b
         P_ = [w[0] for w in W_[a:b]]; tm = 46; e_ = Tela.larg(' ', tm); x = 360-(sum(Tela.larg(p, tm) for p in P_)+e_*(len(P_)-1))/2
+        T.sombras.append((x-6, 984, 726-x, 1036, .62))
         for j, p in enumerate(P_): on = a+j == i; T.texto(x, 1010, p, tm, AMB if on else ((255, 255, 255) if a+j < i else (214, 220, 230)), 1, 'lm', contorno=4.5); x += Tela.larg(p, tm)+e_
 def missao(T, u, sai, t1, t2): x0 = 34-460*(1-ss(u, 0, .5))-480*sai; T.caixa(x0, 246, x0+404, 326, 14); T.d.polygon([((x0+32)*Q, 267*Q), ((x0+47)*Q, 286*Q), ((x0+32)*Q, 305*Q), ((x0+17)*Q, 286*Q)], fill=AMB+(255,)); T.texto(x0+62, 270, t1, 18, AMB, 1, 'lm', 'Bold'); T.texto(x0+62, 300, t2, 25)
 def ar(T, u, sai): # a lei da cidade era mentira: o medidor vira de veneno para limpo
@@ -67,7 +70,7 @@ def um(k):
     x = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA)[..., ::-1].astype(np.float32)/255; T = Tela(); t = k-INI[c]; pt = ALVO.get(str(k), {})
     gl = max((1-abs(k-z)/w_ if abs(k-z) < w_ else 0) for z, w_ in ((LIGA, 5), (LIGA+9, 3), (INI['escolha']+33, 5), (INI['escolha']+41, 3))); u = (k-LIGA-8)/26
     if k >= FIM: # congela: a cor vai embora e a câmera ainda chega um pouco
-        v = k-FIM; z = 1+.10*ss(v, 4, 34)+.02*ss(v, 30, 216); M = cv2.getRotationMatrix2D((W*.5, H*.86), 0, z); x = cv2.warpAffine(x, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); f = ss(v, 0, 7); lu = x@np.array([.3, .59, .11], np.float32); x = x*(1-.72*f)+lu[..., None]*np.array([.80, .95, 1.18], np.float32)*.72*f; yy = np.linspace(0, 1, H)[:, None, None]; x = x*(1-f*(.12+.55*np.clip((yy-.43)/.14, 0, 1)))+(.75*max(0, 1-v/5) if v < 5 else 0)
+        v = k-FIM; z = 1+.10*ss(v, 4, 34)+.02*ss(v, 30, 216); M = cv2.getRotationMatrix2D((W*.5, H*.86), 0, z); x = cv2.warpAffine(x, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); f = ss(v, 0, 7); lu = x@np.array([.3, .59, .11], np.float32); x = x*(1-.72*f)+lu[..., None]*np.array([.80, .95, 1.18], np.float32)*.72*f; yy = np.linspace(0, 1, H)[:, None, None]; x = x*(1-f*(.12+.55*np.clip((yy-.43)/.14, 0, 1)))+(.34*max(0, 1-v/5) if v < 5 else 0)
     if gl > 0: x = np.clip(falha(x, k, gl), 0, 1)
     if k >= LIGA: x = linhas(x, .55*max(0, 1-(k-LIGA)/40)+.0)
     if u > 0: heroi(T, u, k)
@@ -82,7 +85,7 @@ def um(k):
     if c == 'escolha' and k < FIM+8:
         if 26 <= t and k < FIM:
             for z, w_, x_, y_ in ((30, 'TOC…', 470, 606), (40, 'TOC-', 440, 676), (44, 'TOC', 568, 676)): (z <= t < 84) and T.texto(x_, y_, w_, 54*(1+.45*max(0, 1-(t-z)/4)), AMB, 1-ss(t, 72, 84), 'lm', contorno=4)
-        if t > 50 and k < FIM: v = (t-50)/14; e = T.abre(76, 262, 644, 366, v, cor=(52, 12, 14), borda=VERM, a=.86); nm = 'TÉO' if (t//3) % 4 else ('T#O', '?ÉO', 'T_O')[(t//12) % 3]; e > 0 and (T.texto(360, 294, 'JOGADOR 2 ENTROU NO JOGO', 32, (255, 220, 210), e, 'mm'), T.texto(360, 337, f'nome: {nm}', 30, (255, 120, 100), e, 'mm', brilho=.5))
+        if t > 50 and k < FIM: v = (t-50)/14; e = T.abre(76, 234, 644, 326, v, cor=(52, 12, 14), borda=VERM, a=.86); nm = 'TÉO' if (t//3) % 4 else ('T#O', '?ÉO', 'T_O')[(t//12) % 3]; e > 0 and (T.texto(360, 261, 'JOGADOR 2 ENTROU NO JOGO', 32, (255, 220, 210), e, 'mm'), T.texto(360, 300, f'nome: {nm}', 30, (255, 120, 100), e, 'mm', brilho=.5))
     if k >= FIM:
         v = k-FIM; pu = lambda f_: .30+.25*np.sin(v*.16+f_); fala_ = lambda n, i, d: (lambda s0: ss(v, s0-3, s0+3)*(1-ss(v, s0+d, s0+d+12)))((VOZ[n]+PAL[n][i][1])*30-FIM); hA, hB = fala_('j4', 2, 26), fala_('j4', 4, 26); a = ss(v, 8, 18); T.texto(360, 556, 'O QUE O TÉO FAZ?', 50+10*(1-a), a=a, anc='mm', contorno=4, brilho=.5*(1-ss(v, 18, 40))); ca = lambda n: Image.open(f'{CARTAS}/{n}.jpg').convert('RGB')
         carta(T, x, 40, 600, 304, 350, 'A', 'SAIR', ('entrar na cidade verde.', 'o buraco fecha atrás dele'), VERDE, ca('a'), (v-18)/24, pu(0)+1.6*hA, v); carta(T, x, 376, 600, 304, 350, 'B', 'VOLTAR', ('contar para todo mundo.', 'ninguém vai acreditar'), (255, 150, 60), ca('b'), (v-28)/24, pu(3.1)+1.6*hB, v)
