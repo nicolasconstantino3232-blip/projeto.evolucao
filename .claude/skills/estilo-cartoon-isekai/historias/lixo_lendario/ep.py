@@ -8,7 +8,9 @@ def novo(k, f): # objeto de cena criado uma vez; nome começa com 'gota' ou 'po_
     return uma(k, f)
 def ESC(): return uma('escova', lambda: PROP.setdefault('ESC', pc.escova()))
 def BO(): return uma('boca', lambda: (lambda b: (b.escovado('cima', 6), b)[1])(bd.Boca(4.6)))
-def salao(k=0.): breu(k, (lambda y: 1.) if k < .5 else (lambda y: 0.))
+def _sob(): # terra escura embaixo das lajes: sem ela o céu aparece pela fresta
+    m = bpy.data.materials.new('sob_chao'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.006, .005, .004, 1); b.inputs['Roughness'].default_value = 1.; b.inputs['Specular IOR Level'].default_value = 0.; return ce.malha('sob_chao', [(-7.5, -10, -.297), (7.5, -10, -.297), (7.5, 24.2, -.297), (-7.5, 24.2, -.297)], [(0, 1, 2, 3)], m)
+def salao(k=0.): uma('sob', _sob); breu(k, (lambda y: 1.) if k < .5 else (lambda y: 0.))
 def dirige(o, p, x, z): # objeto em p com eixo X e Z dados
     x, z = V(x).normalized(), V(z); z = (z-x*z.dot(x)).normalized(); y = z.cross(x); M_ = Matrix((x, y, z)).transposed(); pc.some(o, False); o.location = p; o.rotation_euler = M_.to_euler()
 # ---------- 1: dentro da boca ----------
@@ -51,6 +53,11 @@ def m_agua():
     s = No('gota_agua'); tc = s.n('ShaderNodeNewGeometry').outputs['Position']; n1 = s.n('ShaderNodeTexNoise', {'Vector': tc, 'Scale': 14., 'Detail': 3.}).outputs[0]; N = s.n('ShaderNodeBump', {'Height': n1, 'Strength': .25, 'Distance': .02}).outputs[0]; fr = s.n('ShaderNodeFresnel', {'IOR': 1.36, 'Normal': N}).outputs[0]; esp = s.n('ShaderNodeMapRange', {0: s.n('ShaderNodeTexNoise', {'Vector': tc, 'Scale': 5., 'Detail': 6., 'Roughness': .7}).outputs[0], 1: .42, 2: .66, 3: .22, 4: .92}).outputs[0]   # sabão: véu leitoso com ilhas de espuma
     leite = s.n('ShaderNodeMixShader', {0: .45, 1: s.n('ShaderNodeBsdfDiffuse', {0: srgb('#dcecf0'), 'Normal': N}).outputs[0], 2: s.n('ShaderNodeBsdfTranslucent', {0: srgb('#e8f4f4')}).outputs[0]}).outputs[0]; corpo = s.n('ShaderNodeMixShader', {0: esp, 1: s.n('ShaderNodeBsdfTransparent', {0: (.86, .92, .95, 1)}).outputs[0], 2: leite}).outputs[0]
     return s.fim(s.n('ShaderNodeMixShader', {0: s.conta('ADD', .04, fr), 1: corpo, 2: s.n('ShaderNodeBsdfGlossy', {0: (1, 1, 1, 1), 'Roughness': .06, 'Normal': N}).outputs[0]}).outputs[0])
+def m_gota():
+    """gota solta: quase invisível no meio, brilho só na borda; nunca leitosa, senão vira pedrinha"""
+    if 'gota_clara' in bpy.data.materials: return bpy.data.materials['gota_clara']
+    s = No('gota_clara'); fa = s.n('ShaderNodeLayerWeight', {'Blend': .30}).outputs['Facing']; k = s.n('ShaderNodeMapRange', {0: fa, 1: .25, 2: 1., 3: .03, 4: .62}).outputs[0]
+    return s.fim(s.n('ShaderNodeMixShader', {0: k, 1: s.n('ShaderNodeMixShader', {0: .07, 1: s.n('ShaderNodeBsdfTransparent', {0: (1, 1, 1, 1)}).outputs[0], 2: s.n('ShaderNodeBsdfTranslucent', {0: srgb('#f4fafc')}).outputs[0]}).outputs[0], 2: s.n('ShaderNodeBsdfGlossy', {0: (1, 1, 1, 1), 'Roughness': .10}).outputs[0]}).outputs[0])   # muitas gotas juntas clareiam, como água batida; tingir cada uma escurecia o jato
 class Lencol:
     """lençol de água que abre no chão: frente irregular, borda gorda, onda que corre para fora"""
     def __init__(s, nome='gota_lencol', nr=70, na=150):
@@ -58,11 +65,11 @@ class Lencol:
     def frente(s, a, t): # alcance em cada direção
         return (1+.10*np.sin(3*a+1)+.07*np.sin(7*a+2.3)+.05*np.sin(13*a+.5)+.03*np.sin(23*a+t*2))
     def poe(s, t, c, R, dire=(0, -1), alonga=1.6):
-        a = np.linspace(0, 2*PI, s.na, endpoint=False); r = np.linspace(0, 1, s.nr)**.8; k = 1-math.exp(-2.6*max(0, t)); al = R*k*s.frente(a, t); co = np.cos(a-math.atan2(dire[1], dire[0])); al = al*(1+(alonga-1)*np.clip(co, 0, 1)**2); RR, AA = np.meshgrid(r, a, indexing='ij'); X = c[0]+RR*al[None]*np.cos(AA); Y = c[1]+RR*al[None]*np.sin(AA); g = math.exp(-1.5*t); Z = .004+.012*np.exp(-((RR-.95)/.035)**2)+.085*g*np.exp(-((RR-.86)/.10)**2)+.012*g*np.sin(RR*26-t*17)*RR; Z = np.where(RR >= .999, .0, Z); s.me.vertices.foreach_set('co', np.stack([X, Y, Z], -1).astype(np.float32).ravel()); s.me.update(); s.o.hide_render = bool(t <= 0); return al
+        a = np.linspace(0, 2*PI, s.na, endpoint=False); r = np.linspace(0, 1, s.nr)**.8; k = 1-math.exp(-2.6*max(0, t)); al = R*k*s.frente(a, t); co = np.cos(a-math.atan2(dire[1], dire[0])); al = al*(1+(alonga-1)*np.clip(co, 0, 1)**2); RR, AA = np.meshgrid(r, a, indexing='ij'); X = c[0]+RR*al[None]*np.cos(AA); Y = c[1]+RR*al[None]*np.sin(AA); g = math.exp(-1.5*t); Z = .004+.012*np.exp(-((RR-.95)/.035)**2)+g*np.minimum(.075, .17*al)[None]*np.exp(-((RR-.80)/(.16+.10*g))**2)*(.75+.25*np.sin(5*AA+1.7)*np.sin(9*AA+t*6))+.012*g*np.sin(RR*26-t*17)*RR; Z = np.where(RR >= .999, .0, Z); s.me.vertices.foreach_set('co', np.stack([X, Y, Z], -1).astype(np.float32).ravel()); s.me.update(); s.o.hide_render = bool(t <= 0); return al
 class Filme:
     """água no ar: fita grossa que sai do balde e se rasga em gotas"""
-    def __init__(s, n=900, seme=2):
-        g = np.random.default_rng(seme); s.n = n; s.t0 = np.sort(g.uniform(0, .26, n)); s.l = g.normal(0, 1, n); s.h = g.normal(0, 1, n); s.r = .0035+.0125*g.random(n)**2.6; s.e = Espuma('gota_jorro', n); s.e.me.materials.clear(); s.e.me.materials.append(m_agua())
+    def __init__(s, n=2600, seme=2):
+        g = np.random.default_rng(seme); s.n = n; s.t0 = np.sort(g.uniform(0, .26, n)); s.l = g.normal(0, 1, n); s.h = g.normal(0, 1, n); s.r = .0022+.0095*g.random(n)**4.; s.e = Espuma('gota_jorro', n); s.e.me.materials.clear(); s.e.me.materials.append(m_gota())
     def poe(s, t, boca, vel, lado, g_=9.8):
         d = np.maximum(t-s.t0, 0)[:, None]; v = np.array(vel)[None]*(1-.55*(s.t0/.26)[:, None])+np.array(lado)[None]*s.l[:, None]*.55+np.array([0, 0, 1.])*s.h[:, None]*.35; P = np.array(boca)[None]+v*d; P[:, 2] -= .5*g_*d[:, 0]**2; V_ = v.copy(); V_[:, 2] -= g_*d[:, 0]; vi = (d[:, 0] > 0)*(P[:, 2] > .005); s.e.poe(P, s.r*vi, V_, .010); return P, vi
 class Lamina:
@@ -81,10 +88,12 @@ def _balde():
     a.em(.12, torce=.75).em(.46, torce=1.05, quadril=(.05, .09, .78), maoD=(.44, .30, .74), maoE=(.12, .06, .80), inclina=.08).em(JOGA, torce=-.10, quadril=(-.02, -.10, .80), inclina=.42, maoD=(.28, -.50, .92), maoE=(.04, -.50, .82), olhar=.05, queixo=-.12).em(.98, torce=-.42, maoD=(.30, -.56, 1.02), maoE=(.06, -.54, .90), inclina=.34).em(1.40, torce=-.12, quadril=(0, -.02, .87), inclina=.08, maoD=(.26, -.24, .82), maoE=(-.26, -.10, .92), dedosE=.45, olhar=.0, queixo=.0).em(2.3, torce=.02, olhar=.10, queixo=.02, maoD=(.27, -.16, .78))
     a.passo('E', .50, .70, (-.12, 4.86), .15, .10).passo('D', 1.06, 1.30, (.22, 5.06), .3, .06); a.cara(-1, boca='traco', sobr=.3, olho=.95).cara(.55, boca='dentes', sobr=.45, olho=.9).cara(1.05, boca='sorriso', sobr=.1, sobry=.1, olho=.95); a.pisca(1.22); return a.roda(2.6)
 def BAL(): return uma('balde', lambda: PROP.setdefault('BAL', pc.balde()))
+def _ilhas(n=6500): # espuma no chão: ilhas de bolha miúda encostada uma na outra, mais altas no miolo; nunca bolinha solta e espalhada
+    g = np.random.default_rng(31); C = [(g.uniform(0, 2*PI), g.random()**.5*.94, .05+.13*g.random()**2) for _ in range(46)]; k = g.choice(len(C), n, p=(lambda w: w/w.sum())(np.array([c[2]**1.6 for c in C]))); c = np.array(C)[k]; r_ = np.sqrt(g.random(n))*c[:, 2]; f = g.uniform(0, 2*PI, n); x = c[:, 1]*np.cos(c[:, 0])+r_*np.cos(f); y = c[:, 1]*np.sin(c[:, 0])+r_*np.sin(f)*.8; u = np.hypot(x, y); mi = 1-(r_/c[:, 2])**2; r = (.0016+.0040*g.random(n)**2.5)*(.7+.6*mi); return dict(a=np.arctan2(y, x) % (2*PI), u=np.minimum(u, 1.), r=r, z=r*.4+mi*c[:, 2]*.10*g.random(n), n=.5*u*g.uniform(.6, 1.1, n), s=g.random(n))
 def p_balde(t):
     salao(0.); a = uma('a3', _balde); a.pose(t); M_ = NI.maos[1][0].matrix_world; m = M_@V((0, 0, .062)); y = a.em_t(t); gi = float(y['vira'][0])+float(y['torce'][0]); f = gesto.Rz(gi)@V((0, -1, 0)); lan = A.e(t, .46, JOGA)*(1-A.e(t, 1.02, 1.4)); up = V((0, 0, 1)).lerp(f+V((0, 0, -.10)), lan*.92).normalized(); re = V((0, 0, 1)).cross(f); o = BAL(); dirige(o, m-up*.10-f*0., re, up); o.location = m-(o.rotation_euler.to_matrix()@V((0, -.172, .108))); b = o.location+up*.30
     B0 = uma('b0', lambda: V((.10, 4.52, .98))); uma('jr', Filme).poe(t-JOGA+.03, B0, (.10, -2.6, .9), (1, 0, 0)); uma('lm', Lamina).poe(t-JOGA+.03, B0, (.10, -2.6, .9)); d = t-JOGA-.30; al = uma('lc', Lencol).poe(d, (.20, 3.45), 1.55, (.05, -1))
-    n = 2600; g = np.random.default_rng(31); z = uma('eb', lambda: dict(a=g.uniform(0, 2*PI, n), u=g.random(n)**.55, r=.003+.010*g.random(n)**2.8, n=g.uniform(0, .5, n), fa=g.uniform(0, 6, n))); k = np.clip((d-z['n']*.5)/.15, 0, 1)*(d > 0); q = np.interp(z['a'], np.linspace(0, 2*PI, len(al), endpoint=False), al, period=2*PI)*z['u']*.98; P = np.stack([.20+np.cos(z['a'])*q, 3.45+np.sin(z['a'])*q, z['r']*.5+.006], 1); uma('eb_o', lambda: Espuma('gota_chao', n)).poe(P, z['r']*k)
+    n = 6500; z = uma('eb', _ilhas); q_ = np.interp(z['a'], np.linspace(0, 2*PI, len(al), endpoint=False), al, period=2*PI)*z['u']*.98; k = np.clip((d-z['n']*.5)/.15, 0, 1)*(d > 0)*(1-.35*np.clip((d-z['n']-.5)/1.2, 0, 1)*z['s']); P = np.stack([.20+np.cos(z['a'])*q_, 3.45+np.sin(z['a'])*q_, z['z']+.004], 1); uma('eb_o', lambda: Espuma('gota_chao', n)).poe(P, z['r']*k)
     lz('key', '#ffe0bc', 170, (-1.5, 2.6, 2.1), .4); so('key', 'nina'); lz('tras', '#ffb060', 200, (1.9, 7.6, 3.0), .4); lz('frio', '#9cc4f4', 170, (-2.4, 7.0, 2.8), .5); seco('tras', 'frio')
     cam_(t, (0, (.62, 2.30, .34), (.10, 5.1, 1.04), 23, .02), (JOGA, (.58, 2.22, .30), (.10, 5.0, 1.00), 23, .0), (2.4, (.46, 1.92, .30), (.12, 4.8, .82), 21, -.02), mao_=.9, treme=.012*math.exp(-max(0, d)*6)*(d > 0)); return dict(foco=NI)
 DUR_ = dict(boca=6.2, bicho=4.6, balde=2.4)

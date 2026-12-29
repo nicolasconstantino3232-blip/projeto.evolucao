@@ -94,6 +94,8 @@ Tire o som na cabeça: dá para entender? Depois leia a narração frase por fra
 | Bola de luz refletida no chão sem lâmpada na cena | Tirar a lâmpada do reflexo |
 | Rosto escuro ou estourado | Luz de recorte ou de preenchimento |
 | Tela branca longa, ou branco sujo com borda cinza | Metade do tempo; sem borda escura por cima |
+| Água ou espuma que parece pedrinha, pílula ou confete (bola opaca, solta, do mesmo tamanho) | Gota quase invisível no miolo e clara na borda; espuma em ilhas de bolha miúda encostada |
+| Céu aparecendo por fresta do chão ou da parede (risquinho azul ou branco que não devia estar ali) | Plano escuro por baixo e por trás do cenário |
 | Borrão de movimento em listras ou pente (cópias do mesmo risco lado a lado). Recorte no tamanho real o quadro mais rápido de cada plano; em miniatura não aparece | Mais passos no desfoque: um a cada 1 ou 2 pontos de deslocamento |
 | Pisca mais de 3 vezes por segundo | Suavizar: pode fazer mal a quem é sensível à luz |
 | Efeito igual repetido (mesma nuvem, mesma faísca) | 3 formas e fases diferentes |
