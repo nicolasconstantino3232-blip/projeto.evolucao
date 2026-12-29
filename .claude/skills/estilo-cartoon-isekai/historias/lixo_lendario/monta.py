@@ -224,8 +224,9 @@ def relogio(C, seg, a=1., cx=W/2, y=330, tam=190, alerta=False, rotulo='O DRAGÃ
     for ch, m in zip(tx, '00:00'): lw = larg(m, tam); C.texto(x+lw/2, y, ch, tam, cor, a); x += lw   # algarismo de largura fixa: o relógio não dança
     rotulo and C.texto(cx, y-tam*.62-46, rotulo, 50, AMB, a, 'mm', 'Bold', 8)
 def cartao(C, u, s, linhas, x, y, w, borda, a=.84): # painel que abre: [(texto, tamanho, cor)]
-    q = sua(u/.28)*(1-s); h = sum(l[1]*1.28 for l in linhas)+64; C.caixa(x-w/2*q, y, x+w/2*q, y+h*(.2+.8*sua((u-.12)/.25)), 34, VIDRO, a*q, borda, 6); yy = y+32
-    for k, (tx, tm, cor) in enumerate(linhas): C.texto(x, yy+tm*.62, tx, tm, cor, sua((u-.25-k*.10)/.18)*(1-s)); yy += tm*1.28
+    sai_ = 1-lim(s/.45); q = sua(u/.28)*(1-lim((s-.40)/.60)); h = sum(l[1]*1.28 for l in linhas)+64;   # na saída o texto some primeiro e só depois a caixa encolhe
+    C.caixa(x-w/2*q, y, x+w/2*q, y+h*(.2+.8*sua((u-.12)/.25)), 34, VIDRO, a*q, borda, 6); yy = y+32
+    for k, (tx, tm, cor) in enumerate(linhas): C.texto(x, yy+tm*.62, tx, tm, cor, sua((u-.25-k*.10)/.18)*sai_); yy += tm*1.28
 def carta(C, im, x, y, w, h, letra, nome_, sub, cor, u): # opção A ou B
     if u <= 0: return
     q = quica(u); gi = max(.04, abs(math.cos((1-sua(u/.6))*math.pi*1.5))); cy = y+h/2+260*(1-sua(u/.5)); x0, x1 = x-w/2*gi, x+w/2*gi; C.caixa(x0, cy-h/2, x1, cy+h/2, 54, (26, 14, 38), .93, cor, 12); v = sua((u-.55)/.3)
