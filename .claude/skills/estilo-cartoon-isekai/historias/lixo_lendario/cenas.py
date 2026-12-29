@@ -11,7 +11,7 @@ pc.mats(); g = np.random.default_rng(7); pc.sucata(g, (-5.2, 5.2, -5, 17), 60)
 def tela():
     im = Image.new('RGB', (564, 1176), '#fff6e4'); d = ImageDraw.Draw(im); F = ce.fonte; t = lambda y, s, n, c='#2a2230': d.text((282, y), s, font=F(n), fill=c, anchor='mm'); d.rectangle((0, 0, 564, 330), fill='#e2483a'); t(105, 'LEILÃO', 124, '#fff6e4'); t(235, 'EM 10 DIAS', 84, '#ffd84a'); d.polygon([(110, 520), (282, 390), (454, 520)], fill='#b8452e'); d.rectangle((140, 520, 424, 660), fill='#f0c070'); d.rectangle((240, 570, 324, 660), fill='#6a3a2c'); t(545, 'OFICINA', 50, '#6a3a2c'); t(735, 'FALTAM', 72); t(845, 'R$ 20.000', 88, '#c0282c'); d.line((40, 930, 524, 930), fill='#c8b89a', width=6); t(990, 'você tem', 50, '#8a7a6a'); t(1078, 'R$ 0,50', 92, '#2f7a4a')
     d.line([(420, 0), (370, 210), (450, 420), (330, 700), (380, 1176)], fill='#ffffff', width=5); d.line([(370, 210), (180, 330), (60, 300)], fill='#ffffff', width=4); d.line([(450, 420), (564, 520)], fill='#ffffff', width=4); return im
-VA, LE, SA, MAL, CEL, DRO = pc.vassoura(), pc.lendaria(), pc.saco(), pc.maleta(), pc.celular(tela()), pc.drone(); ESP, MEIA, EST = pc.espada(), pc.espada(False, True), pc.espada(False); C1, C2 = pc.cacos(); PROP = dict(VA=VA, LE=LE, SA=SA, MAL=MAL, CEL=CEL, DRO=DRO, ESP=ESP, MEIA=MEIA, EST=EST, C1=C1, C2=C2)
+VA, LE, SA, MAL, CEL, DRO = pc.vassoura(), pc.lendaria(), pc.saco(), pc.maleta(), pc.celular(tela()), pc.drone(); MAF = pc.maleta(True); ESP, MEIA, EST = pc.espada(), pc.espada(False, True), pc.espada(False); C1, C2 = pc.cacos(); PROP = dict(VA=VA, LE=LE, SA=SA, MAL=MAL, MAF=MAF, CEL=CEL, DRO=DRO, ESP=ESP, MEIA=MEIA, EST=EST, C1=C1, C2=C2)
 ch = pc.moedas([((g.uniform(-2.2, 2.2), g.uniform(3.2, 7.5), g.uniform(.6, 5.2)), tuple(g.uniform(0, 6, 3))) for _ in range(70)], .06); PROP['CHUVA'] = ch
 NI, VL, TE = nina(), valente(), terno(); GENTE = dict(NI=NI, VL=VL, TE=TE); DG = DR.Dragao(); pintura.mundo((26., 26., 11.), .40, .11, .4, solto=True, uv=('drag_',), uv_esc=(70., 42., 1.), pula=('Lim_', 'Lpv_')) if not CID else pintura.mundo((26., 26., 11.), .40, .11, .4, solto=True, uv=('drag_',), uv_esc=(70., 42., 1.), pula=('Lim_', 'Lpv_', 'tapete')); pintura.gente(); cin.suaves(); cin.qualidade(); print('tintas', round(time.time()-T0), flush=True)
 print('mundo', round(time.time()-T0), flush=True)
@@ -27,8 +27,8 @@ def bota(o, a, b=None, rola=0.): pc.some(o, False); return pc.poe(o, a, b, rola)
 def vara(o, h, pos, giro, base, topo, uE=.60, uD=.94, L=1.42, **q):
     """segura um cabo com as duas mãos (uE, uD = onde cada mão pega, 0 = cerdas, 1 = ponta)"""
     base, topo = V(base), V(topo); d = (topo-base).normalized(); bota(o, base, base+d); q.setdefault('dedosE', MA['punho']); q.setdefault('dedosD', MA['punho'])
-    if uE is not None: q['maoEw'] = base+d*L*uE
-    if uD is not None: q['maoDw'] = base+d*L*uD
+    if uE is not None: q['maoEw'] = base+d*L*uE; q['dedosE'] = MA['punho']   # quem segura fecha a mão, mesmo que a respiração tenha posto dedos soltos
+    if uD is not None: q['maoDw'] = base+d*L*uD; q['dedosD'] = MA['punho']
     return em(h, pos, giro, **q)
 ABERTO = [1.4]; LADO = [1]
 def retrato(): # luz de cinema em quem estiver mais perto da câmera; chamar depois de posar todo mundo

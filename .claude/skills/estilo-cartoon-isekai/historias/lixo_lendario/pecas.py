@@ -95,8 +95,12 @@ def celular(tela):
     def f():
         K = ce.Monte(); caixa(K, MT['preto'], (-.052, -.008, -.105), (.052, .008, .105), 1.); caixa(K, MT['cinta'], (.012, .008, .060), (.042, .011, .092), 1.); caixa(K, MT['preto'], (.017, .010, .065), (.037, .013, .087), 1.); K.fim(.006); s = No('tela_'); t = s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}, image=pil_img('tela_', tela)); ce.malha('tela', [(-.047, -.0092, -.098), (.047, -.0092, -.098), (.047, -.0092, .098), (-.047, -.0092, .098)], [(0, 1, 2, 3)], s.fim(s.n('ShaderNodeEmission', {0: t.outputs[0], 1: 1.05}).outputs[0]), [(0, 0), (1, 0), (1, 1), (0, 1)])
     return grupo('celular', f)
-def maleta():
+def maleta(fechada=False):
     def f():
+        if fechada: # a mesma maleta, fechada: costura no meio, cantos e fechos dourados, alça
+            K = ce.Monte(); c = MT['couro']; caixa(K, c, (-.26, -.17, 0), (.26, .17, .064), 1.); caixa(K, c, (-.26, -.17, .070), (.26, .17, .135), 1.); caixa(K, MT['rubro'], (-.255, -.165, .060), (.255, .165, .074), 1.)
+            [caixa(K, MT['ouro'], (x, -.178, .035), (x+.05, -.166, .100), 1.) for x in (-.18, .13)]; [caixa(K, MT['ouro'], (sx*.265-.022, sy*.175-.022, -.004), (sx*.265+.022, sy*.175+.022, .139), 1.) for sx in (-1, 1) for sy in (-1, 1)]; K.fim(.006)
+            ce.tubo('alca', [V((-.07, -.17, .067)), V((-.06, -.215, .067)), V((.06, -.215, .067)), V((.07, -.17, .067))], [.012, .012], c, 6, 16); return
         K = ce.Monte(); c = MT['couro']; caixa(K, c, (-.26, -.17, 0), (.26, .17, .025), 1.); [caixa(K, c, a, b, 1.) for a, b in (((-.26, -.17, 0), (-.24, .17, .10)), ((.24, -.17, 0), (.26, .17, .10)), ((-.26, -.17, 0), (.26, -.15, .10)), ((-.26, .15, 0), (.26, .17, .10)))]; caixa(K, c, (-.26, .16, .10), (.26, .20, .42), 1.); caixa(K, MT['rubro'], (-.24, .155, .12), (.24, .162, .40), 1.)
         for i in range(4):
             for j in range(2): x, y = -.225+i*.114, -.145+j*.148; caixa(K, MT['nota'], (x, y, .02), (x+.104, y+.138, .105+.012*((i+j) % 2)), 1.); caixa(K, MT['cinta'], (x+.036, y-.001, .02), (x+.068, y+.139, .108+.012*((i+j) % 2)), 1.)
