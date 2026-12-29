@@ -88,10 +88,11 @@ class Tabua:
         t = (np.arange(lados)+.5)/lados*2*np.pi; e = 2/quina; s.vg = None; s.dob = set(); s.o['lados'], s.o['seg'], s.o['quina'] = lados, seg, quina
         if mt: s.vg = s.o.vertex_groups.new(name='traco'); s.vg.add(list(range(n)), 1., 'REPLACE'); s.o.modifiers['traco'].vertex_group = 'traco'
         s.cx = np.sign(np.cos(t))*np.abs(np.cos(t))**e; s.cy = np.sign(np.sin(t))*np.abs(np.sin(t))**e
-    def mover(s, P, raios, frente=(0, -1, 0), ponta=.5):
+    def mover(s, P, raios, frente=(0, -1, 0), ponta=.5, eixo=None):
+        # eixo = direção da dobra (cotovelo, joelho). Com ele a peça não vira do avesso quando aponta para 'frente'
         c = spline(P, s.S); vs = []; dob = []; fr = V(frente)
         for i, p in enumerate(c):
-            t = (c[min(i+1, s.S)]-c[max(i-1, 0)]).normalized(); b = t.cross(fr); b = b.normalized() if b.length > 1e-4 else V((1, 0, 0)); a = b.cross(t).normalized()
+            t = (c[min(i+1, s.S)]-c[max(i-1, 0)]).normalized(); b = t.cross(fr) if eixo is None else eixo-t*eixo.dot(t); b = b.normalized() if b.length > 1e-4 else V((1, 0, 0)); a = b.cross(t).normalized()
             u = i/s.S*(len(raios)-1); k = min(int(u), len(raios)-2); w = suave(u-k); rx, ry = [mix(raios[k][z], raios[k+1][z], w) for z in (0, 1)]; d = min(i, s.S-i)/max(2., s.S/11); e = mix(ponta, 1, math.sqrt(1-(1-min(1, d))**2)); O = np.outer(s.cx*rx*e, b)+np.outer(s.cy*ry*e, a)
             if 0 < i < s.S: # por dentro da dobra a peça não se atravessa: vira um vinco limpo
                 q = (c[i+1]-p).normalized()-(p-c[i-1]).normalized(); ds = ((c[i+1]-p).length+(p-c[i-1]).length)/2; q = np.array(q)/max(ds, 1e-6); kq = np.linalg.norm(q)
