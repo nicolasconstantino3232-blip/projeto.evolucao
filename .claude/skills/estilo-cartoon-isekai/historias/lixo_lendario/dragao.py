@@ -25,7 +25,7 @@ class Dragao:
     def _mat(s, m):
         im = next(n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and any(l.to_socket.name == 'Base Color' for l in n.outputs[0].links)); no = 'drag_'+m.name; k = No(no); t = k.t.nodes.new('ShaderNodeTexImage'); t.image = im; k.t.links.new(k.n('ShaderNodeTexCoord').outputs['UV'], t.inputs[0])
         if m.name == 'Material.001': # olho: âmbar aceso com fenda
-            e = k.n('ShaderNodeEmission', {0: srgb('#ffc832'), 1: 6.}); s.val['olho'] = e.outputs[0].node.inputs[1] if hasattr(e, 'outputs') else e.inputs[1]; return k.fim(e.outputs[0])
+            e = k.n('ShaderNodeEmission', {0: srgb('#ffc832'), 1: 6.}); x = k.n('ShaderNodeMixShader', {0: 0., 1: e.outputs[0], 2: k.n('ShaderNodeBsdfTransparent').outputs[0]}); s.val.setdefault('olho', []).append((e.inputs[1], x.inputs[0])); return k.fim(x.outputs[0])   # são dois materiais, um por olho
         sep = k.n('ShaderNodeSeparateColor', {0: t.outputs[0]}).outputs
         if m.name != 'Low_Poly_Bake': c = k.mistura(1., t.outputs[0], (1.7, 1.55, 1.25, 1), 'MULTIPLY'); return k.fim(s._some(k, k.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0]))
         y = k.n('ShaderNodeRGBToBW', {0: t.outputs[0]}).outputs[0]; pele = k.rampa(y, [(.002, srgb('#5a1226')), (.012, srgb('#b02a32')), (.040, srgb('#ee5a34')), (.11, srgb('#ffc060'))]); ouro = k.rampa(y, [(.004, srgb('#7a2e20')), (.022, srgb('#d87a30')), (.065, srgb('#ffc850')), (.16, srgb('#fff2b8'))]); ve = k.n('ShaderNodeMapRange', {0: k.conta('SUBTRACT', sep[1], sep[0]), 1: .002, 2: .016}).outputs[0]; c = k.mistura(ve, pele, ouro)   # o que era verde (chifre e asa) vira ouro e brasa
@@ -43,7 +43,9 @@ class Dragao:
         e = esc or s.esc; s.raiz.scale = (e,)*3; s.raiz.location = (0, 0, 0); s.raiz.rotation_euler = (0, 0, 0); up = bpy.context.view_layer.update; up(); W = s.arm.matrix_world; R0 = W.to_3x3().normalized()
         for n, r in osso.items(): # gira no mundo, com o dragão de frente para -Y
             b = s.arm.pose.bones[OS.get(n, n)]; M = b.matrix.copy(); h = M.translation.copy(); Ra = R0.inverted()@Euler(r).to_matrix()@R0; b.matrix = Matrix.Translation(h)@Ra.to_4x4()@Matrix.Translation(-h)@M; up()
-        s.raiz.location = pos; s.raiz.rotation_euler = (0, tomba, giro); [setattr(v, 'default_value', some) for v in s.val['some']]; s.val['olho'].default_value = 7.*olhos; up(); return s
+        s.raiz.location = pos; s.raiz.rotation_euler = (0, tomba, giro); [setattr(v, 'default_value', some) for v in s.val['some']]; 
+        for luz_, nada in s.val['olho']: luz_.default_value = 7.*olhos; nada.default_value = 1. if olhos < .03 and some > .05 else 0.   # corpo virando brasa e olho apagado: o olho some junto, não fica boiando
+        up(); return s
     def ponta(s, n, d=(0, 0, 0)): b = s.arm.pose.bones[OS.get(n, n)]; return s.arm.matrix_world@(b.matrix.translation)+Matrix.Rotation(s.raiz.rotation_euler.z, 3, 'Z')@(V(d)*s.esc/4.4)
     def mostra(s, sim): [setattr(o, 'hide_render', not sim) for o in s.m]
 if __name__ == '__main__':
