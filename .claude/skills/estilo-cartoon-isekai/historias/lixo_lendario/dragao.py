@@ -38,7 +38,7 @@ class Dragao:
         return s.cache[(acao, q)]
     def pose(s, pos=(0, 0, 0), giro=0., acao='Idle Stand', quadro=40, mist=None, asas=None, osso={}, some=0., olhos=1., esc=None, tomba=0.):
         q_ = lambda x: round(x*4)/4; B = dict(s._le(acao, q_(quadro))); mist and mist[2] > .001 and B.update({n: B[n].lerp(m, mist[2]) for n, m in s._le(mist[0], q_(mist[1])).items()})
-        if asas: B.update({n: m for n, m in s._le(asas[0], q_(asas[1])).items() if 'Wing' in n or 'Shoulder' in n})
+        if asas: k_ = asas[2] if len(asas) > 2 else 1.; k_ > .001 and B.update({n: B[n].lerp(m, k_) for n, m in s._le(asas[0], q_(asas[1])).items() if 'Wing' in n or 'Shoulder' in n})   # terceiro valor = quanto a asa obedece
         for b in s.arm.pose.bones: b.matrix_basis = B[b.name]
         e = esc or s.esc; s.raiz.scale = (e,)*3; s.raiz.location = (0, 0, 0); s.raiz.rotation_euler = (0, 0, 0); up = bpy.context.view_layer.update; up(); W = s.arm.matrix_world; R0 = W.to_3x3().normalized()
         for n, r in osso.items(): # gira no mundo, com o dragão de frente para -Y

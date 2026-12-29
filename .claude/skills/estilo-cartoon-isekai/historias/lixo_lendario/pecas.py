@@ -84,12 +84,12 @@ def sucata(g, zona, n=46):
     for i in range(n):
         x, y = g.uniform(X0, X1), g.uniform(Y0, Y1)
         if math.hypot(x, y-5.5) < 1.: continue
-        k = int(g.integers(len(M))); r = (PI/2+g.normal(0, .1), 0, g.uniform(0, 6.28)) if k < 4 else (g.normal(0, .06), g.normal(0, .06), g.uniform(0, 6.28)) if k < 6 else (PI/2-.25+g.normal(0, .1), 0, g.uniform(0, 6.28)); copia(M[k], V((x, y, .05 if k < 4 else .02 if k < 6 else .175)), r)
+        k = int(g.integers(len(M))); r = (PI/2+g.normal(0, .1), 0, g.uniform(0, 6.28)) if k < 4 else (g.normal(0, .06), g.normal(0, .06), g.uniform(0, 6.28)) if k < 6 else (-.95+g.normal(0, .1), 0, g.uniform(-1.0, 1.0)); copia(M[k], V((x, y, .05 if k < 4 else .02 if k < 6 else .175)), r)
     moedas([((g.uniform(X0, X1), g.uniform(Y0, Y1), .01), (g.normal(0, .2), g.normal(0, .2), 0)) for _ in range(150)])
 def celular(tela):
     from modelo import pil_img
     def f():
-        K = ce.Monte(); caixa(K, MT['rubro'], (-.052, -.008, -.105), (.052, .008, .105), 1.); K.fim(.006); s = No('tela_'); t = s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}, image=pil_img('tela_', tela)); ce.malha('tela', [(-.047, -.0092, -.098), (.047, -.0092, -.098), (.047, -.0092, .098), (-.047, -.0092, .098)], [(0, 1, 2, 3)], s.fim(s.n('ShaderNodeEmission', {0: t.outputs[0], 1: 1.05}).outputs[0]), [(0, 0), (1, 0), (1, 1), (0, 1)])
+        K = ce.Monte(); caixa(K, MT['preto'], (-.052, -.008, -.105), (.052, .008, .105), 1.); caixa(K, MT['cinta'], (.012, .008, .060), (.042, .011, .092), 1.); caixa(K, MT['preto'], (.017, .010, .065), (.037, .013, .087), 1.); K.fim(.006); s = No('tela_'); t = s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}, image=pil_img('tela_', tela)); ce.malha('tela', [(-.047, -.0092, -.098), (.047, -.0092, -.098), (.047, -.0092, .098), (-.047, -.0092, .098)], [(0, 1, 2, 3)], s.fim(s.n('ShaderNodeEmission', {0: t.outputs[0], 1: 1.05}).outputs[0]), [(0, 0), (1, 0), (1, 1), (0, 1)])
     return grupo('celular', f)
 def maleta():
     def f():
