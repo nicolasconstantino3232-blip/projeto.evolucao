@@ -1,6 +1,6 @@
 """JUNTA o vídeo: python3 junta.py <pasta fim> <som.wav> <saida.mp4> <de> <até> [título em segundos] [duração do título]    (quadros NNNNN.jpg em 1440x2560; o cartão de título entra depois do quadro pedido)
 python3 junta.py titulo <fundo.jpg> <saida.jpg> <segundo>  → só um quadro do título"""
-import sys, os, math, subprocess, numpy as np, cv2; from PIL import Image, ImageDraw, ImageFont; from functools import lru_cache
+import sys, os, math, subprocess, numpy as np, cv2, roteiro as RO; from PIL import Image, ImageDraw, ImageFont; from functools import lru_cache
 W, H = 1440, 2560; F = lambda t, g='Black': ImageFont.truetype(f'/usr/share/fonts/opentype/inter/InterDisplay-{g}.otf', int(t)); lim = lambda x: min(1., max(0., x)); G = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
 def massa(tx, tam, vassoura=None): # máscara das letras; a letra pedida vira vassoura
     f = F(tam); L = Image.new('L', (W, int(tam*1.5)), 0); d = ImageDraw.Draw(L); esp = tam*.015; w = [f.getlength(c) if i != vassoura else tam*.42 for i, c in enumerate(tx)]; x = W/2-(sum(w)+esp*(len(tx)-1))/2; y = tam*.75; vs = None
@@ -40,5 +40,5 @@ if __name__ == '__main__':
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-i', SOM, '-c:v', 'libx264', '-crf', os.environ.get('CRF', '19'), '-preset', 'fast', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '224k', '-movflags', '+faststart', '-shortest', SAI], stdin=subprocess.PIPE); n = 0
     for i in range(a, b+(ti == b)):
         if i == ti: f = le_(f'{P}/{i-1:05d}.jpg'); [p.stdin.write((titulo(f, k/30, du)*255+.5).astype(np.uint8).tobytes()) for k in range(round(du*30))]; n += round(du*30)
-        if i < b: im = cv2.imread(f'{P}/{i:05d}.jpg'); assert im is not None, i; p.stdin.write(im[..., ::-1].tobytes()); n += 1
+        if i < b: im = cv2.imread(f'{P}/{i:05d}.jpg'); assert im is not None, i; p.stdin.write(im[..., ::-1].tobytes()); n += 1; X = [f'{P}/{i:05d}_{k+1}.jpg' for k in range(len(RO.extras(i)))]; [p.stdin.write(cv2.imread(x)[..., ::-1].tobytes()) for x in X]; n += len(X)
     p.stdin.close(); p.wait(); print('vídeo', SAI, n, 'quadros', os.path.getsize(SAI)//1024, 'KB')

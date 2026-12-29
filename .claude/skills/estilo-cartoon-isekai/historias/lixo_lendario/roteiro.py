@@ -41,3 +41,13 @@ def lista(cena):
         if k == 0 or k == len(L)-1 or L[k-1][3] != l[3] or L[k+1][3] != l[3]: l[2] = True
     return [tuple(l) for l in L]
 if __name__ == '__main__': t = {c: (sum(l[2] for l in lista(c)), len(lista(c))) for c in CENAS}; print(t, sum(a for a, b in t.values()), 'de', sum(b for a, b in t.values()))
+# câmera lenta: (do quadro, até o quadro, desenhos por quadro). Os quadros a mais são criados na montagem; som e corte acompanham por estica()
+LENTO = [(322, 326, 2), (326, 332, 3), (332, 334, 2)]
+def estica(t):
+    """segundo do roteiro → segundo no vídeo pronto"""
+    q = t*30; return (q+sum((n-1)*max(0., min(q, b)-a) for a, b, n in LENTO))/30
+def extras(i):
+    """frações entre o quadro i e o i+1 que entram no vídeo"""
+    for a, b, n in LENTO:
+        if a <= i < b: return [k/n for k in range(1, n)]
+    return []

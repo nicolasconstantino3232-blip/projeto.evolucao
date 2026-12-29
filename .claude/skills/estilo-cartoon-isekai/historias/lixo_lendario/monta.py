@@ -40,6 +40,10 @@ def ceu_limpo(im, Z, c, t):
     if t < 5.2 and min(z for _, z in q_) > 1: # o interior está longe demais para as luzes: brasa pulsando no fundo
         x0, x1 = min(p[0] for p, _ in q_), max(p[0] for p, _ in q_); y0, y1 = min(p[1] for p, _ in q_), max(p[1] for p, _ in q_); Y, X = np.mgrid[0:c.H, 0:c.W]; dentro = (X > x0) & (X < x1) & (Y > y0) & (Y < y1) & (im[..., 2] > im[..., 0]*1.02) & (Z > q_[0][1]-3); dentro = cv2.GaussianBlur(dentro.astype(np.float32), (0, 0), .5)[..., None]; v = np.clip((y1-Y)/(y1-y0), 0, 1)[..., None]; fo = np.array(P.hx('#ff8a2c'))*(1.7*(1-v)**1.4+.25)+np.array(P.hx('#7a1420'))*.6*v; im = im*(1-dentro)+(fo*(.85+.15*math.sin(t*9)+.08*math.sin(t*23))).astype(np.float32)*dentro
     return im
+def capa_limpa(im, c, cab):
+    """armadura que fura a capa nas costas por poucos quadros: só na janela do meio das costas, o que não é vermelho volta a ser capa"""
+    (x, y), z = pt(c, cab); k = c.f/z; x0, x1, y0, y1 = int(x-.22*k), int(x+.16*k), int(y+.34*k), int(y+.76*k); w = im[y0:y1, x0:x1]; g8 = (np.clip(im/3., 0, 1)**(1/2.2)*255).astype(np.uint8); md = ((cv2.medianBlur(g8, 31).astype(np.float32)/255)**2.2*3.)[y0:y1, x0:x1]
+    m = ((w[..., 1] > .09*w[..., 0]) & (w[..., 0] > .12)).astype(np.uint8); m = cv2.GaussianBlur(cv2.dilate(m, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), .8)[..., None]; o = im.copy(); o[y0:y1, x0:x1] = w*(1-m)+md*m; return o
 def asa_limpa(im, Z, c, cx=0.):
     """luz de tocha que passa pelas dobras da asa vira recorte com cara de dedo: troca só esses pedaços finos pela cor da asa em volta"""
     d, n = c.raio(1); Pm = c.p+d*(np.minimum(Z, 50)*n)[..., None]; asa = (np.abs(Pm[..., 0]-cx) > 1.05) & (Pm[..., 2] > 1.1) & (Z > 4.5) & (Z < 14) & (im[..., 0] > 2.0*im[..., 1])
@@ -59,6 +63,8 @@ def fx(im, Z, c, q, i):
         (bx, by), bz = pt(c, F['boca']); r_ = F['ruge']
         if r_ > .05: # rugido: o ar entorta em anéis e saem brasas da boca
             T = P.Tela(c.W, c.H); [T.entorta((bx, by), (20+((t*2.6+k/3) % 1)*260)*s, 9*s, 5*s*r_*(1-((t*2.6+k/3) % 1))) for k in range(3)]; T.soma(np.exp(-((T.xx-bx)**2+(T.yy-by)**2)/(5.5*s)**2).astype(np.float32), P.FOGO['meio'], .55*r_); [P.brasas(T, (bx, by), f, i_, 9, .55, 24) for i_ in range(q['i0']+6, q['i0']+38, 5) if i_ <= f < i_+24]; im = cola_fx(im, T, Z, bz-.4)
+        if t > BAQUE-.05: # poeira do baque: sai rente ao chão, em volta do corpo
+            g = np.random.default_rng(12); k = 150; u = lim((t-BAQUE+.05)/.75); an = g.uniform(0, 6.28, k); r_ = (.7+2.3*u**.45*g.uniform(.5, 1.1, k)); Pp = np.stack([CORPO_X+np.cos(an)*r_*1.25, CORPO_Y+np.sin(an)*r_*.85-.3, .10+u**.6*g.uniform(.05, 1.0, k)], 1); im = bolhas(im, Z, c, Pp, (.20+.42*u)*g.uniform(.6, 1.2, k), [P.hx('#d8a088')]*k, .11*(1-u)**.8*np.ones(k), .95); T = P.Tela(c.W, c.H); (x, y), z = pt(c, (CORPO_X, CORPO_Y-1.2, .1)); P.brasas(T, (x, y), f, q['i0']+95, 26, 1.0, 26); im = cola_fx(im, T, Z, z-1.5)
         if q.get('espada') and 1.95 < t < 2.75: # rastro da lâmina
             L = [e for e in q['espada'] if t-.20 <= e[0] <= t+1e-6]
             if len(L) > 1:
@@ -113,7 +119,7 @@ def luz(D, S, n, so=None):
         o = f'{S}/luz/{i:05d}.png'
         if so and not any(0 <= x-i <= 8 for x in so) and i not in so: ant = None; continue
         if pl != pa: ant = None; pa = pl
-        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = ceu_limpo(im, Z, c, q['t']) if n in RUA else asa_limpa(im, Z, c, -.5 if n == 'varrida' else 0.) if n in ('dragao', 'zero', 'fogo', 'varrida') else im; im = qc.firme(im, Z, c, ant); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
+        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = ceu_limpo(im, Z, c, q['t']) if n in RUA else asa_limpa(im, Z, c, -.5 if n == 'varrida' else 0.) if n in ('dragao', 'zero', 'fogo', 'varrida') else im; im = capa_limpa(im, c, q['rostos']['VL']) if n == 'dragao' and i in (338, 339) else im; im = qc.firme(im, Z, c, ant); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
         v = next((K[j][0] for j in (k+1, k-1) if 0 <= j < len(K) and K[j][1] == pl), None)
         if v: b = J[v]; ob = .5/abs(v-i); bo = q['fx'].get('corpo'); co = [(np.array(bo['p'])+(0, 0, z_), np.array(bo['p'])+(0, 0, z_)+np.array(bo['v'])/30*abs(v-i)*(1 if v > i else -1), .75) for z_ in (.35, 1.05)] if bo else (); im = qc.movimento(im, Z, c, qc.Cam(b['M'], b['mm'], b['W'], b['H']), co, ob, 9, 26.)
         cv2.imwrite(o, (qc.revela(im, grao=0, aberra=0)[..., ::-1]*65535+.5).astype(np.uint16))
@@ -204,12 +210,22 @@ def fim(S, n, i, t, faz, viz, D):
     g = lambda j: cv2.imread(f'{S}/luz/{j:05d}.png', -1)[..., ::-1].astype(np.float32)/65535; im = g(i) if faz else qm.meio(g(viz[0]), g(viz[1]), (i-viz[0])/(viz[1]-viz[0]), NU); im = q2.em_2k(im, sem=i, nucleos=NU)
     if n == 'dragao' and 0 <= i-(RO.CENAS['dragao'][0]*30+75) < 3:
         q = json.load(open(f'{D}/{i:05d}.json')); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); (x, y), z = pt(c, q['fx']['hit']); im = impacto2k(im, x/c.W, y/c.H, int(i-(RO.CENAS['dragao'][0]*30+75)), i)
-    im = placas(im, n, t, i/30); cv2.imwrite(f'{S}/fim/{i:05d}.jpg', (im[..., ::-1]*255+.5).astype(np.uint8), [1, 95])
+    im = tremor(im, n, t); im = placas(im, n, t, i/30); cv2.imwrite(f'{S}/fim/{i:05d}.jpg', (im[..., ::-1]*255+.5).astype(np.uint8), [1, 95])
+BAQUE, CORPO_X, CORPO_Y = 3.17, .55, 7.35   # quando e onde o corpo do dragão bate no chão
+def tremor(im, n, t):
+    if n != 'dragao' or t < BAQUE-.01: return im
+    a = 34*math.exp(-(t-BAQUE)*8); return cv2.warpAffine(im, np.float32([[1, 0, a*.5*math.sin(t*71)], [0, 1, a*math.cos((t-BAQUE)*88)]]), (W, H), borderMode=cv2.BORDER_REFLECT)
+def lentos(S, n, i, t): # câmera lenta: desenhos novos entre i e i+1
+    for k, f in enumerate(RO.extras(i)):
+        o = f'{S}/fim/{i:05d}_{k+1}.jpg'
+        if os.path.exists(o): continue
+        g = lambda j: cv2.imread(f'{S}/luz/{j:05d}.png', -1)[..., ::-1].astype(np.float32)/65535; im = q2.em_2k(qm.meio(g(i), g(i+1), f, NU), sem=i*7+k, nucleos=NU); im = placas(im, n, t+f/30, (i+f)/30); cv2.imwrite(o, (im[..., ::-1]*255+.5).astype(np.uint8), [1, 95])
 if __name__ == '__main__':
     D, S = sys.argv[1:3]; SO = [int(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else None; os.makedirs(S+'/fim', exist_ok=True)
     for n in sys.argv[3].split(','):
         luz(D, S, n, SO); L, J = dados_cena(D, n); R = [i for i, t, faz, pl in L if faz]
         for i, t, faz, pl in L:
+            (not SO or i in SO) and lentos(S, n, i, t)
             if (SO and i not in SO) or (not SO and os.path.exists(f'{S}/fim/{i:05d}.jpg')): continue
             fim(S, n, i, t, faz, None if faz else (max(r for r in R if r < i), min(r for r in R if r > i)), D)
         print('CENA', n, flush=True)
