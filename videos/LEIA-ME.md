@@ -53,3 +53,4 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 - `roteiro-episodio1-novo.md`: "Sessenta segundos", o roteiro que substitui o anterior. Aprovado em 29/12/2026 ("pode seguir com o roteiro novo para o episódio inteiro"). O final mudou no mesmo dia, a pedido do usuário: todo bicho que a Nina mata deixa dois poderes, e o público escolhe um.
 - `dragao-2k-cena.jpg` e `dragao-2k-rosto.jpg`: dragão repintado no estilo novo, com escamas no corpo todo, e a cena desenhada direto em 1440x2560. Enviadas em 29/12/2026.
 - `roteiro-episodio1-narrado.md`: roteiro do episódio 1 no estilo narrado dos vídeos de referência.
+- `previa-episodio1-novo.mp4`: prévia do episódio "Sessenta segundos" no visual antigo, montada com os quadros que estavam prontos. Enviada em 29/12/2026; esse visual foi trocado pelo estilo novo no mesmo dia.
