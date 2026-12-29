@@ -9,6 +9,7 @@ from base import *; from modelo import PADRAO; from coreografia import trilho; i
 PI = math.pi; VT = lambda v: np.atleast_1d(np.array(v, float)); Rz = lambda a: Matrix.Rotation(a, 3, 'Z')
 #            atraso s, pressa Hz, amortecimento
 MOLA = dict(lugar=(0, 9., 1.), vira=(0, 5., .85), rola=(0, 9., 1.), quadril=(0, 6., .80), torce=(.03, 4.2, .62), inclina=(.035, 4., .62), tomba=(.035, 4., .60), queixo=(.06, 3.6, .55), cabeca=(.07, 3.4, .52), olhar=(.0, 5., .70), maoE=(.05, 5.6, .68), maoD=(.05, 5.6, .68), cotE=(.04, 3.4, .6), cotD=(.04, 3.4, .6), punhoE=(.08, 4.6, .5), punhoD=(.08, 4.6, .5), palmaE=(.06, 4.6, .6), palmaD=(.06, 4.6, .6), dedosE=(.05, 6., .62), dedosD=(.05, 6., .62), abreE=(.05, 6., .7), abreD=(.05, 6., .7), pano=(0, 2.1, .30), peE=(0, 9., .9), peD=(0, 9., .9), bicoE=(0, 9., .9), bicoD=(0, 9., .9), virapE=(0, 9., .9), virapD=(0, 9., .9), solto=(0, 12., 1.), vb=(.04, 5.2, .66), vt=(.05, 4.4, .58))
+def _sua(t, a, b): u = min(1., max(0., (t-a)/(b-a))); return u*u*(3-2*u)
 class _Mola:
     def __init__(s, x, f, z): s.y = x.copy(); s.v = 0*x; s.w = 2*PI*f; s.z = z
     def anda(s, x, dt, n=3):
@@ -84,7 +85,7 @@ class Ator(_Trilhos):
         if vb is not None: vb, vt = V(vb), V(vt); s.vara = (pos+G@vb, pos+G@vt)
         if s.guia: p.update(s.guia(t, s, p, pos, gi))
         vd = p.pop('vd', None); h.pq = dict(pos=tuple(pos), giro=gi, rosto=ro, **p); h.pose(**h.pq)
-        if abs(ro_) > 1e-3: c = V(p['quadril']); R = G@Matrix.Rotation(ro_, 3, 'X'); h.raiz.rotation_euler = R.to_euler(); h.raiz.location = pos+G@c-R@c; bpy.context.view_layer.update(); W = h.raiz.matrix_world; L_ = lambda v: W@V(v); P_ = [(h.cb.matrix_world.translation, .20), (W@c, .10), (W@h.L(0, .02, .40), .11), (W@h.L(0, .05, .22), .10), (L_(p['maoE']), .05), (L_(p['maoD']), .05), (L_(p['peE']), .02), (L_(p['peD']), .02)]; lo = min(q.z-e for q, e in P_)-pos.z; h.raiz.location.z -= min(0., lo) if s.encosta is None or not s.encosta[0] < t < s.encosta[1] else lo   # cambalhota: sempre encostada no chão, nunca dentro dele
+        if abs(ro_) > 1e-3: c = V(p['quadril']); R = G@Matrix.Rotation(ro_, 3, 'X'); h.raiz.rotation_euler = R.to_euler(); h.raiz.location = pos+G@c-R@c; bpy.context.view_layer.update(); W = h.raiz.matrix_world; L_ = lambda v: W@V(v); P_ = [(h.cb.matrix_world.translation, .20), (W@c, .10), (W@h.L(0, .02, .40), .11), (W@h.L(0, .05, .22), .10), (L_(p['maoE']), .05), (L_(p['maoD']), .05), (L_(p['peE']), .02), (L_(p['peD']), .02)]; lo = min(q.z-e for q, e in P_); w_ = 0. if s.encosta is None else _sua(t, s.encosta[0]-.07, s.encosta[0]+.05)*(1-_sua(t, s.encosta[1]-.05, s.encosta[1]+.07)); h.raiz.location.z -= lo*w_+min(0., lo)*(1-w_)   # cambalhota: sempre encostada no chão, nunca dentro dele
         bpy.context.view_layer.update(); return h
 class Fera(_Trilhos):
     """dragão: pos, giro, cada osso com chave própria; pescoço e rabo puxam em corrente (o de trás imita o da frente com atraso)"""
