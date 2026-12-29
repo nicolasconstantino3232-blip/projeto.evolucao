@@ -46,4 +46,5 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 
 ## Lixo Lendário (`lixo_lendario/`), a série nova
 - `prova-2k-cidade.jpg`, `prova-2k-salao.jpg`, `prova-2k-cristais.jpg`, `prova-2k-nina.jpg`: provas em 2K (1440x2560) com a pintura realista de desenho e as 18 técnicas pedidas. Enviadas em 29/12/2026.
-- `previa-episodio1.mp4`: os primeiros 23 s do episódio 1, em 1440x2560, com vozes, legenda e som (castelo na avenida, luta com o dragão, pose do Valente, entrada da Nina e título). O crítico aprovou com nota 8 (`critica-previa.md`). Enviada em 29/12/2026, aguardando sua opinião. O dragão é "European Dragon", de Nonexistent 101 (CC BY 4.0): cite o autor ao publicar.
+- `previa-episodio1.mp4`: os primeiros 23 s do episódio 1, em 1440x2560, com vozes, legenda e som (castelo na avenida, luta com o dragão, pose do Valente, entrada da Nina e título). O crítico aprovou com nota 8 (`critica-previa.md`). Aprovada em 29/12/2026 ("Perfeito"). O dragão é "European Dragon", de Nonexistent 101 (CC BY 4.0): cite o autor ao publicar.
+- `roteiro-episodio1.md`: roteiro completo do episódio 1, 1 min 34 s, com todas as falas e a escolha no final.
