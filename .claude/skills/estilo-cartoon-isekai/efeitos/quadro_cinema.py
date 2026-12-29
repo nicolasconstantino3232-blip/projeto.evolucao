@@ -42,11 +42,13 @@ def movimento(im, Z, c0, c1, corpos=(), obt=.5, n=9, maxpx=46.):
     L = np.sqrt(vx*vx+vy*vy)*obt; e = obt*np.minimum(1, maxpx/np.maximum(L, 1e-3)); vx, vy = G((vx*e).astype(np.float32), 2.), G((vy*e).astype(np.float32), 2.)
     if max(np.abs(vx).max(), np.abs(vy).max()) < .6: return im
     o = np.zeros_like(im); [o.__iadd__(cv2.remap(im, X+vx*s, Y+vy*s, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)) for s in np.linspace(-.5, .5, n, dtype=np.float32)]; return o/n
-def firme(im, Z, c, ant, alfa=.34, folga=1.1):
-    """IMAGEM FIRME: tira o tremor de quem foi renderizado com poucas amostras. Traz o quadro anterior para a câmera de agora (pela profundidade) e mistura, só onde a cor antiga cabe na vizinhança da nova; corpo que se mexeu fica com o quadro novo. ant = (imagem firme anterior, Z anterior, câmera anterior) ou None no começo de cada plano"""
+def firme(im, Z, c, ant, alfa=.34, folga=1.1, vivos=(), raio=.95):
+    """IMAGEM FIRME: tira o tremor de quem foi renderizado com poucas amostras. Traz o quadro anterior para a câmera de agora (pela profundidade) e mistura, só onde a cor antiga cabe na vizinhança da nova; corpo que se mexeu fica com o quadro novo. ant = (imagem firme anterior, Z anterior, câmera anterior) ou None no começo de cada plano. vivos = [(x, y)] de cada personagem: em volta dele o filtro não age, senão olho, boca e pincelada viram fantasma"""
     if ant is None: return im
     A, ZA, ca = ant; H, W = Z.shape; d, k = c.raio(1); P = d*(np.minimum(Z, 400)*k)[..., None]+c.p; q = (P-ca.p)@ca.R; z = -q[..., 2]; k_ = np.maximum(z, .05); x, y = (W/2+q[..., 0]/k_*ca.f-.5).astype(np.float32), (H/2-q[..., 1]/k_*ca.f-.5).astype(np.float32); v = cv2.remap(A, x, y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); zv = cv2.remap(np.minimum(ZA, 400), x, y, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
-    m = cv2.blur(im, (5, 5)); s = np.sqrt(np.maximum(cv2.blur(im*im, (5, 5))-m*m, 0))*folga+.012*m+.002; v = np.clip(v, m-s, m+s); ok = ((np.abs(zv-z) < .06*k_+.05) & (x > 0) & (y > 0) & (x < W-1) & (y < H-1)).astype(np.float32); w = (cv2.blur(ok, (3, 3))*ok*(1-alfa))[..., None]; return im*(1-w)+v*w
+    m = cv2.blur(im, (5, 5)); s = np.sqrt(np.maximum(cv2.blur(im*im, (5, 5))-m*m, 0))*folga+.012*m+.002; v = np.clip(v, m-s, m+s); ok = ((np.abs(zv-z) < .06*k_+.05) & (x > 0) & (y > 0) & (x < W-1) & (y < H-1)).astype(np.float32); w = (cv2.blur(ok, (3, 3))*ok*(1-alfa))[..., None]
+    for vx, vy in vivos: w = w*np.clip((np.hypot(P[..., 0]-vx, P[..., 1]-vy)-raio)/.25, 0, 1)[..., None]   # gente é sempre o quadro novo
+    return im*(1-w)+v*w
 def revela(im, bloom=.22, corte=.72, sat=1.12, expo=1., somb='#2a2466', luzes='#ffd8a0', split=.10, vinh=.20, aberra=.0011, grao=.010, sem=0):
     """18 · BLOOM + COR: brilho que vaza da luz em 4 tamanhos, sombra fria e luz quente, franja de lente nas bordas, vinheta e grão. Devolve 0..1 pronto para a tela"""
     im = np.maximum(im, 0)*expo; H, W = im.shape[:2]; y = im.max(-1, keepdims=True); b = im*np.clip((y-corte)/(y+1e-4), 0, 1); p = cv2.resize(b, (W//4, H//4), interpolation=cv2.INTER_AREA); s = sum(w*G(p, r) for w, r in ((.42, 1.6), (.30, 5.), (.18, 14.), (.10, 38.))); im = im+cv2.resize(s, (W, H), interpolation=cv2.INTER_LINEAR)*bloom*3.2*np.array((1.05, .97, .95), np.float32)

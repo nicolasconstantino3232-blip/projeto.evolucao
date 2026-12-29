@@ -125,10 +125,10 @@ def luz(D, S, n, so=None):
         o = f'{S}/luz/{i:05d}.png'
         if so and not any(0 <= x-i <= 8 for x in so) and i not in so: ant = None; continue
         if pl != pa: ant = None; pa = pl
-        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = ceu_limpo(im, Z, c, q['t']) if n in RUA else asa_limpa(im, Z, c, -.5 if n == 'varrida' else 0.) if n in ('dragao', 'zero', 'fogo', 'varrida') else im; im = capa_limpa(im, c, q['rostos']['VL']) if n == 'dragao' and i in (338, 339) else moeda_ouro(im, Z, c, q['rostos']['VL'], q['t']) if n == 'pose' else im; im = qc.firme(im, Z, c, ant); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
+        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = ceu_limpo(im, Z, c, q['t']) if n in RUA else asa_limpa(im, Z, c, -.5 if n == 'varrida' else 0.) if n in ('dragao', 'zero', 'fogo', 'varrida') else im; im = capa_limpa(im, c, q['rostos']['VL']) if n == 'dragao' and i in (338, 339) else moeda_ouro(im, Z, c, q['rostos']['VL'], q['t']) if n == 'pose' else im; im = qc.firme(im, Z, c, ant, vivos=[v[:2] for v in q['rostos'].values()]); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
         v = next((K[j][0] for j in (k+1, k-1) if 0 <= j < len(K) and K[j][1] == pl), None)
         if v: b = J[v]; ob = .5/abs(v-i); bo = q['fx'].get('corpo'); co = [(np.array(bo['p'])+(0, 0, z_), np.array(bo['p'])+(0, 0, z_)+np.array(bo['v'])/30*abs(v-i)*(1 if v > i else -1), .75) for z_ in (.35, 1.05)] if bo else (); im = qc.movimento(im, Z, c, qc.Cam(b['M'], b['mm'], b['W'], b['H']), co, ob, 9, 26.)
-        cv2.imwrite(o, (qc.revela(im, grao=0, aberra=0)[..., ::-1]*65535+.5).astype(np.uint16))
+        cv2.imwrite(o, (qc.revela(im, grao=0, aberra=0, **({} if n in RUA else dict(bloom=.12, expo=.84)))[..., ::-1]*65535+.5).astype(np.uint16))   # na masmorra o brilho contido deixa pele, tecido e traço aparecerem
 # ---------- B: placas, legenda, impacto ----------
 @lru_cache(None)
 def fonte(t, g='Black'): return ImageFont.truetype(f'/usr/share/fonts/opentype/inter/InterDisplay-{g}.otf', int(t))
@@ -140,7 +140,9 @@ class Camada:
         if x1-x0 > 2 and y1-y0 > 2: s.nada = False; s.d.rounded_rectangle((x0, y0, x1, y1), min(r, (y1-y0)/2, (x1-x0)/2), fill=cor+(int(255*lim(a)),), outline=borda+(int(255*lim(a*1.2)),) if borda else None, width=l)
     def junta(s, im, sombra=.5):
         if s.nada: return im
-        b = s.im.getbbox(); m = 60; x0, y0, x1, y1 = max(0, b[0]-m), max(0, b[1]-m), min(W, b[2]+m), min(H, b[3]+m); c = np.asarray(s.im.crop((x0, y0, x1, y1)), np.float32)/255; a = c[..., 3:]; k = im[y0:y1, x0:x1]; g = cv2.resize(cv2.GaussianBlur(cv2.resize(a[..., 0], None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), 5), (x1-x0, y1-y0))[..., None]; k = k*(1-g*sombra); im[y0:y1, x0:x1] = k*(1-a)+c[..., :3]*a; return im
+        b = s.im.getbbox(); m = 60
+        if not b: return im   # nada escrito neste quadro
+        x0, y0, x1, y1 = max(0, b[0]-m), max(0, b[1]-m), min(W, b[2]+m), min(H, b[3]+m); c = np.asarray(s.im.crop((x0, y0, x1, y1)), np.float32)/255; a = c[..., 3:]; k = im[y0:y1, x0:x1]; g = cv2.resize(cv2.GaussianBlur(cv2.resize(a[..., 0], None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), 5), (x1-x0, y1-y0))[..., None]; k = k*(1-g*sombra); im[y0:y1, x0:x1] = k*(1-a)+c[..., :3]*a; return im
 larg = lambda t, tam, g='Black': fonte(tam, g).getlength(t)
 def cartoes():
     C = []
@@ -150,7 +152,7 @@ def cartoes():
         assert j == len(pal), (k, j, len(pal))
         for m, L in enumerate(B): C.append((L[0][1]-.06, B[m+1][0][1]-.06 if m+1 < len(B) else ini+T['dur']+.35, L))
     return C
-CART = cartoes()
+CART = [(a, min(b, next(x+d for x, d, *_ in RO.CENAS.values() if x <= a+.05 < x+d)), L) for a, b, L in cartoes()]   # legenda nunca passa do corte
 def legenda(C, t, y=1990, tam=104):
     for a, b, L in CART:
         if not a <= t < b: continue
@@ -192,7 +194,7 @@ def placas(im, n, t, tf):
     if n == 'cidade' and t > 5.2: aovivo(C, t, sua((t-5.2)/.2), '2,3 mi assistindo')
     if n == 'dragao':
         aovivo(C, t, 1., '2,3 mi assistindo'); d = lim((t-2.52)/.16); v = 1-sai(d) if t > 2.52 else 1.; chefe(C, lim((t-.15)/.8), 'DRAGÃO DE BRASA', 'NV 40', v, 1-sua((t-2.8)/.4), sua((t-3.3)/.25)); ganho(C, (t-2.56)/.85, '99.999', 860, 1010, (255, 236, 120), 170)
-    if n == 'pose': aovivo(C, t, 1., '4,1 mi assistindo'); nome(C, (t-.45)/1., sua((t-3.2)/.25), 'VALENTE', 'HERÓI Nº 1  ·  NÍVEL 87', OURO); [ganho(C, (t-a)/1.1, tx, x, y, OURO, 88) for a, tx, x, y in ((.9, '+50.000', 1080, 900), (1.9, '+80.000', 1130, 1180), (2.9, '+120.000', 1060, 760))]
+    if n == 'pose': aovivo(C, t, 1., '4,1 mi assistindo'); nome(C, (t-.45)/1., sua((t-3.2)/.25), 'VALENTE', 'HERÓI Nº 1  ·  NÍVEL 87', OURO); [ganho(C, (t-a)/1.1, tx, x, y, OURO, 88) for a, tx, x, y in ((.9, '+50.000', 1120, 1210), (1.9, '+80.000', 1130, 1190), (2.9, '+120.000', 1110, 1210))]
     if n == 'porta': nome(C, (t-2.1)/1., sua((t-4.35)/.25), 'NINA', 'FAXINEIRA  ·  NÍVEL 0', AZUL, y=1640)
     if n in RELOGIO: v = RELOGIO[n](t); fim_ = n == 'zero'; relogio(C, v, sua(t/.25) if n == 'relogio' else 1.-(sua((t-3.4)/.3) if fim_ else 0), y=360, tam=(190 if n not in ('portao', 'zero') else 215)*(1+(.10*math.exp(-((v*-1) % 1)*7) if v < 11 else 0)), alerta=v < 60)
     if n == 'espada': u = t-.75; s_ = sua((t-3.0)/.2); u > 0 and cartao(C, u, s_, [('ESPADA QUEBRADA', 62, CREME), ('LIXO  ·  R$ 0,50', 82, AMB)], 480, 690, 740, (196, 186, 214))
@@ -229,7 +231,7 @@ def lentos(S, n, i, t): # câmera lenta: desenhos novos entre i e i+1
 if __name__ == '__main__':
     D, S = sys.argv[1:3]; SO = [int(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else None; os.makedirs(S+'/fim', exist_ok=True)
     for n in sys.argv[3].split(','):
-        luz(D, S, n, SO); L, J = dados_cena(D, n); R = [i for i, t, faz, pl in L if faz]
+        os.environ.get('SO_FIM') or luz(D, S, n, SO); L, J = dados_cena(D, n); R = [i for i, t, faz, pl in L if faz]
         for i, t, faz, pl in L:
             (not SO or i in SO) and lentos(S, n, i, t)
             if (SO and i not in SO) or (not SO and os.path.exists(f'{S}/fim/{i:05d}.jpg')): continue
