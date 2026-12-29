@@ -40,6 +40,12 @@ def ceu_limpo(im, Z, c, t):
     if t < 5.2 and min(z for _, z in q_) > 1: # o interior está longe demais para as luzes: brasa pulsando no fundo
         x0, x1 = min(p[0] for p, _ in q_), max(p[0] for p, _ in q_); y0, y1 = min(p[1] for p, _ in q_), max(p[1] for p, _ in q_); Y, X = np.mgrid[0:c.H, 0:c.W]; dentro = (X > x0) & (X < x1) & (Y > y0) & (Y < y1) & (im[..., 2] > im[..., 0]*1.02) & (Z > q_[0][1]-3); dentro = cv2.GaussianBlur(dentro.astype(np.float32), (0, 0), .5)[..., None]; v = np.clip((y1-Y)/(y1-y0), 0, 1)[..., None]; fo = np.array(P.hx('#ff8a2c'))*(1.7*(1-v)**1.4+.25)+np.array(P.hx('#7a1420'))*.6*v; im = im*(1-dentro)+(fo*(.85+.15*math.sin(t*9)+.08*math.sin(t*23))).astype(np.float32)*dentro
     return im
+def moeda_ouro(im, Z, c, cab, t=9.):
+    """moeda estoura na luz e vira bola branca. Moeda = coisa pequena solta no ar, mais perto que o fundo em volta e fora do corpo do herói; volta a ser ouro sem perder a luz e a sombra dela"""
+    _, zh = pt(c, cab); d, n = c.raio(1); P_ = c.p+d*(np.minimum(Z, 60)*n)[..., None]; z8 = (np.clip(Z/14, 0, 1)*255).astype(np.uint8); solta = z8.astype(int) < cv2.medianBlur(z8, 41).astype(int)-3
+    perto = Z < zh-.42; no_ar = P_[..., 2] > (1.95 if t < .5 else .10); longe = np.hypot(P_[..., 0]-cab[0], P_[..., 1]-cab[1]) > .44; claro = im[..., 1] > .42*im[..., 0]
+    m = (no_ar & longe & claro & (perto | solta) & ((Z < 4.6) | (P_[..., 2] > 2.6))).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)); m = cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.)[..., None]
+    lu = im.max(-1, keepdims=True); lu = lu/(1+.38*lu); return im*(1-m)+m*(lu*np.array((1.30, .43, .035), np.float32)+np.maximum(lu-.66, 0)*np.array((.6, .62, .30), np.float32))
 def capa_limpa(im, c, cab):
     """armadura que fura a capa nas costas por poucos quadros: só na janela do meio das costas, o que não é vermelho volta a ser capa"""
     (x, y), z = pt(c, cab); k = c.f/z; x0, x1, y0, y1 = int(x-.22*k), int(x+.16*k), int(y+.34*k), int(y+.76*k); w = im[y0:y1, x0:x1]; g8 = (np.clip(im/3., 0, 1)**(1/2.2)*255).astype(np.uint8); md = ((cv2.medianBlur(g8, 31).astype(np.float32)/255)**2.2*3.)[y0:y1, x0:x1]
@@ -119,7 +125,7 @@ def luz(D, S, n, so=None):
         o = f'{S}/luz/{i:05d}.png'
         if so and not any(0 <= x-i <= 8 for x in so) and i not in so: ant = None; continue
         if pl != pa: ant = None; pa = pl
-        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = ceu_limpo(im, Z, c, q['t']) if n in RUA else asa_limpa(im, Z, c, -.5 if n == 'varrida' else 0.) if n in ('dragao', 'zero', 'fogo', 'varrida') else im; im = capa_limpa(im, c, q['rostos']['VL']) if n == 'dragao' and i in (338, 339) else im; im = qc.firme(im, Z, c, ant); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
+        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = ceu_limpo(im, Z, c, q['t']) if n in RUA else asa_limpa(im, Z, c, -.5 if n == 'varrida' else 0.) if n in ('dragao', 'zero', 'fogo', 'varrida') else im; im = capa_limpa(im, c, q['rostos']['VL']) if n == 'dragao' and i in (338, 339) else moeda_ouro(im, Z, c, q['rostos']['VL'], q['t']) if n == 'pose' else im; im = qc.firme(im, Z, c, ant); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
         v = next((K[j][0] for j in (k+1, k-1) if 0 <= j < len(K) and K[j][1] == pl), None)
         if v: b = J[v]; ob = .5/abs(v-i); bo = q['fx'].get('corpo'); co = [(np.array(bo['p'])+(0, 0, z_), np.array(bo['p'])+(0, 0, z_)+np.array(bo['v'])/30*abs(v-i)*(1 if v > i else -1), .75) for z_ in (.35, 1.05)] if bo else (); im = qc.movimento(im, Z, c, qc.Cam(b['M'], b['mm'], b['W'], b['H']), co, ob, 9, 26.)
         cv2.imwrite(o, (qc.revela(im, grao=0, aberra=0)[..., ::-1]*65535+.5).astype(np.uint16))
