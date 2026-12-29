@@ -19,6 +19,7 @@ def borra(a, ant, dep, obt=.46, n=11, maxpx=70.):
         q = p(o); f = fluxo(g, q); er = np.linalg.norm(firme_(f, fluxo(q, g)), axis=-1); c = np.exp(-(er/(1.2+.10*np.linalg.norm(f, axis=-1)))**2); F += f*s*c[..., None]; P += c
     F = F/np.maximum(P, .25)[..., None]; r = G(F*P[..., None], 7)/np.maximum(G(P, 7), .15)[..., None]; c = np.clip(P, 0, 1)[..., None]; F = (F*c+r*(1-c)*.7)*k*obt; m = np.linalg.norm(F, axis=-1, keepdims=True); F = F*np.minimum(1, maxpx/np.maximum(m, 1e-3)); F = cv2.resize(G(F, 2.), (w, h), interpolation=cv2.INTER_LINEAR)
     if np.abs(F).max() < .6: return a
+    n = int(np.clip(math.ceil(float(np.percentile(np.linalg.norm(F, axis=-1), 99.8))/1.3), n, 55))   # um passo a cada 1,3 ponto: com passos largos o risco vira pente listrado
     Y, X = np.mgrid[0:h, 0:w].astype(np.float32); o = np.zeros_like(a); T = lambda x: x/(1+x*.25); I = lambda x: x/(1-x*.25)   # média com o brilho domado: faísca vira risco, não bola
     b = T(a)
     for s in np.linspace(-.5, .5, n, dtype=np.float32): o += cv2.remap(b, X+F[..., 0]*s, Y+F[..., 1]*s, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
