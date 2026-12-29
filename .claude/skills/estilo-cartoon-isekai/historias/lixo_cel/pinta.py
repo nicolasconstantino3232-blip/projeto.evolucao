@@ -1,5 +1,5 @@
 """ACABAMENTO: o cenário vira pintura (Kuwahara em 8 setores: manchas lisas de borda firme), a gente entra nítida por cima, com luz que vaza do fundo, névoa, brilho e cor.
-fundo = render do cenário (720 de largura); gente = render dos bonecos com transparência (1440)."""
+fundo = render do cenário, direto em 1440 de largura com 4 amostras (ampliado de 720 a borda fica em degraus); gente = render dos bonecos com transparência (1440)."""
 import numpy as np, cv2
 def lin(x): return np.where(x <= .04045, x/12.92, ((np.maximum(x, 0)+.055)/1.055)**2.4)
 def srg(x): x = np.maximum(x, 0); return np.where(x <= .0031308, x*12.92, 1.055*x**(1/2.4)-.055)
