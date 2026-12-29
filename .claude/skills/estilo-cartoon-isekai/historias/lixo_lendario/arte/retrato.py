@@ -1,0 +1,5 @@
+"""retrato do Valente com fundo transparente, para o telão e o outdoor da cidade: python arte/retrato.py saida.png"""
+import sys, os; A = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [A+'/..', A+'/../../../blender']
+from elenco import *; import doca9 as d9, elenco_doca9 as E9; from movimento import MAO as MA
+limpar(); cam = d9.camera(900, 40); r = bpy.context.scene.render; r.resolution_y = 1000; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; v = valente(); E9.liga_na_luz(.9, .3); w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.7, .7, .8, 1)
+v.pose(pos=(0, 0, 0), giro=.12, maoE=(-.20, -.20, .92), cotE=(-1, .2, .2), maoD=(.30, -.30, 1.42), cotD=(1, .3, -.6), dedosD=MA['joinha'], dedosE=MA['punho'], palmaD=-1.2, queixo=-.03, rosto=dict(boca='riso', sobry=.5, olho=1.)); d9.mira(cam, (0, -2.2, 1.42), (.04, 0, 1.40), 36); bpy.context.view_layer.update(); R_ = cam.matrix_world.to_3x3(); E9.luz_desenho(R_@V((-.6, .4, .6)), '#fff0d8'); E9.brilho_gente(.9); r.filepath = sys.argv[1]; bpy.ops.render.render(write_still=True)

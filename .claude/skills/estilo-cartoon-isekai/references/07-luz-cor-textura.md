@@ -60,3 +60,35 @@ As cores incluem a pele do personagem e a legenda. Use como direção, não como
 - **L19** Luz que muda durante a cena precisa voltar ao valor original antes da próxima. No render em passadas (1 de cada 12 quadros por vez), uma luz que ficou baixa em uma passada escurece todas as seguintes e o vídeo pisca, embora cada imagem parada pareça certa. Antes de montar, meça o brilho médio quadro a quadro: um desvio que se repete a cada 2 ou 3 quadros é defeito, não efeito.
 - **L18 [O]** Desfoque de fundo separa personagem de cidade cheia: foco na distância dele, luz distante vira bolinha. Na vista aérea, sem desfoque.
 - **L20 [M do nosso render]** Cidade grande no processador: junte as peças paradas em poucas malhas e tire a emissão da névoa da lista de luzes (`funde()` e `leve()` em `blender/doca9.py`). Com 540 px de largura, 4 amostras ficam iguais a 6 a olho nu (diferença média de 0,8 em 255) e saem 30% mais rápido.
+
+## Acabamento obrigatório: pintura realista com alma de desenho e as 18 técnicas
+
+O usuário pediu "sempre com textura de desenho realista", "um realismo meio que de desenho", e mandou uma lista de 18 técnicas para "aplicar em tudo". Vale para toda cena nova.
+
+| Técnica | Onde está pronta |
+|---|---|
+| modelos 3D | `blender/modelo2.py`, `povo.py`, `assets/bichos/` (bicho é sempre modelo de artista) |
+| ruído procedural | `pintura.pele()`, `cenarios.pinta()` |
+| mapa de normais | `cinema.normais()` (funciona sem UV) + `texturas/pbr/*_nor.jpg` |
+| bump mapping | `cenarios.pinta(relevo=)`, `pintura.altura_rosto()` |
+| rugosidade | `cinema.rugoso()` e o verniz irregular de `pintura.mundo()` |
+| céu HDRI | `cinema.ceu_hdri()` + `texturas/hdri/` |
+| luzes práticas | `cinema.pratica()`: toda lâmpada que aparece ilumina de verdade |
+| sombras suaves | `cinema.suaves()` |
+| oclusão de ambiente | dentro de `pintura.pele()`, `cidade.tinta()` e `cidade.parede()` |
+| reflexo planar | `cinema.poca()`, asfalto molhado |
+| refração da água | `cinema.agua()` (índice 1,33) |
+| dispersão da luz | pele em `pintura.gente()`; arco-íris em `cinema.cristal()` |
+| partículas | `quadro_cinema.particulas()` (poeira, brasa, pétala) |
+| luz volumétrica | `quadro_cinema.ar_iluminado()` e `raios()`, `cinema.feixe()` |
+| instâncias | `doca9.por()`, `floresta.folhas()`, multidão do `povo.py` |
+| profundidade de campo | `cinema.foco()` |
+| desfoque de movimento | `quadro_cinema.movimento()` |
+| bloom + cor | `quadro_cinema.revela()` |
+
+- **L21 [pedido do usuário]** Ordem de montagem: cria personagem, cenário e objetos → `pintura.realista()` antes do rosto, `pintura.mundo()` no cenário (posição do mundo), `pintura.mundo(solto=True)` no objeto que se move (senão a pincelada escorrega), `pintura.gente()` nos personagens → `cinema.suaves()` e `cinema.qualidade()`. No quadro: ar iluminado → partículas → movimento → `revela()` → `quadro_pintado.pinta()`.
+- **L22 [aprendido em Lixo Lendário]** O casco invertido do contorno bloqueia a luz da cena: por meses os personagens pareceram chapados por causa disso. O contorno só pode existir para o raio da câmera (`pintura.traco_vaza()`); para sombra e luz difusa ele é transparente.
+- **L23 [aprendido em Lixo Lendário]** Pincelada de pele nunca pega cor de olho, boca ou traço: some com esses pixels antes de pintar, senão o rosto fica encardido.
+- **L24 [aprendido em Lixo Lendário]** Clarear multiplicando o amarelo dá limão esverdeado. Luz se clareia misturando creme (`#fff0d0`); sombra se escurece puxando para azul-violeta.
+- **L25 [aprendido em Lixo Lendário]** Janela acesa com cor chapada parece falsa. Atrás do vidro há um cômodo modelado, com móvel, lâmpada, sombra e gente, fotografado uma vez e projetado com paralaxe (`comodos.py` e `cidade.comodo()`); a loja acesa pinta a calçada com a cor dela.
+- **L26 [aprendido em Lixo Lendário]** Figurante usa o mesmo molde dos protagonistas (cabeça redonda, mechas, dedos), congelado em malha leve (`povo.py`). Gente de caixa é erro grave, mesmo no fundo.

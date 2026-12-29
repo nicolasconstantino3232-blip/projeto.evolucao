@@ -1,0 +1,93 @@
+"""OBJETOS DE CENA de Lixo Lendário: vassoura (velha e lendária), espadas, cacos, saco, sucata, celular, maleta, drone, moedas. Cada um é um Empty; poe(obj, base, topo) alinha o eixo Z."""
+import sys, os; AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(AQ, '..', '..', 'blender'))
+from base import *; import cenarios as ce, floresta as fl; from masmorra import caixa; PI = math.pi
+def grupo(nome, f):
+    """roda f() e prende tudo que nasceu num Empty"""
+    antes = set(bpy.data.objects); f(); e = bpy.data.objects.new(nome, None); bpy.context.scene.collection.objects.link(e)
+    for o in [o for o in bpy.data.objects if o not in antes and o != e]:
+        if o.parent is None: o.parent = e
+    return e
+def poe(o, a, b=None, rola=0.):
+    a = V(a); o.location = a
+    if b is not None: o.rotation_euler = ((V(b)-a).to_track_quat('Z', 'Y').to_matrix()@Matrix.Rotation(rola, 3, 'Z')).to_euler()
+    return o
+def some(o, sim=True): [setattr(x, 'hide_render', sim) for x in [o]+list(o.children_recursive)]
+P = lambda n, a, e=4., ar='#fff0c0', **k: ce.pinta(n, a, e, aresta=ar, relevo=.2, **k)
+MT = {}
+import cinema as cin
+def mats():
+    MT.update(aco=P('aco_', ('#5a6078', '#8a92a8', '#b8c0d0', '#e4e8f0'), 5., '#ffffff'), ouro=P('ouro_', ('#8a4a18', '#d88a24', '#f8c040', '#ffe890'), 5.), cabo=P('cabo_', ('#5a3018', '#8a5428', '#b87a3c', '#d8a060'), 3., '#f0c890', estica=(1, 1, .15)), couro=P('couro_', ('#3a1c18', '#6a3422', '#8a4a2c'), 6., '#c08050'), palha=P('palha_', ('#a86a20', '#d8982c', '#f4c450', '#ffe08a'), 9., '#fff4c0', estica=(1, 1, .1)), rubro=P('rubro_', ('#7a1828', '#b82838', '#e04848'), 5., '#ffa090'), saco=P('saco_', ('#1c1a2c', '#2e2a44', '#454060'), 3., '#9a94c8'), ferrug=P('ferrug_', ('#4a2a24', '#7a4028', '#a8623a', '#8a8078'), 6., '#e0b080'), preto=ce.liso_('preto_', '#17161f'), caco=cin.cristal('caco_', '#46c8ff', 2.0), caco2=cin.cristal('caco2_', '#d8f6ff', 2.6), nota=P('nota_', ('#2a6a3c', '#48924c', '#7ab86a'), 9., '#c8e8a0'), cinta=ce.liso_('cinta_', '#f4ead0'))
+def lasca(m, a, b, r, nome='lasca', chato=.35): # cristal comprido de duas pontas
+    a, b = V(a), V(b); d = (b-a).normalized(); u = d.orthogonal().normalized(); w = d.cross(u); c = a+(b-a)*.42; v = [a]+[c+(u*math.cos(k*PI/2)+w*math.sin(k*PI/2)*chato)*r for k in range(4)]+[b]; return ce.malha(nome, v, [(0, 1+k, 1+(k+1) % 4) for k in range(4)]+[(5, 1+(k+1) % 4, 1+k) for k in range(4)], m)
+def vassoura():
+    """base (cerdas) em z = 0, ponta do cabo em 1,42"""
+    def f():
+        ce.tubo('cabo', [V((0, 0, .30)), V((.004, 0, .8)), V((0, 0, 1.42))], [.0165, .0155, .0165], MT['cabo'], 10, 12); ce.torno('aro', 0, 0, [(.26, .040), (.30, .050), (.36, .040), (.41, .022)], MT['rubro'], 1, 18, .0, .0); g = np.random.default_rng(2)
+        for i in range(120): a = g.uniform(0, 6.28); r = math.sqrt(g.random()); x, y = math.cos(a)*r, math.sin(a)*r; ce.tubo('palha', [V((x*.036, y*.026, .30)), V((x*.085, y*.035, .15)), V((x*.150+g.normal(0, .006), y*.048, g.uniform(-.012, .012)))], [.0065, .0060, .0035], MT['palha'], 5, 4)
+        for z in (.215, .185): ce.tubo('fio', [V((math.cos(a)*.078, math.sin(a)*.036, z)) for a in np.linspace(0, 6.283, 17)], [.0045, .0045], MT['rubro'], 5, 16)
+    return grupo('vassoura', f)
+def lendaria():
+    """a mesma vassoura com os cacos encaixados: lâmina de cristal nas cerdas e guarda de espada no cabo"""
+    def f():
+        vassoura(); g = np.random.default_rng(5)
+        for i, x in enumerate(np.linspace(-.125, .125, 6)): lasca(MT['caco' if i % 2 else 'caco2'], (x*.55, 0, .30), (x*1.35, 0, -.20-.05*math.cos(x*14)), .036)
+        for l in (-1, 1): lasca(MT['caco'], (l*.02, 0, .40), (l*.26, 0, .54), .036); lasca(MT['caco2'], (l*.02, 0, .37), (l*.17, 0, .28), .024)
+        ce.torno('gema', 0, 0, [(.405, .004), (.44, .036), (.475, .036), (.51, .004)], MT['caco2'], 3, 6, .0, .0, False); ce.tubo('veio', [V((math.cos(t*9)*.021, math.sin(t*9)*.021, .52+t*.86)) for t in np.linspace(0, 1, 40)], [.0045, .0035], MT['caco'], 5, 60)
+    return grupo('lendaria', f)
+def _lamina(K, m, z0, z1, la, qb=None): # losango achatado; qb = quebra dentada
+    z = [z0, z1-.12 if qb is None else z1]; v = []
+    for q in z: v += [(-la, 0, q), (0, -la*.22, q), (la, 0, q), (0, la*.22, q)]
+    if qb: v[4], v[5], v[6], v[7] = (-la, 0, z1-.02), (-.01, -la*.22, z1+.05), (la, 0, z1-.10), (.012, la*.22, z1-.01)
+    f = [(k, (k+1) % 4, 4+(k+1) % 4, 4+k) for k in range(4)]
+    if qb is None: v.append((0, 0, z1)); f += [(4+k, 4+(k+1) % 4, 8) for k in range(4)]
+    else: f.append((4, 5, 6, 7))
+    return ce.malha('lamina', v, f, m)
+def espada(ouro=True, quebrada=False, L=.98):
+    def f():
+        a, b = (MT['ouro'], MT['aco']) if ouro else (MT['ferrug'], MT['aco']); _lamina(None, b, .06, .52 if quebrada else L, .042, quebrada or None); K = ce.Monte(); caixa(K, a, (-.15, -.022, .03), (.15, .022, .075), 1.); K.fim(.008); ce.tubo('punho', [V((0, 0, .03)), V((0, 0, -.17))], [.018, .016], MT['couro'], 9, 6); ce.torno('pomo', 0, 0, [(-.225, .006), (-.20, .030), (-.17, .026), (-.16, .012)], a, 2, 12, .0, .0)
+        if ouro: ce.torno('gema', 0, -.024, [(.035, .002), (.052, .018), (.070, .002)], MT['rubro'], 2, 10, .0, .0)
+    return grupo('espada', f)
+def cacos():
+    """os dois pedaços que se puxam"""
+    return [grupo('caco%d' % l, lambda l=l: (lasca(MT['caco'], (0, 0, 0), (l*.05, 0, .30), .050), lasca(MT['caco2'], (l*.03, 0, .05), (l*.10, 0, .20), .026))) for l in (-1, 1)]
+def saco(cheio=True):
+    def f():
+        ce.torno('saco', 0, 0, [(0, .22), (.05, .34), (.20, .42), (.40, .38), (.56, .24), (.64, .12), (.70, .085), (.76, .12), (.86, .20), (.84, .16), (.74, .06)], MT['saco'], 7, 60, .10, .07, True)
+        if cheio: ce.tubo('cabo2', [V((.02, .04, .55)), V((.20, .06, 1.12))], [.014, .012], MT['cabo'], 8, 6)
+        ce.tubo('fita', [V((math.cos(a)*.098, math.sin(a)*.098, .70+.012*math.sin(a*2))) for a in np.linspace(0, 6.283, 20)], [.013, .013], MT['rubro'], 6, 20)
+    return grupo('saco', f)
+def escudo(m='ferrug'):
+    return grupo('escudo', lambda: (ce.torno('escudo', 0, 0, [(0, .34), (.03, .35), (.05, .31), (.075, .29), (.10, .12), (.15, .10), (.17, .02)], MT[m], 4, 34, .02, .0), ce.torno('aro_e', 0, 0, [(.02, .36), (.055, .365), (.06, .32)], MT['aco'], 4, 34, .02, .0)))
+def elmo(): return grupo('elmo', lambda: (ce.torno('elmo', 0, 0, [(0, .16), (.10, .175), (.20, .15), (.27, .08), (.30, .01)], MT['aco'], 4, 24, .02, .0), ce.torno('elmo_a', 0, 0, [(.09, .180), (.12, .182), (.13, .176)], MT['ferrug'], 4, 24, .0, .0)))
+def moedas(pts, r=.045):
+    v0 = [(math.cos(a)*r, math.sin(a)*r, z) for z in (-r*.14, r*.14) for a in np.arange(12)*PI/6]; f0 = [(i, (i+1) % 12, 12+(i+1) % 12, 12+i) for i in range(12)]+[tuple(range(11, -1, -1)), tuple(range(12, 24))]; v, f = [], []
+    for p, rot in pts: k = len(v); M = Euler(rot).to_matrix(); v += [tuple(V(p)+M@V(q)) for q in v0]; f += [tuple(i+k for i in q) for q in f0]
+    return ce.malha('moedas', v, f, MT['ouro'])
+def sucata(g, zona, n=46):
+    """restos da batalha espalhados: espada partida, escudo, elmo, flecha, moeda"""
+    M = [espada(False, True) for _ in range(3)]+[espada(False, False), escudo(), escudo('rubro'), elmo()]; [some(m) for m in M]; X0, X1, Y0, Y1 = zona
+    def copia(e, p, r):
+        for o in e.children_recursive:
+            if o.type == 'MESH': c = bpy.data.objects.new('sucata', o.data); bpy.context.scene.collection.objects.link(c); c.matrix_world = Matrix.Translation(p)@Euler(r).to_matrix().to_4x4()@o.matrix_basis; c.hide_render = False
+    for i in range(n):
+        x, y = g.uniform(X0, X1), g.uniform(Y0, Y1)
+        if math.hypot(x, y-5.5) < 1.: continue
+        k = int(g.integers(len(M))); r = (PI/2+g.normal(0, .1), 0, g.uniform(0, 6.28)) if k < 4 else (g.normal(0, .18)+(PI if k == 6 and i % 2 else 0)*0, g.normal(0, .18), g.uniform(0, 6.28)); copia(M[k], V((x, y, .05 if k < 4 else .02)), r)
+    moedas([((g.uniform(X0, X1), g.uniform(Y0, Y1), .01), (g.normal(0, .2), g.normal(0, .2), 0)) for _ in range(150)])
+def celular(tela):
+    from modelo import pil_img
+    def f():
+        K = ce.Monte(); caixa(K, MT['rubro'], (-.052, -.008, -.105), (.052, .008, .105), 1.); K.fim(.006); s = No('tela_'); t = s.n('ShaderNodeTexImage', {0: s.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}, image=pil_img('tela_', tela)); ce.malha('tela', [(-.047, -.0092, -.098), (.047, -.0092, -.098), (.047, -.0092, .098), (-.047, -.0092, .098)], [(0, 1, 2, 3)], s.fim(s.n('ShaderNodeEmission', {0: t.outputs[0], 1: 1.05}).outputs[0]), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    return grupo('celular', f)
+def maleta():
+    def f():
+        K = ce.Monte(); c = MT['couro']; caixa(K, c, (-.26, -.17, 0), (.26, .17, .025), 1.); [caixa(K, c, a, b, 1.) for a, b in (((-.26, -.17, 0), (-.24, .17, .10)), ((.24, -.17, 0), (.26, .17, .10)), ((-.26, -.17, 0), (.26, -.15, .10)), ((-.26, .15, 0), (.26, .17, .10)))]; caixa(K, c, (-.26, .16, .10), (.26, .20, .42), 1.); caixa(K, MT['rubro'], (-.24, .155, .12), (.24, .162, .40), 1.)
+        for i in range(4):
+            for j in range(2): x, y = -.225+i*.114, -.145+j*.148; caixa(K, MT['nota'], (x, y, .02), (x+.104, y+.138, .105+.012*((i+j) % 2)), 1.); caixa(K, MT['cinta'], (x+.036, y-.001, .02), (x+.068, y+.139, .108+.012*((i+j) % 2)), 1.)
+        [caixa(K, MT['ouro'], (x, -.178, .03), (x+.05, -.168, .075), 1.) for x in (-.18, .13)]; K.fim(.004)
+    return grupo('maleta', f)
+def drone():
+    def f():
+        ce.torno('dr', 0, 0, [(-.07, .02), (-.05, .08), (0, .11), (.05, .08), (.07, .02)], MT['aco'], 1, 22, .0, .0); ce.torno('dl', 0, 0, [(-.012, .114), (.012, .114)], MT['rubro'], 1, 22, .0, .0); o = ce.torno('lente', 0, 0, [(0, .05), (.03, .05), (.04, .035)], MT['preto'], 1, 18, .0, .0); o.location = (0, .09, -.01); o.rotation_euler = (-PI/2, 0, 0); q = ce.torno('luzinha', 0, 0, [(0, .012), (.012, .012), (.018, .004)], ce.aceso('rec_', '#ff3030', 5.), 1, 10, .0, .0); q.location = (.05, .085, .04); q.rotation_euler = (-PI/2, 0, 0)
+        for x in (-.15, .15): ce.tubo('br', [V((0, 0, .03)), V((x, 0, .07))], [.012, .008], MT['aco'], 6, 4); h = ce.torno('he', 0, 0, [(0, .085), (.004, .085)], ce.liso_('helice_', '#c8d0e0'), 1, 20, .0, .0); h.location = (x, 0, .085)
+    return grupo('drone', f)
