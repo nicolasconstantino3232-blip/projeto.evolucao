@@ -106,6 +106,7 @@ def monta(semente=3):
     for i in range(3): caixa(C_, ma, (-7.6-i*.16, 5.60, .0), (-7.5-i*.16, 5.66, 1.5), 1.2)
     C_.fim(.01); ce.torno('lampada_s', -7.6, 5., [(2.02, .02), (2.06, .08), (2.14, .10), (2.22, .05), (2.3, .015)], ce.aceso('lamp_s', '#ffe2a8', 7.), 1, 16, .0, .0)
     ta = ce.liso_('tampa_m', '#1c1826'); [ce.malha('tampa', [(x, y0, 0), (x, y1, 0), (x, y1, 10), (x, y0, 10)] if x is not None else [(-7, y0, 0), (7, y0, 0), (7, y0, 10), (-7, y0, 10)], [(0, 1, 2, 3)], ta) for x, y0, y1 in ((-9.6, -9.4, 23), (6.92, -9.4, 23), (None, -9.42, 0))]   # nada de céu passando pela fresta dos blocos
+    [ce.malha('tampa', [(a, 22.6, z0), (b, 22.6, z0), (b, 22.6, 10), (a, 22.6, 10)], [(0, 1, 2, 3)], ta) for a, b, z0 in ((-7, -2.12, 0), (2.12, 7, 0), (-2.12, 2.12, 5.45))]
     [ce.malha('tampa', [(-6.92, a, z0), (-6.92, b, z0), (-6.92, b, 10), (-6.92, a, 10)], [(0, 1, 2, 3)], ta) for a, b, z0 in ((-9.4, 4.0, 0), (4.0, 6.0, 2.5), (6.0, 23, 0))]
     import cinema as cin; g2 = np.random.default_rng(5); cin.agua()   # goteira: poças que refletem a tocha e entortam a moeda no fundo
     for x, y, r, a in ((-3.3, 2.6, 1.0, .8), (3.1, 6.6, .9, .9), (-2.7, 10.8, 1.1, .8), (2.4, 14.6, .8, 1.), (.9, -1.5, .75, 1.3), (-2.1, -.4, .6, 1.1), (2.6, 2.2, .7, .9), (-1.9, 17.2, .8, 1.)): cin.poca(g2, x, y, r, .036, ax=a); [ce.torno('moeda_p', x+g2.normal(0, r*.35)*a, y+g2.normal(0, r*.35), [(.018, .0), (.018, .062), (.030, .062), (.030, .0)], ou, k, 14, .0, .0, False) for k in range(5)]
@@ -122,13 +123,14 @@ def _luz(nome, tipo, cor, forca, tam, de, para=None):
     else: l.shadow_soft_size = tam
     if para is not None: o.rotation_euler = (V(para)-V(de)).to_track_quat('-Z', 'Y').to_euler()
     return o
+MODO = ['fogo']
 def luz(modo):
     """fogo = tochas acesas; escuro = só a brasa do dragão e um azul frio; sol = o teto da masmorra perdeu a força e a tarde entra pelo portão"""
-    w = bpy.context.scene.world or bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; am, fa = dict(fogo=('#5a4a8c', .62), escuro=('#26306a', .42), sol=('#8a78b8', .80))[modo]; b.inputs[0].default_value = srgb(am); b.inputs[1].default_value = fa
+    MODO[0] = modo; w = bpy.context.scene.world or bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; am, fa = dict(fogo=('#4a4a9c', .74), escuro=('#26306a', .42), sol=('#8a78b8', .80))[modo]; b.inputs[0].default_value = srgb(am); b.inputs[1].default_value = fa
     for o in O['luzes']: o.data.energy = dict(fogo=300, escuro=0, sol=0)[modo]
     for o in O['chamas']: o.hide_render = modo != 'fogo'
     d9.nevoa(dict(fogo='#4a3a78', escuro='#141a44', sol='#c88a90')[modo], dict(fogo='#6a4a80', escuro='#1a2050', sol='#f0b080')[modo], *dict(fogo=(7, 46), escuro=(7, 46), sol=(10, 95))[modo], 10.)
-    _luz('lua', 'AREA', dict(fogo='#8a9cff', escuro='#6a8cff', sol='#ffe0b0')[modo], dict(fogo=170, escuro=120, sol=260)[modo], 5., (0, -5, 8.2), (0, 6, 0))
+    _luz('lua', 'AREA', dict(fogo='#8a9cff', escuro='#6a8cff', sol='#ffe0b0')[modo], dict(fogo=430, escuro=120, sol=260)[modo], 5., (0, -5, 8.2), (0, 6, 0))
 def porta(abre): O['portinha'].rotation_euler = (0, 0, -abre)
 def portao(abre):
     for l in (-1, 1): O['folha%d' % l].rotation_euler = (0, 0, -l*abre)

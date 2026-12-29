@@ -40,16 +40,19 @@ def suaves(sol=.030, minimo=.10):
         if l.type == 'SUN': l.angle = max(l.angle, sol)
         elif l.type in ('POINT', 'SPOT'): l.shadow_soft_size = max(l.shadow_soft_size, minimo)
 # ---------- 10, 11 e 12: água e cristal ----------
-def agua(nome='agua_c', cor='#a8c8e8', onda=5., alt=.35, nevoa=True):
+def agua(nome='agua_c', cor='#f2f6fa', onda=5., alt=.30, nevoa=True):
     """lâmina de água: reflete como espelho nas bordas, e no meio entorta o que está no fundo (refração 1,33)"""
     s = No(nome); p = s.n('ShaderNodeNewGeometry').outputs['Position']; h = s.conta('ADD', s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': onda, 'Detail': 3.}).outputs[0], s.conta('MULTIPLY', s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': onda*4.}).outputs[0], .3)); n = s.n('ShaderNodeBump', {'Height': h, 'Strength': alt, 'Distance': .02}).outputs[0]
-    f = s.n('ShaderNodeFresnel', {0: 1.33, 'Normal': n}).outputs[0]; a = s.n('ShaderNodeMixShader', {0: s.conta('MINIMUM', s.conta('ADD', .06, s.conta('MULTIPLY', f, 1.5)), 1.), 1: s.n('ShaderNodeBsdfRefraction', {0: srgb(cor), 'Roughness': .0, 'IOR': 1.33, 'Normal': n}).outputs[0], 2: s.n('ShaderNodeBsdfGlossy', {0: (1, 1, 1, 1), 'Roughness': .015, 'Normal': n}).outputs[0]}).outputs[0]
+    f = s.n('ShaderNodeFresnel', {0: 1.33, 'Normal': n}).outputs[0]; a = s.n('ShaderNodeMixShader', {0: s.conta('MINIMUM', s.conta('ADD', .26, s.conta('MULTIPLY', f, 2.4)), 1.), 1: s.n('ShaderNodeBsdfRefraction', {0: srgb(cor), 'Roughness': .0, 'IOR': 1.33, 'Normal': n}).outputs[0], 2: s.n('ShaderNodeBsdfGlossy', {0: (1, 1, 1, 1), 'Roughness': .015, 'Normal': n}).outputs[0]}).outputs[0]
+    # a borda some aos poucos: água → pedra molhada, escura → pedra seca (cor do vértice: 1 no miolo, 0 na beira)
+    at = s.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]; at = s.n('ShaderNodeSeparateColor', {0: at}).outputs[0]; ru = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 9., 'Detail': 4.}).outputs[0]; k = s.conta('ADD', at, s.conta('MULTIPLY', s.conta('SUBTRACT', ru, .5), .5)); u = s.n('ShaderNodeMapRange', {0: k, 1: .02, 2: .42}, interpolation_type='SMOOTHSTEP').outputs[0]; w = s.n('ShaderNodeMapRange', {0: k, 1: .40, 2: .56}, interpolation_type='SMOOTHSTEP').outputs[0]
+    a = s.n('ShaderNodeMixShader', {0: w, 1: s.n('ShaderNodeBsdfTransparent', {0: s.mistura(u, (1, 1, 1, 1), (.46, .46, .52, 1))}).outputs[0], 2: a}).outputs[0]
     lp = s.n('ShaderNodeLightPath'); sh = s.n('ShaderNodeMixShader', {0: s.conta('MAXIMUM', lp.outputs['Is Shadow Ray'], lp.outputs['Is Diffuse Ray']), 1: a, 2: s.n('ShaderNodeBsdfTransparent', {0: srgb(cor)}).outputs[0]}).outputs[0]; return s.fim(fl.com_nevoa(s, sh) if nevoa and fl.NEVOA else sh)
 def poca(g, x, y, r, z=.016, mt=None, ax=1., n=46):
     """poça de borda irregular, 1,5 cm acima do chão"""
     f = [g.uniform(0, 2*PI) for _ in range(4)]; P = []
     for i in range(n): a = 2*PI*i/n; q = r*(1+.22*math.sin(2*a+f[0])+.13*math.sin(3*a+f[1])+.07*math.sin(5*a+f[2])+.04*math.sin(9*a+f[3])); P.append((x+math.cos(a)*q*ax, y+math.sin(a)*q, z))
-    import cenarios as ce; return ce.malha('poca', P, [tuple(range(n))], mt or bpy.data.materials.get('agua_c') or agua())
+    import cenarios as ce; Q = [(x+(a-x)*q, y+(b-y)*q, z) for q in (.60, 1.12) for a, b, z in P]; return ce.malha('poca', Q, [tuple(range(n))]+[(i, i+n, (i+1) % n+n, (i+1) % n) for i in range(n)], mt or bpy.data.materials.get('agua_c') or agua(), cor=[(1, 1, 1, 1)]*n+[(0, 0, 0, 1)]*n)
 def cristal(nome, cor='#58c8ff', brilho=1.4, abre=.05):
     """cristal que separa as cores: vermelho, verde e azul dobram em ângulos diferentes e a borda vira arco-íris"""
     s = No(nome); n = s.n('ShaderNodeNewGeometry').outputs['Normal']; R_ = [s.n('ShaderNodeBsdfRefraction', {0: c, 'Roughness': .02, 'IOR': 1.45+k*abre, 'Normal': n}).outputs[0] for k, c in ((-1, (1, 0, 0, 1)), (0, (0, 1, 0, 1)), (1, (0, 0, 1, 1)))]; a = s.n('ShaderNodeAddShader', {0: s.n('ShaderNodeAddShader', {0: R_[0], 1: R_[1]}).outputs[0], 1: R_[2]}).outputs[0]
@@ -68,3 +71,7 @@ def foco(cam, alvo, abertura=2.8, laminas=7):
     if abertura: d.focus_distance = (cam.matrix_world.inverted()@V(alvo)).z*-1; d.aperture_fstop = abertura; d.aperture_blades = laminas; d.aperture_ratio = 1.15
 def qualidade(cam_ok=True):
     k = bpy.context.scene.cycles; k.max_bounces = 6; k.diffuse_bounces = 2; k.glossy_bounces = 3; k.transmission_bounces = 4; k.transparent_max_bounces = 16; k.sample_clamp_indirect = 3.
+def tres_luzes(luz, p, de, lado=1, cor='#ffb868', contra='#6a90ff', forca=1., f_contra=1., enche='#8a7ce0'):
+    """luz de retrato: principal de lado (modela o rosto), preenchimento frio e fraco do outro lado, contraluz por trás (recorta do fundo). luz(nome, cor, energia, de, tamanho) cria ou move a lâmpada; p = rosto, de = câmera, lado = +1 principal à direita da tela"""
+    p, de = V(p), V(de); d = de-p; d.z = 0; k = max(.75, min(2.2, d.length/1.6)); d = d.normalized() if d.length > .01 else V((0, -1, 0)); r = V((-d.y, d.x, 0))*lado; q = lambda a, b, c: p+(d*a+r*b+V((0, 0, c)))*k
+    luz('3a', cor, 175*forca*k*k, q(.95, 1.35, .85), .16); luz('3b', enche, 34*forca*k*k, q(1.2, -1.5, .15), .7); luz('3c', contra, 150*f_contra*k*k, q(-1.35, -1.15, .95), .14)

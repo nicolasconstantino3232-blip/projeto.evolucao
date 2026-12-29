@@ -1,6 +1,6 @@
 """PINTURA REALISTA COM ALMA DE DESENHO (guache de arte conceitual): a pincelada entorta a superfície, então a luz de verdade da cena quebra em pinceladas; cada uma tem tom e temperatura próprios, com cerdas finas e a sombra puxando para o frio.
 pele(s, c, vec, esc, k) → (cor pintada, normal pintada) para usar em qualquer material;  gente(emite, recebe) → repinta todos os personagens de modelo.py/modelo2.py/roupas"""
-from base import *; import modelo as M; from modelo import hx
+from base import *; import cinema, modelo as M; from modelo import hx
 import modelo2 as M2; from PIL import Image, ImageDraw, ImageFilter
 import os; PINC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'texturas', 'pbr', 'pinceladas.png'); _ro0 = M2.rosto2; _TR = {}
 def _campo(W=900):
@@ -53,7 +53,7 @@ def pele(s, c, vec, esc=(9., 9., 9.), k=.55, var=.16, frio=.5, ao=.12, gira=.5, 
     vl = K('ADD', 1.-var, K('MULTIPLY', x, var*2)); vl = K('MULTIPLY', vl, K('ADD', 1.-var*.9, K('MULTIPLY', ce, var*1.8))); t = s.mistura(y, (.93, .97, 1.07, 1), (1.07, 1.01, .92, 1)); c = s.mistura(1., c, t, 'MULTIPLY'); c = s.mistura(1., c, s.n('ShaderNodeCombineColor', {0: vl, 1: vl, 2: vl}).outputs[0], 'MULTIPLY')
     if ao: a = s.n('ShaderNodeAmbientOcclusion', {'Distance': ao, 'Normal': n}, samples=2).outputs[1]; c = s.mistura(1., c, s.rampa(a, [(.18, tuple(mix(1, q, frio+.3) for q in (.40, .28, .48))), (.80, (1, 1, 1))]), 'MULTIPLY')
     return c, n
-def gente(emite=.26, recebe=.95, k=.62, var=.10):
+def gente(emite=.15, recebe=.95, k=.62, var=.10):
     """chamar depois de criar os personagens, no lugar de liga_na_luz(). A cor da peça continua a mesma; a luz da cena passa a modelar o volume em pinceladas"""
     traco_vaza()
     for nome in M.LZ:
@@ -67,7 +67,7 @@ def gente(emite=.26, recebe=.95, k=.62, var=.10):
         if so_: L_ = next((q for q in t.nodes if q.type == 'VECT_MATH' and q.operation == 'DOT_PRODUCT'), None); L_ and t.links.new(n, L_.inputs[0]); so_.inputs[1].default_value, so_.inputs[2].default_value = -.05, .55
         # borda acesa: a luz que vem de trás desenha um filete no contorno
         b = s.n('ShaderNodeBsdfDiffuse', {0: s.mistura(1., ce_, (recebe,)*3+(1,), 'MULTIPLY'), 'Normal': n}).outputs[0]; t.links.new(ce_, e.inputs[0]); e.inputs[1].default_value = emite; e.label = 'emite'; g = s.n('ShaderNodeMixShader', {0: s.conta('MULTIPLY', s.n('ShaderNodeLayerWeight', {0: .22, 'Normal': n}).outputs[1], .16 if not mc else .30), 1: b, 2: s.n('ShaderNodeBsdfGlossy', {0: (1, .95, .9, 1), 'Roughness': .42, 'Normal': n}).outputs[0]}).outputs[0]
-        if ro or nome.endswith(('ca', 'pe', 'ma', 'orelha')): ss = s.n('ShaderNodeSubsurfaceScattering', {0: s.mistura(1., ce_, (recebe, recebe*.92, recebe*.90, 1), 'MULTIPLY'), 'Scale': .035, 'Radius': (1., .32, .18), 'Normal': n}).outputs[0]; g = s.n('ShaderNodeMixShader', {0: .42, 1: g, 2: ss}).outputs[0]   # dispersão: a luz entra na pele e sai avermelhada
+        if ro or nome.endswith(('ca', 'pe', 'ma', 'orelha')): ss = s.n('ShaderNodeSubsurfaceScattering', {0: s.mistura(1., ce_, (recebe*1.25, recebe*1.18, recebe*1.15, 1), 'MULTIPLY'), 'Scale': .035, 'Radius': (1., .32, .18), 'Normal': n}).outputs[0]; g = s.n('ShaderNodeMixShader', {0: .42, 1: g, 2: ss}).outputs[0]   # dispersão: a luz entra na pele e sai avermelhada
         a = s.n('ShaderNodeAddShader', {0: e.outputs[0], 1: g}); a.label = 'pintado'; t.links.new(a.outputs[0], so.inputs[0])
 def traco_vaza():
     """o casco do contorno fazia sombra no próprio personagem: agora ele só existe para a câmera, e a luz da cena chega na pele"""
@@ -79,8 +79,8 @@ def traco_vaza():
         tr = next(n for n in t.nodes if n.type == 'BSDF_TRANSPARENT'); inv = mx.inputs[1].links[0].from_node == tr
         if inv: continue
         s = No.__new__(No); s.m, s.t = m, t; b = mx.inputs[0].links[0].from_socket; lp = s.n('ShaderNodeLightPath'); q = s.n('ShaderNodeMath', {0: b, 1: s.conta('MAXIMUM', lp.outputs['Is Shadow Ray'], lp.outputs['Is Diffuse Ray'])}, operation='MAXIMUM'); q.label = 'vaza'; t.links.new(q.outputs[0], mx.inputs[0])
-def mundo(esc=(6., 6., 2.6), k=.45, var=.11, frio=.5, quina=0., so=None, pula=(), uv=(), solto=False, uv_esc=(16., 8., 1.), verniz=.05, rug=(.30, .70)):
-    """repinta TODO o resto (parede, chão, móvel, objeto, povo congelado): cada tinta difusa ganha pinceladas presas na superfície. quina>0 arredonda as arestas na luz. uv = pedaços de nome cujos objetos se deformam (usa o UV em vez da posição); solto = objetos rígidos que andam (a pincelada anda junto); verniz/rug = brilho com rugosidade irregular"""
+def mundo(esc=(6., 6., 2.6), k=.45, var=.11, frio=.5, quina=0., so=None, pula=(), uv=(), solto=False, uv_esc=(16., 8., 1.), verniz=.05, rug=(.30, .70), mapa={}):
+    """repinta TODO o resto (parede, chão, móvel, objeto, povo congelado): cada tinta difusa ganha pinceladas presas na superfície. quina>0 arredonda as arestas na luz. uv = pedaços de nome cujos objetos se deformam (usa o UV em vez da posição); solto = objetos rígidos que andam (a pincelada anda junto); verniz/rug = brilho com rugosidade irregular; mapa = {pedaço do nome: (textura de texturas/pbr, tamanho do ladrilho em metros, força)} = relevo fotografado (mapa de normais + rugosidade) por baixo da pincelada"""
     q = 0
     for m in list(bpy.data.materials):
         t = m.use_nodes and m.node_tree
@@ -88,6 +88,7 @@ def mundo(esc=(6., 6., 2.6), k=.45, var=.11, frio=.5, quina=0., so=None, pula=()
         s = None
         for b in [n for n in t.nodes if n.type in ('BSDF_DIFFUSE', 'BSDF_PRINCIPLED') and n.label != 'pintado']:
             s = s or No.__new__(No); s.m, s.t = m, t; e = b.inputs[0]; c = e.links[0].from_socket if e.links else tuple(e.default_value); n_ = b.inputs['Normal']; N = n_.links[0].from_socket if n_.links else (s.n('ShaderNodeBevel', {0: quina}, samples=2).outputs[0] if quina else None)
+            mp = next((q_ for a, q_ in mapa.items() if a in m.name), None); pm = mp and s.n('ShaderNodeVectorMath', {0: s.n('ShaderNodeTexCoord').outputs['Object'], 3: 1./mp[1]}, operation='SCALE').outputs[0]; N = cinema.normais(s, mp[0], pm, mp[2], N) if mp else N
             d = any(a in m.name for a in uv); v = s.n('ShaderNodeUVMap').outputs[0] if d else s.n('ShaderNodeTexCoord').outputs['Object']; c, n = pele(s, c, v, uv_esc if d else esc, k, var, frio, 0, .5, N); t.links.new(c, e); t.links.new(n, n_); b.label = 'pintado'; q += 1
-            if verniz and b.type == 'BSDF_DIFFUSE': P_ = [l.to_socket for l in b.outputs[0].links]; ru = s.n('ShaderNodeMapRange', {0: s.n('ShaderNodeRGBToBW', {0: c}).outputs[0], 1: 0., 2: .6, 3: rug[1], 4: rug[0]}).outputs[0]; g = s.n('ShaderNodeBsdfGlossy', {0: (1, .97, .93, 1), 'Roughness': ru, 'Normal': n}).outputs[0]; mx = s.n('ShaderNodeMixShader', {0: s.conta('ADD', verniz*.5, s.conta('MULTIPLY', s.n('ShaderNodeLayerWeight', {0: .12, 'Normal': n}).outputs[0], .55)), 1: b.outputs[0], 2: g}); mx.label = 'verniz'; [t.links.new(mx.outputs[0], a) for a in P_]
+            if verniz and b.type == 'BSDF_DIFFUSE': P_ = [l.to_socket for l in b.outputs[0].links]; ru = cinema.rugoso(s, mp[0], pm, .16, .80) if mp else s.n('ShaderNodeMapRange', {0: s.n('ShaderNodeRGBToBW', {0: c}).outputs[0], 1: 0., 2: .6, 3: rug[1], 4: rug[0]}).outputs[0]; g = s.n('ShaderNodeBsdfGlossy', {0: (1, .97, .93, 1), 'Roughness': ru, 'Normal': n}).outputs[0]; mx = s.n('ShaderNodeMixShader', {0: s.conta('ADD', verniz*.5, s.conta('MULTIPLY', s.n('ShaderNodeLayerWeight', {0: .12, 'Normal': n}).outputs[0], .55)), 1: b.outputs[0], 2: g}); mx.label = 'verniz'; [t.links.new(mx.outputs[0], a) for a in P_]
     return q

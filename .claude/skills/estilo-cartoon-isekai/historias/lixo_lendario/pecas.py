@@ -57,8 +57,20 @@ def saco(cheio=True):
         ce.tubo('fita', [V((math.cos(a)*.098, math.sin(a)*.098, .70+.012*math.sin(a*2))) for a in np.linspace(0, 6.283, 20)], [.013, .013], MT['rubro'], 6, 20)
     return grupo('saco', f)
 def escudo(m='ferrug'):
-    return grupo('escudo', lambda: (ce.torno('escudo', 0, 0, [(0, .34), (.03, .35), (.05, .31), (.075, .29), (.10, .12), (.15, .10), (.17, .02)], MT[m], 4, 34, .02, .0), ce.torno('aro_e', 0, 0, [(.02, .36), (.055, .365), (.06, .32)], MT['aco'], 4, 34, .02, .0)))
-def elmo(): return grupo('elmo', lambda: (ce.torno('elmo', 0, 0, [(0, .16), (.10, .175), (.20, .15), (.27, .08), (.30, .01)], MT['aco'], 4, 24, .02, .0), ce.torno('elmo_a', 0, 0, [(.09, .180), (.12, .182), (.13, .176)], MT['ferrug'], 4, 24, .0, .0)))
+    """escudo de cavaleiro: topo reto, ponta embaixo, faixa cruzada, aro e rebites; deitado de frente para cima"""
+    L = lambda v: .30*(1-max(0, (v-.30)/.70)**2.1); Z = lambda u, v: .03+.10*(1-u*u)*(1-.55*v); P = lambda u, v, d=0.: (u*L(v), .36-.80*v+.03*(1-v)*(1-u*u), Z(u, v)+d)
+    def folha(nome, mt, us, vs, d=0.): n = len(us); return ce.malha(nome, [P(u, v, d) for v in vs for u in us], [(j*n+i, (j+1)*n+i, (j+1)*n+i+1, j*n+i+1) for j in range(len(vs)-1) for i in range(n-1)], mt)
+    def f():
+        A = np.linspace; folha('escudo', MT[m], A(-1, 1, 15), A(0, .985, 18)); folha('faixa', MT['ouro'], A(-.17, .17, 5), A(0, .93, 16), .010); folha('faixa2', MT['ouro'], A(-1, 1, 15), A(.27, .40, 4), .010); b = [P(-1, v) for v in A(0, .985, 16)]+[P(1, v) for v in A(.985, 0, 16)]+[P(u, 0) for u in A(1, -1, 9)[1:]]
+        ce.tubo('aro_e', [V(p) for p in b], [.024]*len(b), MT['aco'], 8, len(b)*2); ce.torno('umbigo', 0, .36-.80*.335, [(Z(0, .33), .085), (Z(0, .33)+.03, .075), (Z(0, .33)+.055, .03), (Z(0, .33)+.06, .002)], MT['aco'], 4, 18, .0, .0)
+    return grupo('escudo', f)
+def elmo():
+    """elmo fechado de cavaleiro: fenda dos olhos, espinha dourada, furos de respirar e penacho"""
+    def f():
+        ce.torno('elmo', 0, 0, [(0, .150), (.03, .166), (.15, .170), (.24, .150), (.285, .085), (.300, .004)], MT['aco'], 4, 28, .0, .0); ce.torno('elmo_b', 0, 0, [(0, .158), (.0, .176), (.035, .178), (.04, .168)], MT['ouro'], 4, 28, .0, .0); K = ce.Monte(); tr = MT.get('treva') or MT.setdefault('treva', ce.liso_('treva_', '#0c0812'))
+        for l in (-1, 1): R_ = Matrix.Rotation(l*.42, 4, 'Z'); K.poe(tr, [tuple(R_@V((x, y, z))) for z in (.150, .178) for y in (-.182, -.15) for x in (-.062, .062)], [(0, 1, 5, 4), (0, 4, 6, 2), (1, 3, 7, 5), (4, 5, 7, 6), (0, 2, 3, 1)]); [K.poe(tr, [tuple(Matrix.Rotation(l*(.22+.18*k), 4, 'Z')@V((x, -.178, z))) for x, z in ((-.011, .06+.03*(k % 2)), (.011, .06+.03*(k % 2)), (.011, .085+.03*(k % 2)), (-.011, .085+.03*(k % 2)))], [(0, 1, 2, 3)]) for k in range(4)]
+        caixa(K, MT['ouro'], (-.013, -.186, .01), (.013, -.155, .24), 1.); K.fim(.004); ce.tubo('penacho', [V((0, -.02, .29)), V((0, .03, .42)), V((0, .16, .44)), V((0, .27, .30)), V((0, .31, .12))], [.018, .050, .062, .050, .010], MT['rubro'], 10, 26)
+    return grupo('elmo', f)
 def moedas(pts, r=.045):
     v0 = [(math.cos(a)*r, math.sin(a)*r, z) for z in (-r*.14, r*.14) for a in np.arange(12)*PI/6]; f0 = [(i, (i+1) % 12, 12+(i+1) % 12, 12+i) for i in range(12)]+[tuple(range(11, -1, -1)), tuple(range(12, 24))]; v, f = [], []
     for p, rot in pts: k = len(v); M = Euler(rot).to_matrix(); v += [tuple(V(p)+M@V(q)) for q in v0]; f += [tuple(i+k for i in q) for q in f0]
@@ -72,7 +84,7 @@ def sucata(g, zona, n=46):
     for i in range(n):
         x, y = g.uniform(X0, X1), g.uniform(Y0, Y1)
         if math.hypot(x, y-5.5) < 1.: continue
-        k = int(g.integers(len(M))); r = (PI/2+g.normal(0, .1), 0, g.uniform(0, 6.28)) if k < 4 else (g.normal(0, .18)+(PI if k == 6 and i % 2 else 0)*0, g.normal(0, .18), g.uniform(0, 6.28)); copia(M[k], V((x, y, .05 if k < 4 else .02)), r)
+        k = int(g.integers(len(M))); r = (PI/2+g.normal(0, .1), 0, g.uniform(0, 6.28)) if k < 4 else (g.normal(0, .06), g.normal(0, .06), g.uniform(0, 6.28)) if k < 6 else (PI/2-.25+g.normal(0, .1), 0, g.uniform(0, 6.28)); copia(M[k], V((x, y, .05 if k < 4 else .02 if k < 6 else .175)), r)
     moedas([((g.uniform(X0, X1), g.uniform(Y0, Y1), .01), (g.normal(0, .2), g.normal(0, .2), 0)) for _ in range(150)])
 def celular(tela):
     from modelo import pil_img

@@ -34,6 +34,7 @@ def figura(nome, im, f=1.): s = No(nome); return s.fim(fl.com_nevoa(s, s.n('Shad
 def materiais():
     d9.SUJEIRA[0] = False; d9.materiais(); T = lambda gr, q: bpy.data.images.load(next(x for x in lista(gr) if q in x), check_existing=True); K = lambda n: (_img(n+'_cor'), _img(n+'_alt', False))
     ccor, calt = K('concrete042c'); acor, aalt = K('asphalt025c')
+    MT['tapete'] = tinta('tapete')
     MT.update(tij=parede('tij', T('casa_tijolo', 'brick_wall_006'), 3.0, 2.0, .7, mapa='brick_wall_006'), tij2=parede('tij2', T('casa_tijolo', 'red_brick_03'), 2.8, 1.7, .7, mapa='red_brick_03'), reb=parede('reb', T('casa_parede', 'plaster_grey_04'), 4.2, 1.9, .35, mapa='plaster_grey_04'), con=parede('con', ccor, 4.0, 1.8, .4, al=calt, mapa='concrete042c'), asf=parede('asf', acor, 3.4, 1.55, .5, .30, aalt, 'asphalt025c'), cal=parede('cal', T('calcada', 'PavingStones128'), 2.6, 1.7, .6, mapa='pavingstones128'), ped=ce.pinta('ped', ('#3a2c50', '#5e4a72', '#846e8e', '#a894a4'), .7, aresta='#d8c0b8', relevo=.7), cor=tinta('cor_'), lat=tinta('lat_', .30, .16), met=tinta('met_', .22, .35), vid=vidro_mat(), loja=acesa('loja_', 2.3), jan=comodo('jan_', 'salas', 4, 3, (2.4, 2.6, 3.0), 1.7), vit=comodo('vit_', 'lojas', 4, 2, (4.4, 2.9, 3.4), 1.9), neon=acesa('neon_', 4.5), brasa=acesa('brasa_', 6.), magia=acesa('magia_', 5.))
 # ---------- fachadas (frente para -y, base em z = 0, centro em x = 0) ----------
 DET = [1]; CREME, FER = H('#f0e0c4'), H('#3a3448'); PLANTA = (H('#4a8a3c'), H('#78b04a'), H('#2f6a3a'))
@@ -188,7 +189,7 @@ def rua(g):
         for y in np.arange(47, 300, 5.4): (y % 60 > 9) and Q('cor', sx*3.45-.06, sx*3.45+.06, y, y+2.6, .012, BR)
     for y in np.arange(47, 300, 1.): Q('cor', -.16, -.06, y, y+.98, .012, AM); Q('cor', .06, .16, y, y+.98, .012, AM)
     for y in (88, 104, 148, 164, 210, 226, 47.5): [Q('cor', x-.27, x+.27, y-1.5, y+1.5, .013, BR) for x in np.arange(-6.2, 6.4, 1.1)]
-    q('cor', (-1.7, 25.6, .0), (1.7, 66, .035), H('#c8242c')); [q('cor', (x-.06, 25.6, .0), (x+.06, 66, .040), H('#f0c04a')) for x in (-1.62, 1.62)]   # tapete vermelho do herói
+    q('tapete', (-1.7, 25.6, .0), (1.7, 66, .035), H('#c8242c')); [q('cor', (x-.06, 25.6, .0), (x+.06, 66, .040), H('#f0c04a')) for x in (-1.62, 1.62)]   # tapete vermelho do herói
     for sx in (-1, 1): # grades de contenção
         for y in np.arange(33, 66, 2.3): x = sx*2.6; [q('met', (x-.02, y, z), (x+.02, y+2.15, z+.04), H('#c8ccd8')) for z in (.12, 1.02)]; [q('met', (x-.012, y+k*.215, .14), (x+.012, y+k*.215+.02, 1.04), H('#a8acc0')) for k in range(11)]; q('cor', (x-sx*.03-.01, y+.3, .42), (x-sx*.03+.01, y+1.85, .86), H('#d8302c') if int(y*10) % 2 else H('#e8b83a'))
     for i, y in enumerate(np.arange(48, 290, 13.)): # postes, lixeiras, bancos, canteiros
@@ -210,7 +211,7 @@ def rua(g):
         q('cor', (x-1.2, y-.8, .2), (x+1.2, y+.8, 1.1), H(c1)); [b.rolo('met', (x+a*1.15, y+c*.75, 1.1), (x+a*1.15, y+c*.75, 2.5), .04, 6, FER) for a in (-1, 1) for c in (-1, 1)]; q('loja', (x-1.0, y-.6, 1.15), (x+1.0, y+.6, 1.7), H('#ffd070')); [b.poe('cor', [(x-1.5+k*.375, y-1.1, 2.45), (x-1.125+k*.375, y-1.1, 2.45), (x, y, 3.3)], [(0, 1, 2), (2, 1, 0)], H(c1) if k % 2 else H('#fff4e0')) for k in range(8)]; [b.poe('cor', [(x-1.5+k*.375, y+1.1, 2.45), (x-1.125+k*.375, y+1.1, 2.45), (x, y, 3.3)], [(0, 1, 2), (2, 1, 0)], H(c1) if k % 2 else H('#fff4e0')) for k in range(8)]; [b.poe('cor', [(x+s_*1.5, y-1.1+k*.55, 2.45), (x+s_*1.5, y-.55+k*.55, 2.45), (x, y, 3.3)], [(0, 1, 2), (2, 1, 0)], H(c1) if k % 2 else H('#fff4e0')) for k in range(4) for s_ in (-1, 1)]
     q('lat', (-12.6, 52-4, .5), (-10.4, 52+.6, 2.9), H('#f0ece4')) if False else None
     for x, y in ((-6.6, 31.5), (6.6, 31.5)): [b.rolo('met', (x+a*.4, y+c*.4, 0), (x+a*.25, y+c*.25, 7.), .05, 6, FER) for a in (-1, 1) for c in (-1, 1)]; [b.rolo('met', (x-.35, y, z), (x+.35, y, z+.5), .03, 5, FER) for z in np.arange(.5, 6.6, .7)]; [(b.rolo('met', (x+k*.62, y, 7.2), (x+k*.62, y-.4, 7.0), .26, 12, FER), b.rolo('neon', (x+k*.62, y-.40, 7.0), (x+k*.62, y-.43, 6.985), .22, 12, H('#fff0d0', 1.1))) for k in (-1, 0, 1)]
-    b.obj('rua'); g2 = RND(77); cin.agua(); [cin.poca(g2, x, y, r, .015, ax=a) for x, y, r, a in ((2.15, 50.5, .42, .7), (-2.12, 47.6, .40, .7), (2.2, 45.2, .34, .8), (-2.2, 53.4, .36, .7), (4.6, 68.5, 1.2, .8), (-4.2, 72, 1.5, .7), (3.2, 77.5, 1.3, .9), (-5.6, 66.8, .8, .8), (5.4, 84, 1.1, .8), (-3.4, 86, 1.3, .9), (5.6, 44.8, .9, 1.2), (-6.4, 45.4, 1.1, 1.1), (4.4, 30, .9, 1.), (-4.8, 31, 1.1, .9), (0, 69.5, .9, 1.3))]
+    b.obj('rua'); [cin.pratica((sx*3.3, y, 3.7), '#ffd088', 95, .5) for y in (46.5, 53.5, 60.5) for sx in (-1, 1)]; g2 = RND(77); cin.agua(); [cin.poca(g2, x, y, r, .015, ax=a) for x, y, r, a in ((2.15, 50.5, .42, .7), (-2.12, 47.6, .40, .7), (2.2, 45.2, .34, .8), (-2.2, 53.4, .36, .7), (4.6, 68.5, 1.2, .8), (-4.2, 72, 1.5, .7), (3.2, 77.5, 1.3, .9), (-5.6, 66.8, .8, .8), (5.4, 84, 1.1, .8), (-3.4, 86, 1.3, .9), (5.6, 44.8, .9, 1.2), (-6.4, 45.4, 1.1, 1.1), (4.4, 30, .9, 1.), (-4.8, 31, 1.1, .9), (0, 69.5, .9, 1.3))]
 def painel(nome, im, p, ang, larg, alt, f=1.15, moldura=True):
     R_ = Matrix.Rotation(ang, 3, 'Z'); a, c = larg/2, alt/2; W_ = lambda x, y, z: V(p)+R_@V((x, y, z)); o = ce.malha(nome, [W_(-a, -.16, -c), W_(a, -.16, -c), W_(a, -.16, c), W_(-a, -.16, c)], [(0, 1, 2, 3)], figura(nome, im, f), [(0, 0), (1, 0), (1, 1), (0, 1)])
     if moldura: b = Bloco(); [b.caixa('met', m0, m1, FER) for m0, m1 in (((-a-.25, -.14, -c-.25), (a+.25, .25, c+.25)), ((-a-.25, -.26, -c-.25), (a+.25, -.10, -c)), ((-a-.25, -.26, c), (a+.25, -.10, c+.25)), ((-a-.25, -.26, -c), (-a, -.10, c)), ((a, -.26, -c), (a+.25, -.10, c)))]; o2 = b.obj(nome+'_m', p, (0, 0, ang))
@@ -227,7 +228,7 @@ def arte():
     im = Image.new('RGB', (1600, 760), '#0f1426'); d = ImageDraw.Draw(im); d.ellipse((90, 130, 590, 630), outline='#d8dcec', width=46); d.rectangle((300, 60, 380, 700), fill='#d8dcec'); d.text((680, 300), 'COLOSSO', font=F(190), fill='#ffffff', anchor='lm'); d.text((684, 470), 'toda masmorra tem dono', font=F(68), fill='#9ab0e0', anchor='lm'); A['colosso'] = im
     im = Image.new('RGB', (1500, 520), '#180c14'); d = ImageDraw.Draw(im); d.rounded_rectangle((12, 12, 1488, 508), 40, outline='#ff9a30', width=14); d.text((750, 120), 'MASMORRA 12', font=F(130), fill='#ffb040', anchor='mm'); d.text((750, 270), 'DRAGÃO · NÍVEL 40', font=F(96), fill='#ffffff', anchor='mm'); d.text((750, 410), 'RENASCE EM 10:00', font=F(96), fill='#ff5a3a', anchor='mm'); A['placa'] = im
     return A
-def ceu(): return cin.ceu_hdri('ceu_em_brasa', .02, .10, luz=1.5, vista=1.25)
+def ceu(): return cin.ceu_hdri('ceu_em_brasa', .02, .10, luz=1.5, vista=.80)
 def cidade(sem=11):
     """monta tudo e funde o que não se mexe em uma malha só"""
     g = RND(sem); sc = bpy.context.scene; ce.sc = sc; d9.ANIMA.clear() if hasattr(d9, 'ANIMA') else None; fl.altura = lambda x, y: 0.; materiais(); w = ceu(); ES = ('tij', 'reb', 'deco', 'vid', 'con', 'tij2')
@@ -275,7 +276,7 @@ def neblina(cor='#d88a98', baixa='#ffc088', ini=60., fim=430., topo=70.):
     for c, a, z in NEV: c.default_value = srgb(cor); a.default_value = ini; z.default_value = fim
     for b_, h_ in BAI: b_.default_value = srgb(baixa); h_.default_value = topo
 def hora(m='rua', amb=None): # luz de fora; a masmorra por dentro usa masmorra.luz()
-    N = bpy.context.scene.world.node_tree.nodes; am, fa = amb or ('#8a78c8', .22); N['hdri'].inputs[1].default_value = 1.5; N['Background'].inputs[0].default_value = srgb(am); N['Background'].inputs[1].default_value = fa; N['vista'].inputs[1].default_value = 1.25; LUZ_['sol'].data.energy = 5.; LUZ_['ceu_l'].data.energy = .35
+    N = bpy.context.scene.world.node_tree.nodes; am, fa = amb or ('#8a78c8', .22); N['hdri'].inputs[1].default_value = 1.5; N['Background'].inputs[0].default_value = srgb(am); N['Background'].inputs[1].default_value = fa; N['vista'].inputs[1].default_value = .80; LUZ_['sol'].data.energy = 5.; LUZ_['ceu_l'].data.energy = .35
 def multidao(sim=True): [setattr(o, 'hide_render', not sim) for o, *_ in GENTE_]
 def vive(t):
     for o, f, v, pula in GENTE_:

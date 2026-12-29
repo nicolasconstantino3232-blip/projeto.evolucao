@@ -3,7 +3,7 @@ import sys, os; AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert
 import cidade as ci, masmorra as ms; from cidade import *
 def monta():
     import pintura, cinema
-    ci.cidade(); pintura.mundo((2.2, 2.2, .95), .36, .10, .5, pula=('Lim_', 'Lpv_')); pintura.mundo((26., 26., 12.), .36, .09, .4, so=('Lim_', 'Lpv_')); ms.monta(); pintura.mundo((4.6, 4.6, 2.2), .42, .12, .55); cinema.suaves(); cinema.qualidade()
+    ci.cidade(); pintura.mundo((2.2, 2.2, .95), .36, .10, .5, pula=('Lim_', 'Lpv_', 'tapete')); pintura.mundo((9., 9., 4.), .10, .07, .4, so=('tapete',), verniz=.02, rug=(.6, .9), mapa=dict(tapete=('fabric030', .55, 1.4))); pintura.mundo((26., 26., 12.), .36, .09, .4, so=('Lim_', 'Lpv_')); ms.monta(); pintura.mundo((4.6, 4.6, 2.2), .42, .12, .55, mapa=dict(pedra_m=('rock030', 1.7, 1.1), pedra_c=('concrete042c', 1.5, 1.2), laje=('rock030', 1.4, 1.2), madeira=('wood051', 1.1, .8))); cinema.suaves(); cinema.qualidade()
 SOL = dict(rua=(5., '#ffb070'), fogo=(2.6, '#ff9a5c'), escuro=(.9, '#ff5a40'), sol=(9., '#ffc27a'))
 def modo(m):
     """rua = câmera na avenida; as outras = câmera no salão (tochas, breu ou o sol entrando pelo portão)"""
