@@ -151,10 +151,23 @@ def luz(D, S, n, so=None):
 def fonte(t, g='Black'): return ImageFont.truetype(f'/usr/share/fonts/opentype/inter/InterDisplay-{g}.otf', int(t))
 class Camada:
     def __init__(s): s.im = Image.new('RGBA', (W, H)); s.d = ImageDraw.Draw(s.im); s.nada = True
+    def cola(s, x0, y0, m, cor, a): # tinta com máscara lisa, somada por cima do que já existe (nunca fura a placa de baixo)
+        t = Image.new('RGBA', m.size, cor+(0,)); t.putalpha(m.point(lambda v: int(v*lim(a)+.5))); s.poe(t, x0, y0)
+    def poe(s, t, x0, y0):
+        s.nada = False; cx, cy = max(0, -x0), max(0, -y0); t = t.crop((cx, cy, min(t.width, W-x0), min(t.height, H-y0)))
+        if t.width > 0 and t.height > 0: s.im.alpha_composite(t, (x0+cx, y0+cy))
+    def forma(s, x0, y0, x1, y1, r, cor, a, dentro=0): # canto redondo desenhado 4 vezes maior e reduzido: borda sem degrau. dentro > 0: só o aro dessa grossura
+        X, Y = int(math.floor(x0))-1, int(math.floor(y0))-1; w, h = int(math.ceil(x1))+1-X, int(math.ceil(y1))+1-Y; k = 4; g = Image.new('L', (w*k, h*k)); d = ImageDraw.Draw(g); q = lambda e: ((x0+e-X)*k, (y0+e-Y)*k, (x1-e-X)*k-1, (y1-e-Y)*k-1)
+        d.rounded_rectangle(q(0), min(r, (y1-y0)/2, (x1-x0)/2)*k, fill=255)
+        if dentro and min(x1-x0, y1-y0) > 2*dentro+1: d.rounded_rectangle(q(dentro), max(0, min(r, (y1-y0)/2, (x1-x0)/2)-dentro)*k, fill=0)
+        s.cola(X, Y, g.resize((w, h), Image.BOX), cor, a)
     def texto(s, x, y, tx, tam, cor=(255, 255, 255), a=1., anc='mm', g='Black', cont=0, cc=(22, 10, 26)):
-        if a > .01: s.nada = False; s.d.text((x, y), tx, font=fonte(tam, g), fill=cor+(int(255*lim(a)),), anchor=anc, stroke_width=int(cont), stroke_fill=cc+(int(255*lim(a)),))
+        if a <= .01 or not tx.strip(): return
+        f = fonte(tam, g); b = s.d.textbbox((x, y), tx, font=f, anchor=anc, stroke_width=int(cont)); X, Y = int(math.floor(b[0]))-3, int(math.floor(b[1]))-3; t = Image.new('RGBA', (int(math.ceil(b[2]))+3-X, int(math.ceil(b[3]))+3-Y), (cc if cont else cor)+(0,)); ImageDraw.Draw(t).text((x-X, y-Y), tx, font=f, fill=cor+(255,), anchor=anc, stroke_width=int(cont), stroke_fill=cc+(255,))
+        if a < 1: t.putalpha(t.getchannel('A').point(lambda v: int(v*lim(a)+.5)))
+        s.poe(t, X, Y)
     def caixa(s, x0, y0, x1, y1, r=28, cor=VIDRO, a=.78, borda=None, l=5):
-        if x1-x0 > 2 and y1-y0 > 2: s.nada = False; s.d.rounded_rectangle((x0, y0, x1, y1), min(r, (y1-y0)/2, (x1-x0)/2), fill=cor+(int(255*lim(a)),), outline=borda+(int(255*lim(a*1.2)),) if borda else None, width=l)
+        if x1-x0 > 2 and y1-y0 > 2: s.forma(x0, y0, x1, y1, r, cor, a); borda and s.forma(x0, y0, x1, y1, r, borda, a*1.2, l)
     def junta(s, im, sombra=.5):
         if s.nada: return im
         b = s.im.getbbox(); m = 60
@@ -184,7 +197,7 @@ def legenda(C, t, y=1990, tam=104):
             x += larg(w, tm)+esp
 def quica(u): u = lim(u); return 1-math.exp(-5.5*u)*math.cos(8*u)*(1-u)
 def aovivo(C, t, a, gente): # selo de transmissão, em tamanho que se lê no celular
-    l1 = 118+larg('AO VIVO', 60); C.caixa(70, 226, 70+l1, 334, 26, (214, 34, 44), .96*a); C.d.ellipse((98, 261, 136, 299), fill=(255, 255, 255, int(255*a*(.55+.45*math.sin(t*6))))); C.texto(156, 281, 'AO VIVO', 60, a=a, anc='lm', cont=0)
+    l1 = 118+larg('AO VIVO', 60); C.caixa(70, 226, 70+l1, 334, 26, (214, 34, 44), .96*a); C.forma(98, 261, 136, 299, 99, (255, 255, 255), a*(.55+.45*math.sin(t*6))); C.texto(156, 281, 'AO VIVO', 60, a=a, anc='lm', cont=0)
     x = 70+l1+18; C.caixa(x, 226, x+64+larg(gente, 60, 'Bold'), 334, 26, (18, 10, 24), .62*a); C.texto(x+32, 281, gente, 60, a=a, anc='lm', g='Bold', cont=0)
 def chefe(C, u, nome, nv, vida, dano=0., some=0.): # barra do chefão
     a = 1-some; w = 1120*sua(u/.6); x0 = W/2-w/2; y = 500; C.texto(W/2, y-74, nome, 74, CREME, sua((u-.3)/.4)*a, 'mm', 'Black', 9); C.caixa(x0-8, y-16, x0+w+8, y+36, 26, (20, 8, 16), .86*a, (255, 226, 170), 5)
@@ -205,7 +218,7 @@ def cartao(C, u, s, linhas, x, y, w, borda, a=.84): # painel que abre: [(texto, 
 def carta(C, im, x, y, w, h, letra, nome_, sub, cor, u): # opção A ou B
     if u <= 0: return
     q = quica(u); gi = max(.04, abs(math.cos((1-sua(u/.6))*math.pi*1.5))); cy = y+h/2+260*(1-sua(u/.5)); x0, x1 = x-w/2*gi, x+w/2*gi; C.caixa(x0, cy-h/2, x1, cy+h/2, 54, (26, 14, 38), .93, cor, 12); v = sua((u-.55)/.3)
-    if v > 0: C.d.ellipse((x-104, cy-h/2+54, x+104, cy-h/2+262), fill=cor+(int(255*v),)); C.texto(x, cy-h/2+156, letra, 170, (28, 12, 30), v); C.texto(x, cy+66, nome_, 104, a=v); [C.texto(x, cy+168+k*62, l, 52, (226, 218, 240), v, 'mm', 'Bold') for k, l in enumerate(sub)]
+    if v > 0: C.forma(x-104, cy-h/2+54, x+104, cy-h/2+262, 104, cor, v); C.texto(x, cy-h/2+156, letra, 170, (28, 12, 30), v); C.texto(x, cy+66, nome_, 104, a=v); [C.texto(x, cy+168+k*62, l, 52, (226, 218, 240), v, 'mm', 'Bold') for k, l in enumerate(sub)]
 RELOGIO = dict(relogio=lambda t: 600-t*3.2, espada=lambda t: 418-t*9, celular=lambda t: 305-t*14, saco=lambda t: 123-t*3.0, portao=lambda t: 44-t*5.6, zero=lambda t: 3-t*1.82)
 def placas(im, n, t, tf):
     C = Camada()
