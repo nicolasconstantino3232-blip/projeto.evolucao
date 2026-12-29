@@ -123,9 +123,9 @@ class Heroi(Personagem):
     def pose(s, **q):
         super().pose(**q); p = {**PADRAO, **q}; h = V(p['quadril']); fr = s.Q@V((0, -1, 0)); L = s.L; pn = V(p['pano'])
         for i, c in enumerate('ED'):
-            l = -1 if i == 0 else 1; om = L(l*.142, -.006, .398); j, mao = junta(om, V(p['mao'+c]), .276, .258, s.Q@V(p['cot'+c])); d = (mao-j).normalized(); s.pun[i].mover([mao-d*.052, mao-d*.028, mao-d*.004], [(.0405, .0365), (.0425, .0380), (.0395, .0350)], fr, .82)
+            l = -1 if i == 0 else 1; om = L(l*s.fo.get('ombro', .142), -.006, .398); j, mao = junta(om, V(p['mao'+c]), .276, .258, s.Q@V(p['cot'+c])); d = (mao-j).normalized(); s.pun[i].mover([mao-d*.052, mao-d*.028, mao-d*.004], [(.0405, .0365), (.0425, .0380), (.0395, .0350)], fr, .82)
             Rp = Matrix.Rotation(p['virap'+c], 3, 'Z')@Matrix.Rotation(p['bico'+c], 3, 'X'); tz = s.pes[i].location+Rp@V((0, .012, .075)); jo = s.anca[i]+s.coxa[i]*.39; d = (tz-jo).normalized(); s.bar[i].mover([tz-d*.062, tz-d*.035, tz-d*.004], [(.0465, .0475), (.0485, .0495), (.0500, .0510)], (l*.06, -1, 0), .88)
-        s.cos.mover([L(0, 0, z) for z in (-.040, -.012, .016)], [(.151, .087), (.1555, .0895), (.1545, .0885)], fr, .86)
+        s.cos.mover([L(0, 0, z) for z in (-.040, -.012, .016)], s.fo.get('cos') or [(.151, .087), (.1555, .0895), (.1545, .0885)], fr, .86)
         if s.capuz: # capuz caído nas costas e cordões que atrasam
             s.capuz[0].mover([L(.106*math.sin(a), -.016-.088*math.cos(a) if abs(a) < 1.5 else -.016-.100*math.cos(a), .452-.020*math.cos(a)) for a in np.linspace(-2.75-.0, 2.75, 27)][::1] if False else [L(.104*math.sin(a), .004+.092*math.cos(a), .458+.014*math.cos(a)-(.050*max(0, -math.cos(a)))) for a in np.linspace(-2.80, 2.80, 25)], [(.020, .018), (.030, .026), (.036, .034), (.030, .026), (.020, .018)], s.Q@V((0, 0, 1)), .7)
             s.capuz[1].mover([L(0, .088, .462), L(0, .120, .400)+pn*.15, L(0, .112, .318)+pn*.3, L(0, .096, .262)+pn*.4], [(.078, .030), (.100, .036), (.088, .030), (.020, .012)], s.Q@V((0, 1, 0)), .7)

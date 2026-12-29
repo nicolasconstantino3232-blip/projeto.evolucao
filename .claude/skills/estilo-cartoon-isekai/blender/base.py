@@ -85,7 +85,7 @@ class Tabua:
         s.S, s.L, s.q = seg, lados, quina; n = (seg+1)*lados+2; f = [(i*lados+j, (i+1)*lados+j, (i+1)*lados+(j+1) % lados, i*lados+(j+1) % lados) for i in range(seg) for j in range(lados)]
         f += [(n-2, j, (j+1) % lados) for j in range(lados)]+[(n-1, seg*lados+(j+1) % lados, seg*lados+j) for j in range(lados)]
         uv = [(j/lados, i/seg) for i in range(seg+1) for j in range(lados)]+[(.5, 0), (.5, 1)]; s.o = malha(nome, [(0, 0, 0)]*n, f, mat, uv, pai=pai); mt and tracar(s.o, mt, esp)
-        t = (np.arange(lados)+.5)/lados*2*np.pi; e = 2/quina; s.vg = None; s.dob = set()
+        t = (np.arange(lados)+.5)/lados*2*np.pi; e = 2/quina; s.vg = None; s.dob = set(); s.o['lados'], s.o['seg'], s.o['quina'] = lados, seg, quina
         if mt: s.vg = s.o.vertex_groups.new(name='traco'); s.vg.add(list(range(n)), 1., 'REPLACE'); s.o.modifiers['traco'].vertex_group = 'traco'
         s.cx = np.sign(np.cos(t))*np.abs(np.cos(t))**e; s.cy = np.sign(np.sin(t))*np.abs(np.sin(t))**e
     def mover(s, P, raios, frente=(0, -1, 0), ponta=.5):

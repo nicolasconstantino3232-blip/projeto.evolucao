@@ -84,6 +84,7 @@ def casco_cabelo(ondas=(10, .21), alto=(.06, .10), franja=.36, bico=.05, semente
 PADRAO = dict(quadril=(0, 0, .885), inclina=0., tomba=0., torce=0., giro=0., pos=(0, 0, 0), maoE=(-.25, -.02, .82), maoD=(.25, -.02, .82), peE=(-.078, 0, 0), peD=(.078, 0, 0), bicoE=0., bicoD=0., virapE=-.30, virapD=.30, dedosE=.25, dedosD=.25, palmaE=0., palmaD=0., punhoE=(0, 0), punhoD=(0, 0), abreE=0., abreD=0., cotE=(-1, .4, -.1), cotD=(1, .4, -.1), olhar=0., queixo=0., cabeca=0., rosto={}, pano=(0, 0, 0), aponta='')
 class Personagem:
     """JUNTAS QUE GIRAM (tamanho dos ossos nunca muda): pescoço (queixo, cabeca, olhar), ombro e cotovelo (mao + cot), punho (punho, palma), quadril e joelho (pe), tornozelo (bico, virap), cintura (torce, tomba, inclina)."""
+    fo = {}   # corpo próprio de cada um: raios de tronco (tr), braço (br), perna (pn), cós (cos), ombro
     desenha_rosto = staticmethod(rosto)   # modelo2.py troca só este desenho
     def __init__(s, nome, pele='#dfb482', sombra='#d1c8c3', cabelo='#140e20', iris='#4a2c1c', risco='#5b5468', tronco=None, saia=None, cinto='#4a2f2a', cab={}, extra=None, roupa={}, calcao='#7d5226'):
         """roupa: dict(tronco, manga, calca, pe) com cores. Roupa é a MESMA tábua pintada, sem malha solta."""
@@ -149,9 +150,9 @@ class Personagem:
         return M
     def pose(s, **q):
         p = {**PADRAO, **q}; s.raiz.location = p['pos']; s.raiz.rotation_euler = (0, 0, p['giro']); h = V(p['quadril']); Q = Matrix.Rotation(p['torce'], 3, 'Z')@Matrix.Rotation(p['tomba'], 3, 'Y')@Matrix.Rotation(p['inclina'], 3, 'X'); L = s.L = lambda x, y, z: h+Q@V((x, y, z)); fr = Q@V((0, -1, 0)); s.Q = Q
-        s.tr.mover([L(0, 0, z) for z in (-.03, .05, .13, .21, .29, .37, .425, .455, .478)], [(.150, .084), (.150, .084), (.152, .085), (.155, .086), (.160, .085), (.164, .081), (.156, .073), (.118, .060), (.068, .046)], fr, .8); s.pesc.mover([L(0, 0, .44), L(0, -.004, .49), L(0, -.008, .54)], [(.054, .046)]*3, fr)
+        s.tr.mover([L(0, 0, z) for z in (-.03, .05, .13, .21, .29, .37, .425, .455, .478)], s.fo.get('tr') or [(.150, .084), (.150, .084), (.152, .085), (.155, .086), (.160, .085), (.164, .081), (.156, .073), (.118, .060), (.068, .046)], fr, .8); s.pesc.mover([L(0, 0, .44), L(0, -.004, .49), L(0, -.008, .54)], [(.054, .046)]*3, fr)
         for i, c in enumerate('ED'):
-            l = -1 if i == 0 else 1; om = L(l*.142, -.006, .398); j, mao = junta(om, V(p['mao'+c]), .276, .258, Q@V(p['cot'+c])); o0 = om+(om-j).normalized()*.040; s.br[i].mover(dobra(o0, j, mao, .070), [(.054, .050), (.057, .050), (.056, .049), (.055, .048), (.054, .047), (.051, .045), (.042, .038), (.031, .026)], fr, .25)
+            l = -1 if i == 0 else 1; om = L(l*s.fo.get('ombro', .142), -.006, .398); j, mao = junta(om, V(p['mao'+c]), .276, .258, Q@V(p['cot'+c])); o0 = om+(om-j).normalized()*.040; s.br[i].mover(dobra(o0, j, mao, .070), s.fo.get('br') or [(.054, .050), (.057, .050), (.056, .049), (.055, .048), (.054, .047), (.051, .045), (.042, .038), (.031, .026)], fr, .25)
             M, D, _ = s.maos[i]; d = (mao-j).normalized(); lado = d.cross(fr); lado = lado.normalized() if lado.length > .05 else V((1, 0, 0)); B = Matrix((lado, -lado.cross(d), d)).transposed(); M.location = mao; M.rotation_quaternion = (B@Matrix.Rotation(p['palma'+c], 3, 'Z')@Matrix.Rotation(p['punho'+c][0], 3, 'X')@Matrix.Rotation(p['punho'+c][1], 3, 'Y')).to_quaternion(); f = p['dedos'+c]
             F = f if hasattr(f, '__len__') else (f,)*5; ab = p['abre'+c]
             for k, t in enumerate(D): # 0 indicador, 1 médio, 2 anelar, 3 mínimo, 4 polegar; 0 = esticado, 1 = fechado
@@ -164,7 +165,7 @@ class Personagem:
                     r = (.0113, .0116, .0112, .0102)[k]
                 t.mover(P, [(r, r), (r, r), (r*.97, r*.97), (r*.86, r*.86)], (0, -1, .01), .65)
             f = V(p['pe'+c]); e = p['bico'+c]; vr = p['virap'+c]; Rp = Matrix.Rotation(vr, 3, 'Z')@Matrix.Rotation(e, 3, 'X'); tz = f+Rp@V((0, .012, .075)); qd = h+Matrix.Rotation(p['torce']*.4, 3, 'Z')@V((l*.070, 0, -.055)); j, tz = junta(qd, tz, .39, .40, V((l*.10, -1, .1))); s.coxa[i] = (j-qd)/.39; s.anca[i] = qd
-            s.pn[i].mover(dobra(qd+V((0, 0, .035)), j, tz, .10), [(.069, .066), (.067, .064), (.062, .060), (.057, .056), (.055, .055), (.050, .050), (.044, .044), (.039, .040)], (l*.06, -1, 0), .85); s.pes[i].location = tz-Rp@V((0, .012, .075)); s.pes[i].rotation_euler = (e, 0, vr)
+            s.pn[i].mover(dobra(qd+V((0, 0, .035)), j, tz, .10), s.fo.get('pn') or [(.069, .066), (.067, .064), (.062, .060), (.057, .056), (.055, .055), (.050, .050), (.044, .044), (.039, .040)], (l*.06, -1, 0), .85); s.pes[i].location = tz-Rp@V((0, .012, .075)); s.pes[i].rotation_euler = (e, 0, vr)
         if s.cinto: s.cinto.mover([L(.153*math.sin(a), -.089*math.cos(a), .012) for a in np.linspace(0, 2*math.pi, 25)], [(.010, .021)]*2, (0, 0, 1), 1); s.saia(p); s.calcao[0].mover([L(0, 0, -.085), L(0, 0, -.03), L(0, 0, .02)], [(.136, .076), (.151, .085), (.153, .087)], fr, .8); [s.calcao[1+i].mover([s.anca[i]-s.coxa[i]*.03, s.anca[i]+s.coxa[i]*.06, s.anca[i]+s.coxa[i]*.15], [(.071, .069), (.073, .071), (.074, .072)], (0, -1, .01), .9) for i in (0, 1)]
         s.extra and s.extra(p); s.cb.location = L(0, -.012, .492)+Euler((p['inclina']*.3+p['queixo']*.5, p['cabeca'], 0)).to_matrix()@V((0, 0, R*.985)); s.cb.rotation_euler = Euler((p['queixo'], p['cabeca'], p['olhar']), 'YXZ'); k = repr(sorted(p['rosto'].items()))
         if k not in s.cache: s.cache[k] = pil_img(s.nome+'f%d' % len(s.cache), s.desenha_rosto(s.pele, s.cab, iris=s.iris, **p['rosto']))

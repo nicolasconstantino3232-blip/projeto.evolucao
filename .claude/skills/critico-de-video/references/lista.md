@@ -26,6 +26,9 @@ Uma área por passada. Em cada linha: o que procurar, como provar e como refazer
 | Braço ou perna dobra para o lado errado, mão atravessa o corpo | Recorte ampliado na junta | Ajustar cotovelo e joelho; afastar a mão |
 | Todos se mexem iguais ou juntos | Olhe três figurantes ao mesmo tempo | Atrasar, variar ritmo e tamanho do gesto |
 | Dedos duros, mão em luva | Amplie as mãos | Dedo fecha ao segurar, abre ao soltar |
+| Boneco duro: o corpo todo sai e chega no mesmo quadro | Em 8 quadros seguidos do gesto, veja quem começa primeiro | Grave em cena de ação. Quadril puxa, depois tronco, cabeça, braço, mão e dedos; cada um passa do ponto e volta |
+| Mesma pose aberta (braços em T, mãos espalmadas) em planos diferentes | Ponha o quadro mais forte de cada plano lado a lado | Uma pose por emoção, com linha do corpo diferente |
+| Bicho grande que só bate asa ou abre a boca | Siga ombro, pescoço e rabo por 1 s | Peso trocando de pata, pescoço em corrente, reação ao golpe |
 
 ## 3. Rosto e atuação
 
@@ -71,6 +74,8 @@ Tire o som na cabeça: dá para entender? Depois leia a narração frase por fra
 |---|---|
 | Fundo com cara de recorte, sem profundidade | Camadas com névoa, algo perto da câmera, sombra ligando a pessoa ao chão |
 | Textura borrada, esticada ou repetida | Textura maior, girar e misturar |
+| Tudo com cara de plástico: metal, pano, couro e pele com a mesma superfície. Recorte cada material no tamanho real e pergunte "do que isso é feito?" | Grave. Relevo e brilho próprios de cada material; renderizar perto do tamanho final, sem rede que apaga o detalhe |
+| Imagem ampliada de render pequeno (borda dura e miolo liso) | Renderizar com pelo menos 60% da largura final |
 | Personagem não toca em nada | Pisar, apoiar, empurrar, molhar, levantar poeira |
 | Objeto que ninguém reconhece em 1 s | Silhueta mais clara, menos e maiores |
 | Figurante atravessando sucata, móvel ou outro figurante | Rota livre para cada um |
@@ -84,6 +89,8 @@ Tire o som na cabeça: dá para entender? Depois leia a narração frase por fra
 | Luz que pula de um quadro para o outro sem causa | Nascer rápido, morrer devagar |
 | Fonte de luz que não ilumina nem faz sombra | Cor da fonte no rosto, no chão e na sombra |
 | Personagem com luz diferente do cenário | Mesma direção e mesma cor de luz |
+| A tela inteira puxada para uma cor (salmão, laranja, roxo) sem fonte que explique | Branco tem que parecer branco em algum lugar; cor só de fonte que se vê |
+| Bola de luz refletida no chão sem lâmpada na cena | Tirar a lâmpada do reflexo |
 | Rosto escuro ou estourado | Luz de recorte ou de preenchimento |
 | Tela branca longa, ou branco sujo com borda cinza | Metade do tempo; sem borda escura por cima |
 | Pisca mais de 3 vezes por segundo | Suavizar: pode fazer mal a quem é sensível à luz |

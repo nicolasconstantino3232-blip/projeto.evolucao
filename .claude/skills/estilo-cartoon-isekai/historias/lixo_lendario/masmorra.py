@@ -126,11 +126,11 @@ def _luz(nome, tipo, cor, forca, tam, de, para=None):
 MODO = ['fogo']
 def luz(modo):
     """fogo = tochas acesas; escuro = só a brasa do dragão e um azul frio; sol = o teto da masmorra perdeu a força e a tarde entra pelo portão"""
-    MODO[0] = modo; w = bpy.context.scene.world or bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; am, fa = dict(fogo=('#4a4a9c', .74), escuro=('#26306a', .42), sol=('#8a78b8', .80))[modo]; b.inputs[0].default_value = srgb(am); b.inputs[1].default_value = fa
-    for o in O['luzes']: o.data.energy = dict(fogo=300, escuro=0, sol=0)[modo]
+    MODO[0] = modo; w = bpy.context.scene.world or bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; am, fa = dict(fogo=('#4c6478', .26), escuro=('#28405c', .16), sol=('#8a98a8', .42))[modo]; b.inputs[0].default_value = srgb(am); b.inputs[1].default_value = fa
+    for o in O['luzes']: o.data.energy = dict(fogo=420, escuro=0, sol=0)[modo]; o.data.color = srgb('#ffa858')[:3]
     for o in O['chamas']: o.hide_render = modo != 'fogo'
-    d9.nevoa(dict(fogo='#4a3a78', escuro='#141a44', sol='#c88a90')[modo], dict(fogo='#6a4a80', escuro='#1a2050', sol='#f0b080')[modo], *dict(fogo=(7, 46), escuro=(7, 46), sol=(10, 95))[modo], 10.)
-    _luz('lua', 'AREA', dict(fogo='#8a9cff', escuro='#6a8cff', sol='#ffe0b0')[modo], dict(fogo=430, escuro=120, sol=260)[modo], 5., (0, -5, 8.2), (0, 6, 0))
+    d9.nevoa(dict(fogo='#26323c', escuro='#0b141e', sol='#b8a890')[modo], dict(fogo='#38404a', escuro='#101c28', sol='#d8c4a0')[modo], *dict(fogo=(9, 70), escuro=(8, 55), sol=(12, 110))[modo], 10.)
+    _luz('lua', 'AREA', dict(fogo='#bcd2f0', escuro='#7aa0d8', sol='#ffe6c4')[modo], dict(fogo=520, escuro=170, sol=320)[modo], 3.2, (1.2, -2., 9.2), (-.4, 6, 0))   # luz do dia que desce pelo buraco do teto
 def porta(abre): O['portinha'].rotation_euler = (0, 0, -abre)
 def portao(abre):
     for l in (-1, 1): O['folha%d' % l].rotation_euler = (0, 0, -l*abre)

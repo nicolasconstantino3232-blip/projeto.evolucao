@@ -47,3 +47,5 @@
 
 ## Ficha de produção por frase
 `tempo | narração | ação completa | expressão e palavra da virada | câmera | luz | efeito e quadro | HUD | som | transição`
+- **N-relógio [pedido do usuário, Lixo Lendário]** Para prender: um prazo que corre de verdade na tela (sessenta segundos, um por segundo), perigo no primeiro quadro, uma pergunta nova antes de responder a anterior, e a escolha final tirada do que a pessoa acabou de sofrer. Ver `videos/lixo_lendario/roteiro-episodio1-novo.md`.
+- **N-silêncio** Antes da piada ou do susto a música para de uma vez. "…Oi." dito no silêncio vale mais do que um grito.
