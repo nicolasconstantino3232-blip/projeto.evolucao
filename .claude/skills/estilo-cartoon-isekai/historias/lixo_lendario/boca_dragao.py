@@ -68,4 +68,4 @@ class Boca:
     def escovado(s, lado, i):
         o = s.dente[lado, i][3]; at = o.data.attributes.new('escova', 'FLOAT', 'POINT'); at.data.foreach_set('value', [1.]*len(o.data.vertices)); return s.dente[lado, i]
     def limpa(s, k): m_dente().node_tree.nodes['limpo'].outputs[0].default_value = k
-    def mostra(s, sim=True): [setattr(o, 'hide_render', not sim) for o in s.o]
+    def mostra(s, sim=True, dy=0.): [(setattr(o, 'hide_render', not sim), setattr(o, 'location', (0, dy, 0))) for o in s.o]   # dy: a boca inteira avança, quem está na frente fica no lugar
