@@ -40,6 +40,17 @@ def ceu_limpo(im, Z, c, t):
     if t < 5.2 and min(z for _, z in q_) > 1: # o interior está longe demais para as luzes: brasa pulsando no fundo
         x0, x1 = min(p[0] for p, _ in q_), max(p[0] for p, _ in q_); y0, y1 = min(p[1] for p, _ in q_), max(p[1] for p, _ in q_); Y, X = np.mgrid[0:c.H, 0:c.W]; dentro = (X > x0) & (X < x1) & (Y > y0) & (Y < y1) & (im[..., 2] > im[..., 0]*1.02) & (Z > q_[0][1]-3); dentro = cv2.GaussianBlur(dentro.astype(np.float32), (0, 0), .5)[..., None]; v = np.clip((y1-Y)/(y1-y0), 0, 1)[..., None]; fo = np.array(P.hx('#ff8a2c'))*(1.7*(1-v)**1.4+.25)+np.array(P.hx('#7a1420'))*.6*v; im = im*(1-dentro)+(fo*(.85+.15*math.sin(t*9)+.08*math.sin(t*23))).astype(np.float32)*dentro
     return im
+@lru_cache(None)
+def placa_rua():
+    f = AQ+'/arte/rua'
+    if not os.path.exists(f+'.exr'): return None
+    q = json.load(open(f+'.json')); im, Z = qc.le(f+'.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); return ceu_limpo(im, Z, c, 6.), c
+def rua_fora(im, Z, c, t, y=60., perto=9.):
+    """salão sem a cidade carregada: onde o portão mostra céu, projeta a avenida fotografada da soleira (placa_rua.py) num plano distante, com calor tremendo de leve"""
+    k = (Z > 900); PL = placa_rua()
+    if PL is None or k.mean() < .0005: return im
+    f, b = PL; d, n = c.raio(1); an = (y-c.p[1])/np.where(np.abs(d[..., 1]) < 1e-4, 1e-4, d[..., 1]); P_ = c.p+d*an[..., None]; v = np.concatenate([P_, np.ones_like(P_[..., :1])], -1)@np.linalg.inv(b.M).T; s_ = b.f/np.maximum(-v[..., 2], 1e-3); X = b.W/2+v[..., 0]*s_+.35*np.sin(P_[..., 2]*3+t*7); Y = b.H/2-v[..., 1]*s_; o = cv2.remap(f.astype(np.float32), X.astype(np.float32), Y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); ok = k & (an > 0) & (d[..., 1] > 0)
+    ok = cv2.GaussianBlur(cv2.dilate(ok.astype(np.float32), np.ones((2, 2), np.uint8)), (0, 0), .5)[..., None]; s_ = np.clip(3.2*c.f/c.H/perto-.35, 0, 6); o = cv2.GaussianBlur(o, (0, 0), s_) if s_ > .25 else o; return im*(1-ok)+(o*1.45+np.array((.12, .055, .02), np.float32))*ok   # de dentro do salão escuro, a rua parece mais clara; foco cai quando a câmera está em alguém de perto
 TOCHAS_ = [(x*.79, y-.85, 3.35) for y in (1.5, 7.5, 13.5, 19.5) for x in (-4.1, 4.1)]   # as mesmas de masmorra.py
 def cabelo_firme(im, Z, c, cab):
     """passando debaixo da lâmpada, o cabelo vermelho vira branco: segura só a luz da cabeça, sem perder a cor"""
@@ -142,10 +153,10 @@ def luz(D, S, n, so=None):
         o = f'{S}/luz/{i:05d}.png'
         if so and not any(0 <= x-i <= 8 for x in so) and i not in so: ant = None; continue
         if pl != pa: ant = None; pa = pl
-        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = salao_aceso(ceu_limpo(im, Z, c, q['t']), Z, c, q['t']) if n == 'cidade' and q['t'] >= 6.7 else ceu_limpo(im, Z, c, q['t']) if n in RUA else asa_limpa(im, Z, c, -.5 if n == 'varrida' else 0.) if n in ('dragao', 'zero', 'fogo', 'varrida') else im; im = capa_limpa(im, c, q['rostos']['VL']) if n == 'dragao' and i in (338, 339) else moeda_ouro(im, Z, c, q['rostos']['VL'], q['t'], q['fx'].get('ponta')) if n == 'pose' else cabelo_firme(im, Z, c, q['rostos']['NI']) if n == 'porta' and q['t'] < 1.7 else capa_limpa(im, c, q['rostos']['VL']) if n == 'cidade' and q['t'] >= 6.7 else im; im = qc.firme(im, Z, c, ant, vivos=[v[:2] for v in q['rostos'].values()]); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
+        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); rua = n in RUA and not (n == 'apagada' or (n == 'portao' and q['t'] >= 2.6)); im = salao_aceso(ceu_limpo(im, Z, c, q['t']), Z, c, q['t']) if n == 'cidade' and q['t'] >= 6.7 else ceu_limpo(im, Z, c, q['t']) if rua else asa_limpa(im, Z, c, -.5 if n == 'varrida' else 0.) if n in ('dragao', 'zero', 'fogo', 'varrida') else im; im = im if rua else rua_fora(im, Z, c, q['t'], perto=min([np.linalg.norm(np.array(v)-c.p) for v in q['rostos'].values()] or [9.])); im = capa_limpa(im, c, q['rostos']['VL']) if n == 'dragao' and i in (338, 339) else moeda_ouro(im, Z, c, q['rostos']['VL'], q['t'], q['fx'].get('ponta')) if n == 'pose' else cabelo_firme(im, Z, c, q['rostos']['NI']) if n == 'porta' and q['t'] < 1.7 else capa_limpa(im, c, q['rostos']['VL']) if n == 'cidade' and q['t'] >= 6.7 else im; im = qc.firme(im, Z, c, ant, vivos=[v[:2] for v in q['rostos'].values()]); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
         v = next((K[j][0] for j in (k+1, k-1) if 0 <= j < len(K) and K[j][1] == pl), None)
         if v: b = J[v]; ob = .5/abs(v-i); bo = q['fx'].get('corpo'); co = [(np.array(bo['p'])+(0, 0, z_), np.array(bo['p'])+(0, 0, z_)+np.array(bo['v'])/30*abs(v-i)*(1 if v > i else -1), .75) for z_ in (.35, 1.05)] if bo else (); im = qc.movimento(im, Z, c, qc.Cam(b['M'], b['mm'], b['W'], b['H']), co, ob, 9, 26.)
-        cv2.imwrite(o, (qc.revela(im, grao=0, aberra=0, **({} if n in RUA else dict(bloom=.12, expo=.84)))[..., ::-1]*65535+.5).astype(np.uint16))   # na masmorra o brilho contido deixa pele, tecido e traço aparecerem
+        cv2.imwrite(o, (qc.revela(im, grao=0, aberra=0, **({} if rua else dict(bloom=.12, expo=.84)))[..., ::-1]*65535+.5).astype(np.uint16))   # na masmorra o brilho contido deixa pele, tecido e traço aparecerem
 # ---------- B: placas, legenda, impacto ----------
 @lru_cache(None)
 def fonte(t, g='Black'): return ImageFont.truetype(f'/usr/share/fonts/opentype/inter/InterDisplay-{g}.otf', int(t))
@@ -229,7 +240,7 @@ def placas(im, n, t, tf):
     if n == 'pose': aovivo(C, t, 1., '4,1 mi assistindo'); nome(C, (t-.45)/1., sua((t-3.2)/.25), 'VALENTE', 'HERÓI Nº 1  ·  NÍVEL 87', OURO); [ganho(C, (t-a)/1.1, tx, x, y, OURO, 88) for a, tx, x, y in ((.9, '+50.000', 1120, 1210), (1.9, '+80.000', 1130, 1190), (2.9, '+120.000', 1110, 1210))]
     if n == 'porta': nome(C, (t-2.1)/1., sua((t-4.35)/.25), 'NINA', 'FAXINEIRA  ·  NÍVEL 0', AZUL, y=1640)
     if n in RELOGIO: v = RELOGIO[n](t); fim_ = n == 'zero'; relogio(C, v, sua(t/.25) if n == 'relogio' else 1.-(sua((t-3.4)/.3) if fim_ else 0), y=360, tam=(190 if n not in ('portao', 'zero') else 215)*(1+(.10*math.exp(-((v*-1) % 1)*7) if v < 11 else 0)), alerta=v < 60)
-    if n == 'espada': u = t-.75; s_ = sua((t-3.0)/.2); u > 0 and cartao(C, u, s_, [('ESPADA QUEBRADA', 62, CREME), ('LIXO  ·  R$ 0,50', 82, AMB)], 480, 690, 740, (196, 186, 214))
+    if n == 'espada': u = t-.75; s_ = sua((t-3.0)/.2); u > 0 and cartao(C, u, s_, [('ESPADA QUEBRADA', 62, CREME), ('LIXO  ·  R$ 0,50', 82, AMB)], 560, 1560, 740, (196, 186, 214))
     if n == 'celular' and t > 5.35: cartao(C, t-5.35, sua((t-7.75)/.2), [('R$ 20.000  ÷  R$ 0,50', 62, CREME), ('= 40.000 ESPADAS', 92, AMB)], W/2, 560, 1010, AMB)
     if n == 'saco' and t > 3.30: u = lim((t-3.30)/.2); C.texto(W/2, 640, 'LIXO + LIXO = ?', 130*(.7+.3*quica(u)), AZUL, u, 'mm', 'Black', 14)
     if n == 'portao' and 3.2 < t < 4.1: u = lim((t-3.2)/.12); C.texto(W/2, 700, 'TRANCADO', 210*(1.5-.5*u), VERM, u*(1-sua((t-3.95)/.15)), 'mm', 'Black', 18)
