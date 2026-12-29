@@ -213,12 +213,20 @@ def placas(im, n, t, tf):
         v = t-PARA; f = sua(v/.25); lu = im.mean(-1, keepdims=True); im = im*(1-.62*f)+lu*np.array((.78, .72, 1.15), np.float32)*.62*f; yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; im = im*(1-f*(.10+.55*np.clip((yy-.42)/.14, 0, 1))); C.texto(W/2, 1190, 'O QUE A NINA FAZ?', 112, a=sua((v-.15)/.25), cont=13); carta(C, im, 382, 1300, 610, 660, 'A', 'VENDER', ('paga a dívida', 'e salva a oficina'), AMB, (v-.35)/.6); carta(C, im, 1058, 1300, 610, 660, 'B', 'GUARDAR', ('fica forte', 'e perde a oficina'), AZUL, (v-.62)/.6); a = sua((v-1.3)/.3); C.texto(W/2, 2070, 'COMENTE  A  OU  B', 104*(1+.02*math.sin(v*7)), AMB, a, 'mm', 'Black', 13); C.texto(W/2, 2170, 'a mais votada vira o próximo episódio', 60, CREME, a, 'mm', 'Bold', 9)
     legenda(C, tf); return C.junta(im)
 PARA = 2.4
-def impacto2k(im, x, y, passo, i): # o quadro de impacto: duas cores, raios saindo do golpe
-    p = cv2.resize(im, (360, 640), interpolation=cv2.INTER_AREA); l = p.mean(-1); m = cv2.GaussianBlur((l < np.quantile(l, .42)).astype(np.float32), (0, 0), 1.); o = P.impacto((p**2.2).astype(np.float32), m, (x*360, y*640), passo); return np.clip(cv2.resize(o.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC), 0, 1)**(1/2.2)
+def degrau(x, a, b): u = np.clip((x-a)/(b-a), 0, 1); return u*u*(3-2*u)
+def impacto2k(D, i, hit, passo): # quadro de impacto desenhado já em 2K: silhueta do herói e do bicho pela profundidade, duas cores, raios saindo do golpe, nenhuma borda em degrau
+    q = json.load(open(f'{D}/{i:05d}.json')); im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); (x, y), _ = pt(c, hit); x, y = x/c.W*W, y/c.H*H; d, n = c.raio(1); P_ = c.p+d*(np.minimum(Z, 60)*n)[..., None]
+    fig = ((P_[..., 2] > .10) & (P_[..., 2] < 6.7) & (np.abs(P_[..., 0]) < 3.3) & (P_[..., 1] > 1.) & (P_[..., 1] < 10.2)).astype(np.uint8); k, L_, E, _ = cv2.connectedComponentsWithStats(fig); fig = np.isin(L_, [j for j in range(1, k) if E[j][4] > 260]).astype(np.float32)
+    grande = lambda a, r: cv2.GaussianBlur(cv2.resize(cv2.GaussianBlur(a.astype(np.float32), (0, 0), r), (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), 3.2)
+    f = grande(fig, .9); lm = np.clip(im.mean(-1), 0, 1.5)**.45; la_ = grande(lm, 1.9)-grande(lm, 15.); la_ = cv2.GaussianBlur(cv2.medianBlur((degrau(la_, -.02, .02)*255).astype(np.uint8), 61).astype(np.float32)/255, (0, 0), 7.)-.5; F = degrau(f, .47, .53); luz_ = degrau(la_, -.10, .10); borda = degrau(f, .24, .30)*(1-degrau(f, .66, .72)); dentro = degrau(-np.abs(la_), -.17, -.09)*F
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); an, ds = np.arctan2(yy-y, xx-x), np.hypot(xx-x, yy-y); g = np.random.default_rng(31+passo); ra = np.zeros((H, W), np.float32)
+    for _ in range(34): z, lg, de = g.uniform(-math.pi, math.pi), g.uniform(.010, .045), H*g.uniform(.09, .24); q_ = np.abs((an-z+math.pi) % (2*math.pi)-math.pi)*ds; ra = np.maximum(ra, degrau(lg*np.maximum(ds-de, 0)*.9-q_, -1.5, 1.5)*(ds > de))
+    v, cr, am, lar = [np.array(P.hx(h), np.float32)**(1/2.2) for h in ('#3a0d22', '#fff0cf', '#ffe9a8', '#e8641c')]; fd, fg, so = (v, cr, lar) if passo == 0 else (am, lar, v) if passo == 1 else (cr, v, lar); m = lambda A, B, u: A+(B-A)*u[..., None]
+    o = m(np.broadcast_to(fd, (H, W, 3)), lar if passo != 2 else am, ra*.9); o = m(o, m(np.broadcast_to(so, (H, W, 3)), fg, luz_), F); o = m(o, np.array((.09, .02, .06), np.float32), np.clip(np.maximum(borda, dentro*.8), 0, 1)); fl = degrau(-(ds-H*(.030+.012*passo)*(1+.35*np.sin(an*9+passo)**8)), -2., 2.); return np.clip(m(o, np.array((1., .985, .93), np.float32), fl), 0, 1).astype(np.float32)
 def fim(S, n, i, t, faz, viz, D):
     g = lambda j: cv2.imread(f'{S}/luz/{j:05d}.png', -1)[..., ::-1].astype(np.float32)/65535; im = g(i) if faz else qm.meio(g(viz[0]), g(viz[1]), (i-viz[0])/(viz[1]-viz[0]), NU); im = q2.em_2k(im, sem=i, nucleos=NU)
     if n == 'dragao' and 0 <= i-(RO.CENAS['dragao'][0]*30+75) < 3:
-        q = json.load(open(f'{D}/{i:05d}.json')); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); (x, y), z = pt(c, q['fx']['hit']); im = impacto2k(im, x/c.W, y/c.H, int(i-(RO.CENAS['dragao'][0]*30+75)), i)
+        im = impacto2k(D, i, json.load(open(f'{D}/{i:05d}.json'))['fx']['hit'], int(i-(RO.CENAS['dragao'][0]*30+75)))
     im = tremor(im, n, t); im = placas(im, n, t, i/30); cv2.imwrite(f'{S}/fim/{i:05d}.jpg', (im[..., ::-1]*255+.5).astype(np.uint8), [1, 95])
 BAQUE, CORPO_X, CORPO_Y = 3.17, .55, 7.35   # quando e onde o corpo do dragão bate no chão
 def tremor(im, n, t):
