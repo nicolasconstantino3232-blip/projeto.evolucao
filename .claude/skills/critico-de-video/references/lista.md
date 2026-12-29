@@ -29,6 +29,7 @@ Uma área por passada. Em cada linha: o que procurar, como provar e como refazer
 | Boneco duro: o corpo todo sai e chega no mesmo quadro | Em 8 quadros seguidos do gesto, veja quem começa primeiro | Grave em cena de ação. Quadril puxa, depois tronco, cabeça, braço, mão e dedos; cada um passa do ponto e volta |
 | Mesma pose aberta (braços em T, mãos espalmadas) em planos diferentes | Ponha o quadro mais forte de cada plano lado a lado | Uma pose por emoção, com linha do corpo diferente |
 | Bicho grande que só bate asa ou abre a boca | Siga ombro, pescoço e rabo por 1 s | Peso trocando de pata, pescoço em corrente, reação ao golpe |
+| Cambalhota, queda ou giro em que a cabeça parece solta do corpo | Pare em cada quadro do giro e cubra o resto: pescoço, tronco e quadril têm que ler como uma peça só | Fechar em bola: queixo no peito, costas curvas, joelhos perto do rosto; poeira nunca entre a cabeça e o tronco |
 
 ## 3. Rosto e atuação
 
@@ -95,6 +96,9 @@ Tire o som na cabeça: dá para entender? Depois leia a narração frase por fra
 | Tela branca longa, ou branco sujo com borda cinza | Metade do tempo; sem borda escura por cima |
 | Pisca mais de 3 vezes por segundo | Suavizar: pode fazer mal a quem é sensível à luz |
 | Efeito igual repetido (mesma nuvem, mesma faísca) | 3 formas e fases diferentes |
+| Fogo, raio, voz ou água que não sai de onde devia (sopro nascendo atrás da cabeça, raio longe da mão). Amplie o ponto de origem em 3 momentos | Grave. Prender a origem ao osso da boca ou da mão e virar a cabeça para onde o sopro vai |
+| Fogo ou explosão que é só um borrão branco | Miolo amarelo, borda laranja e vermelha rasgada; dá para contar as labaredas com o quadro parado |
+| Poeira ou fumaça com borda dura, disco ou fatia escura, quase sempre quando ela já está sumindo | Grave. No 3D, aumentar o limite de camadas transparentes; conferir o último terço da vida da nuvem, não só o começo |
 | Objeto muda de cor no meio do plano (filtro de efeito que pega o que não devia) | Tirar o objeto da máscara do filtro e conferir o plano inteiro |
 | Borda em degraus em placa, barra ou selo, mesmo com a cena nítida | Desenhar 4 vezes maior e reduzir. Ampliar os cantos no tamanho real para ver |
 
