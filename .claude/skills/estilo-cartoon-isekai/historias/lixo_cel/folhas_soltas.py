@@ -8,7 +8,7 @@ FORMA = np.array([(0, -1.0), (.34, -.52), (.50, -.05), (.34, .48), (0, 1.0), (-.
 POUSO = np.array([(.80, -.36, -.48), (.55, .20, .81), (-.20, -.91, .36)]); POUSO = np.linalg.qr(POUSO)[0]; POUSO[:, 2] *= -1 if POUSO[2, 2] < 0 else 1   # folha pousada: meio deitada, face virada para a câmera
 class Folhas:
     def __init__(s, n, semente=3):
-        s.n = n; g = np.random.default_rng(semente); s.tam = g.uniform(.050, .078, n); s.dob = g.uniform(.10, .38, n); vs, fs, co = [], [], []
+        s.n = n; g = np.random.default_rng(semente); s.tam = g.uniform(.050, .078, n); s.tam[0] = .105; s.dob = g.uniform(.10, .38, n); vs, fs, co = [], [], []
         for i in range(n):
             b = len(vs); vs += [(0, 0, 0)]*27; c = np.array(srgb(TONS[int(g.integers(len(TONS)))])[:3])*g.uniform(.85, 1.12); c = np.array(srgb(('#f6b83a', '#9cc23c')[i])[:3]) if i < 2 else c; e = np.array(srgb('#3a1626')[:3]); co += [(*e, 1)]*8+[(*e, 1)]*8+[(*c, 1)]*9+[(*(c*.62), 1)]*2
             fs += [(b+j, b+(j+1) % 8, b+8+(j+1) % 8, b+8+j) for j in range(8)]+[(b+16, b+17, b+18, b+19, b+20), (b+16, b+20, b+21, b+22, b+23)]

@@ -108,7 +108,7 @@ def laje(g, area=(-3.4, 3.4, 1.5, 12.), some=.30, patio=False):
             if g.random() > some+.35*abs(x)/area[1]: L.append((V((x+w/2, y+d/2, fl.altura(x+w/2, y+d/2)-.055+g.uniform(-.012, .018))), (w-.05, d-.05, .16), g.normal(0, .02)))
             x += w
         y += d
-    return pedras('laje', L, 9, .012, m_pedra('pedra_patio', None, .84), (1.75, 1.60, 1.42, 1)) if patio else pedras('laje', L, 9, .012)   # pátio: pedra clara e quente, pouco musgo, para a folha e o pé se lerem
+    return pedras('laje', L, 9, .012, m_pedra('pedra_patio', None, .84), (1.18, 1.14, 1.12, 1)) if patio else pedras('laje', L, 9, .012)   # pátio: pedra clara e quente, pouco musgo, para a folha e o pé se lerem
 def luz_ponto(nome, p, cor, forca, raio=.06):
     l = bpy.data.lights.new(nome, 'POINT'); l.energy = forca; l.color = srgb(cor)[:3]; l.shadow_soft_size = raio; o = bpy.data.objects.new(nome, l); o.location = p; bpy.context.scene.collection.objects.link(o); return o
 def camera(W=720):
@@ -154,6 +154,11 @@ def floresta(g, folhas_n):
 def varrido(x, y):
     """pátio de pedra onde a cena acontece: folha só nas beiradas, para se ver o que a vassoura e o vento fazem"""
     d = min((x+2.5+.35*math.sin(y*1.7))/.9, (3.3+.3*math.sin(y*1.3+1)-x)/.9, (y+3.6)/.7, (8.6+.4*math.sin(x*1.4)-y)/1.2); d = max(0., min(1., d)); return d*d*(3-2*d)
+def traco_sem_sombra():
+    """o contorno é uma casca em volta da pedra: sem isto ela tapa o sol da própria pedra, e o cenário inteiro fica na sombra"""
+    for m in bpy.data.materials:
+        if not m.name.startswith('traco') or not m.node_tree or m.get('sem_sombra'): continue
+        t = m.node_tree; o = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); l = o.inputs[0].links[0].from_socket; x = t.nodes.new('ShaderNodeMixShader'); p = t.nodes.new('ShaderNodeLightPath'); b = t.nodes.new('ShaderNodeBsdfTransparent'); t.links.new(p.outputs['Is Shadow Ray'], x.inputs[0]); t.links.new(l, x.inputs[1]); t.links.new(b.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], o.inputs[0]); m['sem_sombra'] = 1
 def monta(cam, folhas=26000, semente=11, patio=False):
     """clareira da ruína: portal ao fundo, muros caindo para os lados, árvores enormes por trás e por dentro"""
     g = np.random.default_rng(semente); fl.PLANO = varrido if patio else None; floresta(g, folhas)
@@ -163,4 +168,4 @@ def monta(cam, folhas=26000, semente=11, patio=False):
     cam.data.lens = 17   # o cartão do céu nasce do tamanho da lente mais aberta
     T = [tocha((l*2.06, PORTAO_Y-.36, 1.72)) for l in (-1, 1)]; ceu_fixo(); sol(); fl.nevoa(*amb.CLIMAS['mata']['nevoa']); amb.VENTO.clear(); amb.bruma('mata', (7.5, 11.2, 15.5)); [luz_ponto('tocha%d' % i, p+V((0, -.25, .15)), '#ff9a3c', 55.) for i, p in enumerate(T)]
     for q in ('hera', 'laje', 'pilar', 'aduela', 'muro'): pass
-    ambiente_chapado(); return dict(grade=G, tochas=T)
+    ambiente_chapado(); traco_sem_sombra() if patio else None; return dict(grade=G, tochas=T)

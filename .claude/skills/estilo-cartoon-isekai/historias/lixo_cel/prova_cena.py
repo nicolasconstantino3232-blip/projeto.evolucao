@@ -26,13 +26,15 @@ class Cena:
         limpar(); s.cam = camera(W0); s.A = monta(s.cam, patio=True) if cenario else None; s.sc = bpy.context.scene; s.NI = nina(); luz_gente(); s.DG = dragao_cel.Dragao(); s.DG.luz(); s.VS = Vassoura(); s.F = nina_mov(s.NI); s.F.assa(s.F.N); s.E = s.F.E-4; s.B = dragao_mov(s.DG, s.E); s.N = s.F.N; s.ff = FS.Folhas(230); d = lambda o: [o]+[c for q in o.children for c in d(q)]; s.gente = [o for o in d(s.NI.raiz)+d(s.DG.raiz)+d(s.VS.raiz)+[s.ff.o] if o.type == 'MESH']; s.fora = [o for o in bpy.data.objects if o.type in ('MESH', 'VOLUME', 'CURVES', 'CURVE') and o not in s.gente and not o.hide_render]; s.P = s.R = None
     def calcula(s, aq):
         """guarda o que as folhas precisam: cerdas, focinho e topo do cabelo em cada quadro; depois simula"""
-        N = s.N; ba = np.array([s.F.Y[i]['_vara'][0][:] for i in range(N+1)]); fo, bo, ru, ca, li = [], [], [], [], []
+        N = s.N; ba = np.array([s.F.Y[i]['_vara'][0][:] for i in range(N+1)]); fo, bo, ru, ca, li, rf = [], [], [], [], [], []
         for i in range(N+1):
-            s.B.pose(i); bpy.context.view_layer.update(); M = s.DG.arm.matrix_world@s.DG.arm.pose.bones[dragao_cel.OS['cab']].matrix; b, r_ = s.DG.boca(.16); bo.append(b[:]); ru.append(r_[:]); fo.append((M.translation+(M.to_3x3()@V((0, 1, 0))).normalized()*.62+V((0, 0, .10)))[:]); s.F.pose(i); bpy.context.view_layer.update(); ca.append((s.NI.cb.matrix_world.translation+s.NI.cb.matrix_world.to_3x3()@V((.02, -.05, .345)))[:]); li.append((s.camera_em(i, False)[0][:], (s.NI.cb.matrix_world.translation+V((0, 0, .02)))[:]))
+            s.B.pose(i); bpy.context.view_layer.update(); r_ = s.DG.boca(.16)[1]; b, p_, c_ = s.DG.ponta(); rf.append(np.array([c_.col[1], c_.col[0], -c_.col[2]]).T@np.array(Matrix.Rotation(-.30, 3, 'Y'))); bo.append(b[:]); ru.append(r_[:]); fo.append(p_[:]); s.F.pose(i); bpy.context.view_layer.update(); ca.append((s.NI.cb.matrix_world.translation+s.NI.cb.matrix_world.to_3x3()@V((.02, -.05, .345)))[:]); li.append((s.camera_em(i, False)[0][:], (s.NI.cb.matrix_world.translation+V((0, 0, .02)))[:]))
         fo, bo, ru, ca = map(np.array, (fo, bo, ru, ca)); g = np.random.default_rng(9); L = [loc(x, y)[:2] for x, y in zip(np.concatenate([g.uniform(-.75, .60, 96), g.uniform(-1.6, 2.4, 40)]), np.concatenate([g.uniform(-1.02, -.40, 96), g.uniform(-2.2, 1.6, 40)]))]; E = s.E; b2 = s.F.V0+28
         m0 = loc(.35, -.62, .05); pou = E-28; quem = {0: [(b2+15, m0[:]), (b2+19, (.45, 2.0, .75)), (b2+24, (.75, 3.0, 1.35)), (b2+29, tuple(fo[pou-6]+[.0, -.10, .42])), (b2+33, tuple(fo[pou-3]+[.10, .0, .20])), (pou, tuple(fo[pou]))]+[(i, tuple(fo[i])) for i in range(pou+1, E+1)]}
         c1 = E+34; quem[1] = [(E+6, tuple(bo[E]+ru[E]*1.2)), (E+12, (-.9, 1.4, 2.15)), (E+19, (-.62, 1.2, 2.45)), (E+27, tuple(ca[E+27]+[.16, -.06, .30])), (c1, tuple(ca[c1]))]+[(i, tuple(ca[i])) for i in range(c1+1, N+1)]
-        rumo = np.array([-.22, -1., -.34]); rumo /= np.linalg.norm(rumo); P, R = FS.simula(230, N+1, L, ba, (E+1, bo[E+2], rumo, 3.0), quem, chuva=(E+8, 60), livre=np.array(li)); np.savez_compressed(aq, P=P.astype(np.float32), R=R.astype(np.float32), fo=fo, bo=bo, ru=ru, ca=ca, ba=ba); print('folhas', P.shape, 'boca', bo[E].round(2), 'focinho', fo[pou].round(2), 'cabelo', ca[-1].round(2)); s.P, s.R = P, R; s.D = dict(fo=fo, bo=bo, ca=ca, ba=ba)
+        rumo = np.array([-.22, -1., -.34]); rumo /= np.linalg.norm(rumo); P, R = FS.simula(230, N+1, L, ba, (E+1, bo[E+2], rumo, 3.0), quem, chuva=(E+8, 60), livre=np.array(li))
+        for i in range(pou-5, E+1): k = min(1, (i-pou+6)/6); R[i, 0] = np.linalg.qr(R[i, 0]*(1-k)+rf[i]*k)[0]*(1, 1, 1) if k < 1 else rf[i]   # deita no focinho e vai com ele
+        np.savez_compressed(aq, P=P.astype(np.float32), R=R.astype(np.float32), fo=fo, bo=bo, ru=ru, ca=ca, ba=ba); print('folhas', P.shape, 'boca', bo[E].round(2), 'focinho', fo[pou].round(2), 'cabelo', ca[-1].round(2)); s.P, s.R = P, R; s.D = dict(fo=fo, bo=bo, ca=ca, ba=ba)
     def carrega(s, aq): d = np.load(aq); s.P, s.R = d['P'], d['R']; s.D = d
     def camera_em(s, f, treme=True):
         E = s.E; C = Coluna([(0, (-.10, -3.05, 1.02, -.02, 1.5, 1.30, 27), 'c'), (70, (.28, -2.80, 1.02, .12, 1.5, 1.30, 27), 's'), (E-20, (.42, -2.68, 1.02, .22, 1.5, 1.32, 27), 's'), (E+12, (.36, -2.72, 1.02, .16, 1.5, 1.30, 27), 's'), (E+30, (.30, -2.62, 1.05, .08, 1.5, 1.32, 27), 's'), (s.N-6, (.12, -1.72, 1.36, .06, 1.5, 1.55, 27), 's')]).em(f); de, pa = V(C[:3]), V(C[3:6]); t = f-E-3
@@ -54,18 +56,21 @@ if __name__ == '__main__':
         C.saida(360, 640, 2, True)
         for i in L: C.poe(i); C.bate(f'{pa}/r{i:04d}.png')
     if q == 'fundo': # chaves do cenário, sem ninguém. a borda sobra 6% para a câmera poder tremer
-        [setattr(o, 'hide_render', True) for o in C.gente]; vl = C.sc.view_layers[0]; vl.use_pass_diffuse_direct = vl.use_pass_diffuse_color = True; LG = int(os.environ.get('LARG', W0)); C.saida(LG, LG*16//9, int(os.environ.get('AM', 4)), False, exr=True)
+        [setattr(o, 'hide_render', True) for o in C.gente]; [setattr(m.cycles, 'emission_sampling', 'NONE') for m in bpy.data.materials]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type != 'SUN']; vl = C.sc.view_layers[0]; vl.use_pass_diffuse_direct = vl.use_pass_diffuse_color = True; LG = int(os.environ.get('LARG', W0)); C.saida(LG, LG*16//9, int(os.environ.get('AM', 4)), False, exr=True)
         for i in L:
             aq = f'{pa}/f{i:04d}'
             if os.path.exists(aq+'.json'): continue
             t = time.time(); C.mira(i, treme=False, folga=FOLGA); C.bate(aq+'.exr'); json.dump(anota(i, LG, LG*16//9), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
-    if q in ('gente', 'sombra'):
+    if q in ('gente', 'sombra', 'brasa'):
         if q == 'gente': bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.004)); PL = bpy.context.object; PL.is_holdout = True; C.saida(W0, H0, int(os.environ.get('AM', 8)), True)
         else: # chão branco só com o sol: o que escurece é sombra de quem se mexe. ninguém da cena emite luz neste passe, senão a sombra sai manchada
             for m in bpy.data.materials: m.cycles.emission_sampling = 'NONE'
-            C.saida(W0*3//8, H0*3//8, int(os.environ.get('AM', 3)), False); k = No('branco_sol'); m = k.fim(k.n('ShaderNodeBsdfDiffuse', {0: (1, 1, 1, 1)}).outputs[0]); bpy.ops.mesh.primitive_plane_add(size=60); PL = bpy.context.object; PL.data.materials.append(m); SO = sol(); SO.data.energy = math.pi; SO.data.color = (1, 1, 1); [setattr(o, 'visible_camera', False) for o in C.gente]; r = C.sc.render; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 0, .40
+            C.saida(W0*3//8, H0*3//8, int(os.environ.get('AM', 3)), False); k = No('branco_sol'); m = k.fim(k.n('ShaderNodeBsdfDiffuse', {0: (1, 1, 1, 1)}).outputs[0]); bpy.ops.mesh.primitive_plane_add(size=60); PL = bpy.context.object; PL.data.materials.append(m); SO = sol(); SO.data.energy = math.pi; SO.data.color = (1, 1, 1)
+            if q == 'brasa': # a luz do espirro: chão branco aceso só por ela, com a sombra que ela faz
+                SO.hide_render = True; bpy.ops.object.light_add(type='POINT'); BR = bpy.context.object; BR.data.energy = 120.; BR.data.shadow_soft_size = .10; BR.data.color = (1, 1, 1); [setattr(o, 'visible_shadow', False) for o in C.DG.m]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'LIGHT' and o != BR]
+            [setattr(o, 'visible_camera', False) for o in C.gente]; r = C.sc.render; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 0, .40
         for i in L:
             aq = f'{pa}/{q[0]}{i:04d}'
             if os.path.exists(aq+'.json'): continue
-            t = time.time(); C.poe(i); C.bate(aq+'.png'); json.dump(anota(i, C.sc.render.resolution_x, C.sc.render.resolution_y), open(aq+'.json', 'w')); print(q, i, round(time.time()-t, 1), flush=True)
+            t = time.time(); C.poe(i); BR = globals().get('BR'); BR and setattr(BR, 'location', V(C.D['bo'][i])+V((-.05, -.35, .15))); C.bate(aq+'.png'); json.dump(anota(i, C.sc.render.resolution_x, C.sc.render.resolution_y), open(aq+'.json', 'w')); print(q, i, round(time.time()-t, 1), flush=True)
     print('FEITO', q, flush=True)

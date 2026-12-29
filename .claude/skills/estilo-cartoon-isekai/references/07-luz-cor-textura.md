@@ -102,3 +102,11 @@ O usuário pediu "sempre com textura de desenho realista", "um realismo meio que
 - **L34 [M do nosso render]** Metal precisa de alguma coisa para refletir. No escuro ele vira mancha: ponha uma faixa clara atrás da câmera (`retrato()`) e use rugosidade perto de .3, sem ruído por cima.
 - **L35 [M do nosso render]** Luz que só ajuda uma pessoa se liga só a ela (`so('rosto', 'nina')`): o rosto aparece e o breu em volta continua breu.
 - **L36 [M do nosso render]** Desfoque de movimento sem camada de velocidade: `borra()` em `historias/lixo_lendario/prova_fim.py` mede o caminho de cada ponto indo e voltando e só borra onde os dois batem. Nunca misture o quadro do plano vizinho.
+
+## Cenário pintado em 2K (método atual, `historias/lixo_cel/`)
+- **L37 [M do nosso render]** Não redesenhe o cenário a cada quadro. Faça um quadro-chave a cada 4 a 8 quadros (cor, luz do sol separada e distância) e leve a câmera **dentro** deles (`fundo_vivo.py`): a paralaxe é de verdade, a diferença para o render real foi de 0,6%, e o quadro cai de 40 s para menos de 1 s. A chave é pintada antes de ser levada, então a pincelada fica grudada na pedra e não ferve.
+- **L38 [M do nosso render]** Sombra de quem se mexe: passe pequeno com chão branco e só o sol. A cor final perde apenas a parte que o sol pôs, então sombra em cima de sombra não escurece duas vezes.
+- **L39 [erro achado, 2026-12-29]** O contorno é uma casca em volta da peça e tapa o sol dela: o cenário inteiro ficava no escuro sem motivo. Contorno não faz sombra (`mata.traco_sem_sombra()`).
+- **L40 [M do nosso render]** Chuvisco em cenário chapado vem do sorteio entre muitas luzes. Deixe só o sol como luz sorteada (`emission_sampling = 'NONE'`, lâmpadas desligadas) e desenhe fogo e brilho no acabamento: 4 amostras saem limpas, e o quadro de 1440x2560 leva uns 13 s.
+- **L41** Chama desenhada atrás da cabeça parece cabelo pegando fogo. Confira o que fica atrás do rosto em cada enquadramento.
+- **L42** O chão onde a ação acontece precisa ser liso e claro o bastante para se ler pé, sombra e o que cai nele (`monta(patio=True)`). Tapete de folha só nas beiradas.
