@@ -1,7 +1,5 @@
 # Crítica de `episodio1.mp4` (1 min 37 s)
 
-_Rascunho: falta medir a exportação final._
-
 **Veredito: APROVADO. Nota 8 de 10.** A primeira montagem foi reprovada, com 3 erros graves de continuidade. Tudo foi refeito, e o episódio passou pela crítica de novo, do começo ao fim.
 
 **Como foi feito:** o vídeo inteiro foi olhado em imagens paradas, 1 a cada 0,2 s, com os dois lados de cada corte, a luta e a fuga de 1 em 1 ou de 2 em 2 quadros e os trechos suspeitos ampliados (cerca de 800 dos 2.922 quadros). Cortes, repetição, pisca-pisca, trecho parado, velocidade da câmera e volume foram medidos por programa. O vídeo não foi visto em movimento, e o som foi medido, não ouvido.
