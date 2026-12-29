@@ -44,7 +44,11 @@ def _lamina(K, m, z0, z1, la, qb=None): # losango achatado; qb = quebra dentada
     return ce.malha('lamina', v, f, m)
 def espada(ouro=True, quebrada=False, L=.98):
     def f():
-        a, b = (MT['ouro'], MT['aco']) if ouro else (MT['ferrug'], MT['aco']); _lamina(None, b, .06, .52 if quebrada else L, .042, quebrada or None); K = ce.Monte(); caixa(K, a, (-.15, -.022, .03), (.15, .022, .075), 1.); K.fim(.008); ce.tubo('punho', [V((0, 0, .03)), V((0, 0, -.17))], [.018, .016], MT['couro'], 9, 6); ce.torno('pomo', 0, 0, [(-.225, .006), (-.20, .030), (-.17, .026), (-.16, .012)], a, 2, 12, .0, .0)
+        a, b = (MT['ouro'], MT['aco']) if ouro else (MT['ferrug'], MT['aco']); _lamina(None, b, .06, .52 if quebrada else L, .042, quebrada or None); K = ce.Monte(); caixa(K, a, *(((-.15, -.022, .03), (.15, .022, .075)) if not quebrada else ((-.045, -.026, .022), (.045, .026, .082))), 1.); K.fim(.008)
+        if quebrada: # guarda curva com ponta redonda e couro enrolado no cabo
+            for l in (-1, 1): ce.tubo('guarda', [V((l*.03, 0, .050)), V((l*.09, 0, .046)), V((l*.135, 0, .062)), V((l*.158, 0, .092))], [.019, .014, .014, .022], a, 10, 16)
+            for k in range(6): z = .012-k*.031; ce.tubo('volta', [V((math.cos(q)*.021, math.sin(q)*.021, z+q*.0022)) for q in np.linspace(0, 6.283, 18)], [.006, .006], MT['cabo'], 6, 18)
+        ce.tubo('punho', [V((0, 0, .03)), V((0, 0, -.17))], [.018, .016], MT['couro'], 9, 6); ce.torno('pomo', 0, 0, [(-.225, .006), (-.20, .030), (-.17, .026), (-.16, .012)], a, 2, 12, .0, .0)
         if ouro: ce.torno('gema', 0, -.024, [(.035, .002), (.052, .018), (.070, .002)], MT['rubro'], 2, 10, .0, .0)
     return grupo('espada', f)
 def cacos():

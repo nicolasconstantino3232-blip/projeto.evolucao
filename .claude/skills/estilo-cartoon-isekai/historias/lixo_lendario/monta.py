@@ -4,12 +4,43 @@ import sys, os, json, math; AQ = os.path.dirname(os.path.abspath(__file__)); sys
 W, H = 1440, 2560; NU = int(os.environ.get('NUCLEOS', 2)); lim, sua, sai = P.lim, P.sua, P.sai; hx3 = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5)); AMB, OURO, VERM, VERDE, AZUL, CREME, VIDRO = (255, 190, 60), (255, 214, 92), (255, 78, 62), (124, 236, 120), (112, 216, 255), (255, 246, 228), (24, 14, 34)
 corhex = lambda r, g, b: '#%02x%02x%02x' % tuple(int(255*min(1, (v/max(r, g, b, 1e-4)))**(1/2.2)) for v in (r, g, b))
 # ---------- A: luz ----------
+def bolhas(im, Z, c, P3, R3, C3, F3, mole=.35):
+    """fogo, fumaça e poeira feitos de bolhas no espaço: P3 (n,3), raio em metros, cor linear e força de cada uma. Some atrás do que está na frente"""
+    x, y, z = c.tela(P3); o = np.zeros_like(im)
+    for i in np.argsort(-z):
+        if z[i] < .25: continue
+        r = R3[i]*c.f/z[i]
+        if r < .5 or r > 260: continue
+        m = int(r*1.5+2); xi, yi = int(x[i]), int(y[i]); x0, x1, y0, y1 = max(0, xi-m), min(c.W, xi+m+1), max(0, yi-m), min(c.H, yi+m+1)
+        if x1 <= x0 or y1 <= y0: continue
+        Y, X = np.ogrid[y0:y1, x0:x1]; d = np.sqrt((X-x[i])**2+(Y-y[i])**2)/r; e = np.clip((1-d)/mole, 0, 1); e = e*e*(3-2*e)*np.clip((Z[y0:y1, x0:x1]-z[i])/max(.05, R3[i]*.7)+.6, 0, 1); o[y0:y1, x0:x1] += (e*F3[i]).astype(np.float32)[..., None]*C3[i]
+    return im+o
+def cor_fogo(u): # 0 = miolo quente, 1 = ponta escura
+    K = [P.FOGO['nucleo']*1.5, P.FOGO['meio']*1.15, P.FOGO['fora'], P.FOGO['fim']*.6]; q = lim(u)*3; k = min(2, int(q)); return K[k]*(1-(q-k))+K[k+1]*(q-k)
+def jato(im, Z, c, b, al, forca, t): # o fogo sai da boca, bate no chão e se espalha
+    b, al = np.array(b, float), np.array(al, float); g = np.random.default_rng(3); n = 230; ph = (g.random(n)+t*1.55*(.8+.4*g.random(n))) % 1; an, r_ = g.uniform(0, 6.28, n), g.random(n)**.6; q = np.minimum(1, ph/.62); s = np.maximum(0, (ph-.62)/.38); Pp = b+(al-b)*q[:, None]; Pp[:, 2] += .35*np.sin(np.pi*q); ab = .06+.62*q**1.3; Pp[:, 0] += np.cos(an)*r_*(ab+1.9*s); Pp[:, 1] += np.sin(an)*r_*(ab*.7+1.5*s); Pp[:, 2] = np.maximum(.08, Pp[:, 2]+np.sin(an*2)*r_*ab*.6*(1-s)+1.2*s*s*g.random(n)); R_ = (.12+.36*q+.30*s)*g.uniform(.6, 1.25, n); u = lim_(.10+.42*q+.55*s+g.normal(0, .10, n)); return bolhas(im, Z, c, Pp, R_, [cor_fogo(x) for x in u], forca*(.62-.42*s)*(1-.25*q))
+def fogueira(im, Z, c, p, forca, t, sem=0): # chama lambendo o chão dos lados
+    g = np.random.default_rng(sem); n = 90; ph = (g.random(n)+t*1.3*(.7+.6*g.random(n))) % 1; Pp = np.array(p)+np.stack([g.normal(0, .42, n)+.12*np.sin(t*7+ph*9), g.normal(0, .5, n), -1.0+ph*2.3], 1); return bolhas(im, Z, c, Pp, (.34*(1-ph*.75))*g.uniform(.6, 1.2, n), [cor_fogo(x) for x in lim_(ph*.95)], forca*.55*(1-ph)**.6)
+lim_ = lambda x: np.clip(x, 0, 1)
 def pt(c, p): (x,), (y,), (z,) = c.tela(p); return (float(x), float(y)), float(z)
 def cola_fx(im, T, Z=None, z=None):
     """soma uma camada de efeito; z = distância dela: o que está na frente cobre"""
     if T.torto: im = cv2.remap(im.astype(np.float32), T.xx-T.dx, T.yy-T.dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     m = 1. if z is None else (np.clip((Z-z)/.25+.5, 0, 1))[..., None]; a = T.tinta[..., 3:]*m; T.junta(np.zeros_like(im)); return im*(1-a)+T.tinta[..., :3]*m+T.brilho*m*1.6
 def luzes_ar(q): return [(x, y, z, corhex(r, g, b), min(f, 700.)/300) for x, y, z, r, g, b, f, n in q['luz'] if not n.startswith(('x_chave', 'x_frente', 'x_3', '3a', '3b', '3c', 'pratica', 'x_bafo', 'x_brasa'))]
+def ceu_limpo(im, Z, c, t):
+    """rua: troca o fundo da foto (tem prédio e árvore borrados) por céu pintado de fim de tarde com nuvem, segura o reflexo do sol nas janelas e acende a boca do portão"""
+    m = im.max(-1, keepdims=True); teto = np.where(Z > 60, 3.2, 14.)[..., None]; im = im*np.minimum(1, teto/np.maximum(m, 1e-4)); d, _ = c.raio(1); d = d/np.linalg.norm(d, axis=-1, keepdims=True); el = np.arcsin(np.clip(d[..., 2], -1, 1)); az = np.arctan2(d[..., 0], d[..., 1]*np.sign(c.raio(1)[0][..., 1].mean()))
+    P_ = [(-.30, '#e89a86'), (.02, '#ffb48c'), (.16, '#f59aa0'), (.36, '#b884c4'), (.70, '#6a64b8'), (1.4, '#3c4490')]; C_ = np.array([P.hx(h) for _, h in P_]); ceu = np.stack([np.interp(el, [e for e, _ in P_], C_[:, k]) for k in range(3)], -1)*1.05
+    nu = sum(np.sin(az*a_*3+el*b_*9+f_+1.7*np.sin(az*a_*1.3+f_*2+el*5))*g_ for a_, b_, f_, g_ in ((3., 5., .3+t*.01, .5), (7., 9., 1.9, .3), (13., 17., 4.1, .2))); nu = np.clip((nu-.10)/.45, 0, 1)*np.clip((el-.03)/.12, 0, 1); ceu = ceu*(1-.42*nu[..., None])+np.array(P.hx('#ffd0a8'))*1.25*.42*nu[..., None]
+    k = np.clip((Z-900)/100, 0, 1)[..., None]; k = cv2.GaussianBlur(k.astype(np.float32), (0, 0), .6)[..., None]; im = im*(1-k)+ceu.astype(np.float32)*k
+    if t < 5.2: # o castelo estoura na luz de fim de tarde: baixa a exposição dele e devolve o contraste da pedra
+        cas = np.clip((Z-(c.p[1]-50))/14, 0, 1)*(1-np.clip((Z-(c.p[1]+60))/80, 0, 1)); lu = im.mean(-1); g_ = cv2.GaussianBlur(lu, (0, 0), 7); cl = np.clip(lu/np.maximum(g_, 1e-3), .35, 2.4)**.75; ex = 1/(1+.75*np.maximum(g_-.35, 0)); im = im*(1+cas*(cl*ex-1))[..., None]
+    q_ = [pt(c, (x, 23.5, z)) for x in (-3., 3.) for z in (.1, 5.6)]
+    if t < 5.2 and min(z for _, z in q_) > 1: # o interior está longe demais para as luzes: brasa pulsando no fundo
+        x0, x1 = min(p[0] for p, _ in q_), max(p[0] for p, _ in q_); y0, y1 = min(p[1] for p, _ in q_), max(p[1] for p, _ in q_); Y, X = np.mgrid[0:c.H, 0:c.W]; dentro = (X > x0) & (X < x1) & (Y > y0) & (Y < y1) & (im[..., 2] > im[..., 0]*1.02) & (Z > q_[0][1]-3); dentro = cv2.GaussianBlur(dentro.astype(np.float32), (0, 0), .5)[..., None]; v = np.clip((y1-Y)/(y1-y0), 0, 1)[..., None]; fo = np.array(P.hx('#ff8a2c'))*(1.7*(1-v)**1.4+.25)+np.array(P.hx('#7a1420'))*.6*v; im = im*(1-dentro)+(fo*(.85+.15*math.sin(t*9)+.08*math.sin(t*23))).astype(np.float32)*dentro
+    return im
+RUA = ('cidade', 'portao', 'apagada', 'terno')
 def fx(im, Z, c, q, i):
     n, t, F = q['cena'], q['t'], q['fx']; f = i; p = c.p; s = c.W/360
     if n == 'cidade': # sol entre os prédios, poeira dourada, pétalas
@@ -31,6 +62,35 @@ def fx(im, Z, c, q, i):
                 im = cola_fx(im, T, Z, pt(c, L[-1][1])[1]-.3)
     if F.get('hit') and n == 'dragao':
         (x, y), z = pt(c, F['hit']); ini = q['i0']+75; T = P.Tela(c.W, c.H); P.explosao(T, (x, y), f, ini, 62, 20); P.brasas(T, (x, y), f, ini, 46, 1.5); P.onda(T, (x, y), f, ini, 300, 12); im = cola_fx(im, T)
+    T = lambda: P.Tela(c.W, c.H); q0 = lambda seg: q['i0']+round(seg*30)
+    if F.get('raio') and n in ('saco', 'encaixe'): # os dois cacos se puxam
+        a, b, k = F['raio']; (pa, za), (pb, zb) = pt(c, a), pt(c, b); X = T(); [P.raio(X, pa, pb, f, 5., .8*k, 2, .22, sem=j) for j in range(2)]; P.faiscas_eletricas(X, pa, 16*s, f, 3, .5*k); P.faiscas_eletricas(X, pb, 16*s, f, 3, .5*k, sem=5); im = cola_fx(im, X, Z, min(za, zb)-.15)
+    if F.get('estalo') or F.get('encaixa'):
+        (x, y), z = pt(c, F.get('estalo') or F['encaixa']); ini = q0(3.32 if n == 'saco' else 2.92); X = T(); P.estrela(X, (x, y), f, ini, 150 if n == 'saco' else 260, P.RAIO, 14, 8); P.onda(X, (x, y), f, ini, 200 if n == 'saco' else 420, 14, P.RAIO); P.brasas(X, (x, y), f, ini, 30 if n == 'saco' else 60, 1.1, 34, P.RAIO); im = cola_fx(im, X)
+    if n == 'encaixe': im = fogueira(im, Z, c, F['esq'], .9*F['chama_lados'], t, 1) if F['chama_lados'] > .03 else im; im = fogueira(im, Z, c, F['dir'], .9*F['chama_lados'], t, 2) if F['chama_lados'] > .03 else im
+    if n == 'encaixe' and F.get('brilho'): im = qc.particulas(im, Z, c, t, 'brasa', 60, ((3.0, -.5, .1), (4.4, .7, 2.0)), '#7ad8ff', 1.2, 1.8, 6)
+    if n == 'fogo':
+        if F.get('jato'): im = jato(im, Z, c, *F['jato'], t)
+        if F.get('carga'): (x, y), z = pt(c, F['carga'][0]); X = T(); P.suga(X, (x, y), 70*s, f, q0(0), 26, P.FOGO, .8); im = cola_fx(im, X, Z, z-.4)
+        im = qc.particulas(im, Z, c, t, 'brasa', 220, ((-3, 0, 0), (5, 9, 4)), '#ff9a40', 1.3, 3., 12)
+    if n == 'portao' and F.get('trinco'): g = np.random.default_rng(5); u = (t-3.2)/.4; k = 60; an = g.uniform(0, 6.28, k); d = u**.5*g.uniform(.3, 1.5, k); im = bolhas(im, Z, c, np.array(F['trinco'])+np.stack([np.cos(an)*d*1.2, -abs(np.sin(an))*d*.9-.15, -1.25+np.abs(np.sin(an*3))*d*.8], 1), .10+.25*u*np.ones(k), [P.hx('#c8a488')]*k, .10*(1-u)*np.ones(k), .9)
+    if n == 'zero':
+        for p_ in F.get('tochas') or []: g = np.random.default_rng(8); k = 14; ph = (g.random(k)+t*.9) % 1; im = bolhas(im, Z, c, np.array(p_)+np.stack([g.normal(0, .06, k), g.normal(0, .06, k), ph*1.3], 1), .08+.20*ph, [P.hx('#8a88b0')]*k, .16*(1-ph), .9)
+        if F.get('forma') is not None: # cinza e brasa se juntam no corpo
+            g = np.random.default_rng(4); k = 260; f_ = F['forma']; an = g.uniform(0, 6.28, k); al = g.uniform(.1, 4.2, k); r_ = g.uniform(.4, 2.2, k)*(.35+2.2*f_); an = an+t*2.2; im = bolhas(im, Z, c, np.stack([.15+np.cos(an)*r_, 8.4+np.sin(an)*r_*.8, al], 1), .035+.03*g.random(k), [P.FOGO['meio'] if j % 3 else P.FOGO['fora'] for j in range(k)], (.7+.6*np.sin(t*20+an))*(.35+.65*(1-f_)), .7)
+        if F.get('olho'): (x, y), z = pt(c, F['olho']); X = T(); X.soma(np.exp(-((X.xx-x)/(46*s))**2-((X.yy-y)/(16*s))**2).astype(np.float32), P.LUZ['fora'], .30); im = cola_fx(im, X, Z, z-1.2)
+    if n == 'varrida':
+        L = q.get('rastros') or []; L = [e for e in L if t-.17 <= e[0] <= t+1e-6]
+        if len(L) > 1:
+            X = T(); A = [[pt(c, np.array(b)+(np.array(b)-np.array(a))*.28)[0], pt(c, np.array(b)*.62+np.array(a)*.38)[0]] for _, b, a in L]
+            for k in range(len(A)-1): u = (k+1)/len(A); X.soma(X.mascara([[A[k][0], A[k][1], A[k+1][1], A[k+1][0]]]), P.RAIO['meio'], .9*u*u); X.soma(X.mascara([[A[k][0], tuple(np.array(A[k][0])*.86+np.array(A[k][1])*.14), tuple(np.array(A[k+1][0])*.86+np.array(A[k+1][1])*.14), A[k+1][0]]]), P.RAIO['nucleo'], 1.2*u)
+            im = cola_fx(im, X)
+        if F.get('golpe'): (x, y), z = pt(c, F['golpe']); X = T(); ini = q0(1.72); P.onda(X, (x, y), f, ini, 620, 18, P.RAIO); P.estrela(X, (x, y), f, ini, 420, P.RAIO, 18, 7); P.brasas(X, (x, y), f, ini, 70, 1.6, 34, P.RAIO); im = cola_fx(im, X, Z, z-2.5)
+        if F.get('poeira'): # o dragão vira poeira de luz
+            g = np.random.default_rng(9); k = 520; so = F['poeira']; a0 = g.random(k)*.75; u = lim_((so*1.25-a0)/.5); x = g.normal(-.55, 1.0, k); y = g.normal(8.0, 1.1, k); z_ = np.abs(g.normal(1.7, 1.0, k)); w = g.uniform(0, 6.28, k); Pp = np.stack([x+np.sin(w+t*1.6)*.5*u-1.2*u*u, y-1.4*u, z_+2.6*u*g.uniform(.4, 1.2, k)], 1); im = bolhas(im, Z, c, Pp, .030+.035*g.random(k), [(P.LUZ['meio'] if j % 3 else P.RAIO['meio']) for j in range(k)], np.where(u > 0, np.sin(np.pi*lim_(u*.96+.04))**.6, 0)*(1.0+.5*np.sin(t*17+w)), .7)
+    if n in ('apagada', 'terno') and F.get('raios'): # o sol entra pelo portão
+        (x, y), z = pt(c, (0, 90, 12)); im = qc.raios(im, Z, (x, y), '#ffc070', .30*F['raios'], 45.) if z > 0 else im
+    if F.get('bate'): pass
     if n == 'pose': # brilho de estrela na ponta da espada
         (x, y), z = pt(c, F['ponta']); T = P.Tela(c.W, c.H); u = max(math.exp(-((t-k)/.16)**2) for k in (.62, 2.0, 3.5)); r = 40*s*u
         if u > .05:
@@ -41,14 +101,14 @@ def dados_cena(D, n):
     L = RO.lista(n); J = {}; i0 = L[0][0]
     for i, t, faz, pl in L:
         if faz: a = f'{D}/{i:05d}.json'; J[i] = dict(json.load(open(a)), i0=i0) if os.path.exists(a) else None
-    esp = [(q['t'], *q['fx']['espada']) for q in J.values() if q and q['fx'].get('espada')]; [q.update(espada=esp) for q in J.values() if q and esp]; return L, J
+    esp = [(q['t'], *q['fx']['espada']) for q in J.values() if q and q['fx'].get('espada')]; [q.update(espada=esp) for q in J.values() if q and esp]; ra = [(q['t'], *q['fx']['rastro']) for q in J.values() if q and q['fx'].get('rastro')]; [q.update(rastros=ra) for q in J.values() if q and ra]; return L, J
 def luz(D, S, n, so=None):
     os.makedirs(S+'/luz', exist_ok=True); L, J = dados_cena(D, n); K = [(i, pl) for i, t, faz, pl in L if faz and J[i]]; ant = None; pa = None
     for k, (i, pl) in enumerate(K):
         o = f'{S}/luz/{i:05d}.png'
         if so and not any(0 <= x-i <= 8 for x in so) and i not in so: ant = None; continue
         if pl != pa: ant = None; pa = pl
-        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = qc.firme(im, Z, c, ant); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
+        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = ceu_limpo(im, Z, c, q['t']) if n in RUA else im; im = qc.firme(im, Z, c, ant); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
         v = next((K[j][0] for j in (k+1, k-1) if 0 <= j < len(K) and K[j][1] == pl), None)
         if v: b = J[v]; ob = .5/abs(v-i); bo = q['fx'].get('corpo'); co = [(np.array(bo['p'])+(0, 0, z_), np.array(bo['p'])+(0, 0, z_)+np.array(bo['v'])/30*abs(v-i)*(1 if v > i else -1), .75) for z_ in (.35, 1.05)] if bo else (); im = qc.movimento(im, Z, c, qc.Cam(b['M'], b['mm'], b['W'], b['H']), co, ob, 9, 26.)
         cv2.imwrite(o, (qc.revela(im, grao=0, aberra=0)[..., ::-1]*65535+.5).astype(np.uint16))
@@ -90,7 +150,7 @@ def quica(u): u = lim(u); return 1-math.exp(-5.5*u)*math.cos(8*u)*(1-u)
 def aovivo(C, t, a, gente): # selo de transmissão
     C.caixa(70, 236, 70+236, 236+78, 20, (214, 34, 44), .96*a); C.d.ellipse((92, 261, 120, 289), fill=(255, 255, 255, int(255*a*(.55+.45*math.sin(t*6))))); C.texto(208, 276, 'AO VIVO', 40, a=a); C.caixa(322, 236, 322+larg(gente, 40, 'Bold')+48, 314, 20, (18, 10, 24), .62*a); C.texto(346, 276, gente, 40, a=a, anc='lm', g='Bold')
 def chefe(C, u, nome, nv, vida, dano=0., some=0.): # barra do chefão
-    a = 1-some; w = 1120*sua(u/.6); x0 = W/2-w/2; y = 420; C.texto(W/2, y-74, nome, 74, CREME, sua((u-.3)/.4)*a, 'mm', 'Black', 9); C.caixa(x0-8, y-16, x0+w+8, y+36, 26, (20, 8, 16), .86*a, (255, 226, 170), 5)
+    a = 1-some; w = 1120*sua(u/.6); x0 = W/2-w/2; y = 500; C.texto(W/2, y-74, nome, 74, CREME, sua((u-.3)/.4)*a, 'mm', 'Black', 9); C.caixa(x0-8, y-16, x0+w+8, y+36, 26, (20, 8, 16), .86*a, (255, 226, 170), 5)
     if dano > vida: C.caixa(x0, y-8, x0+w*dano, y+28, 18, (255, 240, 200), a)
     if vida > .004: C.caixa(x0, y-8, x0+w*vida, y+28, 18, (226, 44, 44), a)
     C.caixa(W/2-92, y+50, W/2+92, y+108, 18, (255, 190, 60), .96*a*sua((u-.4)/.4)); C.texto(W/2, y+79, nv, 42, (52, 22, 8), a*sua((u-.4)/.4))
@@ -98,6 +158,18 @@ def nome(C, u, s, tx, sub, cor, x=92, y=1560): # quem é: nome, risco, título
     a = sua(u/.35)*(1-s); dx = -(1-sua(u/.4))*120; C.texto(x+dx, y, tx, 150, a=a, anc='lm', cont=13); C.caixa(x+dx, y+88, x+dx+max(8, larg(tx, 150)*sua((u-.15)/.5)), y+102, 7, cor, a); C.texto(x+dx, y+152, sub, 66, cor, a*sua((u-.3)/.3), 'lm', 'Black', 9)
 def ganho(C, u, tx, x, y, cor, tam=92): # número que pula e sobe
     if 0 < u < 1: C.texto(x, y-150*sai(u), tx, tam*(.6+.4*quica(u*2.2)), cor, lim((1-u)/.3), 'mm', 'Black', 11)
+def relogio(C, seg, a=1., cx=W/2, y=330, tam=190, alerta=False, rotulo='O DRAGÃO RENASCE EM'):
+    s_ = max(0, math.ceil(seg-1e-6)); tx = f'{s_//60:02d}:{s_%60:02d}'; w = larg('00:00', tam)+110; cor = VERM if alerta else CREME; C.caixa(cx-w/2, y-tam*.62, cx+w/2, y+tam*.62, 40, (20, 8, 24), .80*a, VERM if alerta else (255, 206, 120), 7); x = cx-larg('00:00', tam)/2
+    for ch, m in zip(tx, '00:00'): lw = larg(m, tam); C.texto(x+lw/2, y, ch, tam, cor, a); x += lw   # algarismo de largura fixa: o relógio não dança
+    rotulo and C.texto(cx, y-tam*.62-46, rotulo, 50, AMB, a, 'mm', 'Bold', 8)
+def cartao(C, u, s, linhas, x, y, w, borda, a=.84): # painel que abre: [(texto, tamanho, cor)]
+    q = sua(u/.28)*(1-s); h = sum(l[1]*1.28 for l in linhas)+64; C.caixa(x-w/2*q, y, x+w/2*q, y+h*(.2+.8*sua((u-.12)/.25)), 34, VIDRO, a*q, borda, 6); yy = y+32
+    for k, (tx, tm, cor) in enumerate(linhas): C.texto(x, yy+tm*.62, tx, tm, cor, sua((u-.25-k*.10)/.18)*(1-s)); yy += tm*1.28
+def carta(C, im, x, y, w, h, letra, nome_, sub, cor, u): # opção A ou B
+    if u <= 0: return
+    q = quica(u); gi = max(.04, abs(math.cos((1-sua(u/.6))*math.pi*1.5))); cy = y+h/2+260*(1-sua(u/.5)); x0, x1 = x-w/2*gi, x+w/2*gi; C.caixa(x0, cy-h/2, x1, cy+h/2, 54, (26, 14, 38), .93, cor, 12); v = sua((u-.55)/.3)
+    if v > 0: C.d.ellipse((x-104, cy-h/2+54, x+104, cy-h/2+262), fill=cor+(int(255*v),)); C.texto(x, cy-h/2+156, letra, 170, (28, 12, 30), v); C.texto(x, cy+66, nome_, 104, a=v); [C.texto(x, cy+168+k*62, l, 52, (226, 218, 240), v, 'mm', 'Bold') for k, l in enumerate(sub)]
+RELOGIO = dict(relogio=lambda t: 600-t*3.2, espada=lambda t: 418-t*9, celular=lambda t: 305-t*14, saco=lambda t: 123-t*3.0, portao=lambda t: 44-t*5.6, zero=lambda t: 3-t*1.82)
 def placas(im, n, t, tf):
     C = Camada()
     if n == 'cidade' and t > 5.2: aovivo(C, t, sua((t-5.2)/.2), '2,3 mi assistindo')
@@ -105,7 +177,22 @@ def placas(im, n, t, tf):
         aovivo(C, t, 1., '2,3 mi assistindo'); d = lim((t-2.52)/.16); v = 1-sai(d) if t > 2.52 else 1.; chefe(C, lim((t-.15)/.8), 'DRAGÃO DE BRASA', 'NV 40', v, 1-sua((t-2.8)/.4), sua((t-3.3)/.25)); ganho(C, (t-2.56)/.85, '99.999', 860, 1010, (255, 236, 120), 170)
     if n == 'pose': aovivo(C, t, 1., '4,1 mi assistindo'); nome(C, (t-.45)/1., sua((t-3.2)/.25), 'VALENTE', 'HERÓI Nº 1  ·  NÍVEL 87', OURO); [ganho(C, (t-a)/1.1, tx, x, y, OURO, 88) for a, tx, x, y in ((.9, '+50.000', 1080, 900), (1.9, '+80.000', 1130, 1180), (2.9, '+120.000', 1060, 760))]
     if n == 'porta': nome(C, (t-2.1)/1., sua((t-4.35)/.25), 'NINA', 'FAXINEIRA  ·  NÍVEL 0', AZUL, y=1640)
+    if n in RELOGIO: v = RELOGIO[n](t); fim_ = n == 'zero'; relogio(C, v, sua(t/.25) if n == 'relogio' else 1.-(sua((t-3.4)/.3) if fim_ else 0), y=360, tam=(190 if n not in ('portao', 'zero') else 215)*(1+(.10*math.exp(-((v*-1) % 1)*7) if v < 11 else 0)), alerta=v < 60)
+    if n == 'espada': u = t-.75; s_ = sua((t-3.0)/.2); u > 0 and cartao(C, u, s_, [('ESPADA QUEBRADA', 62, CREME), ('LIXO  ·  R$ 0,50', 82, AMB)], 480, 690, 740, (196, 186, 214))
+    if n == 'celular' and t > 5.35: cartao(C, t-5.35, sua((t-7.75)/.2), [('R$ 20.000  ÷  R$ 0,50', 62, CREME), ('= 40.000 ESPADAS', 92, AMB)], W/2, 560, 1010, AMB)
+    if n == 'saco' and t > 3.30: u = lim((t-3.30)/.2); C.texto(W/2, 640, 'LIXO + LIXO = ?', 130*(.7+.3*quica(u)), AZUL, u, 'mm', 'Black', 14)
+    if n == 'portao' and 3.2 < t < 4.1: u = lim((t-3.2)/.12); C.texto(W/2, 700, 'TRANCADO', 210*(1.5-.5*u), VERM, u*(1-sua((t-3.95)/.15)), 'mm', 'Black', 18)
+    if n == 'zero' and t > 3.9: chefe(C, lim((t-3.9)/.8), 'DRAGÃO DE BRASA', 'NV 40', sua((t-4.3)/.8))
+    if n == 'fogo': chefe(C, 1., 'DRAGÃO DE BRASA', 'NV 40', 1.)
+    if n == 'encaixe' and t > 3.25: u = t-3.25; cartao(C, u, sua((t-4.85)/.15), [('ITEM LENDÁRIO', 66, OURO), ('VASSOURA DO FIM', 118, (255, 255, 255)), ('lixo + lixo', 58, AZUL)], W/2, 1880, 1210, OURO, .88)
+    if n == 'varrida': v = 1-sai((t-1.84)/.2) if t > 1.84 else 1.; chefe(C, 1., 'DRAGÃO DE BRASA', 'NV 40', v, 1-sua((t-2.3)/.4), sua((t-3.4)/.3)); ganho(C, (t-1.90)/1.1, 'APAGADO', 700, 1010, AZUL, 190)
+    if n == 'apagada' and 1.9 < t < 3.9: cartao(C, t-1.9, sua((t-3.7)/.2), [('MASMORRA APAGADA', 100, OURO), ('PRIMEIRA VEZ NA HISTÓRIA', 70, CREME)], W/2, 420, 1290, OURO)
+    if n == 'terno' and 2.6 < t < 6.2: nome(C, (t-2.7)/1., sua((t-5.9)/.25), 'COLOSSO S.A.', 'dona das masmorras', VERM, y=1590)
+    if n == 'terno' and 7.0 < t < 9.35: u = lim((t-7.0)/.25); C.texto(W/2, 660, 'R$ 20.000', 210*(.7+.3*quica(u)), VERDE, u, 'mm', 'Black', 18)
+    if n == 'escolha' and t > PARA: # congelou: cor vai embora, o público decide
+        v = t-PARA; f = sua(v/.25); lu = im.mean(-1, keepdims=True); im = im*(1-.62*f)+lu*np.array((.78, .72, 1.15), np.float32)*.62*f; yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; im = im*(1-f*(.10+.55*np.clip((yy-.42)/.14, 0, 1))); C.texto(W/2, 1190, 'O QUE A NINA FAZ?', 112, a=sua((v-.15)/.25), cont=13); carta(C, im, 382, 1300, 610, 660, 'A', 'VENDER', ('paga a dívida', 'e salva a oficina'), AMB, (v-.35)/.6); carta(C, im, 1058, 1300, 610, 660, 'B', 'GUARDAR', ('fica forte', 'e perde a oficina'), AZUL, (v-.62)/.6); a = sua((v-1.3)/.3); C.texto(W/2, 2070, 'COMENTE  A  OU  B', 104*(1+.02*math.sin(v*7)), AMB, a, 'mm', 'Black', 13); C.texto(W/2, 2170, 'a mais votada vira o próximo episódio', 60, CREME, a, 'mm', 'Bold', 9)
     legenda(C, tf); return C.junta(im)
+PARA = 2.4
 def impacto2k(im, x, y, passo, i): # o quadro de impacto: duas cores, raios saindo do golpe
     p = cv2.resize(im, (360, 640), interpolation=cv2.INTER_AREA); l = p.mean(-1); m = cv2.GaussianBlur((l < np.quantile(l, .42)).astype(np.float32), (0, 0), 1.); o = P.impacto((p**2.2).astype(np.float32), m, (x*360, y*640), passo); return np.clip(cv2.resize(o.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC), 0, 1)**(1/2.2)
 def fim(S, n, i, t, faz, viz, D):
