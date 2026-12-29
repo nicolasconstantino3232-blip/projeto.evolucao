@@ -36,7 +36,7 @@ def lista(cena):
     """[(quadro do filme, tempo na cena, renderiza?, número do plano)]: o primeiro e o último quadro de cada plano são sempre renderizados"""
     import math; a = CENAS[cena][0]; L = []; n = 0
     for k, (x, y, p, *j) in enumerate(PLANOS[cena]):
-        n += (not j) and k > 0; i0, i1 = math.ceil((a+x)*30-1e-6), math.ceil((a+y)*30-1e-6); L += [[i, i/30-a, (i-i0) % p == 0, n] for i in range(i0, i1)]
+        n += (not j) and k > 0; i0, i1 = math.ceil((a+x)*30-1e-6), math.ceil((a+y)*30-1e-6); L += [[i, round(i/30-a, 6), (i-i0) % p == 0, n] for i in range(i0, i1)]
     for k, l in enumerate(L):
         if k == 0 or k == len(L)-1 or L[k-1][3] != l[3] or L[k+1][3] != l[3]: l[2] = True
     return [tuple(l) for l in L]

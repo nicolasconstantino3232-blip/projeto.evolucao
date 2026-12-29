@@ -253,7 +253,7 @@ def placas(im, n, t, tf):
     if n == 'terno' and 7.0 < t < 9.35: u = lim((t-7.0)/.25); C.texto(W/2, 660, 'R$ 20.000', 210*(.7+.3*quica(u)), VERDE, u, 'mm', 'Black', 18)
     if n == 'escolha' and t > PARA: # congelou: cor vai embora, o público decide
         v = t-PARA; f = sua(v/.25); lu = im.mean(-1, keepdims=True); im = im*(1-.62*f)+lu*np.array((.78, .72, 1.15), np.float32)*.62*f; yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; im = im*(1-f*(.10+.55*np.clip((yy-.42)/.14, 0, 1))); C.texto(W/2, 1190, 'O QUE A NINA FAZ?', 112, a=sua((v-.15)/.25), cont=13); carta(C, im, 382, 1300, 610, 660, 'A', 'VENDER', ('paga a dívida', 'e salva a oficina'), AMB, (v-.35)/.6); carta(C, im, 1058, 1300, 610, 660, 'B', 'GUARDAR', ('fica forte', 'e perde a oficina'), AZUL, (v-.62)/.6); a = sua((v-1.3)/.3); C.texto(W/2, 2070, 'COMENTE  A  OU  B', 104*(1+.02*math.sin(v*7)), AMB, a, 'mm', 'Black', 13); C.texto(W/2, 2170, 'a mais votada vira o próximo episódio', 60, CREME, a, 'mm', 'Bold', 9)
-    legenda(C, tf); return C.junta(im)
+    legenda(C, tf, y=2212 if n == 'celular' and t < 2.6 else 1990); return C.junta(im)
 PARA = 2.4
 def degrau(x, a, b): u = np.clip((x-a)/(b-a), 0, 1); return u*u*(3-2*u)
 def impacto2k(D, i, hit, passo): # quadro de impacto desenhado já em 2K: silhueta do herói e do bicho pela profundidade, duas cores, raios saindo do golpe, nenhuma borda em degrau
