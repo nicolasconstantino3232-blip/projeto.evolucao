@@ -185,7 +185,7 @@ def _ninguem():
 def p_ninguem(t):
     salao(0.); portao_(1.12); dia(1.); a = uma('aq', _ninguem); a.pose(t, dict(boca=bcv('e_ninguem', t, 2.40, 'sorriso')) if t > 2.40 else None); em_longe(t+1.8)
     lz('kv', '#ffe2b8', 120, (-1.7, 25.7, 2.5), .4); so('kv', 'VL'); lz('key', '#ffe0bc', 160, (2.4, 9.2, 2.8), .5); so('key', 'nina')
-    cam_(t, (0, (.20, 25.35, 1.52), (-.02, 23.4, 1.47), 29, .0), (2.2, (.16, 25.05, 1.50), (-.06, 23.4, 1.46), 31, .0), (4.1, (.10, 24.85, 1.48), (-.10, 23.4, 1.45), 32.5, .01), mao_=.8); return dict(foco=VL, abre=2.0)
+    cam_(t, (0, (.20, 25.95, 1.50), (-.10, 23.4, 1.36), 29, .0), (2.2, (.14, 25.78, 1.48), (-.12, 23.4, 1.36), 30, .0), (4.1, (.06, 25.60, 1.46), (-.14, 23.4, 1.36), 31, .01), mao_=.8); return dict(foco=VL, abre=2.0)
 def _solta_mao():
     a = Ator(NI, (.72, 7.55, 0), PI+.06, quadril=(0, 0, .87), inclina=-.03, maoE=(-.29, -.04, .84), maoD=(.52, -.14, 1.58), dedosD=.95, dedosE=.4, cotD=(1, .2, -.5), peE=(-.13, .03, 0), peD=(.14, -.03, 0), queixo=-.04)
     for i in range(6): a.em(-.7+i*.20, maoD=(.52+(.12 if i % 2 else -.10), -.14, 1.58), punhoD=(.35 if i % 2 else -.35), quadril=(.02 if i % 2 else -.02, 0, .87))
@@ -506,7 +506,7 @@ def _de_costas(): # a Nina lá dentro, com os dois poderes nas mãos
 def p_credito(t):
     breu(1., lambda y: .8); rua_(); portao_(0.); dia(1.); fas(t); im = math.exp(-t/.30); v, n_ = uma('cv', _credito), uma('cn', _de_costas); v.pose(t, dict(boca=bcv('e_luz', t, .95, 'riso', 'grito')) if .95 < t < 3.4 else None); n_.pose(t); espera9(t)
     lz('clar', '#cfe8ff', 900*im+60, (-.6, 17.5, 1.6), .7); lz('kv', '#ffe2b8', 230, (-2.0, 26.4, 2.8), .5); so('kv', 'VL'); lz('pf', '#ff7a2a', 170, tuple(FOGO_P), .2); lz('pa', '#4cb4ff', 170, tuple(ASAS_P), .2)
-    cam_(t, (0, (-.40, 26.5, 1.24), (.10, 23.4, 1.22), 25, -.03), (.80, (-.42, 26.3, 1.20), (.10, 23.4, 1.26), 24, .0), (4.1, (-.46, 25.95, 1.16), (.10, 23.4, 1.29), 25, .02), mao_=1.2, treme=.02*im); return dict(foco=VL)
+    cam_(t, (0, (-.22, 26.6, 1.24), (.12, 23.4, 1.22), 25, -.03), (.80, (-.24, 26.4, 1.20), (.12, 23.4, 1.26), 24, .0), (4.1, (-.26, 26.05, 1.16), (.12, 23.4, 1.29), 25, .02), mao_=1.2, treme=.02*im); return dict(foco=VL)
 DUR_['credito'] = 4.0
 # ---------- 21: a escolha ----------
 def _escolha():
@@ -516,5 +516,5 @@ def _escolha():
 def p_escolha(t):
     breu(1., lambda y: .55); a = uma('es', _escolha); fg, ag = A.e(t, 5.0, 5.25)*(1-A.e(t, 5.65, 5.9)), A.e(t, 5.8, 6.05)*(1-A.e(t, 6.5, 6.8)); a.pose(t, dict(boca=bcv('e_quer', t, 1.30, 'sorriso')) if 1.3 < t < 4.6 else None); espera9(t, 'fogo' if fg > .4 else 'asas' if ag > .4 else None, fg, ag)
     lz('pf', '#ff7a2a', 26+40*fg, tuple(FOGO_P+V((0, -.1, 0))), .16); lz('pa', '#4cb4ff', 26+40*ag, tuple(ASAS_P+V((0, -.1, 0))), .16); lz('frio', '#9cc4f4', 170, (.9, 14.6, 3.4), .9); lz('rosto', '#ffe2c0', 34, (-1.0, 8.2, 2.3), .5); so('rosto', 'nina')
-    cam_(t, (0, (-1.00, 7.00, 1.32), (-1.02, 10.6, 1.36), 30.5, .0), (4.6, (-1.01, 7.20, 1.32), (-1.02, 10.6, 1.33), 33, .0), (7.6, (-1.02, 7.10, 1.30), (-1.02, 10.6, 1.28), 32, .0), mao_=.6); return dict(foco=NI)
+    cam_(t, (0, (-1.00, 7.00, 1.32), (-1.02, 10.6, 1.36), 30.5, .0), (4.6, (-1.01, 7.05, 1.32), (-1.02, 10.6, 1.33), 29.5, .0), (7.6, (-1.02, 6.95, 1.30), (-1.02, 10.6, 1.28), 29, .0), mao_=.6); return dict(foco=NI)
 DUR_['escolha'] = 7.6
