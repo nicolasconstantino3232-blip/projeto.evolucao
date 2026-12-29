@@ -123,7 +123,6 @@ def fx(im, Z, c, q, i):
         for p_ in F.get('tochas') or []: g = np.random.default_rng(8); k = 14; ph = (g.random(k)+t*.9) % 1; im = bolhas(im, Z, c, np.array(p_)+np.stack([g.normal(0, .06, k), g.normal(0, .06, k), ph*1.3], 1), .08+.20*ph, [P.hx('#8a88b0')]*k, .16*(1-ph), .9)
         if F.get('forma') is not None: # cinza e brasa se juntam no corpo
             g = np.random.default_rng(4); k = 260; f_ = F['forma']; an = g.uniform(0, 6.28, k); al = g.uniform(.1, 4.2, k); r_ = g.uniform(.4, 2.2, k)*(.35+2.2*f_); an = an+t*2.2; im = bolhas(im, Z, c, np.stack([.15+np.cos(an)*r_, 8.4+np.sin(an)*r_*.8, al], 1), .035+.03*g.random(k), [P.FOGO['meio'] if j % 3 else P.FOGO['fora'] for j in range(k)], (.7+.6*np.sin(t*20+an))*(.35+.65*(1-f_)), .7)
-        if F.get('olho'): (x, y), z = pt(c, F['olho']); X = T(); X.soma(np.exp(-((X.xx-x)/(46*s))**2-((X.yy-y)/(16*s))**2).astype(np.float32), P.LUZ['fora'], .30); im = cola_fx(im, X, Z, z-1.2)
     if n == 'varrida':
         L = q.get('rastros') or []; L = [e for e in L if t-.17 <= e[0] <= t+1e-6]
         if len(L) > 1:
