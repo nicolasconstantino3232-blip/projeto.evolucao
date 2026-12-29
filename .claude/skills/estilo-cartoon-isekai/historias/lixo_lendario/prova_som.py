@@ -1,6 +1,7 @@
 """SOM da cena de prova, preso aos mesmos tempos de prova.py. python3 prova_som.py saida.wav
 Cada barulho nasce de uma coisa que se vê: tocha, garra, pedra, joelho no sabão, vassoura. Voz na frente, música abaixa para ela."""
 import sys; SAI = sys.argv[1]; sys.argv = sys.argv[:1]; from som import *; import wave as wv
+from scipy.signal import sosfiltfilt; from scipy.ndimage import maximum_filter1d
 Q = dict(zero=114, patada=72, sabao=76, saida=70); Z0 = 0.; PT = 114/30; SB = 186/30; SD = 262/30; FIM = 332/30; N = int((FIM+2.2)*R); EF, MU, VO, ECO = (np.zeros((N, 2)) for _ in range(4)); g = np.random.default_rng(11)
 def poe(b, t, s, v=1., pan=0., eco=0.):
     i = int(t*R); s = s[max(0, -i):]; i = max(0, i); s = s[:max(0, N-i)]; l, r = v*np.sqrt((1-pan)/2)*1.41, v*np.sqrt((1+pan)/2)*1.41; b[i:i+len(s), 0] += s*l; b[i:i+len(s), 1] += s*r
@@ -59,7 +60,8 @@ def voz():
     for k, t, v in (('p_susto', 2.65, .55), ('p_oi', 3.02, 1.05), ('p_ha', SD+1.13, .85), ('p_sabao', SD+1.49, 1.)): w = wv.open(f'{AQ}/voz/{k}.wav'); x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float)/32768; x = x/np.sqrt((x[np.abs(x) > .02]**2).mean())*.13*v; poe(VO, t, x, 1.); poe(ECO, t, x, .16)
 if __name__ == '__main__':
     zero(); patada(); sabao(); saida(); musica(); voz(); ta = T(1.7); ir = np.stack([fil(g.normal(0, 1, len(ta))*np.exp(-ta*3.9)*np.minimum(1, ta*90), 160, 5200) for _ in range(2)], 1); ir /= np.sqrt((ir**2).sum(0)); eco = np.stack([fftconvolve(ECO[:, k], ir[:, k])[:N] for k in range(2)], 1)
-    e, m, v = EF+eco*.50, MU*.62, VO; q = np.sqrt(np.convolve((v**2).max(1), np.ones(2400)/2400, 'same')); ab = sosfilt(butter(1, 6, fs=R, output='sos'), lim(q/.04)).clip(0, 1)[:, None]; o = v*1.9+e*(1-.62*ab)+m*(1-.75*ab); o = np.tanh(o*1.05)*.93; o = o[:int(FIM*R)]; n = int(.10*R); o[-n:] *= np.linspace(1, 0, n)[:, None]
+    e, m, v = EF+eco*.50, MU*.62, VO; q = np.sqrt(np.convolve((v**2).max(1), np.ones(2400)/2400, 'same')); ab = sosfiltfilt(butter(1, 9, fs=R, output='sos'), maximum_filter1d(lim(q/.030), int(.16*R))).clip(0, 1)[:, None]   # abre espaço um pouco antes da fala, senão grito curto fica enterrado
+    o = v*1.9+e*(1-.62*ab)+m*(1-.75*ab); o = np.tanh(o*1.05)*.93; o = o[:int(FIM*R)]; n = int(.10*R); o[-n:] *= np.linspace(1, 0, n)[:, None]
     w = wv.open(SAI, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((o*32767).astype('<i2').tobytes()); w.close(); dB = lambda x: round(20*np.log10(np.sqrt((x**2).mean())+1e-9), 1); print('som', round(len(o)/R, 2), 's pico', round(float(np.abs(o).max()), 2)); r_ = (e*(1-.62*ab)+m*(1-.75*ab))
     for k, a, b in (('susto', 2.65, 2.9), ('oi', 3.04, 3.42), ('ha', SD+1.27, SD+1.45), ('sabao', SD+1.53, SD+2.1)): i, j = int(a*R), int(b*R); print(k, 'voz', dB(v[i:j]*1.9), 'fundo', dB(r_[i:j]))
     print('nível por meio segundo', [dB(o[i:i+R//2]) for i in range(0, len(o)-R//4, R//2)])

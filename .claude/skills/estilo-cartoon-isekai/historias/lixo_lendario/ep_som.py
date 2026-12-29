@@ -1,6 +1,7 @@
 """SOM do episódio 1, "Sessenta segundos". python3 ep_som.py saida.wav [cena inicial] [cena final]
 Mesmos tempos de roteiro2.py e das cenas. A luta do zero até o sabão vem de prova_som.py; o resto nasce aqui. Tudo sintetizado, menos as vozes."""
 import sys; SAI = sys.argv[1]; RECORTE = sys.argv[2:4]; import roteiro2 as R2; INI, FALAS = R2.INI, R2.FALAS
+from scipy.signal import sosfiltfilt; from scipy.ndimage import maximum_filter1d
 AQ_ = __import__('os').path.dirname(__import__('os').path.abspath(__file__)); sys.argv = ['prova_som.py', SAI]; _s = open(AQ_+'/prova_som.py').read().split("if __name__ == '__main__':")[0]; exec(_s)
 N = int((R2.FIM+2.2)*R); EF, MU, VO, ECO, SECO = (np.zeros((N, 2)) for _ in range(5)); OFF = 0.
 def poe(b, t, s, v=1., pan=0., eco=0.):
@@ -89,7 +90,8 @@ def vozes():
 if __name__ == '__main__':
     FAL = []; [f() for f in (boca, bicho, balde, espada, cel, portao, olha, ninguem, clang, viu, grade, saco, conserto, antiga, fim_da_luta, luz, poder, credito, escolha, vozes)]
     ta = T(1.7); ir = np.stack([fil(g.normal(0, 1, len(ta))*np.exp(-ta*3.9)*np.minimum(1, ta*90), 160, 5200) for _ in range(2)], 1); ir /= np.sqrt((ir**2).sum(0)); eco = np.stack([fftconvolve(ECO[:, k], ir[:, k])[:N] for k in range(2)], 1)
-    e, m, v = EF+eco*.50+SECO, MU*.62, VO; q = np.sqrt(np.convolve((v**2).max(1), np.ones(2400)/2400, 'same')); ab = sosfilt(butter(1, 6, fs=R, output='sos'), lim(q/.04)).clip(0, 1)[:, None]; fundo = e*(1-.64*ab)+m*(1-.75*ab); o = np.tanh((v*1.9+fundo)*1.05)*.93
+    e, m, v = EF+eco*.50+SECO, MU*.62, VO; q = np.sqrt(np.convolve((v**2).max(1), np.ones(2400)/2400, 'same')); ab = sosfiltfilt(butter(1, 9, fs=R, output='sos'), maximum_filter1d(lim(q/.030), int(.16*R))).clip(0, 1)[:, None]   # abre espaço um pouco antes da fala, senão grito curto fica enterrado
+    fundo = e*(1-.64*ab)+m*(1-.75*ab); o = np.tanh((v*1.9+fundo)*1.05)*.93
     a, b = (INI[RECORTE[0]], INI[RECORTE[1]]+dict(R2.ORDEM)[RECORTE[1]]/30) if len(RECORTE) == 2 else (0., R2.FIM); o = o[int(a*R):int(b*R)]; n = int(.10*R); o[-n:] *= np.linspace(1, 0, n)[:, None]; w = wv.open(SAI, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((o*32767).astype('<i2').tobytes()); w.close()
     dB = lambda x: round(20*np.log10(np.sqrt((x**2).mean())+1e-9), 1); print('som', round(len(o)/R, 2), 's pico', round(float(np.abs(o).max()), 2))
     for k, i, j in FAL: x = v[int(i*R):int(j*R)]*1.9; f = np.abs(x).max(1) > .03; y = fundo[int(i*R):int(j*R)]; print(k, round(i, 2), round(j, 2), 'voz', dB(x[f]), 'fundo', dB(y[f]), '' if dB(x[f])-dB(y[f]) >= 9 else '  <<< perto demais')
