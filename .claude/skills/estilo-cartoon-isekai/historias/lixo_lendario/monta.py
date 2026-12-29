@@ -231,7 +231,7 @@ def carta(C, im, x, y, w, h, letra, nome_, sub, cor, u): # opção A ou B
     if u <= 0: return
     q = quica(u); gi = max(.04, abs(math.cos((1-sua(u/.6))*math.pi*1.5))); cy = y+h/2+260*(1-sua(u/.5)); x0, x1 = x-w/2*gi, x+w/2*gi; C.caixa(x0, cy-h/2, x1, cy+h/2, 54, (26, 14, 38), .93, cor, 12); v = sua((u-.55)/.3)
     if v > 0: C.forma(x-104, cy-h/2+54, x+104, cy-h/2+262, 104, cor, v); C.texto(x, cy-h/2+156, letra, 170, (28, 12, 30), v); C.texto(x, cy+66, nome_, 104, a=v); [C.texto(x, cy+168+k*62, l, 52, (226, 218, 240), v, 'mm', 'Bold') for k, l in enumerate(sub)]
-RELOGIO = dict(relogio=lambda t: 600-t*3.2, espada=lambda t: 418-t*9, celular=lambda t: 305-t*14, saco=lambda t: 123-t*3.0, portao=lambda t: 44-t*5.6, zero=lambda t: 3-t*1.82)
+RELOGIO = dict(relogio=lambda t: 600-t*3.2, espada=lambda t: 418-t*9, celular=lambda t: 305-t*14, saco=lambda t: 123-t*3.0, portao=lambda t: 44-t*3.4, zero=lambda t: 3-t*1.82)
 def placas(im, n, t, tf):
     C = Camada()
     if n == 'cidade' and t > 5.2: aovivo(C, t, sua((t-5.2)/.2), '2,3 mi assistindo')
