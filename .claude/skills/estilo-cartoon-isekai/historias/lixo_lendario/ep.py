@@ -1,9 +1,9 @@
 """EPISÓDIO 1, "Sessenta segundos": as cenas novas, no mesmo molde da prova (p_<nome>(t) monta o quadro). Vem depois de prova.py. DUR_ = segundos de cada cena; BC = boca pela voz gravada."""
 import boca_dragao as bd
 _BJ = __import__('json').load(open(AQ0+'/voz/bocas.json')); BL = dict(_='', f='fala', o='o', e='riso', d='dentes', g='grito')
-def bcv(k, t, ini, calado='traco', grito='fala'):
-    """boca da fala k que começa em ini; grito só quando a fala é gritada"""
-    s = _BJ[k]; i = int((t-ini)*30); return (lambda b: (grito if b == 'grito' else b) or calado)(BL[s[i]]) if 0 <= i < len(s) else calado
+def bcv(k, t, ini, calado='traco', grito='fala', serio=False):
+    """boca da fala k que começa em ini; grito só quando a fala é gritada; serio troca a boca larga do som de E e I, que parece sorriso, pela de dentes"""
+    s = _BJ[k]; i = int((t-ini)*30); return (lambda b: (grito if b == 'grito' else 'dentes' if serio and b == 'riso' else b) or calado)(BL[s[i]]) if 0 <= i < len(s) else calado
 def novo(k, f): # objeto de cena criado uma vez; nome começa com 'gota' ou 'po_' etc. para sumir sozinho entre as cenas
     return uma(k, f)
 def ESC(): return uma('escova', lambda: PROP.setdefault('ESC', pc.escova()))
@@ -216,7 +216,7 @@ def _viu():
     a.em(.5, cabeca=.0).em(.75, inclina=-.03, quadril=(0, .04, .872), queixo=-.03).em(1.2, inclina=.03, queixo=.05, cabeca=.05, quadril=(0, .02, .855)).em(2.0, maoD=(.30, -.22, .98), queixo=.07).em(2.5, queixo=.07); a.pisca(.30, 1.02, 1.95); a.folego = 1.35
     a.cara(-1, boca='traco', sobr=-.35, sobry=.45, olho=1.10).cara(1.05, boca='traco', sobr=-.45, sobry=.25, olho=1.02).cara(1.95, boca='triste', sobr=-.45, sobry=.15, olho=.95); return a.roda(2.7)
 def p_viu(t):
-    salao(0.); a = uma('aw', _viu); a.pose(t, dict(boca=bcv('e_viu', t, .42, 'traco')) if t < 2.0 else None); DG.pose(**MORTO); DG.mostra(True); DG.val['viva'].default_value = 0.; bota(VA, (-.50, 4.36, .52), (-.42, 4.34, 2.0)); E_ = ESC(); pc.some(E_, False); m = NI.maos[1][0].matrix_world; dirige(E_, m@V((0, 0, .062))+V((.02, .05, .16)), (0, 1, 0), (.10, .25, 1.))
+    salao(0.); a = uma('aw', _viu); a.pose(t, dict(boca=bcv('e_viu', t, .42, 'triste', serio=True)) if t < 2.0 else None); DG.pose(**MORTO); DG.mostra(True); DG.val['viva'].default_value = 0.; bota(VA, (-.50, 4.36, .52), (-.42, 4.34, 2.0)); E_ = ESC(); pc.some(E_, False); m = NI.maos[1][0].matrix_world; dirige(E_, m@V((0, 0, .062))+V((.02, .05, .16)), (0, 1, 0), (.10, .25, 1.))
     lz('key', '#ffe0c0', 60, (1.7, 9.7, 2.2), .4); so('key', 'nina'); lz('grade', '#cfe0ff', 34, (-1.2, 9.4, 1.9), .4); so('grade', 'NI'); lz('tras', '#ffb060', 420, (-3.2, .5, 4.6), .8); lz('luva', '#ffcf9a', 160, (-2.4, 8.2, 2.6), .7); so('luva', 'dragao')
     cam_(t, (0, (.52, 9.75, 1.36), (.68, 7.4, 1.33), 31, .0), (2.5, (.58, 9.42, 1.37), (.70, 7.4, 1.35), 34, .01), mao_=.7); return dict(foco=NI)
 # ---------- 7: presa ----------
@@ -231,7 +231,7 @@ def p_grade(t):
         R = gesto.Rz(-gi)
         for c, x in (('E', .330), ('D', .105)): q['mao'+c] = tuple(V(q['mao'+c]).lerp(R@(V((x, 21.715-pu, 1.15))-pos), 1) if c == 'D' or so_ < .001 else (R@(V((x, 21.715-pu, 1.15))-pos)).lerp(V((-.12, -.30, 1.10)), so_))
         so_ > .02 and q.update(palmaE=-1.5*so_, dedosE=tuple(mix(x, .15, so_) for x in q['dedosE'])); return {}
-    a.guia = g_; a.pose(t, dict(boca=bcv('e_sem', t, 1.10, 'traco')) if t > 1.05 else None); DG.pose(**MORTO); DG.mostra(True); DG.val['viva'].default_value = 0.
+    a.guia = g_; a.pose(t, dict(boca=bcv('e_sem', t, 1.10, 'traco', serio=True)) if t > 1.05 else None); DG.pose(**MORTO); DG.mostra(True); DG.val['viva'].default_value = 0.
     lz('rua', '#ffe2b8', 95, (1.3, 23.7, 2.3), .4); so('rua', 'nina'); lz('beira', '#ffcf9a', 60, (-1.6, 23.0, 1.0), .4); lz('tras', '#ffb060', 260, (-1.6, 17.5, 3.0), .5); so('tras', 'NI')
     cam_(t, (0, (.36, 23.55, 1.12), (.215, 21.1, 1.30), 26, .03), (1.0, (.35, 23.45, 1.14), (.215, 21.1, 1.32), 27, .02), (4.2, (.30, 23.10, 1.24), (.215, 21.1, 1.37), 30, .0), mao_=.9, treme=.010*abs(ba)); return dict(foco=NI)
 # ---------- 8: o saco treme ----------
