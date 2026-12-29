@@ -27,7 +27,7 @@
 > NINA: A minha oficina vai a leilão em dez dias. Faltam vinte mil reais. Ou seja… quarenta mil espadas.
 
 ## 3. O problema (0:39 a 0:59)
-**0:39.** O saco de lixo treme sozinho. Dois cacos sobem e se puxam, com faísca azul. *LIXO + LIXO = ?* Relógio: **02:00**.
+**0:39.** O saco de lixo treme sozinho. Dois cacos de cristal sobem e se puxam, com faísca azul. *LIXO + LIXO = ?* Relógio: **02:00**.
 > NINA: Ué… desde quando lixo se mexe?
 
 **0:43.** Do lado de fora, o Valente manda fechar o portão. A Nina corre e chega tarde. *TRANCADO.*
@@ -68,8 +68,7 @@ A imagem congela: **O QUE A NINA FAZ?**
 
 *COMENTE A OU B. A mais votada vira o próximo episódio.*
 
-## Pistas para quem assistir de novo
-- Os cacos que se puxam no saco são da mesma espada que valia 50 centavos.
+## Pista para quem assistir de novo
 - O homem de terno oferece o valor exato da dívida, que só a Nina e o celular dela conheciam.
 
 ## Para onde vai (ideias para o episódio 2)
