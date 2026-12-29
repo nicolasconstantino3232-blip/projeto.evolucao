@@ -19,7 +19,7 @@ _C = [
  ('apagada', 6.3, 'O portão se abre sozinho e o sol entra. MASMORRA APAGADA. PRIMEIRA VEZ NA HISTÓRIA.'),
  ('terno', 10.5, 'Palmas lentas. Um homem de terno na luz do portão, com uma maleta.'),
  ('susto', 2.6, 'Nina aperta a vassoura. Ele ofereceu exatamente o que ela deve.'),
- ('escolha', 5.8, 'A imagem congela. A: VENDER. B: GUARDAR.')]
+ ('escolha', 7.0, 'A imagem congela. A: VENDER. B: GUARDAR.')]
 CENAS, _t = {}, 0.
 for n_, d_, x_ in _C: CENAS[n_] = (round(_t, 3), d_, x_); _t += d_
 FIM = round(_t, 3)

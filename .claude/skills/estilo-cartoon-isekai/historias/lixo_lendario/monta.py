@@ -251,7 +251,7 @@ def placas(im, n, t, tf):
     if n == 'terno' and 2.6 < t < 6.2: nome(C, (t-2.7)/1., sua((t-5.9)/.25), 'COLOSSO S.A.', 'dona das masmorras', VERM, y=1590)
     if n == 'terno' and 7.0 < t < 9.35: u = lim((t-7.0)/.25); C.texto(W/2, 660, 'R$ 20.000', 210*(.7+.3*quica(u)), VERDE, u, 'mm', 'Black', 18)
     if n == 'escolha' and t > PARA: # congelou: cor vai embora, o público decide
-        v = t-PARA; f = sua(v/.25); lu = im.mean(-1, keepdims=True); im = im*(1-.62*f)+lu*np.array((.78, .72, 1.15), np.float32)*.62*f; yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; im = im*(1-f*(.10+.55*np.clip((yy-.42)/.14, 0, 1))); C.texto(W/2, 1190, 'O QUE A NINA FAZ?', 112, a=sua((v-.15)/.25), cont=13); carta(C, im, 382, 1300, 610, 660, 'A', 'VENDER', ('paga a dívida', 'e salva a oficina'), AMB, (v-.35)/.6); carta(C, im, 1058, 1300, 610, 660, 'B', 'GUARDAR', ('fica forte', 'e perde a oficina'), AZUL, (v-.62)/.6); a = sua((v-1.3)/.3); C.texto(W/2, 2070, 'COMENTE  A  OU  B', 104*(1+.02*math.sin(v*7)), AMB, a, 'mm', 'Black', 13); C.texto(W/2, 2170, 'a mais votada vira o próximo episódio', 60, CREME, a, 'mm', 'Bold', 9)
+        v = t-PARA; f = sua(v/.25); lu = im.mean(-1, keepdims=True); im = im*(1-.62*f)+lu*np.array((.78, .72, 1.15), np.float32)*.62*f; yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; im = im*(1-f*(.10+.55*np.clip((yy-.49)/.12, 0, 1))); C.texto(W/2, 1345, 'O QUE A NINA FAZ?', 112, a=sua((v-.15)/.25), cont=13); carta(C, im, 382, 1440, 610, 620, 'A', 'VENDER', ('paga a dívida', 'e salva a oficina'), AMB, (v-.35)/.6); carta(C, im, 1058, 1440, 610, 620, 'B', 'GUARDAR', ('fica forte', 'e perde a oficina'), AZUL, (v-.62)/.6); a = sua((v-1.3)/.3); C.texto(W/2, 2150, 'COMENTE  A  OU  B', 104*(1+.02*math.sin(v*7)), AMB, a, 'mm', 'Black', 13); C.texto(W/2, 2244, 'a mais votada vira o próximo episódio', 60, CREME, a, 'mm', 'Bold', 9)
     legenda(C, tf, y=2212 if n == 'celular' and t < 2.6 else 1990); return C.junta(im)
 PARA = 2.4
 def degrau(x, a, b): u = np.clip((x-a)/(b-a), 0, 1); return u*u*(3-2*u)
@@ -278,9 +278,16 @@ def lentos(S, n, i, t): # câmera lenta: desenhos novos entre i e i+1
         o = f'{S}/fim/{i:05d}_{k+1}.jpg'
         if os.path.exists(o): continue
         g = lambda j: cv2.imread(f'{S}/luz/{j:05d}.png', -1)[..., ::-1].astype(np.float32)/65535; im = q2.em_2k(qm.meio(g(i), g(i+1), f, NU), sem=i*7+k, nucleos=NU); im = placas(im, n, t+f/30, (i+f)/30); cv2.imwrite(o, (im[..., ::-1]*255+.5).astype(np.uint8), [1, 95])
+def congela(S, so=None): # fim do episódio: a imagem para no último quadro da cena e o público escolhe; o quadro só respira (avanço de 3%)
+    i0, a = max(i for i, *_ in RO.lista('escolha')), RO.CENAS['escolha'][0]; b = cv2.imread(f'{S}/luz/{i0:05d}.png', -1)[..., ::-1].astype(np.float32)/65535; b = q2.em_2k(b, sem=i0, nucleos=NU)
+    for i in range(i0+1, round(RO.FIM*30)):
+        o = f'{S}/fim/{i:05d}.jpg'
+        if (so and i not in so) or (not so and os.path.exists(o)): continue
+        z = 1+.03*(1-math.exp(-(i-i0)/38)); im = cv2.warpAffine(b, np.float32([[z, 0, W/2*(1-z)], [0, z, H*.42*(1-z)-140*(1-math.exp(-(i-i0)/5.))]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT).clip(0, 1); im = placas(im, 'escolha', i/30-a, i/30); cv2.imwrite(o, (im[..., ::-1]*255+.5).astype(np.uint8), [1, 95])
 if __name__ == '__main__':
     D, S = sys.argv[1:3]; SO = [int(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else None; os.makedirs(S+'/fim', exist_ok=True)
     for n in sys.argv[3].split(','):
+        if n == 'congela': congela(S, SO); print('CENA', n, flush=True); continue
         os.environ.get('SO_FIM') or luz(D, S, n, SO); L, J = dados_cena(D, n); R = [i for i, t, faz, pl in L if faz]
         for i, t, faz, pl in L:
             (not SO or i in SO) and lentos(S, n, i, t)
