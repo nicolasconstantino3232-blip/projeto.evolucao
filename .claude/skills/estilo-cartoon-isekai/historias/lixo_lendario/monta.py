@@ -40,6 +40,11 @@ def ceu_limpo(im, Z, c, t):
     if t < 5.2 and min(z for _, z in q_) > 1: # o interior está longe demais para as luzes: brasa pulsando no fundo
         x0, x1 = min(p[0] for p, _ in q_), max(p[0] for p, _ in q_); y0, y1 = min(p[1] for p, _ in q_), max(p[1] for p, _ in q_); Y, X = np.mgrid[0:c.H, 0:c.W]; dentro = (X > x0) & (X < x1) & (Y > y0) & (Y < y1) & (im[..., 2] > im[..., 0]*1.02) & (Z > q_[0][1]-3); dentro = cv2.GaussianBlur(dentro.astype(np.float32), (0, 0), .5)[..., None]; v = np.clip((y1-Y)/(y1-y0), 0, 1)[..., None]; fo = np.array(P.hx('#ff8a2c'))*(1.7*(1-v)**1.4+.25)+np.array(P.hx('#7a1420'))*.6*v; im = im*(1-dentro)+(fo*(.85+.15*math.sin(t*9)+.08*math.sin(t*23))).astype(np.float32)*dentro
     return im
+def asa_limpa(im, Z, c, cx=0.):
+    """luz de tocha que passa pelas dobras da asa vira recorte com cara de dedo: troca só esses pedaços finos pela cor da asa em volta"""
+    d, n = c.raio(1); Pm = c.p+d*(np.minimum(Z, 50)*n)[..., None]; asa = (np.abs(Pm[..., 0]-cx) > 1.05) & (Pm[..., 2] > 1.1) & (Z > 4.5) & (Z < 14) & (im[..., 0] > 2.0*im[..., 1])
+    g8 = (np.clip(im/3., 0, 1)**(1/2.2)*255).astype(np.uint8); md = cv2.medianBlur(g8, 27); lu, lm = g8.astype(np.float32).max(-1), md.astype(np.float32).max(-1); vm = md.astype(np.float32); m = asa & (lu > lm*1.22+4) & (vm[..., 0] > vm[..., 1]*1.35)
+    m = cv2.dilate(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)), np.ones((3, 3), np.uint8)).astype(np.float32)*(im[..., 0] > 1.5*im[..., 1]); m = cv2.GaussianBlur(m, (0, 0), .8)[..., None]; return im*(1-m)+((vm/255)**2.2*3.)*m
 RUA = ('cidade', 'portao', 'apagada', 'terno')
 def fx(im, Z, c, q, i):
     n, t, F = q['cena'], q['t'], q['fx']; f = i; p = c.p; s = c.W/360
@@ -108,7 +113,7 @@ def luz(D, S, n, so=None):
         o = f'{S}/luz/{i:05d}.png'
         if so and not any(0 <= x-i <= 8 for x in so) and i not in so: ant = None; continue
         if pl != pa: ant = None; pa = pl
-        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = ceu_limpo(im, Z, c, q['t']) if n in RUA else im; im = qc.firme(im, Z, c, ant); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
+        q = J[i]; im, Z = qc.le(f'{D}/{i:05d}.exr'); c = qc.Cam(q['M'], q['mm'], q['W'], q['H']); im = ceu_limpo(im, Z, c, q['t']) if n in RUA else asa_limpa(im, Z, c, -.5 if n == 'varrida' else 0.) if n in ('dragao', 'zero', 'fogo', 'varrida') else im; im = qc.firme(im, Z, c, ant); ant = (im, Z, c); im = qc.ar_iluminado(im, Z, c, luzes_ar(q), .0042); im = fx(im, Z, c, q, i)
         v = next((K[j][0] for j in (k+1, k-1) if 0 <= j < len(K) and K[j][1] == pl), None)
         if v: b = J[v]; ob = .5/abs(v-i); bo = q['fx'].get('corpo'); co = [(np.array(bo['p'])+(0, 0, z_), np.array(bo['p'])+(0, 0, z_)+np.array(bo['v'])/30*abs(v-i)*(1 if v > i else -1), .75) for z_ in (.35, 1.05)] if bo else (); im = qc.movimento(im, Z, c, qc.Cam(b['M'], b['mm'], b['W'], b['H']), co, ob, 9, 26.)
         cv2.imwrite(o, (qc.revela(im, grao=0, aberra=0)[..., ::-1]*65535+.5).astype(np.uint16))

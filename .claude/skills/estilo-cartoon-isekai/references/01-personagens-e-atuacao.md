@@ -75,3 +75,5 @@ Crie pessoas novas para esses papéis. Não use os personagens, nomes ou canais 
 - **P52 [crítica do usuário e do crítico, Doca 9]** Sobrancelha: ponta de dentro para cima é medo ou pena; para baixo é raiva. No código, `sobr` negativo é preocupado e positivo é bravo.
 - **P53 [crítica do usuário e do crítico, Doca 9]** Em perigo, ninguém fica parado: em meio segundo os adultos olham, abaixam e cobrem a criança com o corpo.
 - **P54 [crítica do usuário e do crítico, Doca 9]** Um objeto atravessa as épocas (o cachecol vermelho): gasto a cada idade, sempre à vista.
+- **P55 [aprendido em Lixo Lendário]** Cabo, arma e braço não cruzam o rosto. Segure com as mãos na altura do peito e incline o objeto para fora: em close, ele aparece ao lado da bochecha. Atrás de grade, o rosto fica no vão e as mãos nas duas barras que o emolduram.
+- **P56 [aprendido em Lixo Lendário]** Mão que segura: o cabo passa pelo centro do punho fechado, não pelo pulso (`filme.empunha()`), e a guarda da espada fica logo acima dos dedos.

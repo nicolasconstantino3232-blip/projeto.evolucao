@@ -156,7 +156,7 @@ def c_terno(t):
     if t < 9.35: cam_(t, (6.2, (.16, 18.05, 1.80), (0, 19.9, 1.24), 27.5, .02), (9.35, (.06, 18.32, 1.70), (0, 19.9, 1.32), 29.5, .0), luz=(-.6, .5, .3), cor='#ffe0bc')
     else: cam_(t, (9.35, (.04, 18.62, 1.52), (0, 20, 1.44), 31, .0), (10.5, (.0, 18.92, 1.50), (0, 20, 1.46), 33, .0), luz=(-.6, .5, .3), cor='#ffe0bc')
     lz('grana', '#fff0b0', 9*ap, (0, y_-.05, z_+.30), .10); return dict(grana=V((0, 19.5, z_+.15)) if t < 9.35 else None, raios=.4)
-def _nina_sol(t, ro, ol, k=None, **q): modo('sol'); _sai(); ms.portao(1.35); ap = q.pop('aperta', 0); vara(LE, NI, (0, 2.4, 0), .10, (-.02+.02*ap, 2.05, .52+.03*ap), (.46-.05*ap, 2.10+.03*ap, 1.82), uE=.24, uD=.40, **A.vivo({**dict(inclina=-.04-.04*ap, queixo=.02, olhar=ol, tomba=-.03, quadril=(0, .02*ap, .88-.015*ap)), **q}, t), rosto=ro); lz('azul', '#48c0ff', 12, (-.06, 1.8, .9), .06); return dict(raios=.5)
+def _nina_sol(t, ro, ol, k=None, **q): modo('sol'); _sai(); ms.portao(1.35); ap = q.pop('aperta', 0); vara(LE, NI, (0, 2.4, 0), .10, (-.07+.02*ap, 2.05, .56+.03*ap), (.29-.03*ap, 2.10+.03*ap, 1.87), uE=.24, uD=.40, **A.vivo({**dict(inclina=-.04-.04*ap, queixo=.02, olhar=ol, tomba=-.03, quadril=(0, .02*ap, .88-.015*ap)), **q}, t), rosto=ro); lz('azul', '#48c0ff', 12, (-.06, 1.8, .9), .06); return dict(raios=.5)
 def c_susto(t):
     a = mola(t, .05, .35, .2); r_ = _nina_sol(t, rost('n10', t, dict(boca='traco', olho=1.06, sobr=.4, sobry=.3, px=.35*(1-e(t, 1.6, 2.0))), (1.45,)), .10, aperta=a); cam_(t, (0, (.10, .92, 1.47), (0, 2.4, 1.42), 29.5, -.02), (2.6, (.02, 1.12, 1.48), (0, 2.4, 1.44), 31, .0), cor='#ffe8c8'); return r_
 def c_escolha(t):
