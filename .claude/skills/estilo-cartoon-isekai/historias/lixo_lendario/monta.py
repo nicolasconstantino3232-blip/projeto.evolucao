@@ -166,8 +166,9 @@ def legenda(C, t, y=1990, tam=104):
             if u > 0: q = 1+.16*math.sin(math.pi*u) if u < 1 else 1.; C.texto(x+larg(w, tm)/2, y+(1-u)**2*26, w, tm*q, AMB if am else (255, 255, 255), u*sa, 'mm', 'Black', 13)
             x += larg(w, tm)+esp
 def quica(u): u = lim(u); return 1-math.exp(-5.5*u)*math.cos(8*u)*(1-u)
-def aovivo(C, t, a, gente): # selo de transmissão
-    C.caixa(70, 236, 70+236, 236+78, 20, (214, 34, 44), .96*a); C.d.ellipse((92, 261, 120, 289), fill=(255, 255, 255, int(255*a*(.55+.45*math.sin(t*6))))); C.texto(208, 276, 'AO VIVO', 40, a=a); C.caixa(322, 236, 322+larg(gente, 40, 'Bold')+48, 314, 20, (18, 10, 24), .62*a); C.texto(346, 276, gente, 40, a=a, anc='lm', g='Bold')
+def aovivo(C, t, a, gente): # selo de transmissão, em tamanho que se lê no celular
+    l1 = 118+larg('AO VIVO', 60); C.caixa(70, 226, 70+l1, 334, 26, (214, 34, 44), .96*a); C.d.ellipse((98, 261, 136, 299), fill=(255, 255, 255, int(255*a*(.55+.45*math.sin(t*6))))); C.texto(156, 281, 'AO VIVO', 60, a=a, anc='lm', cont=0)
+    x = 70+l1+18; C.caixa(x, 226, x+64+larg(gente, 60, 'Bold'), 334, 26, (18, 10, 24), .62*a); C.texto(x+32, 281, gente, 60, a=a, anc='lm', g='Bold', cont=0)
 def chefe(C, u, nome, nv, vida, dano=0., some=0.): # barra do chefão
     a = 1-some; w = 1120*sua(u/.6); x0 = W/2-w/2; y = 500; C.texto(W/2, y-74, nome, 74, CREME, sua((u-.3)/.4)*a, 'mm', 'Black', 9); C.caixa(x0-8, y-16, x0+w+8, y+36, 26, (20, 8, 16), .86*a, (255, 226, 170), 5)
     if dano > vida: C.caixa(x0, y-8, x0+w*dano, y+28, 18, (255, 240, 200), a)
