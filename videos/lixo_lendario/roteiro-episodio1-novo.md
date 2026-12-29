@@ -1,6 +1,6 @@
 # LIXO LENDÁRIO, episódio 1: "Sessenta segundos"
 
-Vertical, 2K, cerca de 1 min 20 s. Personagens: **Nina** (faxineira de masmorra, nível 0) e **Valente** (herói nº 1, nível 87).
+Vertical, 2K, cerca de 1 min 30 s. Personagens: **Nina** (faxineira de masmorra, nível 0) e **Valente** (herói nº 1, nível 87).
 
 **A ideia em uma frase:** ela tem um minuto para sair antes que o dragão ressuscite, e o herói que a viu lá dentro tranca a porta.
 
@@ -9,7 +9,7 @@ Vertical, 2K, cerca de 1 min 20 s. Personagens: **Nina** (faxineira de masmorra,
 ---
 
 ## 1. A boca (0:00 a 0:10)
-**Primeiro quadro:** dentes enormes em volta da tela, como se a câmera estivesse na garganta. No meio, a Nina escova um canino do tamanho da cabeça dela. A mandíbula está escorada com a vassoura. No canto, uma luzinha: **● REC**. Relógio: **01:00**.
+**Primeiro quadro:** dentes enormes em volta da tela, como se a câmera estivesse na garganta. No meio, a Nina escova um canino do tamanho da cabeça dela. A mandíbula está escorada com a vassoura.  Relógio: **01:00**.
 > NINA: Esse dragão morreu faz nove minutos. Em um minuto… ele volta.
 
 A câmera sai da boca e mostra o bicho inteiro, do tamanho do salão. Ela é um pontinho amarelo.
@@ -56,28 +56,44 @@ Montagem rápida, no ritmo do relógio: fita adesiva no dente, cabo da vassoura,
 Silêncio total. O dragão se desfaz em luz, do focinho até a ponta do rabo, e o vento passa por ela.
 > NINA: …Limpo.
 
-## 7. A virada (1:02 a 1:20)
-O portão abre, e o sol entra. A multidão, muda. O Valente passa na frente dela de braços abertos.
-> VALENTE: Eu voltei e acabei com ele! De novo!
+## 7. O poder (1:12 a 1:30)
+A luz do dragão não vai embora. Ela para no ar, volta girando em volta da Nina e se junta em cima das mãos dela:
+- na esquerda, uma **cabeça de dragão feita de fogo**, que cospe uma chaminha;
+- na direita, um par de **asas de luz**, que bate e levanta vento.
 
-A multidão explode. A Nina, atrás, de vassoura na mão. Uma luzinha vermelha pisca no chão: o **drone do Valente**, caído, ainda gravando. Ela pega. Na tela, o vídeo volta até o portão: *"Não. Ninguém."*
+> NINA: Lixo de dragão… vira poder?
 
-O Valente percebe. O sorriso treme. Ele chega perto e fala entre os dentes:
-> VALENTE: Vinte mil. Agora. Apaga isso.
+*Na tela: TODO BICHO DEIXA DOIS PODERES. VOCÊ SÓ FICA COM UM.*
 
-O celular dela vibra: *FALTAM R$ 20.000.* O dedo dela para em cima da tela. A capa do vídeo é o **primeiro quadro do episódio**: ela dentro da boca do dragão.
+Do lado de fora, o clarão assusta o Valente, que se encolhe todo. Ele vê que a multidão está olhando, abre os braços e se exibe na frente da grade ainda trancada.
+> VALENTE: Viram essa luz? Fui eu!
 
-> **A: APAGAR** e salvar a oficina · **B: POSTAR** e o país inteiro vê quem ele é
+A Nina ouve. Olha por cima do ombro para o portão. Olha para o fogo. Olha para as asas. E sorri.
+> NINA: Qual dos dois… ele vai odiar mais?
 
-*COMENTE A OU B. A mais votada vira o próximo episódio.*
+> **A: FOGO** e derreter o portão · **B: ASAS** e sair voando por cima dele
+
+*COMENTE A OU B. O outro poder some para sempre.*
 
 ---
 
+## A regra da série
+**Todo bicho que a Nina limpa deixa dois poderes que têm a ver com ele. Ela só fica com um, e quem escolhe é o público.** O que não for escolhido some para sempre. Os poderes ficam com ela, então cada temporada pode ser diferente da que a gente imaginou.
+
+| Bicho | Poder A | Poder B |
+|---|---|---|
+| **Dragão** | Fogo | Asas |
+| **Toco de Mil Olhos** | Ver através das paredes | Ver três segundos no futuro |
+| **Coruja Velha** | Enxergar no escuro | Andar sem fazer barulho |
+| **Troll do Lodo** | Força de dez pessoas | Sarar sozinha |
+| **Cervo Oco** | Imitar qualquer voz | Falar com quem já se foi |
+| **O Galho-Seco** | Ficar invisível parada | Fazer planta crescer |
+| **Lacraia de Caras** | Trocar de rosto | Andar pelas paredes |
+
 ## Por que dá vontade de ver de novo
-- O **● REC** está no canto desde o primeiro segundo. O que a pessoa assistiu **era o vídeo do drone**.
-- O final termina na capa do vídeo, que é o primeiro quadro. Quando recomeça, parece que alguém apertou o play.
-- O drone caído aparece no fundo da cena 1, piscando.
 - O sabão do começo é o que derruba o dragão. O dente escovado é o que brilha no bote.
+- A câmera do bote é a mesma do primeiro quadro: dentro da boca. Na primeira vez a Nina está a salvo. Na segunda, a boca é que vem.
+- Os dois poderes já estão no primeiro minuto: o fogo quase acerta a Nina, e as asas quase a derrubam.
 
 ## O que mudou em relação ao roteiro antigo
 | Antes | Agora |
@@ -87,8 +103,9 @@ O celular dela vibra: *FALTAM R$ 20.000.* O dedo dela para em cima da tela. A ca
 | O perigo só apertava aos 50 s | O relógio corre desde o começo |
 | Uma vassoura mágica resolvia | Ela vence com o que sabe: sabão, conserto e varrida |
 | O Valente era só exibido | Ele trai a Nina, e o público toma partido |
-| Vender ou guardar um objeto | Dinheiro ou justiça |
+| Vender ou guardar um objeto | Escolher o poder que o dragão deixou |
 
 ## Para onde vai
-- **Se der A:** a oficina está salva, mas o drone guardava uma cópia. No episódio 2, alguém manda o vídeo para ela, com uma pergunta: *"Quanto você quer por ela?"*
-- **Se der B:** o país inteiro sabe. E a empresa dona das masmorras descobre que existe uma vassoura capaz de apagar todas elas.
+- **Se der A:** ela derrete o portão na frente da multidão, e a mentira do Valente derrete junto. Mas fogo queima dinheiro: a oficina dela corre perigo toda vez que ela espirra.
+- **Se der B:** ela sai voando por cima de todo mundo, e a cidade inteira filma. Agora qualquer herói quer as asas.
+- **Nos dois casos:** os R$ 20.000 continuam faltando, e a empresa dona das masmorras descobre que existe alguém que limpa um bicho para sempre.

@@ -41,7 +41,7 @@ def sabao():
     poe(EF, a+L0-.05, boom(1.1, 64, 28, .1), .60, 0, .4); [poe(EF, a+L0+.18+j*.52, coracao(), .55) for j in range(2)]; poe(EF, a+L1-.10, varre(.50, 260, 2400, 1.7)*rampa(.50, (0, 0), (.30, 1), (.50, 0)), .50, -.1, .3)
 def saida():
     a = SD; c = varre(.64, 1300, 600, 1.5); poe(EF, a, c*rampa(.64, (0, .9), (.64, 0)), .24, 0, .3); [poe(EF, a+t, passo(), v, p, .4) for t, v, p in ((.84, .46, -.2), (1.02, .40, .2))]
-    [poe(EF, a+t, varre(.22, 500, 1900, 1.5)*np.sin(np.pi*T(.22)/.22), v, p, .2) for t, v, p in ((.72, .20, -.4), (.90, .27, .4), (1.08, .27, -.3))]; poe(EF, a+1.40, boom(.13, 260, 150, .4)+ferro(.13, (820, 1240, 1980, 2600, 3300), 40)*.2, .26, .1, .3)
+    [poe(EF, a+t, varre(.22, 500, 1900, 1.5)*np.sin(np.pi*T(.22)/.22), v, p, .2) for t, v, p in ((.88, .20, -.4), (1.07, .27, .4), (1.25, .27, -.3))]; poe(EF, a+1.44, boom(.13, 260, 150, .4)+ferro(.13, (820, 1240, 1980, 2600, 3300), 40)*.2, .26, .1, .3)
     poe(EF, a, fogareu(.5)*rampa(.5, (0, .7), (.5, 0)), .20, .2, .4); t = T(.62); u = t/.62; f = 88+46*u**2; x = np.tanh(1.3*sum(np.sin(PI2*np.cumsum(f*k)/R)*b for k, b in ((1, 1.), (2, .8), (3, .5), (4, .3))))*np.sin(np.pi*u**.8); poe(EF, a+1.12, x*.7+.3*bufo(.62), .30, -.35, .6); poe(EF, a+.3, crepita(2.2, 22), .12, -.3, .4)   # o dragão pergunta "hã?"
     [poe(EF, a+float(t), np.sin(PI2*np.cumsum(rampa(.06, (0, f), (.06, f*1.8)))/R)*np.hanning(int(.06*R)), .045, float(p)) for t, f, p in zip(g.uniform(.1, 2.1, 18), g.uniform(900, 2000, 18), g.uniform(-.6, .6, 18))]
 def musica():
