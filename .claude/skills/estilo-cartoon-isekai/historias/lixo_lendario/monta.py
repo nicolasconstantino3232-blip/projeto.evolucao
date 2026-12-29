@@ -154,6 +154,7 @@ class Camada:
     def cola(s, x0, y0, m, cor, a): # tinta com máscara lisa, somada por cima do que já existe (nunca fura a placa de baixo)
         t = Image.new('RGBA', m.size, cor+(0,)); t.putalpha(m.point(lambda v: int(v*lim(a)+.5))); s.poe(t, x0, y0)
     def poe(s, t, x0, y0):
+        if x0 >= W or y0 >= H or x0+t.width <= 0 or y0+t.height <= 0: return   # inteiro fora da tela
         s.nada = False; cx, cy = max(0, -x0), max(0, -y0); t = t.crop((cx, cy, min(t.width, W-x0), min(t.height, H-y0)))
         if t.width > 0 and t.height > 0: s.im.alpha_composite(t, (x0+cx, y0+cy))
     def forma(s, x0, y0, x1, y1, r, cor, a, dentro=0): # canto redondo desenhado 4 vezes maior e reduzido: borda sem degrau. dentro > 0: só o aro dessa grossura

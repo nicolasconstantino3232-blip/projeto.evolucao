@@ -74,6 +74,8 @@ Tire o som na cabeça: dá para entender? Depois leia a narração frase por fra
 | Personagem não toca em nada | Pisar, apoiar, empurrar, molhar, levantar poeira |
 | Objeto que ninguém reconhece em 1 s | Silhueta mais clara, menos e maiores |
 | Figurante atravessando sucata, móvel ou outro figurante | Rota livre para cada um |
+| Porta, portão ou janela aberta mostra vazio, céu ou mancha onde deveria ter um cômodo | Iluminar o lado de dentro com luz própria (tocha, lâmpada, brasa) e mostrar o fundo dele |
+| Capa, cabelo ou pano voa e tapa a cabeça de quem age | Vento para trás e para o lado, com a ponta tremendo; a cabeça sempre livre |
 
 ## 7. Luz, cor e efeitos
 
@@ -86,6 +88,8 @@ Tire o som na cabeça: dá para entender? Depois leia a narração frase por fra
 | Tela branca longa, ou branco sujo com borda cinza | Metade do tempo; sem borda escura por cima |
 | Pisca mais de 3 vezes por segundo | Suavizar: pode fazer mal a quem é sensível à luz |
 | Efeito igual repetido (mesma nuvem, mesma faísca) | 3 formas e fases diferentes |
+| Objeto muda de cor no meio do plano (filtro de efeito que pega o que não devia) | Tirar o objeto da máscara do filtro e conferir o plano inteiro |
+| Borda em degraus em placa, barra ou selo, mesmo com a cena nítida | Desenhar 4 vezes maior e reduzir. Ampliar os cantos no tamanho real para ver |
 
 ## 8. Texto e legenda
 
