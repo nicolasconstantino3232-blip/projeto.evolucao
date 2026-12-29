@@ -1,6 +1,6 @@
 """Renderiza o episódio 1 inteiro. python ep_render.py <pasta> <largura> <amostras> [cena1,cena2] [passo] [fase]  → <pasta>/<cena>_NNN.exr, 30 por segundo. Pula quadro pronto.
 MATERIA_CACHE=<pasta> guarda as texturas assadas entre uma execução e outra."""
-import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); B_ = sys.argv[:]; AQ_ = os.path.dirname(os.path.abspath(__file__)); D_, W_, AM_ = B_[1], int(B_[2]), int(B_[3]); QUE = (B_[4] if len(B_) > 4 else ','.join(n for n, _ in __import__('roteiro2').ORDEM)).split(','); PA, FA = int(B_[5]) if len(B_) > 5 else 1, int(B_[6]) if len(B_) > 6 else 0
+import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); B_ = sys.argv[:]; AQ_ = os.path.dirname(os.path.abspath(__file__)); D_, W_, AM_ = B_[1], int(B_[2]), int(B_[3]); QUE = (B_[4] if len(B_) > 4 and B_[4] else ','.join(n for n, _ in __import__('roteiro2').ORDEM)).split(','); PA, FA = int(B_[5]) if len(B_) > 5 else 1, int(B_[6]) if len(B_) > 6 else 0
 os.makedirs(D_, exist_ok=True); sys.argv = [AQ_+'/filme.py', D_, 'nada', str(W_), str(AM_)]; sys.path.insert(0, AQ_); __file__ = AQ_+'/filme.py'; T0 = time.time(); exec(open(__file__).read().split("if __name__ == '__main__':")[0])
 import figurino; figurino.corpos(NI, VL, TE)
 for h in (NI, VL, TE): em(h, (0, 3, 0), 0., maoE=(-.30, -.10, .80), maoD=(.26, -.24, 1.02))

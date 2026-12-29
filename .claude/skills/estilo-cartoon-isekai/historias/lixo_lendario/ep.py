@@ -146,14 +146,19 @@ def _tchau():
     a.cara(-1, boca='riso', sobr=.1, sobry=.2, olho=.95).cara(1.95, boca='sorriso', sobr=.0, sobry=.25, olho=1.02).cara(2.4, boca='traco', sobr=-.1, sobry=.35, olho=1.08); return a.roda(3.4)
 def rua_(): # calçada escura fora do portão, para a beira do quadro não dar no vazio
     def f():
-        s_ = No('fa_rua'); tc = s_.n('ShaderNodeNewGeometry').outputs['Position']; n1 = s_.n('ShaderNodeTexNoise', {'Vector': tc, 'Scale': 3., 'Detail': 8., 'Roughness': .7}).outputs[0]; m = s_.fim(s_.n('ShaderNodeBsdfPrincipled', {'Base Color': s_.rampa(n1, [(.3, srgb('#2e2a2c')), (.7, srgb('#5a5048'))]), 'Roughness': .55, 'Normal': s_.n('ShaderNodeBump', {'Height': n1, 'Strength': .5, 'Distance': .03}).outputs[0]}).outputs[0]); return ce.malha('gota_rua', [(-9, 24.6, -.42), (9, 24.6, -.42), (9, 34, -.42), (-9, 34, -.42)], [(0, 1, 2, 3)], m)
+        g = np.random.default_rng(8); K = ce.Monte(); m = next(x for x in bpy.data.materials if x.name.startswith('laje')); y = 17.
+        while y < 31: # paralelepípedo gasto, na mesma pedra do salão
+            h = g.uniform(.30, .42); x = -7+g.uniform(-.3, 0)
+            while x < 7: w = g.uniform(.34, .62); ms.caixa(K, m, (x+.014, y+.014, -.75), (x+w-.014, y+h-.014, -.315+g.uniform(-.012, .0)), g.uniform(.70, 1.05)); x += w
+            y += h
+        antes = set(bpy.data.objects); K.fim(.012); o = (set(bpy.data.objects)-antes).pop(); o.name = 'gota_rua'; return o
     uma('rua', f).hide_render = CID
 def _fas():
     """braços da torcida com celular no alto, só na beira do quadro e fora de foco"""
     L = []
     for i, (x, y, z, c) in enumerate(((1.62, 26.15, .98, '#3c6cc0'), (-.62, 26.25, 1.02, '#c0483c'), (.86, 26.35, .72, '#3f9a68'))):
         o = bpy.data.objects.new('gota_fa%d' % i, None); bpy.context.scene.collection.objects.link(o); antes = set(bpy.data.objects); m1 = bpy.data.materials.new('fa_m%d' % i); m1.use_nodes = True; m1.node_tree.nodes['Principled BSDF'].inputs[0].default_value = srgb(c); m2 = bpy.data.materials.new('fa_p%d' % i); m2.use_nodes = True; m2.node_tree.nodes['Principled BSDF'].inputs[0].default_value = srgb(('#d8a27c', '#8a5638', '#edb98e')[i])
-        ce.tubo('gota_ma', [V((0, .10, -.75)), V((0, .04, -.40)), V((0, 0, -.13))], [.075, .062, .050], m1, 12, 12); ce.tubo('gota_mb', [V((0, 0, -.15)), V((0, 0, -.02)), V((0, 0, .05))], [.040, .052, .030], m2, 12, 10); K = ce.Monte(); pc.caixa(K, pc.MT['preto'], (-.052, -.012, .0), (.052, .006, .200), 1.); K.fim(.006); s_ = No('fa_t%d' % i); t_ = s_.fim(s_.n('ShaderNodeEmission', {0: srgb('#e8d2a0'), 1: .9}).outputs[0]); ce.malha('gota_mt', [(-.045, .0075, .010), (.045, .0075, .010), (.045, .0075, .190), (-.045, .0075, .190)], [(0, 1, 2, 3)], t_)
+        ce.tubo('gota_ma', [V((0, .10, -.75)), V((0, .04, -.40)), V((0, 0, -.13))], [.075, .062, .050], m1, 12, 12); ce.tubo('gota_mb', [V((0, 0, -.15)), V((0, 0, -.02)), V((0, 0, .05))], [.040, .052, .030], m2, 12, 10); K = ce.Monte(); pc.caixa(K, pc.MT['preto'], (-.052, -.012, .0), (.052, .006, .200), 1.); K.fim(.006); s_ = No('fa_t%d' % i); t_ = s_.fim(s_.n('ShaderNodeEmission', {0: s_.n('ShaderNodeTexImage', {0: s_.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}, image=bpy.data.images.load(AQ0+'/arte/tela_fa.jpg', check_existing=True)).outputs[0], 1: 1.1}).outputs[0]); ce.malha('gota_mt', [(-.045, .0075, .010), (.045, .0075, .010), (.045, .0075, .190), (-.045, .0075, .190)], [(0, 1, 2, 3)], t_, [(1, 0), (0, 0), (0, 1), (1, 1)])
         for n in set(bpy.data.objects)-antes: n.name = 'gota_fa%d_%s' % (i, n.name); n.parent = o
         L.append((o, V((x, y, z)), i))
     return L
@@ -167,7 +172,7 @@ def p_portao(t):
     salao(0.); rua_(); ab = 1.22+.03*math.sin(t*1.3); portao_(ab); dia(1.); fas(t); v = uma('av', _tchau); g_ = uma('ag', _guarda); v.pose(t); al = folha2(1, ab, 1.66, 1.22)
     def gu(t_, at, q, pos, gi): q['maoD'] = tuple(gesto.Rz(-gi)@(al+V((-.03, -.02, 0))-pos)); return {}
     g_.guia = gu; g_.pose(t, dict(boca=bcv('e_guarda', t, 1.42, 'traco'))); em_longe(t)
-    lz('kv', '#ffe2b8', 210, (-2.2, 26.6, 2.8), .5); so('kv', 'VL'); lz('kt', '#ffe2b8', 150, (2.8, 26.2, 2.6), .5); so('kt', 'TE')
+    lz('kv', '#ffe2b8', 210, (-2.2, 26.6, 2.8), .5); so('kv', 'VL'); lz('kt', '#ffe2b8', 150, (2.8, 26.2, 2.6), .5); so('kt', 'TE'); lz('chao', '#ffd8a0', 90, (.5, 27.4, 2.2), .8)
     cam_(t, (0, (.66, 27.6, 1.40), (.40, 23.2, 1.40), 22, -.02), (1.6, (.60, 27.25, 1.44), (.42, 23.2, 1.40), 22.5, -.01), (3.2, (.56, 26.85, 1.48), (.44, 23.2, 1.40), 23.5, .0), mao_=1.2); return dict(foco=VL)
 def _acena(): # lá no fundo do salão, com a escova no alto
     a = Ator(NI, (1.02, 5.62, 0), PI, quadril=(0, 0, .87), inclina=-.04, maoE=(-.30, -.05, .84), maoD=(.50, -.14, 1.56), dedosD=.95, dedosE=.4, cotD=(1, .2, -.5), peE=(-.13, .02, 0), peD=(.14, -.02, 0), queixo=-.05)
