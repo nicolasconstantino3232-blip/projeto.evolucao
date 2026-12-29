@@ -216,7 +216,7 @@ def chefe(C, u, nome, nv, vida, dano=0., some=0.): # barra do chefão
     if vida > .004: C.caixa(x0, y-8, x0+w*vida, y+28, 18, (226, 44, 44), a)
     C.caixa(W/2-92, y+50, W/2+92, y+108, 18, (255, 190, 60), .96*a*sua((u-.4)/.4)); C.texto(W/2, y+79, nv, 42, (52, 22, 8), a*sua((u-.4)/.4))
 def nome(C, u, s, tx, sub, cor, x=92, y=1560): # quem é: nome, risco, título
-    a = sua(u/.35)*(1-s); dx = -(1-sua(u/.4))*120; C.texto(x+dx, y, tx, 150, a=a, anc='lm', cont=13); C.caixa(x+dx, y+88, x+dx+max(8, larg(tx, 150)*sua((u-.15)/.5)), y+102, 7, cor, a); C.texto(x+dx, y+152, sub, 66, cor, a*sua((u-.3)/.3), 'lm', 'Black', 9)
+    a = sua(u/.35)*(1-s); dx = -(1-sua(u/.4))*120; C.texto(x+dx, y, tx, 150, a=a, anc='lm', cont=13); C.caixa(x+dx, y+88, x+dx+max(8, larg(tx, 150)*sua((u-.15)/.5)), y+102, 7, cor, a); C.texto(x+dx, y+152, sub, 66, CREME if cor is VERM else cor, a*sua((u-.3)/.3), 'lm', 'Black', 9)
 def ganho(C, u, tx, x, y, cor, tam=92): # número que pula e sobe
     if 0 < u < 1: C.texto(x, y-150*sai(u), tx, tam*(.6+.4*quica(u*2.2)), cor, lim((1-u)/.3), 'mm', 'Black', 11)
 def relogio(C, seg, a=1., cx=W/2, y=330, tam=190, alerta=False, rotulo='O DRAGÃO RENASCE EM'):
@@ -248,8 +248,8 @@ def placas(im, n, t, tf):
     if n == 'encaixe' and t > 3.25: u = t-3.25; cartao(C, u, sua((t-4.85)/.15), [('ITEM LENDÁRIO', 66, OURO), ('VASSOURA DO FIM', 118, (255, 255, 255)), ('lixo + lixo', 58, AZUL)], W/2, 1880, 1210, OURO, .88)
     if n == 'varrida': v = 1-sai((t-1.84)/.2) if t > 1.84 else 1.; chefe(C, 1., 'DRAGÃO DE BRASA', 'NV 40', v, 1-sua((t-2.3)/.4), sua((t-3.4)/.3)); ganho(C, (t-1.90)/1.1, 'APAGADO', 700, 1010, AZUL, 190)
     if n == 'apagada' and 1.9 < t < 3.9: cartao(C, t-1.9, sua((t-3.7)/.2), [('MASMORRA APAGADA', 100, OURO), ('PRIMEIRA VEZ NA HISTÓRIA', 70, CREME)], W/2, 420, 1290, OURO)
-    if n == 'terno' and 2.6 < t < 6.2: nome(C, (t-2.7)/1., sua((t-5.9)/.25), 'COLOSSO S.A.', 'dona das masmorras', VERM, y=1590)
-    if n == 'terno' and 7.0 < t < 9.35: u = lim((t-7.0)/.25); C.texto(W/2, 660, 'R$ 20.000', 210*(.7+.3*quica(u)), VERDE, u, 'mm', 'Black', 18)
+    if n == 'terno' and 2.6 < t < 6.2: nome(C, (t-2.7)/1., sua((t-5.9)/.25), 'COLOSSO S.A.', 'DONA DAS MASMORRAS', VERM, y=1590)
+    if n == 'terno' and 7.0 < t < 9.35: u = lim((t-7.0)/.25); C.texto(W/2, 318, 'R$ 20.000', 210*(.7+.3*quica(u)), VERDE, u, 'mm', 'Black', 18)
     if n == 'escolha' and t > PARA: # congelou: cor vai embora, o público decide
         v = t-PARA; f = sua(v/.25); lu = im.mean(-1, keepdims=True); im = im*(1-.62*f)+lu*np.array((.78, .72, 1.15), np.float32)*.62*f; yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; im = im*(1-f*(.10+.55*np.clip((yy-.49)/.12, 0, 1))); C.texto(W/2, 1345, 'O QUE A NINA FAZ?', 112, a=sua((v-.15)/.25), cont=13); carta(C, im, 382, 1440, 610, 620, 'A', 'VENDER', ('paga a dívida', 'e salva a oficina'), AMB, (v-.35)/.6); carta(C, im, 1058, 1440, 610, 620, 'B', 'GUARDAR', ('fica forte', 'e perde a oficina'), AZUL, (v-.62)/.6); a = sua((v-1.3)/.3); C.texto(W/2, 2150, 'COMENTE  A  OU  B', 104*(1+.02*math.sin(v*7)), AMB, a, 'mm', 'Black', 13); C.texto(W/2, 2244, 'a mais votada vira o próximo episódio', 60, CREME, a, 'mm', 'Bold', 9)
     legenda(C, tf, y=2212 if n == 'celular' and t < 2.6 else 1990); return C.junta(im)
