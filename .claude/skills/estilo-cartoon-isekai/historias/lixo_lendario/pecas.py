@@ -34,6 +34,25 @@ def lendaria():
         for l in (-1, 1): lasca(MT['caco'], (l*.02, 0, .40), (l*.26, 0, .54), .036); lasca(MT['caco2'], (l*.02, 0, .37), (l*.17, 0, .28), .024)
         ce.torno('gema', 0, 0, [(.405, .004), (.44, .036), (.475, .036), (.51, .004)], MT['caco2'], 3, 6, .0, .0, False); ce.tubo('veio', [V((math.cos(t*9)*.021, math.sin(t*9)*.021, .52+t*.86)) for t in np.linspace(0, 1, 40)], [.0045, .0035], MT['caco'], 5, 60)
     return grupo('lendaria', f)
+def escova():
+    """escovão de cabo: cerdas olham para +X, cabo desce em -Z; origem no meio da cabeça"""
+    def f():
+        ce.tubo('ecabo', [V((.004, 0, -.36)), V((.0, 0, -.22)), V((-.006, 0, -.10)), V((0, 0, -.04))], [.013, .0165, .0135, .017], MT['cabo'], 10, 14); K = ce.Monte(); caixa(K, MT['rubro'], (-.014, -.036, -.075), (.016, .036, .075), 1.); K.fim(.010); g = np.random.default_rng(6)
+        for y in np.linspace(-.027, .027, 6):
+            for z in np.linspace(-.064, .064, 13): a, b = g.normal(0, .007, 2); ce.tubo('cerda', [V((.012, y, z)), V((.036, y+a*.5, z+b*.5)), V((.060+g.uniform(-.004, .006), y+a, z+b))], [.0044, .0040, .0028], MT['palha'], 5, 3)
+    return grupo('escova', f)
+def balde():
+    """balde de zinco amassado, aros, alça de arame com pega de madeira; boca para +Z, base em z = 0"""
+    def f():
+        ce.torno('balde', 0, 0, [(.004, .002), (.004, .105), (.02, .112), (.10, .128), (.20, .146), (.285, .160), (.300, .168), (.292, .172), (.286, .160), (.20, .140), (.10, .122), (.016, .104), (.014, .002)], MT['aco'], 5, 40, .012, .0); [ce.torno('baldea', 0, 0, [(z-.008, r), (z, r+.006), (z+.008, r)], MT['aco'], 2, 40, .0, .0) for z, r in ((.075, .124), (.205, .149))]
+        ce.tubo('alca_b', [V((-.168, 0, .27)), V((-.17, -.06, .20)), V((-.08, -.165, .11)), V((.08, -.165, .11)), V((.17, -.06, .20)), V((.168, 0, .27))], [.0050]*6, MT['aco'], 7, 30); ce.tubo('pega_b', [V((-.05, -.172, .108)), V((.05, -.172, .108))], [.013, .013], MT['cabo'], 9, 6)
+    return grupo('balde', f)
+def fita():
+    """fita prateada: [faixa enrolada (unidade, cresce em Z), rolo, tira esticada de 1 m em +Z]"""
+    m = P('fita_', ('#6a6e74', '#9aa0a8', '#c4cad0', '#e6eaee'), 6., '#ffffff')
+    a = grupo('faixa', lambda: ce.torno('fx', 0, 0, [(0, .020), (.0, .027)]+[(z, .027+.0025*(k % 2)) for k, z in enumerate(np.linspace(.02, .98, 9))]+[(1., .027), (1., .020)], m, 3, 22, .0, .0))
+    b = grupo('rolo', lambda: ce.torno('rl', 0, 0, [(-.020, .030), (-.020, .052), (.020, .052), (.020, .030), (-.020, .030)], m, 4, 28, .0, .0))
+    c = grupo('tira', lambda: ce.malha('tr', [(x, .003*math.sin(z*9), z) for z in np.linspace(0, 1, 9) for x in (-.020, .020)], [(2*k, 2*k+1, 2*k+3, 2*k+2) for k in range(8)], m)); return a, b, c
 def _lamina(K, m, z0, z1, la, qb=None): # losango achatado; qb = quebra dentada
     z = [z0, z1-.12 if qb is None else z1]; v = []
     for q in z: v += [(-la, 0, q), (0, -la*.22, q), (la, 0, q), (0, la*.22, q)]

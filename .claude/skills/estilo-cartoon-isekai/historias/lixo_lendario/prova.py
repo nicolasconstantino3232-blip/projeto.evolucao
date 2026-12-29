@@ -95,7 +95,7 @@ def jato(de, para, comp, abre, t, liga=1.):
 def so(luz, quem):
     """bandeira de estúdio: a luz só pega em quem foi escolhido, não mancha o chão"""
     o = ms._L['x_'+luz]; n = 'so_'+quem
-    if n not in bpy.data.collections: c = bpy.data.collections.new(n); [c.objects.link(q) for q in (DG.m if quem == 'dragao' else [NI.raiz, *NI.raiz.children_recursive])]
+    if n not in bpy.data.collections: c = bpy.data.collections.new(n); [c.objects.link(q) for q in (DG.m if quem == 'dragao' else [o for o in bpy.data.objects if o.name.startswith(('bd_dente', 'gota_dente', 'gota_respingo'))] if quem == 'dentes' else [GENTE[quem].raiz, *GENTE[quem].raiz.children_recursive] if quem in GENTE else [NI.raiz, *NI.raiz.children_recursive])]
     o.light_linking.receiver_collection = bpy.data.collections[n]
 def seco(*luzes):
     """lâmpada escondida não pode aparecer refletida na poça como uma bola acesa"""
@@ -135,6 +135,7 @@ BOCAS = dict(oi=[(3.06, 'o'), (3.22, 'fala'), (3.36, 'sorriso')], sabao=[(1.27, 
 def bc_(k, t): return next((b for a, b in reversed(BOCAS[k]) if t >= a), 'sorriso')
 def breu(k, ac=lambda y: 1.):
     """tochas morrem uma a uma; sobra o azul frio que desce do teto. k = 0 aceso, 1 breu"""
+    for q_, x_ in (('frente', 99.), ('gelo', 0.)): [setattr(v, 'default_value', x_) for v in DG.val.get(q_, [])]   # toda cena começa com o dragão inteiro; quem o desfaz muda depois do breu
     ms.luz('escuro' if k > .5 else 'fogo'); hx = lambda a, c: '#%02x%02x%02x' % tuple(round(mix(int(a[i:i+2], 16), int(c[i:i+2], 16), k)) for i in (1, 3, 5)); b = bpy.context.scene.world.node_tree.nodes['Background']; b.inputs[0].default_value = srgb(hx('#4c6478', '#28405c')); b.inputs[1].default_value = mix(.26, .15, k); d9.nevoa(hx('#26323c', '#0b141e'), hx('#38404a', '#101c28'), 9, 64, 10.); ms._L['lua'].data.energy = mix(520, 210, k); bpy.context.scene.world.node_tree.nodes['vista'].inputs[1].default_value = mix(.30, .10, k)
     [setattr(n.inputs['Strength'], 'default_value', .11) for n in bpy.data.materials['vitral'].node_tree.nodes if n.type == 'EMISSION' and k > .5]
     for i, o in enumerate(ms.O['luzes']): f = ac(o.location.y)*(.92+.08*math.sin(o.location.y*7+k)); o.data.energy = 420*f; ms.O['chamas'][2*i].hide_render = ms.O['chamas'][2*i+1].hide_render = f < .05
@@ -221,7 +222,8 @@ def _saida_fera():
     f.em(.10, **V0).em(.40, **mais(V0, p1=(.15, 0, .10), cab=(.15, 0, .20))).em(.80, giro=.20, **A_).em(1.22, giro=.35, **Z).em(1.62, **mais(Z, cab=(.0, .26, .0))).em(2.4, giro=.37, **mais(Z, cab=(.02, .30, .02), queixo=(.12, 0, 0))); f.em(.10, giro=0.); return f.roda(2.6)
 def p_saida(t):
     a, f = uma('da', _saida), uma('df', _saida_fera); breu(1., lambda y: 0.); f.pose(t); DG.mostra(True); a.pose(t, dict(boca=bc_('sabao', t)) if t >= 1.27 else None); DG.val['viva'].default_value = .34; q = NI.raiz.location.copy(); g = A.e(t, .90, 1.44); an = mix(-.25, -2*PI+.06, g); w = A.e(t, .74, .98); d = V((.25, -.90, .42)).lerp(V((math.sin(an), .0, math.cos(an))), w); vara_na_mao(NI, 'D', tuple(d), .5)
+    'pecas_chao' in globals() and pecas_chao(t)
     n = 520; gn = np.random.default_rng(12); nas = np.sort(gn.uniform(-.25, .60, n)); Yk = np.interp(nas, (-.25, 0, .30, .62), (7.9, 8.9, 10.0, 10.62)); Xk = np.interp(nas, (0, .30, .62), (-.70, -.80, -.92)); z = uma('esd', lambda: dict(p=np.stack([Xk+gn.choice([-.16, .16], n), Yk+.10, np.full(n, .03)], 1), v=np.stack([gn.normal(0, 1.5, n), gn.uniform(-.4, 2.8, n), gn.uniform(.5, 2.7, n)], 1), n=nas, vida=gn.uniform(.25, .75, n), tam=gn.uniform(.003, .010, n))); P, Ve, T_, _ = faisca(t, z); uma('B5', lambda: Espuma('gota_d', n)).poe(P, T_*.9, Ve); poe_rastro('gota_e', t, uma('rd', lambda: rastro(1700, np.interp(np.linspace(-.6, .62, 60), (0, .30, .62), (-.70, -.80, -.92)), np.interp(np.linspace(-.6, .62, 60), (-.6, -.25, 0, .30, .62), (6.6, 7.9, 8.9, 10.0, 10.62)), np.linspace(-.6, .62, 60)))); uma('B2', lambda: Brasas('brasa_b', 520, 3.4)).poe(*soltas(t+10))
-    lz('en1', '#ff8432', 230, (1.5, 8.2, 2.4), .6); lz('contra', '#ff9a50', 90, (-2.2, 8.4, 1.8), .5); lz('frio', '#9cc4f4', 520, (1.8, 13.2, 3.4), .9); lz('rosto', '#ffe0c0', 190, (-1.9, 12.8, 1.9), .4); so('rosto', 'nina'); nz = DG.ponta('cab', (0, 0, 0)); lz('cara_f', '#ffc890', 420*A.e(t, .75, 1.25), tuple(nz+V((-1.3, 2.3, .3))), .35); so('cara_f', 'dragao'); seco('en1', 'contra')
-    cam_(t, (0, (-.95, 12.9, .52), (-.55, 9.2, .95), 21, .03), (.60, (-1.05, 12.65, .60), (-.75, 9.4, 1.02), 22, -.02), (1.2, (-1.10, 12.55, .92), (-.72, 9.8, 1.24), 23, .0), (2.5, (-1.06, 12.28, 1.04), (-.70, 9.8, 1.32), 24.5, .01), mao_=1.1, treme=.004); return dict(foco=NI)
+    lz('en1', '#ff8432', 105, (1.9, 7.6, 1.6), .6); lz('contra', '#ff9a50', 90, (-2.2, 8.4, 1.8), .5); lz('frio', '#9cc4f4', 520, (1.8, 13.2, 3.4), .9); lz('rosto', '#ffe0c0', 190, (-1.9, 12.8, 1.9), .4); so('rosto', 'nina'); nz = DG.ponta('cab', (0, 0, 0)); lz('cara_f', '#ffc890', 420*A.e(t, .75, 1.25), tuple(nz+V((-1.3, 2.3, .3))), .35); so('cara_f', 'dragao'); seco('en1', 'contra')
+    cam_(t, (0, (-.95, 12.9, .52), (-.55, 9.2, .95), 21, .03), (.60, (-1.05, 12.65, .60), (-.75, 9.4, 1.02), 22, -.02), (1.2, (-1.14, 12.60, .92), (-.90, 9.8, 1.24), 22.5, .0), (2.5, (-1.12, 12.42, 1.04), (-.90, 9.8, 1.31), 23.5, .01), mao_=1.1, treme=.004); return dict(foco=NI)
 DUR = dict(zero=3.8, patada=2.4, sabao=2.55, saida=2.35)
