@@ -33,7 +33,7 @@ class Folha:
     mão     muE, muD (flexão, lado, palma) · deE, deD (cinco dedos ou nome)
     cotovelo poE, poD: para onde o cotovelo aponta (no tronco) enquanto a mão está presa
     objeto  vara: (base x y z, ponta x y z) no corpo ou no mundo; prende(c, quadro0, quadro1, altura) gruda a mão nela"""
-    BASE = dict(lugar=(0, 0, 0), giro=0., quad=(0, 0, 0), tronco=(0, 0, 0), cab=(0, 0, 0), brE=(6, 9, 8, 18), brD=(6, 9, 8, 18), muE=(0, 0, 0), muD=(0, 0, 0), deE=DEDOS['solta'], deD=DEDOS['solta'], abE=0., abD=0., poE=(-.75, .35, -.60), poD=(.75, .35, -.60), solto=0.)
+    BASE = dict(lugar=(0, 0, 0), giro=0., quad=(0, 0, 0), tronco=(0, 0, 0), cab=(0, 0, 0), brE=(6, 9, 8, 18), brD=(6, 9, 8, 18), muE=(0, 0, 0), muD=(0, 0, 0), deE=DEDOS['solta'], deD=DEDOS['solta'], abE=0., abD=0., poE=(-.75, .35, -.60), poD=(.75, .35, -.60), solto=0., vento=(0, 0, 0))
     def __init__(s, h, lugar=(0, 0, 0), giro=0.): s.h = h; s.C = {}; s.k0 = dict(s.BASE, lugar=lugar, giro=giro); s.pp = {}; s.ro = [(-1e9, {})]; s.pis = []; s.pr = []; s.va = None; s.larg = .078
     def col(s, nome, *K):
         L = []
@@ -90,7 +90,7 @@ class Folha:
         for i in range(-20, N):
             f = i/sub; Q = {k: T[k].em(f) for k in T}; pos, gi = V(Q['lugar']), float(Q['giro'][0])*G; q = Q['quad']; h = V((q[0], q[1], .885+q[2]-s.ab[i+20])); inc, tom, tor = [x*G for x in Q['tronco']]; R = Matrix.Rotation(tor, 3, 'Z')@Matrix.Rotation(tom, 3, 'Y')@Matrix.Rotation(inc, 3, 'X'); L = lambda v: h+R@(v if isinstance(v, V) else V(v)); p = dict(pos=tuple(pos), giro=gi, quadril=tuple(h), inclina=inc, tomba=tom, torce=tor, queixo=Q['cab'][0]*G, cabeca=Q['cab'][1]*G, olhar=Q['cab'][2]*G)
             # pano e cabelo: única coisa que atrasa sozinha
-            x = np.array(pos+Rz(gi)@L((0, 0, .45))); v = (x-ant)*30*sub if ant is not None else 0*x; ac = (v-va)*30*sub if ant is not None else 0*x; ant, va = x, v; al = np.array(Rz(-gi)@V(-.020*v-.0016*np.clip(ac, -30, 30))); dt = 1/(30*sub); w = 2*math.pi*2.0; vp = vp+dt*(w*w*(np.clip(al, -.14, .14)-pano)-2*.55*w*vp); pano = pano+dt*vp; p['pano'] = tuple(pano)
+            x = np.array(pos+Rz(gi)@L((0, 0, .45))); v = (x-ant)*30*sub if ant is not None else 0*x; ac = (v-va)*30*sub if ant is not None else 0*x; ant, va = x, v; al = np.array(Rz(-gi)@V(-.020*v-.0016*np.clip(ac, -30, 30))); dt = 1/(30*sub); w = 2*math.pi*2.0; vp = vp+dt*(w*w*(np.clip(al, -.14, .14)-pano)-2*.55*w*vp); pano = pano+dt*vp; ve = V(Q['vento']); fo_ = ve.length; p['pano'] = tuple(pano+np.array(Rz(-gi)@(ve*(1+.30*math.sin(f*1.9)+.18*math.sin(f*3.1+1))+V((.12, .05, .22))*fo_*math.sin(f*2.5+.7))))   # vento do mundo com tremida
             vr = s._vara(f, pos, gi, L) if s.va else None; s_ = Rz(-gi)
             for c in 'ED':
                 l = -1 if c == 'E' else 1; A = R@s._braco(c, Q['br'+c]); om = L((l*.142, -.006, .398)); do = max(5., float(Q['br'+c][3]))*G; j = om+A@V((0, 0, -.276)); mao = j+A@(Rx(-do)@V((0, 0, -.258))); polo = A@V((0, 1, 0)); base = None; mu = Q['mu'+c]; de = Q['de'+c]
@@ -124,6 +124,7 @@ class Folha:
         for c in 'ED':
             for n, q in (('mão', 'mao'), ('cotovelo', '_cot'), ('pé', 'pe')): tr[n+c] = np.array([W(p, p[q+c]) for p in Y])
         tr['quadril'] = np.array([W(p, p['quadril']) for p in Y]); tr['cabeça'] = np.array([W(p, V(p['quadril'])+Matrix.Rotation(p['tomba'], 3, 'Y')@Matrix.Rotation(p['inclina'], 3, 'X')@V((0, 0, .7))) for p in Y]); s.tr = tr
+        if Y[0].get('_vara'): tr['vara base'] = np.array([p['_vara'][0][:] for p in Y]); tr['vara ponta'] = np.array([p['_vara'][1][:] for p in Y])
         for n, x in tr.items(): # tranco: o quadro foge da curva dos vizinhos dos dois lados
             v = np.diff(x, axis=0)*k; a = np.linalg.norm(np.diff(v, axis=0), axis=1); lim_ = dict(quadril=.030, cabeça=.045).get(n, .115)
             for i in range(1, len(a)-1):
@@ -153,7 +154,7 @@ class FolhaBicho:
     """folha de animação do dragão: cada osso é uma coluna, em graus. A onda do pescoço e do rabo é desenhada: o osso seguinte chega depois.
     corpo: pos, giro, parado (quadro da pose de base), bate (peso, quadro da asa), olhos, some · ossos: c0 c1 c2 bacia p0 p1 p2 p3 cab queixo r0 r3 r6 asaE asaD dobE dobD braE braD antE antD"""
     OSSOS = 'c0 c1 c2 bacia p0 p1 p2 p3 cab queixo r0 r3 r6 asaE asaD dobE dobD braE braD antE antD'.split()
-    def __init__(s, d, pos=(0, 0, 0), giro=0., parado=40.): s.d = d; s.C = {}; s.k0 = dict({o: (0, 0, 0) for o in s.OSSOS}, pos=pos, giro=giro, parado=parado, bate=(0, 20.), olhos=1., some=0.)
+    def __init__(s, d, pos=(0, 0, 0), giro=0., parado=40., fixo={}): s.fixo = fixo; s.crava = None; s.d = d; s.C = {}; s.k0 = dict({o: (0, 0, 0) for o in s.OSSOS}, pos=pos, giro=giro, parado=parado, bate=(0, 20.), olhos=1., some=0.)
     def col(s, nome, *K): s.C.setdefault(nome, []).extend([(k[0], k[1], k[2] if len(k) > 2 else 'c') for k in K]); return s
     def onda(s, nomes, atraso, *K, cresce=1.):
         """o mesmo desenho passando de osso em osso: cada um começa 'atraso' quadros depois do anterior"""
@@ -162,6 +163,20 @@ class FolhaBicho:
     def assa(s, n): s.T = {k: Coluna(s.C[k]) if k in s.C else Coluna([(0, v, 'c')]) for k, v in s.k0.items()}; s.N = n; return s
     def em(s, f):
         q = {k: s.T[k].em(f) for k in s.T}; b, qa = q['bate']; k = dict(pos=tuple(float(v) for v in q['pos']), giro=float(q['giro'][0])*G, acao='Idle Stand', quadro=float(q['parado'][0]), osso={o: tuple(float(v)*G for v in q[o]) for o in s.OSSOS if np.abs(q[o]).max() > .05}, some=max(0., float(q['some'][0])), olhos=max(0., float(q['olhos'][0])))
+        k['osso'].update(s.fixo); k['crava'] = s.crava
         if b > .01: k['asas'] = ('Fly', float(qa), min(1., float(b)))
         return k
     def pose(s, f, **mais): k = s.em(f); k.update(mais); return s.d.pose(**k)
+    def planta(s, patas):
+        """patas = [(ombro, cotovelo, punho), …]: guarda onde a pata está na pose desenhada (quadro 0) e a mantém ali. O corpo vai e vem, o braço dobra sozinho"""
+        s.crava = None; k = s.em(0); s.d.pose(**k); bpy.context.view_layer.update(); W = s.d.arm.matrix_world; P = {b.name: W@b.matrix for b in s.d.arm.pose.bones}; s.guarda = [(o, c, p, P[c].translation.copy(), {n: P[n].copy() for n in s.d.sub[p]}) for o, c, p in patas]
+        def crava(d, M, W):
+            I = W.inverted()
+            for o, c, p, cot, G_ in s.guarda:
+                O, C, Q = M[o].translation.copy(), M[c].translation.copy(), M[p].translation.copy(); T = I@G_[p].translation; a, b = (C-O).length, (Q-C).length; e = T-O; D = min(e.length, (a+b)*.998); e.normalize(); x = (a*a-b*b+D*D)/(2*D); h = math.sqrt(max(0., a*a-x*x)); po = (I@cot)-O; po = (po-e*po.dot(e)).normalized(); K = O+e*x+po*h
+                R = (C-O).rotation_difference(K-O).to_matrix().to_4x4(); X = Matrix.Translation(O)@R@Matrix.Translation(-O)
+                for n in d.sub[o]: M[n] = X@M[n]
+                C2, Q2 = M[c].translation.copy(), M[p].translation.copy(); R = (Q2-C2).rotation_difference(O+e*D-C2).to_matrix().to_4x4(); X = Matrix.Translation(C2)@R@Matrix.Translation(-C2)
+                for n in d.sub[c]: M[n] = X@M[n]
+                for n, g in G_.items(): M[n] = I@g
+        s.crava = crava; return s

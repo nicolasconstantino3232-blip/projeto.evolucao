@@ -18,12 +18,12 @@ def ambiente_chapado(forca=.42, cor='#8f9ae0'):
             else: x.inputs[6].default_value = b.inputs[0].default_value
             t.links.new(x.outputs[2], e.inputs[0]); e.inputs[1].default_value = forca; AMB.append((e.inputs[1], x.inputs[7])); a = t.nodes.new('ShaderNodeAddShader'); D = [l.to_socket for l in b.outputs[0].links]; t.links.new(b.outputs[0], a.inputs[0]); t.links.new(e.outputs[0], a.inputs[1]); [t.links.new(a.outputs[0], d) for d in D]
         m['amb'] = 1
-def m_pedra(nome, cor):
+def m_pedra(nome, cor, musgo=.70):
     """pedra pintada: cor chapada, manchas de pincel em degraus, lascas claras no canto e musgo"""
     s = No(nome); p = s.n('ShaderNodeNewGeometry').outputs['Position']; oi = s.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]
     n = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 3.2, 'Detail': 5., 'Roughness': .62}).outputs[0]; c = s.mistura(1., oi, s.rampa(n, [(.0, (.72, .70, .78)), (.44, (.92, .90, .96)), (.53, (1.06, 1.04, 1.04)), (.64, (1.24, 1.20, 1.10))], 'CONSTANT'), 'MULTIPLY')
     f = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 16., 'Detail': 3.}).outputs[0]; c = s.mistura(1., c, s.rampa(f, [(0., (.80, .78, .84)), (.36, (1, 1, 1)), (.70, (1.12, 1.10, 1.04))], 'CONSTANT'), 'MULTIPLY')
-    z = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeNewGeometry').outputs['Normal']}).outputs[2]; mu = s.rampa(s.conta('ADD', s.conta('MULTIPLY', z, .22), n), [(0., (0, 0, 0)), (.70, (1, 1, 1))], 'CONSTANT'); c = s.mistura(s.n('ShaderNodeRGBToBW', {0: mu}).outputs[0], c, s.rampa(f, [(0., srgb('#2c4a2c')), (.48, srgb('#4c7034')), (.6, srgb('#7f9c44'))], 'CONSTANT'))
+    z = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeNewGeometry').outputs['Normal']}).outputs[2]; mu = s.rampa(s.conta('ADD', s.conta('MULTIPLY', z, .22), n), [(0., (0, 0, 0)), (musgo, (1, 1, 1))], 'CONSTANT'); c = s.mistura(s.n('ShaderNodeRGBToBW', {0: mu}).outputs[0], c, s.rampa(f, [(0., srgb('#2c4a2c')), (.48, srgb('#4c7034')), (.6, srgb('#7f9c44'))], 'CONSTANT'))
     return s.fim(fl.com_nevoa(s, s.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0]))
 def _bloco(vs, fs, co, c, t, g, cor, giro=0., q=.035):
     """pedra lavrada de canto quebrado: 24 pontos, cada canto cortado do seu jeito"""
@@ -47,11 +47,11 @@ def _bloco(vs, fs, co, c, t, g, cor, giro=0., q=.035):
             for d in (-1, 1):
                 k0 = [0, 0, 0]; k1 = [0, 0, 0]; k0[e], k1[e] = -1, 1; k0[u] = k1[u] = a; k0[v] = k1[v] = d; f = (I[(*k0, u)], I[(*k0, v)], I[(*k1, v)], I[(*k1, u)]); fs.append(f if a*d > 0 else f[::-1])
 def tinta_fundo(nome='traco_fundo', cor='#241a36'): return bpy.data.materials.get(nome) or tinta(nome, cor)
-def pedras(nome, L, semente=1, traco=.014):
+def pedras(nome, L, semente=1, traco=.014, mat=None, clara=1.):
     """L = [(centro, tamanho, giro)]: uma malha só, cada bloco com sua cor, e o contorno escuro por fora"""
     g = np.random.default_rng(semente); vs, fs, co = [], [], []; cs = [np.array(srgb(c)) for c in PEDRA]
-    for c, t, a in L: k = cs[int(g.integers(len(cs)))]*g.uniform(.82, 1.14); k[3] = 1; _bloco(vs, fs, co, c, t, g, tuple(k), a)
-    m = bpy.data.materials.get('pedra_mata') or m_pedra('pedra_mata', None); o = malha(nome, vs, fs, m, liso=False, cor=co); traco and tracar(o, tinta_fundo(), traco); return o
+    for c, t, a in L: k = cs[int(g.integers(len(cs)))]*g.uniform(.82, 1.14)*clara; k[3] = 1; _bloco(vs, fs, co, c, t, g, tuple(k), a)
+    m = mat or bpy.data.materials.get('pedra_mata') or m_pedra('pedra_mata', None); o = malha(nome, vs, fs, m, liso=False, cor=co); traco and tracar(o, tinta_fundo(), traco); return o
 def muro(p, dirx, comp, alt, g, esp=.45, h=.36, falha=.5):
     """fiada de blocos desencontrados; a borda de cima e a ponta são quebradas"""
     L = []; a = math.atan2(dirx[1], dirx[0]); d = V((dirx[0], dirx[1], 0)).normalized()
@@ -98,7 +98,7 @@ def hera(g, pts, n=60):
         for _ in range(int(n*comp)): u = g.random(); w = .30*(1-u)+.07; c = np.array(pal[min(3, int(g.random()*2.4+(1-u)*1.4))])*g.uniform(.8, 1.2); c[3] = 1; L.append(((x+g.normal(0, w), y-.05-abs(g.normal(0, .07)), z-u*comp), rot3(1.2+g.normal(0, .35), g.normal(0, .4), g.normal(0, .6)), g.uniform(.055, .10), tuple(c), 2))
     return fl.folhas('hera', L, bpy.data.materials.get('folha_hera') or fl.mat_folha('folha_hera', .25))
 rot3 = fl.rot
-def laje(g, area=(-3.4, 3.4, 1.5, 12.), some=.30):
+def laje(g, area=(-3.4, 3.4, 1.5, 12.), some=.30, patio=False):
     """calçamento afundado na terra: pedras chatas com folha por cima, algumas faltando"""
     L = []; y = area[2]
     while y < area[3]:
@@ -108,7 +108,7 @@ def laje(g, area=(-3.4, 3.4, 1.5, 12.), some=.30):
             if g.random() > some+.35*abs(x)/area[1]: L.append((V((x+w/2, y+d/2, fl.altura(x+w/2, y+d/2)-.055+g.uniform(-.012, .018))), (w-.05, d-.05, .16), g.normal(0, .02)))
             x += w
         y += d
-    return pedras('laje', L, 9, .012)
+    return pedras('laje', L, 9, .012, m_pedra('pedra_patio', None, .84), (1.75, 1.60, 1.42, 1)) if patio else pedras('laje', L, 9, .012)   # pátio: pedra clara e quente, pouco musgo, para a folha e o pé se lerem
 def luz_ponto(nome, p, cor, forca, raio=.06):
     l = bpy.data.lights.new(nome, 'POINT'); l.energy = forca; l.color = srgb(cor)[:3]; l.shadow_soft_size = raio; o = bpy.data.objects.new(nome, l); o.location = p; bpy.context.scene.collection.objects.link(o); return o
 def camera(W=720):
@@ -151,10 +151,13 @@ def floresta(g, folhas_n):
     fl.ramos(g, B); fl.samambaia(g, [(x+math.cos(a)*(r+.35), y+math.sin(a)*(r+.35), g.uniform(.4, .8)) for x, y, r in pos if math.hypot(x, y-5) < 13 for a in g.uniform(0, 6.283, 2)]+[(x, PORTAO_Y-.7+g.normal(0, .15), g.uniform(.35, .6)) for x in (-6.2, -5.1, -4., -3., 3.1, 4.2, 5.4, 6.4)])
     fl.coracao(g, [(x, y, g.uniform(.25, .5), g.uniform(-.8, .8), g.uniform(.20, .34), ('#3f7a34', '#56923a', '#2f6438')[i % 3]) for i, (x, y) in enumerate(((-3.9, 3.0), (-4.2, 3.5), (4.1, 4.6), (3.8, 5.0), (-3.6, 9.2), (3.5, 10.4)))], fl.mat_folha('folha_cor', .3, .05))
     fl.chao(g, (-7, 7, -6, 14), folhas_n); return pos
-def monta(cam, folhas=26000, semente=11):
+def varrido(x, y):
+    """pátio de pedra onde a cena acontece: folha só nas beiradas, para se ver o que a vassoura e o vento fazem"""
+    d = min((x+2.5+.35*math.sin(y*1.7))/.9, (3.3+.3*math.sin(y*1.3+1)-x)/.9, (y+3.6)/.7, (8.6+.4*math.sin(x*1.4)-y)/1.2); d = max(0., min(1., d)); return d*d*(3-2*d)
+def monta(cam, folhas=26000, semente=11, patio=False):
     """clareira da ruína: portal ao fundo, muros caindo para os lados, árvores enormes por trás e por dentro"""
-    g = np.random.default_rng(semente); floresta(g, folhas)
-    laje(g); arco_pedras(PORTAO_Y, g); pedras('muro', muro((1.75, PORTAO_Y, 0), (1, .06), 5.6, 3.4, g)+muro((-1.75, PORTAO_Y, 0), (-1, .10), 5.6, 3.0, g), 3); G = grade(PORTAO_Y)
+    g = np.random.default_rng(semente); fl.PLANO = varrido if patio else None; floresta(g, folhas)
+    laje(g, (-3.4, 4.0, -3.0, 12.), .0, True) if patio else laje(g); arco_pedras(PORTAO_Y, g); pedras('muro', muro((1.75, PORTAO_Y, 0), (1, .06), 5.6, 3.4, g)+muro((-1.75, PORTAO_Y, 0), (-1, .10), 5.6, 3.0, g), 3); G = grade(PORTAO_Y)
     pedras('pilar_caido', [(V((-2.9, 7.2, .28+.02*i))+V((.62*i, .16*i, 0)), (.60, .62, .60), .26) for i in range(4)]+[(V((3.0, 6.0, .18)), (.7, .55, .42), .5), (V((3.3, 9.4, .22)), (.8, .6, .5), -.4), (V((-3.5, 3.6, .15)), (.6, .5, .36), .9)], 4)
     hera(g, [((x, PORTAO_Y-.32, z), c) for x, z, c in ((-1.9, 3.3, 1.7), (1.6, 3.9, 1.3), (.3, 4.05, .7), (-3.4, 2.6, 1.5), (3.2, 3.2, 1.9), (4.8, 2.5, 1.2), (-5., 2.0, 1.1))])
     cam.data.lens = 17   # o cartão do céu nasce do tamanho da lente mais aberta

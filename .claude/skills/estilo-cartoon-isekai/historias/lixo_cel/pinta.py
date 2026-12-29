@@ -24,7 +24,7 @@ def vinheta(im, f=.30):
     h, w = im.shape[:2]; y, x = np.mgrid[0:h, 0:w].astype(np.float32); d = ((x/w-.5)*1.25)**2+((y/h-.5)*1.05)**2; return im*(1-f*np.clip(d*2.1-.16, 0, 1))[..., None]
 def junta(fundo, gente=None, W=1440, desf=0., raio=4, foco=None, vaza=.18):
     """fundo e gente em sRGB 0..1 (gente com alfa já multiplicado). desf = desfoque do fundo em pixels de 720; foco = mapa 0..1 de desfoque"""
-    H = W*16//9; f = kuwahara(tira_ponto(fundo), raio)
+    H = W*16//9; f = kuwahara(tira_ponto(fundo), raio) if raio else fundo   # raio 0 = o fundo já veio pintado
     if desf > .3:
         b = cv2.GaussianBlur(f, (0, 0), desf); f = b if foco is None else f+(b-f)*foco[..., None]
     f = cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)

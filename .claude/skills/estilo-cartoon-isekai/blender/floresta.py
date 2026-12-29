@@ -65,7 +65,11 @@ def mat_folha(nome, transl=.35, brilho=0.):
     return q.fim(com_nevoa(q, s))
 rot = lambda x, y, z: np.array(Euler((x, y, z)).to_matrix())
 CHAO = ['#7a3a1e', '#a4552a', '#8c6a3a', '#5a3524', '#b9853f', '#6b5a48', '#94442a', '#c79a55', '#4a3a34', '#857a5c', '#6e7a3a']
-def altura(x, y): return .10*math.sin(x*.55+1)*math.cos(y*.42)+.05*math.sin(x*1.7+y*1.1)+.035*max(0, abs(x)-2)+.018*max(0, y-3)*1.0-.05
+PLANO = None   # f(x, y) 0..1: quanto o chão ali é piso reto e sem folha (praça, corredor). None = mata inteira
+def altura(x, y):
+    z = .10*math.sin(x*.55+1)*math.cos(y*.42)+.05*math.sin(x*1.7+y*1.1)+.035*max(0, abs(x)-2)+.018*max(0, y-3)*1.0-.05
+    if PLANO: p = PLANO(x, y); z = z*(1-p)-.030*p
+    return z
 def chao(g, area=(-7, 7, -5, 16), n=26000, camx=0.):
     q = No('terra'); p = q.n('ShaderNodeNewGeometry').outputs['Position']; c = q.rampa(q.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 9., 'Detail': 7.}).outputs[0], [(.3, srgb('#1c1012')), (.55, srgb('#3a2118')), (.75, srgb('#5a3320'))]); m = q.fim(com_nevoa(q, q.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0]))
     X = np.linspace(-26, 26, 120); Y = np.linspace(-9 if area[3] != -area[2] else -26, 46, 120); malha('terra', [(x, y, altura(x, y)) for y in Y for x in X], [(j*120+i, j*120+i+1, (j+1)*120+i+1, (j+1)*120+i) for j in range(119) for i in range(119)], m)
@@ -73,6 +77,7 @@ def chao(g, area=(-7, 7, -5, 16), n=26000, camx=0.):
     for i in range(n):
         x = g.uniform(area[0], area[1]); y = area[2]+(area[3]-area[2])*(g.random()**1.7 if area[3] != -area[2] else g.random()); k = g.choice([0, 0, 1, 2, 2]); t = g.uniform(.045, .095)*(1.25 if g.random() < .12 else 1); c = np.array(cs[g.integers(len(cs))]); c = c*g.uniform(.6, 1.35); c[3] = 1
         if any(((x-a)/b1)**2+((y-b)/b2)**2 < .92 for a, b, b1, b2 in POCAS) and g.random() > .06: continue
+        if PLANO and g.random() < PLANO(x, y)*.985: continue
         L.append(((x, y, altura(x, y)+.012+.05*g.random()), rot(g.normal(0, .42), g.normal(0, .42), g.uniform(0, 6.28)), t, tuple(c), int(k)))
     return folhas('folhas_chao', L, mat_folha('folha_seca', .15))
 def ramos(g, bases, n_por=7):

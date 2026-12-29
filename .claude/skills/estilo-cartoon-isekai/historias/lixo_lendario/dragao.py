@@ -53,10 +53,11 @@ class Dragao:
             n = OS.get(n, n); h = M[n].translation.copy(); X = Matrix.Translation(h)@(s.R0.inverted()@Euler(r).to_matrix()@s.R0).to_4x4()@Matrix.Translation(-h)
             for c in s.sub[n]: M[c] = X@M[c]
         return M
-    def pose(s, pos=(0, 0, 0), giro=0., acao='Idle Stand', quadro=40, mist=None, asas=None, osso={}, some=0., olhos=1., esc=None, tomba=0.):
+    def pose(s, pos=(0, 0, 0), giro=0., acao='Idle Stand', quadro=40, mist=None, asas=None, osso={}, some=0., olhos=1., esc=None, tomba=0., crava=None):
         q_ = lambda x: round(x*4)/4; B = dict(s._le(acao, q_(quadro))); mist and mist[2] > .001 and B.update({n: B[n].lerp(m, mist[2]) for n, m in s._le(mist[0], q_(mist[1])).items()})
         if asas: k_ = asas[2] if len(asas) > 2 else 1.; k_ > .001 and B.update({n: B[n].lerp(m, k_) for n, m in s._le(asas[0], q_(asas[1])).items() if 'Wing' in n or 'Shoulder' in n})   # terceiro valor = quanto a asa obedece
         e = esc or s.esc; s.raiz.scale = (e,)*3; M = s.fk(B, osso)
+        if crava: crava(s, M, Matrix.Translation(V(pos))@Euler((0, tomba, giro)).to_matrix().to_4x4()@s.W0)   # pata que não sai do lugar
         for b in s.arm.pose.bones: p = s.pai[b.name]; b.matrix_basis = (s.rest[b.name] if p is None else M[p]@s.rel[b.name]).inverted()@M[b.name]
         up = bpy.context.view_layer.update
         s.raiz.location = pos; s.raiz.rotation_euler = (0, tomba, giro); [setattr(v, 'default_value', some) for v in s.val['some']]; 
