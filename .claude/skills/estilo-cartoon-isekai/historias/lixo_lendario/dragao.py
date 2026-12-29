@@ -68,6 +68,8 @@ class Dragao:
             g = {v.index: (1. if 'Wing' in v.name else .80 if 'neck.004' in v.name else 1.09) for v in o.vertex_groups if 'Wing' in v.name or 'neck.004' in v.name or 'DEF-Bone' in v.name}   # no focinho quase não há brasa: teia de lava na cara esconde olho e boca
             if g and 'asa' not in o.data.attributes: a = o.data.attributes.new('asa', 'FLOAT', 'POINT'); a.data.foreach_set('value', [min(1., sum(q.weight*g[q.group] for q in v.groups if q.group in g)) for v in o.data.vertices])
     def ponta(s, n, d=(0, 0, 0)): b = s.arm.pose.bones[OS.get(n, n)]; return s.arm.matrix_world@(b.matrix.translation)+Matrix.Rotation(s.raiz.rotation_euler.z, 3, 'Z')@(V(d)*s.esc/4.4)
+    def boca(s, k=.16): # (ponto de onde sai o sopro, direção): no meio entre o céu da boca e o queixo, seguindo os ossos de verdade
+        M = [s.arm.matrix_world@s.arm.pose.bones[OS[n]].matrix for n in ('cab', 'queixo')]; e = [(m.to_3x3()@V((0, 1, 0))).normalized() for m in M]; d = (e[0]+e[1]).normalized(); return M[1].translation+d*k*s.esc/4.4, d
     def mostra(s, sim): [setattr(o, 'hide_render', not sim) for o in s.m]
 if __name__ == '__main__':
     import doca9 as d9, masmorra as ms, time; t = time.time(); limpar(); W = int(sys.argv[2]); o = d9.camera(W, 8); ms.monta(); ms.luz('fogo'); d = Dragao(); P = [dict(asas=('Fly', 20), osso=dict(p0=(-.25, 0, 0), p2=(-.2, 0, 0), cab=(-.1, 0, 0), queixo=(.62, 0, 0))), dict(acao='Idle Sit', quadro=20), dict(acao='Run', quadro=6, osso=dict(queixo=(.6, 0, 0)), some=.45)]
