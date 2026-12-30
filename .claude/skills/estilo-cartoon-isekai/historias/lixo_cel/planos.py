@@ -97,7 +97,7 @@ class GolpeCorre(Plano):
         D = s.D = dragao_cel.Dragao(); D.luz(); B = s.BI = bicho_vivo(D); onda(B, 0, 9, p0=-6, p1=2, p2=-4, p3=-22, cab=-52, queixo=20); onda(B, 11, 7, p0=26, p1=14, p2=2, p3=-20, cab=-34, queixo=52); B.col('asaE', (9, (-6, -8, 0), 's'), (18, (12, 14, 0), 'd')).col('asaD', (9, (-6, 8, 0), 's'), (18, (12, -14, 0), 'd')); B.assa(s.n+4)
         s.VA = valente(); luz_gente(); s.ES = Espada(); s.y0 = -1.75
     def poe(s, f):
-        s.BI.pose(f, **G7); k = corre(f+3); y = s.y0+f*VEL_CORRIDA; k.update(pos=(-.42+.012*f, y, k.get('pos', (0, 0, 0))[2]+.02), giro=PI-.06, rosto=dict(boca='grito'), pano=(.015*math.sin(f*.63), .215+.030*math.sin(f*1.26), .035+.030*math.sin(f*1.26+1))); s.VA.pose(**k); bpy.context.view_layer.update(); m = s.VA.maos[0][0].matrix_world; c = m@V((0, 0, .060)); d = V((.62, .34+.06*math.sin(f*.63), .52+.06*math.sin(f*1.26))).normalized(); s.ES.poe(c-d*.10, c+d, (-.25, -1, .55))
+        s.BI.pose(f, **G7); k = corre(f+3); y = s.y0+f*VEL_CORRIDA; k.update(pos=(-.42+.012*f, y, k.get('pos', (0, 0, 0))[2]+.02), giro=PI-.06, rosto=dict(boca='grito'), pano=(.012*math.sin(f*.63-.8), .205+.010*math.sin(f*1.26-1.2), .020+.010*math.sin(f*1.26-.4))); s.VA.pose(**k); bpy.context.view_layer.update(); m = s.VA.maos[0][0].matrix_world; c = m@V((0, 0, .060)); d = V((.62, .34+.06*math.sin(f*.63), .52+.06*math.sin(f*1.26))).normalized(); s.ES.poe(c-d*.10, c+d, (-.25, -1, .55))
     def camera(s, f): y = s.y0+f*VEL_CORRIDA; u = f/s.n; return V((-.10+.10*u, y-2.75+.25*u, .62+.10*u)), V((.26, y+3.6, 1.62+.25*u)), 19.5
     def marca(s, f): b, na, _ = s.D.ponta(); return dict(boca=b, nariz=na, heroi=(-.42+.012*f, s.y0+f*VEL_CORRIDA, 0.), corpo=(1.0, 8.4, 2.2))
 class GolpeSalto(Plano):
