@@ -24,6 +24,9 @@ def ef_boca(T, f, C):
             X, Y, M = C.p(f, 'escova', t0); g = np.random.default_rng(i)
             for _ in range(5): vx, vy = g.uniform(-.5, .25), g.uniform(-.55, .05); k = t/30; r = M*g.uniform(.010, .026)*(1-t/12); r > 2 and (T.bola(X+M*vx*k*2.2, Y+M*(vy*k*2.2+4*k*k), r+3, '#6a68a8'), T.bola(X+M*vx*k*2.2, Y+M*(vy*k*2.2+4*k*k), r, '#f6f7ff'))
     if esf: T.espuma(x-m*.01, y+m*.01, m*.075, f//3, 11)
+    else: # a escova sai e a espuma cai em pedaços
+        for i in range(3):
+            t = f-57-i*1.5; X, Y, M = C.p(f, 'escova', 57); k = 1-t/(13+2*i); 0 <= t and k > .05 and T.espuma(X+M*(-.05+.05*i-.004*t*(1-i)), Y+M*(.01+4.9*(t/30)**2*.8), M*.060*k, 19+i, 6)
     for i in range(9): # bolhas que sobem, balançam e estouram
         g = np.random.default_rng(60+i); t0 = int(g.uniform(2, 62)); t = f-t0; vida = int(g.uniform(24, 46))
         if 0 <= t < vida: X, Y, M = C.p(f, 'escova', t0); r = M*g.uniform(.018, .048)*min(1, t/6); T.bolha(X+M*(g.uniform(-.18, .10)+.03*math.sin(t*.22+i)), Y-M*(.010*t+.02), r, f, min(1, (vida-t)/3))
