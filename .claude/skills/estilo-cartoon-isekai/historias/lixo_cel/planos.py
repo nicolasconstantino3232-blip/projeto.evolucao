@@ -121,7 +121,7 @@ class GolpeSalto(Plano):
     def poe(s, f): s.F.pose(f); g, p = s.F.vr; s.ES.poe(g, p, (.17, -1, 0)); s.BI.pose(f, **G7)
     def camera(s, f): return v_giro(s.C.em(f), f)
     def marca(s, f): _, na, _ = s.D.ponta(); g, p = s.F.vr; return dict(nariz=na, cabo=g, ponta=p, heroi=s.VA.cb.matrix_world.translation, golpe=g+(p-g)*.80, chao=(-.2, 3.4, 0))
-    luzg = None; brasa = tuple(range(18, 22)); cor_brasa = '#ffd27a'; chao_ate = .45
+    luzg = None; brasa = tuple(range(18, 22)); cor_brasa = '#ffd27a'
     def luz_brasa(s, f): g, p = s.F.vr; s.luzg = s.luzg or g+(p-g)*.8+V((0, -.35, .1)); return s.luzg, 260.*(1., .8, .5, .28)[min(3, f-18)]
 class GolpeCai(Plano):
     """ele pousa de costas para o bicho; a cabeça desaba atrás, levanta poeira, e ele já está sorrindo para a câmera"""
@@ -144,7 +144,7 @@ class GolpeCai(Plano):
 from objetos_cel import *
 class Premio(Plano):
     """peito para cima, bicho caído atrás. o saco cai na mão, os microfones brotam da borda, e a Nina passa ao fundo com a vassoura"""
-    n = 65; chaves = 6; chao_ate = .30
+    n = 65; chaves = 6
     def monta(s):
         D = s.D = dragao_cel.Dragao(); D.luz(); s.BI = bicho_morto(D, s.n); s.BI.assa(s.n+4); s.BI.pose(0, **G7); VA = s.VA = valente(); luz_gente(); P = (-.40, .55, 0); h = s.F = Folha(VA, lugar=P, giro=6.); h.pes('E', ((-.52, .50), -14)); h.pes('D', ((-.28, .60), 24)); q = 10; m = 34   # q = o saco bate na mão; m = microfones
         h.col('quad', (0, (0, 0, -.02)), (q, (.01, 0, -.012)), (q+3, (.012, 0, -.045), 'd'), (q+9, (0, 0, -.015), 's'), (m-4, (-.02, 0, -.012)), (m+4, (.03, 0, -.022), 's'), (s.n, (.025, 0, -.018))); h.col('tronco', (0, (-4, 0, 6)), (q, (-7, 0, 10)), (q+3, (0, 4, 8), 'd'), (q+10, (-5, 0, 4), 's'), (m-5, (-3, 0, 8)), (m+4, (-9, -4, -14), 's'), (s.n-14, (-9, -4, -13)), (s.n-6, (-6, -6, -10), 's'))
@@ -228,3 +228,4 @@ class Limpa(Plano):
     def camera(s, f): return v_giro(s.C.em(f), f)
     def marca(s, f): b, p = s.F.vr; return dict(vassoura=b, olho=(.69, 4.37, 1.54), cab=s.NI.cb.matrix_world.translation, valente=s.VA.cb.matrix_world.translation, nariz=s.D.ponta()[1], tela=s.CE.raiz.matrix_world.translation)
 PLANOS = dict(limpa=Limpa, boca=DentroDaBoca, morto=BichoMorto, olho=Olho, corre=GolpeCorre, salto=GolpeSalto, cai=GolpeCai, premio=Premio, volta=Volta, dia2=Dia2, dia3=Dia3)
+import luta_cel; PLANOS['luta'] = luta_cel.Luta   # no fim: luta_cel usa tudo que está acima

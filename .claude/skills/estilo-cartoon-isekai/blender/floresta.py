@@ -72,7 +72,7 @@ def altura(x, y):
     return z
 def chao(g, area=(-7, 7, -5, 16), n=26000, camx=0.):
     q = No('terra'); p = q.n('ShaderNodeNewGeometry').outputs['Position']; c = q.rampa(q.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 9., 'Detail': 7.}).outputs[0], [(.3, srgb('#1c1012')), (.55, srgb('#3a2118')), (.75, srgb('#5a3320'))]); m = q.fim(com_nevoa(q, q.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0]))
-    X = np.linspace(-26, 26, 120); Y = np.linspace(-9 if area[3] != -area[2] else -26, 46, 120); malha('terra', [(x, y, altura(x, y)) for y in Y for x in X], [(j*120+i, j*120+i+1, (j+1)*120+i+1, (j+1)*120+i) for j in range(119) for i in range(119)], m)
+    X = np.linspace(-26, 26, 120); Y = np.linspace((-34 if VOLTA else -9) if area[3] != -area[2] else -26, 46, 150 if VOLTA else 120); nY = len(Y); malha('terra', [(x, y, altura(x, y)) for y in Y for x in X], [(j*120+i, j*120+i+1, (j+1)*120+i+1, (j+1)*120+i) for j in range(nY-1) for i in range(119)], m)
     cs = [srgb(c) for c in CHAO]; L = []
     for i in range(n):
         x = g.uniform(area[0], area[1]); y = area[2]+(area[3]-area[2])*(g.random()**1.7 if area[3] != -area[2] else g.random()); k = g.choice([0, 0, 1, 2, 2]); t = g.uniform(.045, .095)*(1.25 if g.random() < .12 else 1); c = np.array(cs[g.integers(len(cs))]); c = c*g.uniform(.6, 1.35); c[3] = 1
@@ -91,6 +91,7 @@ def ramos(g, bases, n_por=7):
                 for k in range(m):
                     p = c[i]+lado*l*(k+.6)/m*w+d*(k/m*w*.5)+V((0, 0, -.12*(k/m)**2*w+g.normal(0, .012))); cc = np.array(pal[min(4, int(g.random()**1.3*3.2+(1.6 if lum > .95 else 0)))])*lum*g.uniform(.8, 1.2); cc[3] = 1; L.append((tuple(p), rot(g.normal(0, .35)+.1, g.normal(0, .35), a-1.57+l*-.75+g.normal(0, .3)), g.uniform(.040, .068), tuple(cc), 2 if g.random() < .6 else 1))
     return folhas('ramos', L, mat_folha('folha_verde', .45, .10))
+VOLTA = []   # [(x, y)] = centro da cena quando a câmera dá a volta inteira: a mata fica completa para todos os lados, não só para o fundo
 def galhadas(g, n=5):
     """moldes de galho de árvore grande: galho torto que se divide, com tufos de folha em camadas. Montados uma vez e repetidos sem pesar na memória."""
     mg = No('galhao'); ng = mg.n('ShaderNodeTexNoise', {'Vector': mg.n('ShaderNodeTexCoord').outputs['Object'], 'Scale': 14., 'Detail': 4.}).outputs[0]; mm = mg.fim(com_nevoa(mg, mg.n('ShaderNodeBsdfDiffuse', {0: mg.rampa(ng, [(.35, srgb('#2a1a1c')), (.6, srgb('#5a3d36')), (.75, srgb('#5f7a35'))])}).outputs[0])); mf = mat_folha('folha_copa', .45, .06); pal = [srgb(c) for c in ('#1f3d1f', '#31592a', '#4b7a2c', '#74983a', '#a8b848')]; R = []
@@ -117,16 +118,17 @@ def galhadas(g, n=5):
 def veste(g, arv, moldes):
     """põe galhos em cada tronco. arv: (x, y, r, H, tx, ty). Perto do chão, galho seco; para cima, copa cada vez mais cheia"""
     col = bpy.context.scene.collection
-    def poe(k, p, a, e, inc):
+    def poe(k, p, a, e, inc, sombra=True):
         M = Matrix.LocRotScale(V(p), Euler((g.normal(0, .15), inc, a)), V((e, e*g.choice([-1, 1]), e)))
         for d, n in zip(moldes[k], ('copa_galho', 'copa_folha')):
-            if d: o = bpy.data.objects.new(n, d); o.matrix_world = M; col.objects.link(o)
+            if d: o = bpy.data.objects.new(n, d); o.matrix_world = M; o.visible_shadow = sombra; col.objects.link(o)
     n = len(moldes)-2; mc = No('cipo'); mc = mc.fim(com_nevoa(mc, mc.n('ShaderNodeBsdfDiffuse', {0: srgb('#33402a')}).outputs[0]))
     for j, (x, y, r, H, tx, ty) in enumerate(arv):
-        topo = min(H*.95, 3.5+y*.62); z = g.uniform(1.4, 2.4) if y > 6 else g.uniform(3.0, 3.8); a = g.uniform(0, 6.28); e0 = .75+min(r, .45)*1.5
+        yr = y; y = math.hypot(x-VOLTA[0][0], y-VOLTA[0][1]) if VOLTA else y; topo = min(H*.95, 3.5+y*.62); z = g.uniform(1.4, 2.4) if y > 6 else g.uniform(3.0, 3.8); a = g.uniform(0, 6.28); e0 = .75+min(r, .45)*1.5
         while z < topo:
-            u = z/H; p = (x+tx*u*u*2+math.cos(a)*r*.6, y+ty*u*u*2+math.sin(a)*r*.6, z); seco = g.random() < .75*math.exp(-(z-1.2)/1.6); poe(n+int(g.random()*2) if seco else int(g.random()*n), p, a, e0*g.uniform(.7, 1.2)*(.62 if seco else 1), g.uniform(-.25, .18)); a += 2.4+g.normal(0, .3); z += g.uniform(.45, .85)*(2.1 if y > 10 else 1)
-        if y < 12 and g.random() < .45: # cipó pendurado entre galhos
+            u = z/H; p = (x+tx*u*u*2+math.cos(a)*r*.6, yr+ty*u*u*2+math.sin(a)*r*.6, z); seco = g.random() < .75*math.exp(-(z-1.2)/1.6); poe(n+int(g.random()*2) if seco else int(g.random()*n), p, a, e0*g.uniform(.7, 1.2)*(.62 if seco else 1), g.uniform(-.25, .18), not VOLTA or z < 3.5+yr*.62 or g.random() < .12); a += 2.4+g.normal(0, .3); z += g.uniform(.45, .85)*(2.1 if y > 10 else 1)
+        dist, y = y, yr
+        if dist < 12 and g.random() < .45: # cipó pendurado entre galhos
             zt = g.uniform(4, 6); b = a+g.uniform(-1, 1); Tabua('cipo', mc, None, 16, 6, 2).mover([(x+math.cos(b)*r, y+math.sin(b)*r, zt), (x+math.cos(b)*(r+.35), y+math.sin(b)*(r+.35), zt*.62), (x+math.cos(b)*(r+.8), y+math.sin(b)*(r+.8), zt*.55), (x+math.cos(b)*(r+1.4), y+math.sin(b)*(r+1.4), zt*.95)], [(.014, .014)]*2, (.1, .1, 1))
 def samambaia(g, pts):
     L = []; pal = [srgb(c) for c in ('#1d3f22', '#2f5f2a', '#4f8234', '#7ba03e')]

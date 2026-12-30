@@ -1,11 +1,14 @@
 """SOM DA ABERTURA: python3 abre_som.py saida.wav. Narração + efeitos + música, cada som no quadro do corte em que a coisa acontece. Efeitos e música sintetizados."""
 import sys, os, subprocess, importlib.util as iu, numpy as np, wave
-sys.argv = [sys.argv[0], *sys.argv[1:]]; AQ = os.path.dirname(os.path.abspath(__file__)); _f = open(os.path.join(AQ, 'prova_som.py')).read(); _f = _f[:_f.rindex('main()')].replace('N = int(8.5*R)', 'N = int(19.9*R)'); exec(compile(_f, 'prova_som', 'exec'))   # reaproveita os instrumentos da prova
-from abre_monta import INI, TOTAL
+sys.argv = [sys.argv[0], *sys.argv[1:]]; AQ = os.path.dirname(os.path.abspath(__file__)); _f = open(os.path.join(AQ, 'prova_som.py')).read(); _f = _f[:_f.rindex('main()')].replace('N = int(8.5*R)', 'N = int(27.9*R)'); exec(compile(_f, 'prova_som', 'exec'))   # reaproveita os instrumentos da prova
+from abre_monta import INI, TOTAL, AV, VOZES
 A = lambda c, f: (INI[c]+f)/30   # quadro do corte → segundo do filme
 VOZ = np.zeros(N)
-def voz(aq):
-    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', aq, '-ac', '1', '-ar', str(R), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(float); x = sosfilt(butter(2, 75, 'high', fs=R, output='sos'), x); x = x+.22*fil(x, 2600, 7000); r = np.sqrt((x[np.abs(x) > .02]**2).mean()); x = np.tanh(x/r*.24*1.5)/1.5*1.35; VOZ[:min(N, len(x))] = x[:N]
+def voz():
+    """cada gravação no mesmo volume; depois cada frase vai para o segundo do golpe que ela narra"""
+    G_ = {}
+    for n in dict.fromkeys(v[0] for v in VOZES): x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(AQ, 'voz', 'fonte', n+'.mp3'), '-ac', '1', '-ar', str(R), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(float); x = sosfilt(butter(2, 75, 'high', fs=R, output='sos'), x); x = x+.22*fil(x, 2600, 7000); r = np.sqrt((x[np.abs(x) > .02]**2).mean()); G_[n] = np.tanh(x/r*.24*1.5)/1.5*1.35
+    for n, a, b, d in VOZES: x = G_[n][int(a*R):int(b*R)].copy(); e = int(.012*R); x[:e] *= np.linspace(0, 1, e); x[-e:] *= np.linspace(1, 0, e); p = int((a+d)*R); x = x[:max(0, N-p)]; VOZ[p:p+len(x)] += x
     from abre_monta import FALA, FIM_   # frase baixa sobe, frase gritada desce: a voz fica no mesmo degrau do começo ao fim
     P_ = [(max(0, p[0][1]-.04), p[-1][1]+.40) for p in FALA]; ga = [(.21/np.sqrt((VOZ[int(a*R):int(b*R)]**2).mean()+1e-9))**.85 for a, b in P_]; ga = [min(4.6, q) for q in ga]; q = np.interp(np.arange(N)/R, [x for (a, b) in P_ for x in (a, b-.12)], [v for v in ga for _ in (0, 1)]); VOZ[:] = np.tanh(VOZ*q*1.15)/1.15
 def baque(v=1., f0=46, d=.9): k = T(d); return np.tanh(2.2*(som(f0+110*np.exp(-k*20))*np.exp(-k*5.2)+.5*ru(d, 60, 420)*np.exp(-k*9)))*v
@@ -22,8 +25,8 @@ def bip(f=880, d=.16): k = T(d); return np.sign(np.sin(P2*f*k))*np.exp(-k*9)*.22
 def tambor(v=1.): k = T(.7); return (np.tanh(2.*som(58+70*np.exp(-k*26))*np.exp(-k*6.5))+.25*ru(.7, 200, 1800)*np.exp(-k*28))*v
 def metais(ms, d): return sum(sopro_grave(m, d) for m in ms)
 def main():
-    voz(os.path.join(AQ, 'voz', 'fonte', 'abertura.mp3')); t = T(19.8); fora = np.interp(t, (0, 3.05, 3.15, 19.8), (0, 0, 1, 1))
-    poe(OUT, 0, ru(19.8, 180, 1100)*(.6+.4*np.sin(P2*.21*t+1))*fora, .030); poe(OUT, 0, ru(19.8, 2500, 7000)*(.5+.5*np.sin(P2*.17*t))*fora, .008, .3)
+    voz(); t = T(27.8); fora = np.interp(t, (0, 3.05, 3.15, 27.8), (0, 0, 1, 1))
+    poe(OUT, 0, ru(27.8, 180, 1100)*(.6+.4*np.sin(P2*.21*t+1))*fora, .030); poe(OUT, 0, ru(27.8, 2500, 7000)*(.5+.5*np.sin(P2*.17*t))*fora, .008, .3)
     # 1. dentro da boca: caverna molhada, escova, bolhas, toc toc
     d = 3.1; k = T(d); poe(OUT, 0, ru(d, 60, 340)*(.5+.5*np.sin(P2*.35*k))*np.minimum(1, (d-k)*20), .12, 0, .5); f0 = 0
     for a, b in ((6, 8), (6, 7), (5, 7)): [(poe(OUT, A('boca', q), cerda(n/30+.03), .30, .15, .5)) for q, n in ((f0, a), (f0+a, b))]; f0 += a+b
@@ -42,8 +45,20 @@ def main():
     # 4. o golpe
     for q in range(0, 26, 6): poe(OUT, A('corre', q), passo(), .42, -.2, .2); poe(OUT, A('corre', q+3), pano(.16), .06)
     poe(OUT, A('corre', 11), rugido(.62, (95, 140, 165, 150)), .42, .3, .4); poe(OUT, A('salto', 0), pano(.5, 150, 1400), .16, -.4, .2); poe(OUT, A('salto', 11), espada(.26), .42, 0, .3)
-    def golpe(c, v=1.): poe(OUT, A(c, 18), baque(1., 44, 1.0), .85*v, 0, .5); poe(OUT, A(c, 18), metal(1700, .9, 6), .22*v, .1, .5); poe(OUT, A(c, 18), ru(.22, 900, 9000)*np.exp(-T(.22)*20), .42*v, 0, .4)
-    golpe('salto'); poe(OUT, A('salto', 19), rugido(.5, (190, 150, 110, 60)), .35, .3, .5); poe(OUT, A('cai', 4), passo(1.4), .55, -.3, .3); poe(OUT, A('cai', 11), baque(1., 34, 1.5), 1., .2, .6); d = 1.2; k = T(d); poe(OUT, A('cai', 11), ru(d, 200, 3200)*np.exp(-k*4.4), .34, .2, .4); [poe(OUT, A('cai', 14)+i*.07, bip((523, 659, 784, 1047)[i], .14), .30, 0, .3) for i in range(4)]
+    def golpe(c, v=1., q=18): poe(OUT, A(c, q), baque(1., 44, 1.0), .85*v, 0, .5); poe(OUT, A(c, q), metal(1700, .9, 6), .22*v, .1, .5); poe(OUT, A(c, q), ru(.22, 900, 9000)*np.exp(-T(.22)*20), .42*v, 0, .4)
+    # 4b. a luta, num plano só: cada som no quadro da pancada
+    L = lambda f: A('luta', f); sopro = lambda d, a, b, p=1.: ru(d, a, b)*np.sin(np.pi*(T(d)/d)**p)**2; raspa = lambda d: ru(d, 1500, 8000)*np.exp(-T(d)*7/d)*(.6+.4*np.sign(np.sin(P2*31*T(d)))); tosse = lambda: rugido(.20, (120, 95, 70, 52))
+    for q in (0, 5, 9, 88, 91): poe(OUT, L(q), passo(), .40, -.1, .2)
+    poe(OUT, L(1), rugido(.42, (110, 150, 170, 140)), .30, .2, .4); poe(OUT, L(11), sopro(.26, 200, 1800), .30, .2); poe(OUT, L(18), madeira(230), .75, .1, .3); poe(OUT, L(18), baque(1., 52, .7), .60, .1, .4); poe(OUT, L(18), ru(.35, 500, 6000)*np.exp(-T(.35)*11), .30, .1, .3); poe(OUT, L(13), pano(.4, 150, 1500), .22, -.4)
+    [poe(OUT, L(19)+g.uniform(.05, .5), tique(g.uniform(.25, .6)), .07, g.uniform(-.6, .4), .2) for _ in range(9)]; poe(OUT, L(24), passo(1.4), .50, -.5, .2); poe(OUT, L(24), raspa(.30), .16, -.5)
+    poe(OUT, L(30), rugido(.50, (70, 90, 105, 120)), .26, .4, .3); poe(OUT, L(41), sopro(.30, 120, 1300, 1.6), .60, .2); golpe('luta', .95, 48); poe(OUT, L(48), metal(2650, 1.1, 5), .20, -.1, .5); poe(OUT, L(52), espada(.30), .22, .3); poe(OUT, L(61), passo(1.5), .55, .5, .2); poe(OUT, L(61), baque(1., 70, .4), .34, .5); poe(OUT, L(62), raspa(.42), .24, .5); poe(OUT, L(62), metal(3300, .5, 6), .09, .5, .3); poe(OUT, L(76), metal(980, .45, 8), .20, .5, .3)
+    poe(OUT, L(83), rugido(.62, (100, 150, 170, 120)), .34, -.3, .4); poe(OUT, L(84), sopro(.66, 100, 1500, 1.4), .62, 0); poe(OUT, L(91), pano(.45, 150, 1500), .24); poe(OUT, L(96), espada(.24), .14); poe(OUT, L(103), passo(1.5), .52, -.3, .2); poe(OUT, L(103), raspa(.28), .15, -.3)
+    d = .60; k = T(d); u = k/d; poe(OUT, L(109), ru(d, 350, 4200)*u**2*np.minimum(1, (1-u)*14), .42, -.1, .3); poe(OUT, L(109), som(50+70*u**2)*u**1.5*np.minimum(1, (1-u)*14), .40)
+    d = 1.60; k = T(d); env = np.minimum(1, k*16)*np.minimum(1, (d-k)*4.5); poe(OUT, L(127), np.tanh(2.2*ru(d, 60, 900))*env*(.75+.25*np.interp(k, np.linspace(0, d, 40), g.uniform(-1, 1, 40))), .50, 0, .3); poe(OUT, L(127), ru(d, 900, 5200)*env, .17, 0, .2); poe(OUT, L(127), rugido(1.45, (120, 150, 140, 105)), .26, -.2, .3); poe(OUT, L(128), metal(1500, .6, 9), .10, .2); poe(OUT, L(127), baque(1., 40, .9), .55, 0, .4)
+    [poe(OUT, L(128)+g.uniform(0, 1.4), tique(g.uniform(.3, 1.)), .06, g.uniform(-.7, .7), .2) for _ in range(34)]; poe(OUT, L(168), sopro(.7, 1500, 8000, .4), .12, 0, .4); poe(OUT, L(175), tosse(), .42, -.2, .3); poe(OUT, L(182), tosse(), .30, -.2, .3)
+    poe(OUT, L(179), passo(1.2), .40, .2); poe(OUT, L(183), espada(.24), .42, 0, .3); golpe('luta', .85, 188); poe(OUT, L(189), rugido(.48, (230, 190, 130, 75)), .42, -.2, .5); poe(OUT, L(193), pano(.40, 150, 1500), .22, -.2); poe(OUT, L(204), passo(1.6), .55, -.4, .2); poe(OUT, L(204), raspa(.28), .16, -.4)
+    poe(OUT, L(216), metal(2300, .35, 9), .07, -.3, .3); poe(OUT, L(221), rugido(.78, (130, 205, 175, 120)), .62, .2, .4); poe(OUT, L(221), baque(1., 40, .9), .34, 0, .4); poe(OUT, L(232), passo(1.6), .50, -.3, .2); poe(OUT, L(232), pano(.5, 150, 1400), .24, -.3)
+    golpe('salto'); poe(OUT, A('salto', 19), rugido(.5, (190, 150, 110, 60)), .35, .3, .5); poe(OUT, A('cai', 4), passo(1.4), .55, -.3, .3); poe(OUT, A('cai', 11), baque(1., 34, 1.5), .72, .2, .6); d = 1.2; k = T(d); poe(OUT, A('cai', 11), ru(d, 200, 3200)*np.exp(-k*4.4), .34, .2, .4); [poe(OUT, A('cai', 14)+i*.07, bip((523, 659, 784, 1047)[i], .14), .30, 0, .3) for i in range(4)]
     # 5. prêmio: saco, moedas, povo, microfones, flashes
     poe(OUT, A('premio', 10), pano(.16, 150, 1600), .30, .1); poe(OUT, A('premio', 10), baque(1., 80, .3), .30, .1)
     for i in range(34): poe(OUT, A('premio', g.uniform(2, 44)), moeda(), .10*g.uniform(.3, 1.), g.uniform(-.8, .8), .3)
@@ -62,25 +77,30 @@ def main():
     for b in (-4, 23): poe(OUT, A('limpa', max(0, b+8.5)), cerda(.44), .26, -.2, .2); [poe(OUT, A('limpa', max(0, b+10))+g.uniform(0, .45), moeda(), .05*g.uniform(.4, 1), g.uniform(-.4, .5), .2) for _ in range(6)]
     for i in range(8): poe(OUT, A('limpa', 22+12*i), passo(1.1), .34*min(1, .5+.14*i if i < 4 else 1.3-.12*i), .8-.24*i, .2); poe(OUT, A('limpa', 24+12*i), pano(.10, 120, 700), .10, .8-.24*i)
     poe(OUT, A('limpa', 88), formante(garganta(1.1, curva(1.1, (0, 40), (1.1, 48)), .7), ((170, 1.), (400, .5)))*np.sin(np.pi*T(1.1)/1.1)**1.2, .75, .3, .5); poe(OUT, A('limpa', 89), ru(.14, 400, 2200)*np.sin(np.pi*T(.14)/.14)**2, .12, .3, .3)
-    for i in range(3): q = 17.44+i; q < 19.2 and poe(OUT, q, tique(1.), .24, 0, .4)
+    for i in range(3): q = 17.44+AV+i; q < 19.2+AV and poe(OUT, q, tique(1.), .24, 0, .4)
     # música: corda beliscada e fagote; cresce no golpe, fanfarra no prêmio, tambor na volta, some no final
     B = .345; base = ((45, 52, 48, 52), (43, 50, 47, 50))
     for j in range(8): q = .10+j*B; poe(MU, q, pizz(base[(j//4) % 2][j % 4], .7), .26, -.15, .25); j % 2 and poe(MU, q, pizz(base[(j//4) % 2][j % 4]+16, .4)+pizz(base[(j//4) % 2][j % 4]+19, .4), .08, .25, .25)
     poe(MU, 3.12, metais((33, 45), .5), .34, 0, .4); poe(MU, 4.32, metais((40, 52), .30), .26, 0, .4); d = 1.6; [poe(MU, A('olho', 2), sopro_grave(m, d)*np.sin(np.pi*T(d)/d), .07, 0, .5) for m in (57, 58, 63)]
     for j in range(8): q = 6.92+j*.172; poe(MU, q, tambor(.55+.05*j), .40, 0, .2); poe(MU, q, pizz((45, 45, 48, 45, 50, 48, 52, 53)[j], .4), .30)
-    poe(MU, 8.37, metais((45, 57, 60, 64), .6), .20, 0, .4)
-    for q, m, dd in ((9.30, (60, 64, 67), .16), (9.48, (60, 64, 67), .16), (9.66, (65, 69, 72), .42), (10.20, (64, 67, 72), .16), (10.38, (65, 69, 74), .16), (10.56, (67, 72, 76), .62)): poe(MU, q, metais(m, dd), .15, 0, .4)
-    for j in range(5): poe(MU, 9.30+j*.43, tambor(.6), .26, 0, .2); j < 4 and poe(MU, 9.515+j*.43, ru(.07, 3000, 9000)*np.exp(-T(.07)*50), .10)
-    for j in range(5): poe(MU, 11.40+j*.17, tambor(.4+.10*j), .34, 0, .3)
-    poe(MU, 12.30, metais((33, 39, 45), .75), .17, 0, .5)
+    # a luta: bordão que corre, tambor nas pancadas, metais segurando a nota no fogo
+    pas = 8/46
+    for j in range(46): q = A('luta', 0)+j*pas; f_ = j*pas*30; ca = 124 < f_ < 172; poe(MU, q, pizz((45, 45, 57, 45, 48, 45, 56, 45, 45, 45, 57, 45, 50, 48, 47, 44)[j % 16]-(2 if 92 < f_ < 172 else 0), .4), .26 if not ca else .14); j % 4 in (0, 3) and poe(MU, q, tambor(.62 if j % 4 == 0 else .42), .34, 0, .2); j % 4 == 2 and poe(MU, q, ru(.08, 2500, 9000)*np.exp(-T(.08)*45), .10)
+    for f_, m_, dd, v in ((18, (45, 52, 57), .16, .15), (48, (44, 51, 56, 60), .55, .20), (103, (47, 54, 59), .16, .13), (127, (41, 48, 53, 56), 1.4, .13), (188, (45, 57, 61, 64), .45, .19), (221, (40, 46, 52), .85, .17)): poe(MU, A('luta', f_), metais(m_, dd), v, 0, .4)
+    for j in range(6): poe(MU, A('luta', 222)+j*.095, tambor(.35+.09*j), .32, 0, .2)
+    poe(MU, 16.37, metais((45, 57, 60, 64), .6), .20, 0, .4)
+    for q, m, dd in ((17.30, (60, 64, 67), .16), (17.48, (60, 64, 67), .16), (17.66, (65, 69, 72), .42), (18.20, (64, 67, 72), .16), (18.38, (65, 69, 74), .16), (18.56, (67, 72, 76), .62)): poe(MU, q, metais(m, dd), .15, 0, .4)
+    for j in range(5): poe(MU, 17.3+j*.43, tambor(.6), .26, 0, .2); j < 4 and poe(MU, 17.515+j*.43, ru(.07, 3000, 9000)*np.exp(-T(.07)*50), .10)
+    for j in range(5): poe(MU, 19.4+j*.17, tambor(.4+.10*j), .34, 0, .3)
+    poe(MU, 20.3, metais((33, 39, 45), .75), .17, 0, .5)
     for c, m in (('dia1', 45), ('dia2', 44), ('dia3', 43)): poe(MU, A(c, 1), pizz(m, .5), .34); poe(MU, A(c, 11), pizz(m+3, .4), .24); poe(MU, A(c, 18), metais((m, m+12, m+15), .14), .17, 0, .3)
-    for j in range(6): q = 15.52+j*.40; poe(MU, q, pizz((45, 52, 48, 52, 43, 50)[j], .7), .22, -.15, .25)
-    poe(MU, 18.05, pizz(41, 1.2), .36, 0, .5); poe(MU, 18.05, metais((41, 47), .9), .12, 0, .6)
+    for j in range(6): q = 23.52+j*.40; poe(MU, q, pizz((45, 52, 48, 52, 43, 50)[j], .7), .22, -.15, .25)
+    poe(MU, 26.05, pizz(41, 1.2), .36, 0, .5); poe(MU, 26.05, metais((41, 47), .9), .12, 0, .6)
     ta = T(1.4); ir = np.stack([fil(g.normal(0, 1, len(ta))*np.exp(-ta*4.4)*np.minimum(1, ta*120), 200, 5000) for _ in range(2)], 1); ir /= np.sqrt((ir**2).sum(0)); eco = np.stack([fftconvolve(ECO[:, k], ir[:, k])[:N] for k in range(2)], 1)
-    e = sosfiltfilt(butter(2, 7, 'low', fs=R, output='sos'), np.abs(VOZ)); du = 1-.76*np.clip(e/.075, 0, 1); du = np.minimum(du, np.roll(du, -int(.06*R)))[:, None]   # tudo abaixa quando o narrador fala
+    e = sosfiltfilt(butter(2, 7, 'low', fs=R, output='sos'), np.abs(VOZ)); du = 1-.82*np.clip(e/.060, 0, 1); du = np.minimum(du, np.roll(du, -int(.06*R)))[:, None]   # tudo abaixa quando o narrador fala
     o = (OUT*.80+eco*.45)*du+MU*.72*du+VOZ[:, None]*1.0; n = int(TOTAL/30*R); o = np.tanh(o[:n]*.95)*.86; f = int(.25*R); o[-f:] *= np.linspace(1, 0, f)[:, None]
-    w = wave.open(sys.argv[1], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((o*32767).astype('<i2').tobytes()); w.close(); fu = np.sqrt((((OUT*.80+eco*.45+MU*.72)*du)[:n]**2).mean(1)); print('som', round(len(o)/R, 2), 'pico', round(float(np.abs(o).max()), 2))
+    w = wave.open(sys.argv[1], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((o*32767).astype('<i2').tobytes()); w.close(); fx = ((OUT*.80+eco*.45+MU*.72)*du)[:n]; fu = np.sqrt((fx**2).mean(1)); fb = np.sqrt((np.stack([fil(fx[:, q], 300, 5000) for q in (0, 1)], 1)**2).mean(1)); vb = fil(VOZ[:n], 300, 5000); print('som', round(len(o)/R, 2), 'pico', round(float(np.abs(o).max()), 2))
     dB = lambda x: 20*np.log10(np.sqrt((x**2).mean())+1e-9)
     from abre_monta import FALA, FIM_
-    for p, b in zip(FALA, FIM_): a_, b_ = int(p[0][1]*R), int((p[-1][1]+.35)*R); print(' '.join(x[0] for x in p).ljust(28), 'voz', round(dB(VOZ[a_:b_]), 1), 'fundo', round(dB(fu[a_:b_]), 1), 'folga', round(dB(VOZ[a_:b_])-dB(fu[a_:b_]), 1))
+    for p, b in zip(FALA, FIM_): a_, b_ = int(p[0][1]*R), int((p[-1][1]+.35)*R); print(' '.join(x[0] for x in p).ljust(28), 'voz', round(dB(VOZ[a_:b_]), 1), 'fundo', round(dB(fu[a_:b_]), 1), 'folga', round(dB(VOZ[a_:b_])-dB(fu[a_:b_]), 1), 'folga na faixa da fala', round(dB(vb[a_:b_])-dB(fb[a_:b_]), 1))
 main()
