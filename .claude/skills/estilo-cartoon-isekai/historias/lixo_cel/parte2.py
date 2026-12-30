@@ -26,14 +26,27 @@ def agua_cai(T, C, f, a, b, la, lb, sem=0, borda=True):
     for i in range(n+1): u = i/n; p = a*(1-u)+b*u; p[:2] = a[:2]+(b[:2]-a[:2])*(1-(1-u)**1.6); X, Y, M = C.m(f, p); w = M*(la*(1-u)+lb*u)*(1+.10*math.sin(u*9-f*.9+sem)); P.append((X, Y, w))
     P = np.array(P); e = np.stack([P[:, 0]-P[:, 2], P[:, 1]], 1); d = np.stack([P[:, 0]+P[:, 2], P[:, 1]], 1); cresce = lambda k: np.concatenate([np.stack([P[:, 0]-P[:, 2]-k, P[:, 1]], 1), np.stack([P[:, 0]+P[:, 2]+k, P[:, 1]], 1)[::-1]]); T.poli(cresce(9), '#1d4f9a'); T.poli(np.concatenate([e, d[::-1]]), AGUA[1], .96)
     for k in range(5): u = ((f*.13+k*.21) % 1.); i = min(n-3, int(u*n)); o = (-.5, .1, .55, -.15, .35)[k]; T.risco((P[i, 0]+P[i, 2]*o, P[i, 1]), (P[i+3, 0]+P[i+3, 2]*o, P[i+3, 1]), 11, AGUA[2], .9)
+def fio_agua(T, C, f, topo, sai, z1, la, sem=0, cheio=1., seco=0.):
+    """fio que escorre: sai para o lado em arco, afina ao cair, serpenteia de cima para baixo e termina em ponta de gota; z1 é onde ele se parte"""
+    topo = np.array(topo, float); g = 5.5; tq = math.sqrt(2*(topo[2]-z1)/(2*g)); n = 30; P = []
+    for i in range(n+1):
+        u = seco+(cheio-seco)*i/n; t = tq*math.sqrt(max(0., u)); k = (i/n); on = .030*u*math.sin(u*6.5-f*.75+sem*2.1)+.012*u*math.sin(u*13-f*1.15+sem)
+        X, Y, M = C.m(f, (topo[0]+sai*t*1.0+on, topo[1]-.04, topo[2]-g*t*t)); w = M*la*(1/(1+1.1*u))*(1+.28*math.sin(u*11-f*1.05+sem*1.7)); w *= min(1., (1-k)*3.2)**.8*min(1., .25+k*7); P.append((X, Y, max(w, .5)))
+    P = np.array(P); N = np.gradient(P[:, :2], axis=0); N = np.stack([-N[:, 1], N[:, 0]], 1)/(np.linalg.norm(N, axis=1)[:, None]+1e-6)
+    faixa = lambda m: np.concatenate([P[:, :2]+N*(P[:, 2:]+m), (P[:, :2]-N*(P[:, 2:]+m))[::-1]]); T.poli(faixa(8), '#1d4f9a'); T.bola(*P[-1, :2], P[-3, 2]*.9+8, '#1d4f9a'); T.poli(faixa(0), AGUA[1], .96); T.bola(*P[-1, :2], P[-3, 2]*.9, AGUA[1])
+    for q in range(4):
+        i = int(((f*.11+q*.27+sem*.13) % 1.)*(n-5)); o = (-.35, .25, 0., -.1)[q]; T.risco(tuple(P[i, :2]+N[i]*P[i, 2]*o), tuple(P[i+3, :2]+N[i+3]*P[i+3, 2]*o), 9, AGUA[2], .9)
+    if cheio > .98 and seco < .5: # a ponta solta gotas que seguem caindo
+        for q in range(3):
+            t = ((f*.16+q/3+sem*.21) % 1.)*.20; X, Y, M = C.m(f, (topo[0]+sai*(tq+t)+.02*math.sin(q*3+sem), topo[1]-.04, z1-2*g*tq*t-g*t*t)); z = z1-2*g*tq*t-g*t*t
+            if z > .02: r = M*la*(.50-.10*q); T.bola(X, Y, r+7, '#1d4f9a', rx=r*.8+7); T.bola(X, Y, r, AGUA[1], rx=r*.8); T.bola(X-r*.25, Y-r*.3, r*.28, AGUA[2])
 def ef_baba(T, f, C):
     j = lambda q, n: C.J[q]['p'][n]; gotas(T, C, f, 37, j(37, 'mao'), 16, 1.0, VERDE, .013, 3); a_, b_ = 69, 87
     if a_ <= f < b_+7:
         ba, mo, ch = np.array(j(f, 'balde')), np.array(j(f, 'baba')), np.array(j(f, 'chao')); de = sua((f-a_)/4); fim = sua((f-b_)/6); topo = ba*(1-fim)+(mo+[0, 0, .06])*fim; pe = ba*(1-de)+(mo+[0, 0, .05])*de
         if f >= a_+3: # bate na baba e escorre pelos lados, sem levar nada
             d2 = sua((f-a_-3)/5); f2 = sua((f-b_-1)/6)
-            for s_, dx, la, lb, ate in ((1, -.13, .016, .030, 1.), (2, .07, .012, .020, .62), (3, .13, .009, .013, .38)): # escorre em fios desiguais; os curtos se partem em gotas
-                on = .035*math.sin(f*.8+s_*2); c0 = mo+[dx*.8, -.03, .01]; c1 = np.array([mo[0]+dx*1.9+on, mo[1]-.06, 0.]); c1 = c0*(1-ate)+c1*ate; agua_cai(T, C, f, c0*(1-f2)+c1*f2, c0*(1-d2)+c1*d2, la, lb, s_);
+            for s_, dx, sai, la, z1 in ((1, -.085, -.10, .021, mo[2]*.50), (2, .015, .04, .026, .06), (3, .088, .16, .019, mo[2]*.64), (4, -.045, -.03, .012, mo[2]*.74)): fio_agua(T, C, f, mo+[dx, -.03, .02], sai, z1, la, s_, d2, f2) if f2 < .93 else None
             for q in range(a_+7, b_+2, 2): gotas(T, C, f, q, (mo[0]+.17, mo[1]-.05, mo[2]*.45), 4, .35, AGUA, .012, 70+q, sobe=(-.4, .1))
         fim < .98 and agua_cai(T, C, f, topo, pe, .050, .060, 0)
         for q in range(a_+3, b_+2, 3): gotas(T, C, f, q, j(q, 'baba'), 9, 1.25, AGUA, .010, q)
