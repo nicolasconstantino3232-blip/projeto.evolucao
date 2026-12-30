@@ -1,0 +1,56 @@
+"""PALCO: cada plano da abertura é uma classe com n (quadros), monta(), poe(f), camera(f) → (de, para, lente[, rola]). O palco cuida do resto.
+python palco.py <plano> calcula|rascunho|fundo|gente|sombra|brasa|mede <pasta> [i0 i1 passo]   (env LISTA, NUCLEOS, AM, LARG)"""
+import sys, os, json, time; from prova_mov import *; import dragao_cel, folhas_soltas as FS
+W0, H0 = 1440, 2560; FOLGA = 1.06
+class Plano:
+    n = 60; chaves = 8; patio = True; brasa = ()   # chaves = de quantos em quantos quadros o cenário é redesenhado
+    def __init__(s, p): s.p = p
+    def monta(s): pass
+    def calcula(s, pa): pass
+    def carrega(s, pa): pass
+    def folha(s): return []       # [(nome, Folha)] para medir
+    def som_extra(s): return {}
+class Palco:
+    def __init__(s, P, cenario):
+        limpar(); s.cam = camera(W0); s.A = monta(s.cam, patio=P.patio) if cenario else None; s.sc = bpy.context.scene; s.antes = set(bpy.data.objects); s.pl = P(s); s.pl.monta(); s.gente = [o for o in bpy.data.objects if o not in s.antes and o.type in ('MESH', 'CURVE', 'CURVES') and not o.hide_render]
+    def mira(s, f, folga=1.): c = s.pl.camera(f); mira(s.cam, c[0], c[1], c[2]/folga, c[3] if len(c) > 3 else 0.); bpy.context.view_layer.update()
+    def poe(s, f): s.pl.poe(f); s.mira(f)
+    def saida(s, W, H, am, alfa, exr=False):
+        r = s.sc.render; r.resolution_x, r.resolution_y = W, H; s.sc.cycles.samples = am; r.film_transparent = alfa; i = r.image_settings
+        if exr: i.media_type = 'MULTI_LAYER_IMAGE'; i.file_format = 'OPEN_EXR_MULTILAYER'; i.color_depth = '16'; i.exr_codec = 'DWAB'; s.sc.view_layers[0].use_pass_z = True
+        else: i.media_type = 'IMAGE'; i.file_format = 'PNG'; i.color_mode = 'RGBA' if alfa else 'RGB'
+    def bate(s, aq): s.sc.render.filepath = aq; bpy.ops.render.render(write_still=True)
+def roda(P, q, pa, faixa):
+    os.makedirs(pa, exist_ok=True); t0 = time.time(); C = Palco(P, q == 'fundo'); pl = C.pl; pl.calcula(pa) if q == 'calcula' else pl.carrega(pa); print('monta', round(time.time()-t0, 1), 'n', pl.n, flush=True); i0, i1, st = faixa; L = [i for i in range(i0, min(i1, pl.n), st)]
+    if q == 'fundo': L = sorted({*range(0, pl.n, pl.chaves), pl.n-1})
+    if q == 'brasa': L = list(pl.brasa)
+    if 'LISTA' in os.environ: L = [int(x) for x in os.environ['LISTA'].split(',') if x]
+    anota = lambda W, H: dict(M=[list(r) for r in C.cam.matrix_world], lente=C.cam.data.lens, W=W, H=H); am = lambda d: int(os.environ.get('AM', d)); LG = int(os.environ.get('LARG', W0))
+    if q == 'mede': [f.mede(n) for n, f in pl.folha()]
+    if q == 'rascunho':
+        C.saida(360, 640, am(2), True)
+        for i in L: C.poe(i); C.bate(f'{pa}/r{i:04d}.png')
+    if q == 'fundo':
+        [setattr(o, 'hide_render', True) for o in C.gente]; [setattr(m.cycles, 'emission_sampling', 'NONE') for m in bpy.data.materials]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type != 'SUN']; vl = C.sc.view_layers[0]; vl.use_pass_diffuse_direct = vl.use_pass_diffuse_color = True; C.saida(LG, LG*16//9, am(4), False, exr=True)
+        for i in L:
+            aq = f'{pa}/f{i:04d}'
+            if os.path.exists(aq+'.json'): continue
+            t = time.time(); C.mira(i, FOLGA); C.bate(aq+'.exr'); json.dump(anota(LG, LG*16//9), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
+    if q in ('gente', 'sombra', 'brasa'):
+        BR = None
+        if q == 'gente': bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.004)); bpy.context.object.is_holdout = True; C.saida(LG, LG*16//9, am(8), True)
+        else:
+            for m in bpy.data.materials: m.cycles.emission_sampling = 'NONE'
+            C.saida(W0*3//8, H0*3//8, am(3), False); k = No('branco_sol'); m = k.fim(k.n('ShaderNodeBsdfDiffuse', {0: (1, 1, 1, 1)}).outputs[0]); bpy.ops.mesh.primitive_plane_add(size=60); bpy.context.object.data.materials.append(m)
+            if q == 'sombra': SO = sol(); SO.data.energy = math.pi; SO.data.color = (1, 1, 1)
+            else: bpy.ops.object.light_add(type='POINT'); BR = bpy.context.object; BR.data.shadow_soft_size = .10; BR.data.color = (1, 1, 1); [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'LIGHT' and o != BR]
+            [setattr(o, 'visible_camera', False) for o in C.gente]; r = C.sc.render; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 0, getattr(pl, 'chao_ate', .45)
+        for i in L:
+            aq = f'{pa}/{q[0]}{i:04d}'
+            if os.path.exists(aq+'.json'): continue
+            t = time.time(); C.poe(i)
+            if BR: BR.location, BR.data.energy = pl.luz_brasa(i)
+            C.bate(aq+'.png'); json.dump(anota(C.sc.render.resolution_x, C.sc.render.resolution_y), open(aq+'.json', 'w')); print(q, i, round(time.time()-t, 1), flush=True)
+    print('FEITO', q, flush=True)
+if __name__ == '__main__':
+    import planos; n, q, pa = sys.argv[1:4]; roda(planos.PLANOS[n], q, pa, [int(x) for x in (sys.argv[4:7] or (0, 9999, 1))])

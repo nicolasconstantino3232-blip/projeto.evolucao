@@ -63,7 +63,8 @@ class Dragao(DR.Dragao):
         for luz_, nada in s.val['olho']: luz_.default_value = 1.05
         return s
     def ponta(s): # (meio da boca, na ponta; alto do focinho, entre as narinas; eixos da cabeça), medidos na malha: a cabeça passa bem do osso
-        m = lambda n: s.arm.matrix_world@s.arm.pose.bones[OS[n]].matrix; w = lambda M, p: M.translation+M.to_3x3().normalized()@V(p); c = m('cab'); return (w(c, (0, 1.08, .08))+w(m('queixo'), (0, .82, .22)))/2, w(c, (.01, .97, -.115)), c.to_3x3().normalized()
+        m = lambda n: s.arm.matrix_world@s.arm.pose.bones[OS[n]].matrix; e = s.raiz.scale.x/4.4; w = lambda M, p: M.translation+M.to_3x3().normalized()@V(p)*e; c = m('cab'); return (w(c, (0, 1.08, .08))+w(m('queixo'), (0, .82, .22)))/2, w(c, (.01, .97, -.115)), c.to_3x3().normalized()
+    def queixo(s, y=.82): m = s.arm.matrix_world@s.arm.pose.bones[OS['queixo']].matrix; return m.translation+m.to_3x3().normalized()@V((0, y, .22*y/.82))*s.raiz.scale.x/4.4   # ponto ao longo do queixo
     def luz(s, cor='#ece4f2', fogo=0., vira=0.):
         """vira = giro da luz em volta do eixo de pé (a luz acompanha a câmera quando o plano olha para o outro lado)"""
         for v in s.val['luz']: v.default_value = srgb(cor)
