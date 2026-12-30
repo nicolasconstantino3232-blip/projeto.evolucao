@@ -219,8 +219,9 @@ def tx_luta(T, f, C):
     t = f-223; 0 <= t < 17 and grito(T, 'ROOAR!', 760+8*math.sin(t*2.3)*math.exp(-t/9), 640, 210*pop(t), -5, min(1, (17-t)/5), ('#ffe2a0', '#ff6a2a'))
 def tx_salto(T, f, C):
     t = f-18
+    T.bicho(720, 420, 40, 'Dragão de Brasa', .84 if t < 0 else .84*(1-sua(t/4)), dano=.84 if t >= 0 else None)   # a barra zera no golpe
     if t >= 1: X, Y, M = C.p(f, 'golpe', 18); T.texto(min(1020, X+150), Y-M*.55-t*14, '-9.999', 190*pop(t), '#fff3c4', 1., cont=16, tinta=(120, 20, 24))
-def tx_cai(T, f, C): f >= 14 and etiqueta(T, 720, 470, 'CHEFÃO DERROTADO', 92, '#ffdc62', a=sua((f-14)/3)*min(1, (23-f)/2), esc=pop(f-14))
+def tx_cai(T, f, C): T.bicho(720, 420, 40, 'Dragão de Brasa', 0., min(1, (13-f)/4)); f >= 14 and etiqueta(T, 720, 470, 'CHEFÃO DERROTADO', 92, '#ffdc62', a=sua((f-14)/3)*min(1, (23-f)/2), esc=pop(f-14))
 def tx_premio(T, f, C):
     t = f-10
     if 0 <= t < 24: X, Y, M = C.p(f, 'saco'); v = int(20000*sua(t/11)); T.texto(min(1010, X+60), Y-M*.42-t*3, '+R$ '+f'{v:,}'.replace(',', '.'), 128*pop(t), '#ffdc62', min(1, (24-t)/6), cont=13, brilho=True)
