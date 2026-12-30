@@ -9,7 +9,8 @@ class Plano:
     def calcula(s, pa): pass
     def carrega(s, pa): pass
     def folha(s): return []       # [(nome, Folha)] para medir
-    def som_extra(s): return {}
+    def marca(s, f): return {}    # pontos do mundo que os efeitos seguem: nome → (x, y, z)
+    def luz_brasa(s, f): return V((0, 0, 1)), 0.   # lugar e força da luz colorida do quadro
 class Palco:
     def __init__(s, P, cenario):
         limpar(); s.cam = camera(W0); s.A = monta(s.cam, patio=P.patio) if cenario else None; s.sc = bpy.context.scene; s.antes = set(bpy.data.objects); s.pl = P(s); s.pl.monta(); s.gente = [o for o in bpy.data.objects if o not in s.antes and o.type in ('MESH', 'CURVE', 'CURVES') and not o.hide_render]
@@ -27,6 +28,10 @@ def roda(P, q, pa, faixa):
     if 'LISTA' in os.environ: L = [int(x) for x in os.environ['LISTA'].split(',') if x]
     anota = lambda W, H: dict(M=[list(r) for r in C.cam.matrix_world], lente=C.cam.data.lens, W=W, H=H); am = lambda d: int(os.environ.get('AM', d)); LG = int(os.environ.get('LARG', W0))
     if q == 'mede': [f.mede(n) for n, f in pl.folha()]
+    if q == 'pontos':
+        R = []
+        for i in range(pl.n): C.poe(i); R.append(dict(anota(W0, H0), p={k: [round(float(x), 4) for x in v] for k, v in pl.marca(i).items()}))
+        json.dump(R, open(pa+'/pontos.json', 'w'))
     if q == 'rascunho':
         C.saida(360, 640, am(2), True); bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.004)); k = No('chao_rasc'); bpy.context.object.data.materials.append(k.fim(k.n('ShaderNodeEmission', {0: srgb('#9a86a8')}).outputs[0]))
         for i in L: C.poe(i); C.bate(f'{pa}/r{i:04d}.png')

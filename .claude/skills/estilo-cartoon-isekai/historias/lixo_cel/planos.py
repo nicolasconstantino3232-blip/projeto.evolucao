@@ -2,6 +2,7 @@
 from palco import *; PI = math.pi; import boca_cel as BC
 def cam(*K): return Coluna([(k[0], (*k[1], *k[2], k[3]), k[4] if len(k) > 4 else 'c') for k in K])
 def v3(q): return V(q[:3]), V(q[3:6]), float(q[6])
+palma = lambda h, i: h.maos[i][0].matrix_world@V((0, 0, .062))   # meio da mão: 0 = E, 1 = D
 # ---------------------------------------------------------------- 1. dentro da boca: 0,0 a 3,1 s · "Essa é a Nina, escovando o dente de um dragão."
 class DentroDaBoca(Plano):
     n = 93; chaves = 8
@@ -27,6 +28,7 @@ class DentroDaBoca(Plano):
     def poe(s, f):
         s.F.pose(f); b, p = s.F.vr; b1 = s.F.Y[max(0, f-1)]['_vara'][0]; perto = max(0., 1-abs(b.x-.142)/.14); s.ES.poe(b, p, (1, -.10, 0), perto, max(-1, min(1, -(b.z-b1.z)*9))*perto); s.B.limpa(s.limpo(f))
     def camera(s, f): return v3(s.C.em(f))
+    def marca(s, f): b, p = s.F.vr; return dict(escova=b, mao=palma(s.NI, 1), cab=s.NI.cb.matrix_world.translation, dente=(.142, 4.60, 1.55), ponta=(.142, 4.60, 1.27))
 # ---------------------------------------------------------------- 2. o bicho inteiro: 3,1 a 5,25 s · "Calma. Ele tá morto."
 import prova_cena as PC
 def abre_pata(fx, lado, graus):
@@ -66,6 +68,7 @@ class BichoMorto(Plano):
     def folha(s): return [('nina', s.F)]
     def poe(s, f): s.F.pose(f); s.ES.poe(*s.F.vr, (0, 0, -1)); s.BI.pose(f, **G7)
     def camera(s, f): return v3(s.C.em(f))
+    def marca(s, f): _, na, _ = s.D.ponta(); return dict(nariz=na, topo=na+V((-.03, -.02, .09)), corpo=(1.2, 7.6, 2.6))
 # ---------------------------------------------------------------- 3. o olho: 5,25 a 6,9 s · "Por mais um minuto."
 class Olho(Plano):
     """bem de perto no olho fechado: a pálpebra treme, abre uma fresta, procura, e fecha. é a pista de que ele volta"""
@@ -77,6 +80,7 @@ class Olho(Plano):
         o = s.OL; s.C = cam((0, (o.x-.98, o.y-.92, o.z+.22), (o.x-.03, o.y+.05, o.z+.035), 34), (s.n, (o.x-.80, o.y-.77, o.z+.17), (o.x-.03, o.y+.05, o.z+.025), 35, 'd'))
     def poe(s, f): s.BI.pose(f, **G7); a = s.A.em(f); s.OC.abre(*[float(x) for x in a])
     def camera(s, f): return v3(s.C.em(f))
+    def marca(s, f): return dict(olho=s.OL)
 # ---------------------------------------------------------------- 4. o golpe em três cortes: 6,9 a 9,25 s · "Masmorra é assim: o herói mata o chefão,"
 from movimento import corre, VEL_CORRIDA; from espada_cel import Espada
 VIVO = dict(p0=6, p1=8, p2=2, p3=-14, cab=-26, queixo=8)   # pescoço em pé, encarando
@@ -95,6 +99,7 @@ class GolpeCorre(Plano):
     def poe(s, f):
         s.BI.pose(f, **G7); k = corre(f+3); y = s.y0+f*VEL_CORRIDA; k.update(pos=(-.42+.012*f, y, k.get('pos', (0, 0, 0))[2]+.02), giro=PI-.06, rosto=dict(boca='grito')); s.VA.pose(**k); bpy.context.view_layer.update(); m = s.VA.maos[1][0].matrix_world; c = m@V((0, 0, .060)); d = V((.86, -.52+.05*math.sin(f*.63), .30+.05*math.sin(f*1.26))).normalized(); s.ES.poe(c-d*.10, c+d, (.15, -1, .45))
     def camera(s, f): y = s.y0+f*VEL_CORRIDA; u = f/s.n; return V((.10+.10*u, y-2.55+.25*u, .62+.10*u)), V((.42, y+3.6, 1.62+.25*u)), 19.5
+    def marca(s, f): b, na, _ = s.D.ponta(); return dict(boca=b, nariz=na, heroi=(-.42+.012*f, s.y0+f*VEL_CORRIDA, 0.), corpo=(1.0, 8.4, 2.2))
 class GolpeSalto(Plano):
     """de lado e de baixo: ele cruza a tela na diagonal, a espada desce no 'mata'"""
     n = 22; chaves = 4; HIT = 18
@@ -109,6 +114,9 @@ class GolpeSalto(Plano):
     def folha(s): return [('valente', s.F)]
     def poe(s, f): s.F.pose(f); g, p = s.F.vr; s.ES.poe(g, p, (.17, -1, 0)); s.BI.pose(f, **G7)
     def camera(s, f): return v3(s.C.em(f))
+    def marca(s, f): _, na, _ = s.D.ponta(); g, p = s.F.vr; return dict(nariz=na, cabo=g, ponta=p, heroi=s.VA.cb.matrix_world.translation, golpe=g+(p-g)*.80, chao=(-.2, 3.4, 0))
+    luzg = None; brasa = tuple(range(18, 22)); cor_brasa = '#ffd27a'; chao_ate = .45
+    def luz_brasa(s, f): g, p = s.F.vr; s.luzg = s.luzg or g+(p-g)*.8+V((0, -.35, .1)); return s.luzg, 260.*(1., .8, .5, .28)[min(3, f-18)]
 class GolpeCai(Plano):
     """ele pousa de costas para o bicho; a cabeça desaba atrás, levanta poeira, e ele já está sorrindo para a câmera"""
     n = 23; chaves = 5; BAQUE = 11
@@ -124,6 +132,7 @@ class GolpeCai(Plano):
     def folha(s): return [('valente', s.F)]
     def poe(s, f): s.F.pose(f); g, p = s.F.vr; s.ES.poe(g, p, (-.3, -1, .2)); s.BI.pose(f, **G7)
     def camera(s, f): de, pa, le = v3(s.C.em(f)); t = f-s.BAQUE; a = .055*math.exp(-t/3.5) if t >= 0 else 0; return de, pa+V((a*math.sin(t*2.4), 0, a*math.cos(t*2.9))), le
+    def marca(s, f): b, na, _ = s.D.ponta(); return dict(boca=b, nariz=na, queixo=s.D.queixo(), pes=(-.62, .55, 0), cab=s.VA.cb.matrix_world.translation)
 # ---------------------------------------------------------------- 5. prêmio e entrevista: 9,25 a 11,4 s · "pega o prêmio e vai dar entrevista."
 from objetos_cel import *
 class Premio(Plano):
@@ -150,6 +159,7 @@ class Premio(Plano):
         for i, (o, (a, b, z, at)) in enumerate(zip(s.MI, s.MP)):
             u = (f-s.m-at)/9.; u = 0 if u < 0 else 1-(1-min(1, u))**3*math.cos(min(1, u)*4.2) if u < 1 else 1.; v = V(a).lerp(V(b), u); t = f*.16+i*2; o.poe(v+V((.010*math.sin(t), .006*math.sin(t*1.3), .010*math.cos(t*1.1)))*u+V((0, 0, -.30*(1-u))), V(z)+V((.05*math.sin(t*.9), 0, 0)))
     def camera(s, f): return v3(s.C.em(f))
+    def marca(s, f): return dict(dict(cab=s.VA.cb.matrix_world.translation, saco=s.SA.raiz.matrix_world@V((0, 0, -.17)), mao=palma(s.VA, 1), nina=s.NI.cb.matrix_world.translation), **{'mic%d' % i: m.raiz.matrix_world.translation for i, m in enumerate(s.MI)})
 # ---------------------------------------------------------------- 6. a volta: 11,4 a 13,05 s · "Só que o chefão volta."
 class Volta(Plano):
     """as brasas do chão se juntam, o corpo se refaz de baixo para cima, os olhos acendem, e ele ruge na palavra volta"""
@@ -161,6 +171,12 @@ class Volta(Plano):
         s.C = cam((0, (.55, -.85, .52), (.70, 4.4, 1.30), 21), (22, (.55, -1.15, .55), (.72, 4.4, 1.85), 21, 's'), (r+3, (.55, -1.75, .60), (.74, 4.4, 1.98), 21, 'd'), (s.n, (.55, -1.95, .62), (.74, 4.4, 1.98), 21))
     def poe(s, f): s.BI.pose(f, **G7)
     def camera(s, f): de, pa, le = v3(s.C.em(f)); t = f-s.RUGE-1; a = .045*math.exp(-t/9.) if t >= 0 else 0; return de, pa+V((a*math.sin(t*2.6), 0, a*math.cos(t*3.1))), le
+    def marca(s, f): b, na, _ = s.D.ponta(); return dict(boca=b, nariz=na, peito=(.85, 7.4, 1.1), chaoE=(-.9, 6.2, 0), chaoD=(2.7, 6.2, 0))
+    brasa = tuple(range(0, 50)); cor_brasa = '#ff7a22'
+    def luz_brasa(s, f):
+        r = s.RUGE; tre = 1+.12*math.sin(f*2.1)+.07*math.sin(f*3.7)
+        if f < 24: return V((.85, 6.1, .55+.03*f)), 520*tre*min(1, (f+3)/12)*min(1, (25-f)/6)
+        return s.D.ponta()[0]+V((0, -.6, -.1)), 620*tre*max(0, min(1, (f-r+1)/4))
 # ---------------------------------------------------------------- 7. todo dia, na mesma hora: 13,05 a 15,1 s · o mesmo golpe três vezes, cada vez com menos vontade
 class Dia2(GolpeSalto):
     def monta(s): super().monta(); s.F.ro = [(-1e9, {}), (-99, dict(boca='o', sono=.75, sobry=.2))]; s.F.assa(s.n+4)
@@ -198,4 +214,5 @@ class Limpa(Plano):
         s.F.pose(f); Y = s.F.Y; b0, b1 = Y[max(0, f-1)]['_vara'][0], Y[f+1]['_vara'][0]; v = (b1-b0)/2; ve = V((-v.x, -v.y))*.62*(1. if s.F.vr[0].z < .03 else 0.); ve = ve*min(1, .10/max(ve.length, 1e-6)); s.VS.poe(*s.F.vr, tuple(ve), giro=-.30); s.BI.pose(f, **G7); bpy.context.view_layer.update(); s.OC.abre(*[float(x) for x in s.A.em(f)]); s.G_.pose(f); s.MO.poe(f); bpy.context.view_layer.update(); m = s.VA.maos[0][0].matrix_world; c = m@V((0, 0, .072)); r = s.VA.cb.matrix_world.translation; s.CE.poe(c+V((0, 0, .050)), (0, 0, 1), (V(r)-c).normalized())
         for t0, o in s.pg: o.hide_render = f < t0-10   # aparece embaixo da bota, enquanto ela ainda pisa
     def camera(s, f): return v3(s.C.em(f))
+    def marca(s, f): b, p = s.F.vr; return dict(vassoura=b, olho=(.69, 4.37, 1.54), cab=s.NI.cb.matrix_world.translation, valente=s.VA.cb.matrix_world.translation, nariz=s.D.ponta()[1], tela=s.CE.raiz.matrix_world.translation)
 PLANOS = dict(limpa=Limpa, boca=DentroDaBoca, morto=BichoMorto, olho=Olho, corre=GolpeCorre, salto=GolpeSalto, cai=GolpeCai, premio=Premio, volta=Volta, dia2=Dia2, dia3=Dia3)

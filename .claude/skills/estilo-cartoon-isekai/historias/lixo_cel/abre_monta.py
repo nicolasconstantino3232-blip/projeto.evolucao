@@ -1,0 +1,168 @@
+"""MONTAGEM DA ABERTURA em 1440x2560: python3 abre_monta.py compoe|acaba <pasta> <corte> [i0 i1 passo] · python3 abre_monta.py lista <pasta>   (env LISTA, NUCLEOS)
+Cada corte usa os passes de um plano do palco (f = cenário, g = gente, s = sombra do sol, b = sombra da luz colorida). compoe → c####.jpg; acaba → j####.jpg na pasta do corte."""
+import sys, os, json, glob, math, time, numpy as np, cv2; from multiprocessing import Pool
+import pinta as P, fundo_vivo as FV, prova_monta as PM; from prova_monta import cam, px, chave, grito, nuvem, PO, CINZA; from tela import Tela, fonte, hx, lim, sua, mix, W, H, larg
+# ---------------------------------------------------------------- a linha do tempo: corte, plano que o alimenta, primeiro e último quadro
+CORTES = [('boca', 'boca', 0, 93), ('morto', 'morto', 0, 64), ('olho', 'olho', 0, 50), ('corre', 'corre', 0, 26), ('salto', 'salto', 0, 22), ('cai', 'cai', 0, 23), ('premio', 'premio', 0, 64), ('volta', 'volta', 0, 50), ('dia1', 'salto', 1, 21), ('dia2', 'dia2', 1, 21), ('dia3', 'dia3', 1, 22), ('limpa', 'limpa', 0, 128)]
+INI = {}; _t = 0
+for c, _, a, b in CORTES: INI[c] = _t-a; _t += b-a
+TOTAL = _t; seg = lambda c, f: (INI[c]+f)/30
+FALA = [('Essa', .08, 0), ('é', .347, 0), ('a', .40, 0), ('Nina,', .48, 1)], [('escovando', 1.12, 0), ('o', 1.627, 0), ('dente', 1.68, 0)], [('de', 1.96, 0), ('um', 2.04, 0), ('DRAGÃO.', 2.16, 1)], [('Calma.', 3.28, 0)], [('Ele', 4.0, 0), ('tá', 4.16, 0), ('morto.', 4.32, 1)], [('Por', 5.41, 0), ('mais', 5.48, 0), ('um', 5.76, 0), ('minuto.', 5.92, 1)], [('Masmorra', 6.95, 0), ('é', 7.42, 0), ('assim:', 7.54, 0)], [('o', 8.0, 0), ('herói', 8.08, 0), ('mata', 8.37, 1)], [('o', 8.56, 0), ('chefão,', 8.64, 0)], [('pega', 9.28, 0), ('o', 9.48, 0), ('prêmio,', 9.60, 1)], [('e', 10.16, 0), ('vai', 10.24, 0), ('dar', 10.36, 0), ('entrevista.', 10.48, 1)], [('Só', 11.50, 0), ('que', 11.60, 0), ('o', 11.71, 0), ('chefão', 11.76, 0), ('VOLTA.', 12.28, 1)], [('Todo', 13.09, 0), ('dia,', 13.28, 0)], [('na', 13.84, 0), ('mesma', 14.04, 0), ('hora.', 14.40, 1)], [('E', 15.52, 0), ('alguém', 15.60, 0)], [('tem', 16.0, 0), ('que', 16.12, 0), ('LIMPAR', 16.24, 1), ('tudo…', 16.72, 0)], [('antes.', 17.44, 1)]
+FIM_ = (.95, 1.85, 3.02, 3.86, 5.1, 6.75, 7.93, 8.50, 9.20, 10.08, 11.36, 13.02, 13.80, 15.08, 15.96, 17.38, 18.7); LEG = [(p[0][1]-.05, b, p) for p, b in zip(FALA, FIM_)]
+def Q(s, c): return round(s*30)-INI[c]        # segundo do filme → quadro do corte
+# ---------------------------------------------------------------- efeitos grudados no mundo (antes do desfoque de movimento)
+class Ctx:
+    def __init__(s, pa, pl): s.J = json.load(open(f'{pa}/{pl}/pontos.json'))
+    def p(s, f, nome, ref=None): """onde o ponto do quadro ref aparece na câmera do quadro f"""; j = s.J[f]; r = s.J[max(0, min(len(s.J)-1, f if ref is None else ref))]['p'][nome]; return px(cam(j), r)
+    def m(s, f, xyz): return px(cam(s.J[f]), xyz)
+def ef_boca(T, f, C):
+    x, y, m = C.p(f, 'escova'); esf = f < 58
+    toca = [0, 6, 14, 20, 27, 32, 39, 42, 45, 48, 51, 54, 57]
+    for i, t0 in enumerate(toca): # espuma que espirra em cada puxada
+        t = f-t0
+        if 0 <= t < 12:
+            X, Y, M = C.p(f, 'escova', t0); g = np.random.default_rng(i)
+            for _ in range(5): vx, vy = g.uniform(-.5, .25), g.uniform(-.55, .05); k = t/30; r = M*g.uniform(.010, .026)*(1-t/12); r > 2 and (T.bola(X+M*vx*k*2.2, Y+M*(vy*k*2.2+4*k*k), r+3, '#6a68a8'), T.bola(X+M*vx*k*2.2, Y+M*(vy*k*2.2+4*k*k), r, '#f6f7ff'))
+    if esf: T.espuma(x-m*.01, y+m*.01, m*.075, f//3, 11)
+    for i in range(9): # bolhas que sobem, balançam e estouram
+        g = np.random.default_rng(60+i); t0 = int(g.uniform(2, 62)); t = f-t0; vida = int(g.uniform(24, 46))
+        if 0 <= t < vida: X, Y, M = C.p(f, 'escova', t0); r = M*g.uniform(.018, .048)*min(1, t/6); T.bolha(X+M*(g.uniform(-.18, .10)+.03*math.sin(t*.22+i)), Y-M*(.010*t+.02), r, f, min(1, (vida-t)/3))
+    for i, t0 in enumerate((60, 66, 74, 79)): # dente limpo brilha; toc toc
+        t = f-t0
+        if 0 <= t < 9: X, Y, M = C.m(f, (.142+(-.03, .04, .0, .02)[i], 4.52, (1.66, 1.42, 1.36, 1.36)[i])); r = M*(.17 if i < 2 else .13)*math.sin(math.pi*(t+1)/10); brilho(T, X, Y, r)
+def brilho(T, x, y, r, cor='#fffdf0'):
+    if r < 3: return
+    for a in (0, math.pi/2): c, s = math.cos(a), math.sin(a); k = 1. if a == 0 else 1.35; T.poli([(x+c*r*k, y+s*r*k), (x-s*r*.10, y+c*r*.10), (x-c*r*k, y-s*r*k), (x+s*r*.10, y-c*r*.10)], cor)
+    T.claro(x, y, r*1.3, '#fff2c0', .35)
+def ef_morto(T, f, C):
+    for t0, k in ((36, 1.), (45, .75)):
+        t = f-t0
+        if 0 <= t < 16: X, Y, M = C.p(f, 'topo', t0); t < 3 and T.estrela(X, Y, M*.26*k*(1-.2*t), t, 8); [nuvem(T, X+M*dx, Y+M*.02, t/30, M*.13*k, 7*t0+j, PO, .5, 1.1, 8) for j, dx in enumerate((-.12, .14))]; T.faiscas(X, Y, t/30, 9, .55*k, t0)
+    for i in range(3): # moscas: ponto que dá voltas, some com a pancada
+        a = f*.31+i*2.1; X, Y, M = C.p(f, 'nariz', 0); r = M*(.34+.05*i); T.bola(X+M*.35+r*math.cos(a)*1.2, Y-M*.45+r*.45*math.sin(a*1.7), max(3, M*.011), '#2a1838'); T.bola(X+M*.35+r*math.cos(a)*1.2, Y-M*.45+r*.45*math.sin(a*1.7)-M*.012, max(3, M*.013), '#d8d4f0', .6, rx=max(3, M*.020))
+def ef_corre(T, f, C):
+    for k in range(-1, f+1, 6): # pó de cada pisada
+        t = f-k; 0 <= t < 14 and k >= 0 and (lambda q: nuvem(T, q[0], q[1], t/30, q[2]*.11, k, PO, .48, 1.2, 8))(C.p(f, 'heroi', k))
+    if f > 12: # o bicho enche o peito: brasa na garganta
+        X, Y, M = C.p(f, 'boca'); u = sua((f-12)/8); T.claro(X, Y, M*.55, '#ff7a20', .5*u); T.brasas(f, 10, 3, area=(X-M*.5, Y-M*.6, X+M*.5, Y+M*.2), a=u)
+    x, y, _ = C.p(f, 'nariz'); T.velocidade(f, x, y, 22, .22, '#f2f4ff', 980)
+def rastro(T, C, f, n=5, cor=('#fff6cc', '#ffd257'), dur=6):
+    """risco largo da espada: do cabo à ponta, dos últimos quadros, na câmera de agora"""
+    L = [i for i in range(max(0, f-dur), f+1)]
+    if len(L) < 2: return
+    A, B = [], []
+    for i in L: e = (i-f+dur)/dur; g_, p_ = np.array(C.J[i]['p']['cabo']), np.array(C.J[i]['p']['ponta']); a = px(cam(C.J[f]), g_+(p_-g_)*(1-.62*e)); b = px(cam(C.J[f]), p_+(p_-g_)*.03); A.append(a[:2]); B.append(b[:2])
+    def curva(P): P = np.array(P); t = np.arange(len(P)); u = np.linspace(0, len(P)-1, len(P)*5); return np.stack([np.interp(u, t, P[:, k]) for k in (0, 1)], 1) if len(P) < 4 else np.stack([__import__('scipy.interpolate', fromlist=['x']).PchipInterpolator(t, P[:, k])(u) for k in (0, 1)], 1)
+    a, b = curva(A), curva(B); T.poli(np.concatenate([b, a[::-1]]), cor[1], .55, 2.); m = a+(b-a)*.55; T.poli(np.concatenate([b, m[::-1]]), cor[0], .88, 1.5)
+def ef_salto(T, f, C):
+    H_ = 18
+    if 14 <= f <= 21: rastro(T, C, f)
+    t = f-H_
+    if t >= 0:
+        X, Y, M = C.p(f, 'golpe', H_); t < 3 and T.estrela(X, Y, M*(.62-.10*t), t, 11); T.claro(X, Y, M*1.3, '#ffd27a', .8*(1-t/5)); T.faiscas(X, Y, (t+1)/30, 46, 1.35, 5); T.aro(X, Y, M*(.35+.36*t), 40*(1-t/6), '#fff2c8', .85*(1-t/6)); T.velocidade(f, X, Y, 40, .55*(1-t/6), '#fff6e0', 420+t*90)
+    else: x, y, _ = C.p(f, 'heroi'); T.velocidade(f, x, y, 26, .20+.25*sua((f-8)/8), '#f2f4ff', 860)
+def ef_cai(T, f, C):
+    t = f-4
+    if 0 <= t < 16: X, Y, M = C.p(f, 'pes', 4); [nuvem(T, X+M*dx, Y+M*.06, t/30, M*.13, 11+j, PO, .5, 1.2, 9) for j, dx in enumerate((-.34, .30))]
+    t = f-11
+    if t >= 0: # a cabeça bate no chão: onda de pó para os dois lados
+        X, Y, M = C.m(f, (.95, 3.8, .02))
+        for j in range(8): a = -1 if j % 2 else 1; k = (j//2)*.42+.35; nuvem(T, X+M*a*(k+.055*t), Y+M*.05, max(0, t-j//2)/30, M*.34, 31+j, PO, .85, 1.5, 11)
+        t < 10 and T.aro(X, Y, M*(.6+.34*t), 34*(1-t/10), '#fff2d8', .6*(1-t/10), .22); T.faiscas(X, Y-M*.2, t/30, 18, 1.1, 9)
+def ef_premio(T, f, C):
+    q = 10; t = f-q
+    if 0 <= t < 10: X, Y, M = C.p(f, 'saco', q); t < 3 and T.estrela(X, Y, M*.30, t, 9); T.faiscas(X, Y, t/30, 16, .7, 3)
+    for i, t0 in enumerate((37, 42, 45, 51, 55, 60)): # flashes das câmeras, embaixo, fora do rosto
+        t = f-t0
+        if 0 <= t < 5: g = np.random.default_rng(i+5); x = g.uniform(90, 330) if i % 2 else g.uniform(1090, 1370); y = g.uniform(1980, 2440); r = (230, 300, 200, 110, 50)[t]; T.estrela(x, y, r, 0, 8, '#ffffff', '#dfe8ff'); T.claro(x, y, 760, '#e6ecff', .55*(1-t/5))
+    for i in range(3): X, Y, M = C.p(f, 'saco'); a = (f*.9+i*17) % 34; a < 10 and brilho(T, X+M*(-.10, .12, .02)[i], Y+M*(-.10, -.02, .13)[i], M*.055*math.sin(math.pi*a/10))
+def ef_volta(T, f, C):
+    if f < 24: # as brasas correm do chão para o corpo que se refaz
+        X, Y, M = C.p(f, 'peito'); u = f/24
+        for i in range(90):
+            g = np.random.default_rng(i); t0 = g.uniform(-14, 13); dur = g.uniform(8, 15); k = (f-t0)/dur
+            if not 0 < k < 1: continue
+            e = k*k; a0 = np.array(C.m(f, (g.uniform(-2.6, 4.2), g.uniform(4.4, 8.5), 0))[:2]); b0 = np.array(C.m(f, (g.normal(.9, .9), 7., g.uniform(.3, 3.4)))[:2]); no = np.array([-(b0-a0)[1], (b0-a0)[0]])*g.uniform(-.35, .35); at = lambda e: a0*(1-e)+b0*e+no*math.sin(math.pi*e); p1, p0 = at(e), at(max(0, e-.09)); T.risco(p0, p1, g.uniform(9, 22), ('#ffd257', '#ff8a2a', '#ffb040')[i % 3], min(1, (1-k)*4))
+        T.claro(X, Y, M*2.4, '#ff7a22', .50*sua(u*1.6)); T.aro(X, Y+M*.5, M*(2.6-2.2*((f % 12)/12)), 16*((f % 12)/12), '#ffb060', .5, .3)
+        for i in range(5): xx, yy, mm = C.m(f, (-1.3+i*1.15, 5.7+(i % 2)*.5, 0)); T.chama(xx, yy, mm*(.55+.25*(i % 2))*sua(f/9)*(1-sua((f-18)/6)), mm*.16, f, i, forca=1.) if f < 24 else None
+    t = f-28
+    if t >= 0: # o rugido
+        X, Y, M = C.p(f, 'boca'); T.claro(X, Y, M*.9, '#ff7a22', .55); T.velocidade(f, X, Y, 46, .50*max(.25, 1-t/26), '#fff2e0', 560)
+        for d in range(0, t+1, 5): k = t-d; k < 13 and T.aro(X, Y, M*(.35+.30*k), 26*(1-k/13), '#ffe2b8', .5*(1-k/13), .85)
+        T.brasas(f, 34, 8, a=.9); T.faiscas(X, Y+M*.15, (t % 9)/30, 14, .8, t//9)
+def ef_limpa(T, f, C):
+    for b in (-4, 23): # poeira da varrida
+        for j in (9, 12, 15): i = f-b-j; 0 <= i < 18 and b+j >= 0 and (lambda q: nuvem(T, q[0], q[1]-6, i/30, q[2]*.085, 90+b+j))(C.p(f, 'vassoura', b+j))
+    if f > 89: X, Y, M = C.p(f, 'olho'); T.claro(X, Y, M*.45, '#ffb030', .55*sua((f-89)/8))
+def chuva(T, f, a=.55):
+    g = np.random.default_rng(3)
+    for i in range(170): v = g.uniform(150, 230); l = g.uniform(70, 170); x = g.uniform(-200, W); y = (g.uniform(0, H+300)+f*v) % (H+300)-200; z = g.uniform(.4, 1.); T.risco((x+y*.10, y), (x+y*.10+l*.10, y+l), 7*z, '#dfe6ff', a*z)
+def ventania(T, f):
+    g = np.random.default_rng(8)
+    for i in range(34): v = g.uniform(26, 60); x = (g.uniform(0, W+400)+f*v) % (W+400)-200; y = g.uniform(200, H)+60*math.sin(f*.3+i); r = g.uniform(13, 30); a = f*.4+i; c, s = math.cos(a), math.sin(a); T.poli([(x+c*r, y+s*r), (x-s*r*.45, y+c*r*.45*math.cos(a*1.3)), (x-c*r, y-s*r), (x+s*r*.45, y-c*r*.45*math.cos(a*1.3))], ('#f0852a', '#ffb23c', '#d8501e')[i % 3])
+def ef_dia1(T, f, C): ef_salto(T, f, C)
+def ef_dia2(T, f, C): ef_salto(T, f, C); chuva(T, f)
+def ef_dia3(T, f, C): ef_salto(T, f, C); ventania(T, f)
+# ---------------------------------------------------------------- cor do dia de cada corte: (cenário com sol, sem sol, sombra) → cenário; e o tom da gente
+def outono(im):
+    """troca o verde da mata por laranja, sem mexer em pedra nem céu"""
+    v = np.clip((im[..., 1]-np.maximum(im[..., 0], im[..., 2])*.98)*9, 0, 1)[..., None]; l = im.max(-1, keepdims=True); o = np.concatenate([l*1.12, l*.60, l*.16], -1); return im*(1-v*.92)+o*v*.92
+def ceu(corte, im, so, V):
+    if corte == 'dia2': c = so*.80+im*.10; l = c.mean(-1, keepdims=True); return (c*.62+l*.38)*np.array([.66, .78, 1.02], np.float32), (.66, .74, .94)
+    r = im*V+so*(1-V)
+    if corte == 'dia3': return outono(r)*np.array([1.06, .98, .86], np.float32), (1.05, .97, .86)
+    return r, (1., 1., 1.)
+IMP = {'salto': 18, 'dia1': 18}   # quadro de impacto: dois tons, um quadro só, seguido de um quadro claro
+def impacto(im, C, f):
+    """quadro de impacto de anime: preto-roxo e amarelo claro, riscos saindo do golpe"""
+    l = cv2.GaussianBlur(P.srg(im.clip(0, 1)).astype(np.float32).max(-1), (0, 0), 1.2); m = np.clip((l-.50)/.05, 0, 1)[..., None]; X, Y, M = C.p(f, 'golpe', f); d = np.hypot(PM.np.arange(W)[None]-X, np.arange(H)[:, None]-Y)/M; m = np.maximum(m, np.clip((.55-d)/.05, 0, 1)[..., None]); r = P.lin(hx('#1c0a2c').astype(np.float32))*(1-m)+P.lin(hx('#fff3c4').astype(np.float32))*m; T = Tela(); T.velocidade(f, X, Y, 70, .95, '#fff3c4', 560); T.estrela(X, Y, M*.55, 0, 12, '#ffffff', '#ff9a30'); return P.lin(T.junta(P.srg(r)).clip(0, 1))
+# ---------------------------------------------------------------- texto e placas do jogo (por cima de tudo, sem desfoque)
+def pop(t, d=7.): return 0. if t < 0 else 1+.30*math.exp(-t/2.2)*math.cos(t*1.2) if t < 14 else 1.
+def etiqueta(T, x, y, t, tam, cor='#ffffff', fundo='#12142a', borda='#e8b84a', a=1., esc=1.):
+    if a <= .01 or esc < .1: return
+    tm = tam*esc; w = larg(t, tm)+tm*.9; T.caixa(x-w/2, y-tm*.72, x+w/2, y+tm*.72, 24, fundo, .90*a, borda, 5); T.texto(x, y-tm*.05, t, tm, cor, a, cont=3)
+def tx_boca(T, f, C):
+    for i, t0 in enumerate((74, 79)): t = f-t0; X, Y, M = C.p(f, 'ponta'); 0 <= t < 12 and grito(T, 'TOC', X+(210, 330)[i], Y+(150, 330)[i]-t*2, 120*pop(t), (8, -6)[i], min(1, (12-t)/4), ('#ffffff', '#cfe0ff'))
+def tx_morto(T, f, C):
+    t = f-14; X, Y, M = C.m(f, (1.5, 7.2, 3.55)); a = sua(t/6)*min(1, (64-f)/3); N = C.p(f, 'topo', 0); t >= 0 and T.bicho(min(960, max(500, X-60)), 420, 40, 'Dragão de Brasa', 0., a); t0 = Q(4.32, 'morto'); u = f-t0; 0 <= u and etiqueta(T, min(960, max(500, X-60)), 560, 'MORTO', 70, '#ffb0b0', '#4a0f1e', '#ff5a5a', a, pop(u))
+def tx_olho(T, f, C):
+    t0 = Q(5.41, 'olho'); t = f-t0; v = f < 34; a = sua((t+3)/6)*min(1, (50-f)/3); T.relogio(60 if v else 59, a, y=520, tam=190, alerta=not v, pulo=0 if v else math.exp(-(f-34)/4), rotulo='ELE VOLTA EM')
+def tx_salto(T, f, C):
+    t = f-18
+    if t >= 1: X, Y, M = C.p(f, 'golpe', 18); T.texto(min(1020, X+150), Y-M*.55-t*14, '-9.999', 190*pop(t), '#fff3c4', 1., cont=16, tinta=(120, 20, 24))
+def tx_cai(T, f, C): f >= 14 and etiqueta(T, 720, 470, 'CHEFÃO DERROTADO', 92, '#ffdc62', a=sua((f-14)/3)*min(1, (23-f)/2), esc=pop(f-14))
+def tx_premio(T, f, C):
+    t = f-10
+    if 0 <= t < 24: X, Y, M = C.p(f, 'saco'); v = int(20000*sua(t/11)); T.texto(min(1010, X+60), Y-M*.42-t*3, '+R$ '+f'{v:,}'.replace(',', '.'), 128*pop(t), '#ffdc62', min(1, (24-t)/6), cont=13, brilho=True)
+    t = f-36; t >= 0 and (T.caixa(96, 356, 402, 456, 18, '#d8283a', .96*sua(t/4)), T.bola(148, 406, 16, '#ffffff', 1. if (f//12) % 2 == 0 else .35), T.texto(262, 402, 'AO VIVO', 66, '#ffffff', sua(t/4), cont=0))
+def tx_volta(T, f, C):
+    z = 13-f/2.2; f < 27 and T.relogio(max(0, 3-f//9), sua(f/4)*min(1, (27-f)/3), y=470, tam=180, alerta=True, pulo=math.exp(-(f % 9)/3))
+    t = f-27; t >= 0 and (T.bicho(720, 430, 40, 'Dragão de Brasa', sua(t/12), sua(t/3)), 0 <= t < 20 and grito(T, 'ROOOAR!', 720+9*math.sin(t*2.3)*math.exp(-t/9), 2010+7*math.cos(t*2.9)*math.exp(-t/9), 300*pop(t), 5+2*math.sin(t*1.7)*math.exp(-t/6), min(1, (22-t)/5), ('#ffe2a0', '#ff6a2a')))
+def dia(n): 
+    def g(T, f, C): etiqueta(T, 720, 430, f'DIA {n}', 150, '#ffffff', a=1., esc=pop(f-1)); T.texto(720, 585, '00:00', 92, '#ff9a8a', 1., cont=8); tx_salto(T, f, C)
+    return g
+tx_dia1, tx_dia2, tx_dia3 = dia(1), dia(47), dia(112)
+def tx_limpa(T, f, C):
+    t0 = Q(17.44, 'limpa'); t = f-t0; a = sua(t/5); s = max(0, 10-max(0, t)//30); t >= 0 and T.relogio(s, a, y=470, tam=180, alerta=True, pulo=math.exp(-(t % 30)/4), rotulo='ELE VOLTA EM')
+# ---------------------------------------------------------------- junta os passes
+def compoe(a):
+    pa, corte, pl, f = a; d = f'{pa}/{pl}'; o = f'{pa}/x_{corte}'; J = json.load(open(f'{d}/g{f:04d}.json')); CA = cam(J); C = Ctx(pa, pl); base = f'{pa}/salto' if pl in ('dia2', 'dia3') else d; KS = sorted(int(os.path.basename(x)[1:5]) for x in glob.glob(base+'/f*.json')); i = max([k for k in KS if k <= f], default=KS[0]); j = min([k for k in KS if k > i], default=None); ka, Ca = chave(base, i); kb, Cb = chave(base, j) if j is not None and f > i else (None, None); im, so = FV.entre(ka, Ca, kb, Cb, CA, (f-i)/(j-i) if kb is not None else 0.)
+    up = lambda v, s: cv2.GaussianBlur(cv2.resize(cv2.medianBlur(v.astype(np.float32), 3), (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), s)[..., None]; sv = cv2.imread(f'{d}/s{f:04d}.png'); hz = int(sv.shape[0]*(1-CHAO.get(pl, .45)))+2; v = sv.min(2).astype(np.float32)/255; V = np.clip((P.lin(v)/.70-.22)/.55, 0, 1); V[:hz] = 1; V = up(V, 2.6).clip(0, 1); im, tom = ceu(corte, im, so, V)
+    if os.path.exists(f'{d}/b{f:04d}.png'): b = P.lin(cv2.imread(f'{d}/b{f:04d}.png').min(2).astype(np.float32)/255); b[:hz] = 0; b = up(b, 2.2).clip(0, 1.4); im = im+(so*2.6+.05)*b*P.lin(hx({'volta': '#ff7a22'}.get(pl, '#ffd27a')).astype(np.float32))   # luz de efeito: clareia o chão e recorta a sombra na cor dela
+    le = lambda n: cv2.imread(n, -1).astype(np.float32)/255; g = le(f'{d}/g{f:04d}.png'); al = g[..., 3:]; g = np.dstack([g[..., 2::-1]*al*np.array(tom, np.float32), al])
+    if os.path.exists(f'{d}/m{f:04d}.png'): m = le(f'{d}/m{f:04d}.png'); ma = m[..., 3:]; m = np.dstack([m[..., 2::-1]*ma*np.array([.70, .62, .86], np.float32)*np.array(tom, np.float32), ma]); g = m+g*(1-ma); al = g[..., 3:]
+    b = cv2.resize(al[..., 0], (W//4, H//4), interpolation=cv2.INTER_AREA); b = np.roll(b, 5, 0); b[:int(H/4*(1-CHAO.get(pl, .45)))] = 0; b = cv2.resize(cv2.GaussianBlur(b, (0, 0), 5.5), (W, H))[..., None]; im = im*(1-.42*b*np.array([1., 1., .82], np.float32))   # contato com o chão
+    im = P.junta(im, g, W, raio=0); T = Tela(); E = globals().get('ef_'+corte); E and E(T, f, C); im = T.junta(im)
+    if IMP.get(corte) == f: im = P.srg(impacto(P.lin(im.clip(0, 1)), C, f))
+    os.makedirs(o, exist_ok=True); cv2.imwrite(f'{o}/c{f:04d}.jpg', (im.clip(0, 1)[..., ::-1]*255).round().astype('uint8'), [1, 98]); return f
+CHAO = dict(limpa=.52, premio=.40, boca=.02, olho=.02)
+def acaba(a):
+    pa, corte, pl, f = a; o = f'{pa}/x_{corte}'; import importlib.util as iu; sp = iu.spec_from_file_location('pf', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lixo_lendario', 'prova_fim.py')); pf = iu.module_from_spec(sp); sp.loader.exec_module(pf); h = IMP.get(corte, -9); L = lambda i: P.lin(cv2.imread(f'{o}/c{i:04d}.jpg')[..., ::-1].astype(np.float32)/255).astype(np.float32) if os.path.exists(f'{o}/c{i:04d}.jpg') and (i != h or i == f) else None
+    im = L(f) if f == h else pf.borra(L(f), L(f-1), L(f+1), .40, 9, 60.); im = P.final(P.srg(im).astype(np.float32), INI[corte]+f); C = Ctx(pa, pl); T = Tela(); E = globals().get('tx_'+corte); E and f != h and E(T, f, C); T.legenda(LEG, seg(corte, f)); im = T.texto_por_cima(T.junta(im)); cv2.imwrite(f'{o}/j{f:04d}.jpg', (im.clip(0, 1)[..., ::-1]*255).round().astype('uint8'), [1, 96]); return f
+if __name__ == '__main__':
+    q, pa = sys.argv[1:3]
+    if q == 'lista': # ordem final dos quadros, para o ffmpeg
+        L = [f'{pa}/x_{c}/j{f:04d}.jpg' for c, _, a, b in CORTES for f in range(a, b)]; fal = [x for x in L if not os.path.exists(x)]; print('quadros', len(L), 'segundos', round(len(L)/30, 2), 'faltam', len(fal), fal[:3]); open(pa+'/ordem.txt', 'w').write(''.join(f"file '{x}'\nduration {1/30:.8f}\n" for x in L)); [print(c, 'começa em', round(seg(c, a), 2)) for c, _, a, b in CORTES]; sys.exit()
+    corte = sys.argv[3]; _, pl, a, b = next(c for c in CORTES if c[0] == corte); i0, i1, st = [int(x) for x in (sys.argv[4:7] or (a, b, 1))]; L = [int(x) for x in os.environ['LISTA'].split(',')] if 'LISTA' in os.environ else [f for f in range(i0, i1, st) if a <= f < b]; cv2.setNumThreads(1); n = int(os.environ.get('NUCLEOS', 4)); t0 = time.time(); fn = compoe if q == 'compoe' else acaba
+    with Pool(n) as po: [None for _ in po.imap(fn, [(pa, corte, pl, f) for f in L], chunksize=max(1, len(L)//n))]
+    print('FEITO', q, corte, len(L), round(time.time()-t0, 1), flush=True)

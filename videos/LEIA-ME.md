@@ -54,3 +54,4 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 - `dragao-2k-cena.jpg` e `dragao-2k-rosto.jpg`: dragão repintado no estilo novo, com escamas no corpo todo, e a cena desenhada direto em 1440x2560. Enviadas em 29/12/2026.
 - `roteiro-episodio1-narrado.md`: roteiro do episódio 1 no estilo narrado dos vídeos de referência.
 - `previa-episodio1-novo.mp4`: prévia do episódio "Sessenta segundos" no visual antigo, montada com os quadros que estavam prontos. Enviada em 29/12/2026; esse visual foi trocado pelo estilo novo no mesmo dia.
+- `prova-movimento.mp4` (8 s, 2K): estilo novo, com movimento desenhado parte por parte. A Nina varre ao lado do dragão que dorme, e ele espirra em cima de tudo. Crítica em `critica-prova-movimento.md`: aprovado, nota 8.
