@@ -85,7 +85,7 @@ class Luta(Plano):
             la = [q@l-m for q, m in P_]+[q@l+m for q, m in P_]; me = (min(la)+max(la))/2; pf = .55*(H[f, :2]@d)+.45*(B[f, :2]@d); c = l*me+d*pf; C_[f] = c; R[f] = min(6.9, max(4.4, max((abs((q-c)@l)+m)/ha+(q-c)@d for q, m in P_)))
             if math.cos(A[f]) < -.35: R[f] = min(R[f], max(3.6, (6.9-c[1])/-math.cos(A[f])))   # atrás do bicho a câmera passa entre as asas, por cima do ombro
         m = np.array([R[max(0, i-8):i+9].max() if math.cos(A[i]) > -.2 else R[i] for i in range(n)]); R = sua_(m[:, None], 12)[:, 0]; T = sua_(np.concatenate([C_, (H[:, 2]*.6+B[:, 2]*.4)[:, None]], 1), 10); s.cz = np.stack([T[:, 0]+R*np.sin(A), T[:, 1]-R*np.cos(A), Z, T[:, 0], T[:, 1], T[:, 2]*.55+.72], 1); s.R = R
-        aq = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luta_camera.json')   # caminho congelado: dá para afinar o corpo sem redesenhar o cenário. Apague o arquivo para calcular de novo
+        aq = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get('LUTA_CAM', 'luta_camera.json'))   # caminho congelado: dá para afinar o corpo sem redesenhar o cenário. Apague o arquivo para calcular de novo
         if os.path.exists(aq): j = json.load(open(aq)); s.cz, s.lente = np.array(j['cz']), j['lente']
     def camera(s, f):
         q = s.cz[f]; de, pa = V(q[:3]), V(q[3:6]); w = lambda k, p: math.sin(f*k+p)+.5*math.sin(f*k*2.3+p*1.7); pa = pa+V((.020*w(.11, 2.), .02*w(.09, 1.), .016*w(.10, .6))); ro = .035*math.sin(f/s.n*2*PI*1.5)

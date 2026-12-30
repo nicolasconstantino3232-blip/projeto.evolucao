@@ -62,6 +62,7 @@ Tire o som na cabeça: dá para entender? Depois leia a narração frase por fra
 |---|---|
 | Câmera rápida demais (passa de uns 25% da altura da tela por segundo fora de cena de ação) | Um movimento por plano, com começo e fim suaves |
 | **Câmera parada em batalha**, ou plano de luta sem volta em torno dos dois (pedido do usuário) | Volta completa e contínua em torno da luta, uns 50° por segundo, com os dois sempre no quadro |
+| Alguém, asa ou objeto na frente da lente esconde o golpe, a esquiva ou o motivo do pulo | O golpe e a reação têm que aparecer no mesmo quadro: subir ou afastar a câmera nesse trecho |
 | Câmera parada em qualquer outro plano | Arco, grua ou mergulho leve, mesmo em conversa e piada |
 | Câmera larga o assunto e passeia pelo vazio | Terminar o movimento em quem importa |
 | Cabeça, nome ou ação cortados na borda | Reenquadrar; texto inteiro ou fora do quadro |
