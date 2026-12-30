@@ -97,7 +97,7 @@ def main():
     for j in range(6): q = 23.52+j*.40; poe(MU, q, pizz((45, 52, 48, 52, 43, 50)[j], .7), .22, -.15, .25)
     poe(MU, 26.05, pizz(41, 1.2), .36, 0, .5); poe(MU, 26.05, metais((41, 47), .9), .12, 0, .6)
     ta = T(1.4); ir = np.stack([fil(g.normal(0, 1, len(ta))*np.exp(-ta*4.4)*np.minimum(1, ta*120), 200, 5000) for _ in range(2)], 1); ir /= np.sqrt((ir**2).sum(0)); eco = np.stack([fftconvolve(ECO[:, k], ir[:, k])[:N] for k in range(2)], 1)
-    e = sosfiltfilt(butter(2, 7, 'low', fs=R, output='sos'), np.abs(VOZ)); du = 1-.82*np.clip(e/.060, 0, 1); du = np.minimum(du, np.roll(du, -int(.06*R)))[:, None]   # tudo abaixa quando o narrador fala
+    e = sosfiltfilt(butter(2, 7, 'low', fs=R, output='sos'), np.abs(VOZ)); du = 1-.82*np.clip(e/.060, 0, 1); du = np.minimum(du, np.roll(du, -int(.06*R))); du = (du*np.interp(np.arange(N)/R, (9.46, 9.58, 10.62, 10.80), (1, .62, .62, 1)))[:, None]   # tudo abaixa quando o narrador fala
     o = (OUT*.80+eco*.45)*du+MU*.72*du+VOZ[:, None]*1.0; n = int(TOTAL/30*R); o = np.tanh(o[:n]*.95)*.86; f = int(.25*R); o[-f:] *= np.linspace(1, 0, f)[:, None]
     w = wave.open(sys.argv[1], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((o*32767).astype('<i2').tobytes()); w.close(); fx = ((OUT*.80+eco*.45+MU*.72)*du)[:n]; fu = np.sqrt((fx**2).mean(1)); fb = np.sqrt((np.stack([fil(fx[:, q], 300, 5000) for q in (0, 1)], 1)**2).mean(1)); vb = fil(VOZ[:n], 300, 5000); print('som', round(len(o)/R, 2), 'pico', round(float(np.abs(o).max()), 2))
     dB = lambda x: 20*np.log10(np.sqrt((x**2).mean())+1e-9)
