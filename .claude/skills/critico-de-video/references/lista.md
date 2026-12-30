@@ -16,6 +16,7 @@ Uma área por passada. Em cada linha: o que procurar, como provar e como refazer
 | Construção de cima para baixo, peça apoiada em nada | Pause no meio da montagem | Sempre de baixo para cima, uma por vez |
 | Objeto muda de forma, cor, lado ou tamanho entre planos | Ponha os dois planos lado a lado | Usar o mesmo modelo e envelhecer a tinta, não trocar o objeto |
 | Água, fumaça, pano ou cabelo parados com vento na cena | Recorte de 1 s | Tudo o que é leve se mexe, com atraso em relação ao corpo |
+| Capa, cabelo, bandeira ou chama muda de tamanho a cada quadro. A folha com 1 quadro a cada 5 esconde isso: parece vento | 8 quadros SEGUIDOS de cada cena com pano solto, lado a lado | Grave. A ponta anda sempre no mesmo sentido por 5 quadros ou mais antes de voltar; uma ondulação leva de 10 a 14 quadros |
 
 ## 2. Corpo e passo
 
