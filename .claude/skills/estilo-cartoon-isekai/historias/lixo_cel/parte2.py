@@ -58,8 +58,9 @@ def ef_eca(T, f, C):
     if 0 <= t < 14: brilho(T, X+M*.07, Y-M*.06, M*.16*math.sin(math.pi*(t+1)/15)); t > 3 and brilho(T, X-M*.08, Y+M*.03, M*.08*math.sin(math.pi*(t-3)/11))
 def ef_tranca(T, f, C):
     if f < 100: # espuma e brilho no focinho limpo
-        X, Y, M = C.p(f, 'pano'); T.espuma(X, Y+M*.01, M*.060, f//3, 9)
-        for t0 in (10, 24, 41, 60, 78): t = f-t0; 0 <= t < 9 and brilho(T, *C.p(f, 'pano', t0)[:2], M*.13*math.sin(math.pi*(t+1)/10))
+        foc = lambda q: (lambda p, k: p*(1-k)+(np.array([.855, 3.44, 1.22])+.30*(p-[.64, 3.5, 1.28]))*k)(np.array(C.J[q]['p']['pano']), 1-sua((q-28)/24)) # de perto, a espuma fica no focinho, ao lado do ombro, e não por cima das costas dela
+        X, Y, M = C.m(f, foc(f)); f > 6 and T.espuma(X, Y+M*.01, M*.060*sua((f-6)/5), f//3, 9)
+        for t0 in (10, 24, 41, 60, 78): t = f-t0; 0 <= t < 9 and brilho(T, *C.m(f, foc(t0))[:2], M*.13*math.sin(math.pi*(t+1)/10))
     t = f-88
     if 0 <= t < 24:
         for i, x in enumerate(np.linspace(-1.25, 1.25, 6)): X, Y, M = C.m(f, (x, -4.6, .02)); nuvem(T, X, Y, t/30, M*.17, 80+i, PO, .6, .9, 9); T.faiscas(X, Y, t/30, 7, .5, 90+i)
