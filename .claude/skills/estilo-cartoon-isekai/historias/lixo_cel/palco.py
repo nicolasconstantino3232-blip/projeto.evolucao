@@ -22,11 +22,18 @@ class Palco:
         if exr: i.media_type = 'MULTI_LAYER_IMAGE'; i.file_format = 'OPEN_EXR_MULTILAYER'; i.color_depth = '16'; i.exr_codec = 'DWAB'; s.sc.view_layers[0].use_pass_z = True
         else: i.media_type = 'IMAGE'; i.file_format = 'PNG'; i.color_mode = 'RGBA' if alfa else 'RGB'
     def bate(s, aq): s.sc.render.filepath = aq; bpy.ops.render.render(write_still=True)
+def chaves_calmas(pc):
+    """quais quadros do cenário desenhar: até 4 de distância se a câmera andou no máximo 10 cm entre eles, 2 se andou até 16 cm, senão todos. Os do meio nascem dos vizinhos (fundo_vivo.meio)"""
+    d = [0.]
+    for a, b in zip(pc, pc[1:]): d.append(d[-1]+(b-a).length)
+    i, K, n = 0, [0], len(pc)
+    while i < n-1: i = next((i+g for g, m in ((4, .10), (3, .10), (2, .16)) if i+g < n and d[i+g]-d[i] <= m), i+1); K.append(i)
+    return K
 def roda(P, q, pa, faixa):
     os.makedirs(pa, exist_ok=True); t0 = time.time(); C = Palco(P, q == 'fundo'); pl = C.pl; pl.calcula(pa) if q == 'calcula' else pl.carrega(pa); print('monta', round(time.time()-t0, 1), 'n', pl.n, flush=True); i0, i1, st = faixa; L = [i for i in range(i0, min(i1, pl.n), st)]
     if q == 'fundo': L = sorted({*range(0, pl.n, pl.chaves), pl.n-1})
-    if q == 'fundo' and os.environ.get('PULA', '1') == '1':   # com a câmera calma, o quadro ímpar é montado pelos dois vizinhos (fundo_vivo.meio); com ela rápida, desenha todos
-        pc = [V([l[3] for l in j['M'][:3]]) for j in json.load(open(pa+'/pontos.json'))]; L = [i for i in L if i % 2 == 0 or i == pl.n-1 or (pc[i+1]-pc[i-1]).length > .075]
+    if q == 'fundo' and os.environ.get('PULA', '1') == '1':   # com a câmera calma, os quadros do meio são montados pelos dois vizinhos; com ela rápida, desenha todos
+        pc = [V([l[3] for l in j['M'][:3]]) for j in json.load(open(pa+'/pontos.json'))]; L = chaves_calmas(pc) if pl.chaves == 1 else L
     if q == 'brasa': L = list(pl.brasa)
     if 'PARTE' in os.environ: a, b = map(int, os.environ['PARTE'].split('/')); L = L[a::b]   # PARTE=1/4: divide os quadros entre processos
     if 'LISTA' in os.environ: L = [int(x) for x in os.environ['LISTA'].split(',') if x]
@@ -40,11 +47,11 @@ def roda(P, q, pa, faixa):
         C.saida(360, 640, am(2), True); bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.004)); k = No('chao_rasc'); bpy.context.object.data.materials.append(k.fim(k.n('ShaderNodeEmission', {0: srgb('#9a86a8')}).outputs[0]))
         for i in L: C.poe(i); C.bate(f'{pa}/r{i:04d}.png')
     if q == 'fundo':
-        [setattr(o, 'hide_render', True) for o in C.gente]; [setattr(m.cycles, 'emission_sampling', 'NONE') for m in bpy.data.materials]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type != 'SUN']; vl = C.sc.view_layers[0]; vl.use_pass_diffuse_direct = vl.use_pass_diffuse_color = True; C.saida(LG, LG*16//9, am(4), False, exr=True)
+        [setattr(o, 'hide_render', True) for o in C.gente]; [setattr(m.cycles, 'emission_sampling', 'NONE') for m in bpy.data.materials]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type != 'SUN']; vl = C.sc.view_layers[0]; vl.use_pass_diffuse_direct = vl.use_pass_diffuse_color = True; C.saida(LG, LG*16//9, am(4), False, exr=True); [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.name.startswith(('chama_viva', 'clarao'))]   # a chama do braseiro entra na montagem, com desenho novo em todo quadro (chamas2d)
         for i in L:
             aq = f'{pa}/f{i:04d}'
             if os.path.exists(aq+'.json'): continue
-            t = time.time(); C.mira(i, FOLGA if pl.chaves > 1 else 1.); C.A.get('vivo') and C.A['vivo'](i, C.cam.location); C.bate(aq+'.exr'); json.dump(anota(LG, LG*16//9), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
+            t = time.time(); C.mira(i, FOLGA if pl.chaves > 1 else 1.); C.A.get('vivo') and C.A['vivo'](i, C.cam.location); C.bate(aq+'.exr'); json.dump(dict(anota(LG, LG*16//9), semchama=1), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
     if q == 'xfrente': # recorte de quem está na frente: efeito que nasce atrás passa por trás dele
         def filhos(o): return [o]+[x for c in o.children for x in filhos(c)]
         fr = {o.name for r_ in pl.frente() for o in filhos(r_)}; [setattr(o, 'hide_render', True) for o in C.gente if o.name not in fr]; C.saida(W0//2, H0//2, am(3), True)
