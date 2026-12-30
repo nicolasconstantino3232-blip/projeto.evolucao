@@ -20,6 +20,11 @@ def leva(chave, C0, C1, voltas=5):
     x0, y0 = np.meshgrid(np.arange(C0.W, dtype=np.float32), np.arange(C0.H, dtype=np.float32)); P = np.stack([(x0-ox)/C0.f*z, -(y0-oy)/C0.f*z, -z], -1); Q = P@R.T+t; zi = np.maximum(-Q[..., 2], 1e-3); u = Q[..., 0]/zi*C1.f+px; v = -Q[..., 1]/zi*C1.f+py; du, dv = u-(x0*(C1.f/C0.f)+px-ox*(C1.f/C0.f)), v-(y0*(C1.f/C0.f)+py-oy*(C1.f/C0.f)); k = C0.f/C1.f; bx, by = (X-px)*k+ox, (Y-py)*k+oy; sx, sy = bx.copy(), by.copy()
     for _ in range(voltas): a = cv2.remap(du, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); b = cv2.remap(dv, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); sx, sy = bx-a*k, by-b*k
     a = cv2.remap(du, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); b = cv2.remap(dv, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); e = np.hypot(sx-(bx-a*k), sy-(by-b*k)); zn = cv2.remap(zi.astype(np.float32), sx, sy, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+    ruim = e > 1.5; lin = np.where(ruim.mean(1) > .01)[0]
+    if len(lin): # chão colado na lente: o passo simples não chega lá. passo com inclinação (linha primeiro, depois coluna), só nas linhas que precisam
+        l0, l1 = lin[0], lin[-1]+1; gx = np.clip(np.gradient(du, axis=1), -.8, 12); gy = np.clip(np.gradient(dv, axis=0), -.8, 12); q = lambda im, x, y: cv2.remap(im, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); BX, BY = bx[l0:l1], by[l0:l1]; nx, ny = np.clip(BX, 0, C0.W-1).copy(), np.clip(BY, 0, C0.H-1).copy()
+        for _ in range(14): ny = np.clip(ny-(ny-BY+k*q(dv, nx, ny))/(1+k*q(gy, nx, ny)), -4, C0.H+3).astype(np.float32); nx = np.clip(nx-(nx-BX+k*q(du, nx, ny))/(1+k*q(gx, nx, ny)), -4, C0.W+3).astype(np.float32)
+        en = np.hypot(nx-(BX-q(du, nx, ny)*k), ny-(BY-q(dv, nx, ny)*k)); t = en < e[l0:l1]; sx[l0:l1] = np.where(t, nx, sx[l0:l1]); sy[l0:l1] = np.where(t, ny, sy[l0:l1]); e[l0:l1] = np.where(t, en, e[l0:l1]); zn[l0:l1] = q(zi.astype(np.float32), sx[l0:l1], sy[l0:l1])
     p = np.exp(-(e/1.5)**2)*((sx > -1) & (sy > -1) & (sx < C0.W) & (sy < C0.H)); m = lambda im: cv2.remap(im, sx, sy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     return m(chave['cor']), m(chave['sol']), p.astype(np.float32), zn
 def entre(ka, Ca, kb, Cb, C, u):
