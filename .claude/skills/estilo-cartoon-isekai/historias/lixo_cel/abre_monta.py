@@ -217,9 +217,9 @@ def tx_luta(T, f, C):
     t = f-19; 0 <= t < 16 and (lambda q: grito(T, 'NHAC!', 1010, 700-t*3, 180*pop(t), 8, min(1, (16-t)/5), ('#ffffff', '#ffd0a0')))(C.p(f, 'boca', 18))
     t = f-49; 0 <= t < 22 and num(48, t, '-120', 60, .75, 170, '#ff8a80', (90, 10, 24)); t = f-189; 0 <= t < 22 and T.texto(1080, 690-t*5, '-1.600', 170*pop(t), '#fff3c4', min(1, (22-t)/6), cont=15, tinta=(120, 20, 24))
     t = f-223; 0 <= t < 17 and grito(T, 'ROOAR!', 760+8*math.sin(t*2.3)*math.exp(-t/9), 640, 210*pop(t), -5, min(1, (17-t)/5), ('#ffe2a0', '#ff6a2a'))
-def tx_salto(T, f, C):
+def tx_salto(T, f, C, barra=True):
     t = f-18
-    T.bicho(720, 420, 40, 'Dragão de Brasa', .84 if t < 0 else .84*(1-sua(t/4)), dano=.84 if t >= 0 else None)   # a barra zera no golpe
+    if barra: T.bicho(720, 420, 40, 'Dragão de Brasa', .84 if t < 0 else .84*(1-sua(t/4)), dano=.84 if t >= 0 else None)   # a barra zera no golpe
     if t >= 1: X, Y, M = C.p(f, 'golpe', 18); T.texto(min(1020, X+150), Y-M*.55-t*14, '-9.999', 190*pop(t), '#fff3c4', 1., cont=16, tinta=(120, 20, 24))
 def tx_cai(T, f, C): T.bicho(720, 420, 40, 'Dragão de Brasa', 0., min(1, (13-f)/4)); f >= 14 and etiqueta(T, 720, 470, 'CHEFÃO DERROTADO', 92, '#ffdc62', a=sua((f-14)/3)*min(1, (23-f)/2), esc=pop(f-14))
 def tx_premio(T, f, C):
@@ -230,7 +230,7 @@ def tx_volta(T, f, C):
     z = 13-f/2.2; f < 22 and T.relogio(max(1, 3-f//7), sua((f+2)/4)*min(1, (22-f)/3), y=380, tam=180, alerta=True, pulo=math.exp(-(f % 7)/3))
     t = f-27; t >= 0 and (T.bicho(720, 430, 40, 'Dragão de Brasa', sua(t/12), sua(t/3)), 0 <= t < 20 and grito(T, 'ROOOAR!', 720+9*math.sin(t*2.3)*math.exp(-t/9), 2110+7*math.cos(t*2.9)*math.exp(-t/9), 300*pop(t), 5+2*math.sin(t*1.7)*math.exp(-t/6), min(1, (22-t)/5), ('#ffe2a0', '#ff6a2a')))
 def dia(n): 
-    def g(T, f, C): etiqueta(T, 720, 330, f'DIA {n}', 140, '#ffffff', a=1., esc=pop(f-1)); T.texto(720, 478, '00:00', 84, '#ff9a8a', 1., cont=8); tx_salto(T, f, C)
+    def g(T, f, C): etiqueta(T, 720, 330, f'DIA {n}', 140, '#ffffff', a=1., esc=pop(f-1)); T.texto(720, 478, '00:00', 84, '#ff9a8a', 1., cont=8); tx_salto(T, f, C, False)
     return g
 tx_dia1, tx_dia2, tx_dia3 = dia(1), dia(47), dia(112)
 def tx_limpa(T, f, C):
