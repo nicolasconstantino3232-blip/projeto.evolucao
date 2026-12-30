@@ -14,7 +14,7 @@ class Plano:
     def luz_brasa(s, f): return V((0, 0, 1)), 0.   # lugar e força da luz colorida do quadro
 class Palco:
     def __init__(s, P, cenario):
-        limpar(); s.cam = camera(W0); s.A = monta(s.cam, patio=P.patio, roda=getattr(P, 'roda', None)) if cenario else None; s.sc = bpy.context.scene; s.antes = set(bpy.data.objects); s.pl = P(s); s.pl.monta(); s.gente = [o for o in bpy.data.objects if o not in s.antes and o.type in ('MESH', 'CURVE', 'CURVES') and not o.hide_render]
+        limpar(); s.cam = camera(W0); s.A = monta(s.cam, patio=P.patio, roda=getattr(P, 'roda', None)) if cenario else None; s.sc = bpy.context.scene; s.antes = set(bpy.data.objects); s.pl = P(s); s.pl.monta(); s.gente = [o for o in bpy.data.objects if o not in s.antes and o.type in ('MESH', 'CURVE', 'CURVES') and not o.hide_render and 'cenario' not in o]
     def mira(s, f, folga=1.): c = s.pl.camera(f); mira(s.cam, c[0], c[1], c[2]/folga, c[3] if len(c) > 3 else 0.); bpy.context.view_layer.update()
     def poe(s, f): s.pl.poe(f); s.mira(f)
     def saida(s, W, H, am, alfa, exr=False):
@@ -42,7 +42,7 @@ def roda(P, q, pa, faixa):
         for i in L:
             aq = f'{pa}/f{i:04d}'
             if os.path.exists(aq+'.json'): continue
-            t = time.time(); C.mira(i, FOLGA if pl.chaves > 1 else 1.); C.bate(aq+'.exr'); json.dump(anota(LG, LG*16//9), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
+            t = time.time(); C.mira(i, FOLGA if pl.chaves > 1 else 1.); C.A.get('vivo') and C.A['vivo'](i, C.cam.location); C.bate(aq+'.exr'); json.dump(anota(LG, LG*16//9), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
     if q == 'xfrente': # recorte de quem está na frente: efeito que nasce atrás passa por trás dele
         def filhos(o): return [o]+[x for c in o.children for x in filhos(c)]
         fr = {o.name for r_ in pl.frente() for o in filhos(r_)}; [setattr(o, 'hide_render', True) for o in C.gente if o.name not in fr]; C.saida(W0//2, H0//2, am(3), True)
@@ -70,4 +70,6 @@ def roda(P, q, pa, faixa):
             C.bate(aq+'.png'); json.dump(anota(C.sc.render.resolution_x, C.sc.render.resolution_y), open(aq+'.json', 'w')); print(q, i, round(time.time()-t, 1), flush=True)
     print('FEITO', q, flush=True)
 if __name__ == '__main__':
-    import planos; n, q, pa = sys.argv[1:4]; roda(planos.PLANOS[n], q, pa, [int(x) for x in (sys.argv[4:7] or (0, 9999, 1))])
+    import planos; n, q, pa = sys.argv[1:4]
+    if n not in planos.PLANOS: import parte2_planos; planos.PLANOS.update(parte2_planos.P2)   # planos das partes novas
+    roda(planos.PLANOS[n], q, pa, [int(x) for x in (sys.argv[4:7] or (0, 9999, 1))])

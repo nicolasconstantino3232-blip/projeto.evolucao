@@ -24,7 +24,7 @@ def m_pedra(nome, cor, musgo=.70):
     n = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 3.2, 'Detail': 5., 'Roughness': .62}).outputs[0]; c = s.mistura(1., oi, s.rampa(n, [(.0, (.72, .70, .78)), (.44, (.92, .90, .96)), (.53, (1.06, 1.04, 1.04)), (.64, (1.24, 1.20, 1.10))], 'CONSTANT'), 'MULTIPLY')
     f = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 16., 'Detail': 3.}).outputs[0]; c = s.mistura(1., c, s.rampa(f, [(0., (.80, .78, .84)), (.36, (1, 1, 1)), (.70, (1.12, 1.10, 1.04))], 'CONSTANT'), 'MULTIPLY')
     z = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeNewGeometry').outputs['Normal']}).outputs[2]; mu = s.rampa(s.conta('ADD', s.conta('MULTIPLY', z, .22), n), [(0., (0, 0, 0)), (musgo, (1, 1, 1))], 'CONSTANT'); c = s.mistura(s.n('ShaderNodeRGBToBW', {0: mu}).outputs[0], c, s.rampa(f, [(0., srgb('#2c4a2c')), (.48, srgb('#4c7034')), (.6, srgb('#7f9c44'))], 'CONSTANT'))
-    return s.fim(fl.com_nevoa(s, s.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0]))
+    import ruina; return s.fim(fl.com_nevoa(s, s.n('ShaderNodeAddShader', {0: s.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0], 1: ruina.brilho_fogo(s, c, n)}).outputs[0]))
 def _bloco(vs, fs, co, c, t, g, cor, giro=0., q=.035):
     """pedra lavrada de canto quebrado: 24 pontos, cada canto cortado do seu jeito"""
     b = len(vs); T = V(t)/2; R_ = Matrix.Rotation(giro, 3, 'Z')@Euler((g.normal(0, .012), g.normal(0, .012), g.normal(0, .02))).to_matrix()
@@ -160,17 +160,22 @@ def sol():
 PORTAO_Y = 12.4; LUZ_DIR = (.62, .52, -.80)   # a luz entra por trás da câmera, pela esquerda: a mesma da sombra dos bonecos
 def aberta(x, y, r=0.): # clareira da luta e caminho até o portal: nada nasce aqui
     return ((x/(4.2+r))**2+((y-5.6)/(8.6+r))**2 < 1) or (abs(x) < 2.6+r and y > 5) or any(math.hypot(x-a, y-b) < q+r for a, b, q in LIVRE)
+NA_RUINA = lambda x, y, r=0.: math.hypot(x, y-3.) < 14.2+r or (abs(x) < 8+r and 14 < y < 21)
 def floresta(g, folhas_n):
     """árvores grandes em volta da clareira, mata fechada atrás dos muros, janela de céu acima do portal"""
     fl.ARV.clear(); ms = [fl.mat_casca(i) for i in (1, 2)]; pos = []
     for x, y, r in ((-4.9, 6.4, .62), (5.2, 8.0, .70), (-6.6, 10.6, .55), (5.4, 2.2, .50), (-5.2, 1.2, .52), (-6.4, -3.4, .5), (6.2, -3.0, .55), (3.6, 15.2, .5), (-3.8, 15.6, .55)):
+        d = math.hypot(x, y-3.); k = 15.3; x, y = x/d*k, 3.+(y-3.)/d*k   # as grandes ficam logo atrás das colunas
+        if abs(x) < 8 and y > 14: x = math.copysign(9.6, x)
         for a, b, q in LIVRE: # árvore no caminho da câmera vai para a beira da roda
             d = math.hypot(x-a, y-b)
             if d < q+r+.9: x, y = a+(x-a)/d*(q+r+.9), b+(y-b)/d*(q+r+.9)
         fl.tronco(x, y, r, abs(x*3+y+7), ms[len(pos) % 2], H=16.); pos.append((x, y, r))
     for i in range(900):
         a = g.uniform(0, 6.283); d = 7+g.random()**.8*19; x, y = d*math.cos(a), 5+d*math.sin(a); r = g.uniform(.18, .46)
-        if len(pos) > 74: break
+        d = 14.6+g.random()**.8*14; x, y = d*math.cos(a), 3+d*math.sin(a)
+        if len(pos) > 66: break
+        if NA_RUINA(x, y): continue
         if aberta(x, y, 1.0) or (abs(x) < 7.8 and abs(y-PORTAO_Y) < .9) or (abs(x) < .09*(y-5)+1.0 and y > PORTAO_Y) or any(math.hypot(x-p, y-q) < 1.3+r+c for p, q, c in pos): continue
         fl.tronco(x, y, r, i, ms[i % 2], H=22., toco=d < 11); pos.append((x, y, r))
     fl.veste(g, fl.ARV, fl.galhadas(g)); B = []
@@ -185,7 +190,7 @@ def floresta(g, folhas_n):
     return pos
 def varrido(x, y):
     """pátio de pedra onde a cena acontece: folha só nas beiradas, para se ver o que a vassoura e o vento fazem"""
-    d = min((x+2.5+.35*math.sin(y*1.7))/.9, (3.3+.3*math.sin(y*1.3+1)-x)/.9, (y+3.6)/.7, (8.6+.4*math.sin(x*1.4)-y)/1.2); d = max(0., min(1., d)); return d*d*(3-2*d)
+    d = (8.5+.35*math.sin(math.atan2(x, y-3.)*7)-math.hypot(x, y-3.))/1.0; d = max(0., min(1., d)); return d*d*(3-2*d)
 def traco_sem_sombra():
     """o contorno é uma casca em volta da pedra: sem isto ela tapa o sol da própria pedra, e o cenário inteiro fica na sombra"""
     for m in bpy.data.materials:
@@ -193,11 +198,11 @@ def traco_sem_sombra():
         t = m.node_tree; o = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); l = o.inputs[0].links[0].from_socket; x = t.nodes.new('ShaderNodeMixShader'); p = t.nodes.new('ShaderNodeLightPath'); b = t.nodes.new('ShaderNodeBsdfTransparent'); t.links.new(p.outputs['Is Shadow Ray'], x.inputs[0]); t.links.new(l, x.inputs[1]); t.links.new(b.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], o.inputs[0]); m['sem_sombra'] = 1
 def monta(cam, folhas=26000, semente=11, patio=False, roda=None):
     """clareira da ruína: portal ao fundo, muros caindo para os lados, árvores enormes por trás e por dentro"""
-    fl.ALTO = 32.; LIVRE[:] = [roda] if roda else []; fl.VOLTA[:] = [roda[:2]] if roda else []; g = np.random.default_rng(semente); fl.PLANO = varrido if patio else None; floresta(g, folhas)
-    laje(g, (-3.4, 4.0, -3.0, 12.), .0, True) if patio else laje(g); arco_pedras(PORTAO_Y, g); pedras('muro', muro((1.75, PORTAO_Y, 0), (1, .06), 5.6, 3.4, g)+muro((-1.75, PORTAO_Y, 0), (-1, .10), 5.6, 3.0, g), 3); G = grade(PORTAO_Y)
+    import ruina; fl.ALTO = 32.; LIVRE[:] = [roda] if roda else []; fl.VOLTA[:] = [roda[:2]] if roda else []; g = np.random.default_rng(semente); fl.PLANO = varrido if patio else None; floresta(g, folhas)
+    ruina.piso_roda(g) if patio else laje(g); arco_pedras(PORTAO_Y, g); pedras('muro', muro((1.75, PORTAO_Y, 0), (1, .06), 5.6, 3.4, g)+muro((-1.75, PORTAO_Y, 0), (-1, .10), 5.6, 3.0, g), 3); G = grade(PORTAO_Y)
     pedras('pilar_caido', [(V((-2.9, 7.2, .28+.02*i))+V((.62*i, .16*i, 0)), (.60, .62, .60), .26) for i in range(4)]+[(V((3.0, 6.0, .18)), (.7, .55, .42), .5), (V((3.3, 9.4, .22)), (.8, .6, .5), -.4), (V((-3.5, 3.6, .15)), (.6, .5, .36), .9)], 4)
     hera(g, [((x, PORTAO_Y-.32, z), c) for x, z, c in ((-1.9, 3.3, 1.7), (1.6, 3.9, 1.3), (.3, 4.05, .7), (-3.4, 2.6, 1.5), (3.2, 3.2, 1.9), (4.8, 2.5, 1.2), (-5., 2.0, 1.1))])
     cam.data.lens = 17   # o cartão do céu nasce do tamanho da lente mais aberta
     T = [tocha((l*2.06, PORTAO_Y-.36, 1.72)) for l in (-1, 1)]; ceu_volta(); sol(); fl.nevoa(*amb.CLIMAS['mata']['nevoa']); amb.VENTO.clear(); amb.bruma('mata', (7.5, 11.2, 15.5)); roda and bruma_volta(); [luz_ponto('tocha%d' % i, p+V((0, -.25, .15)), '#ff9a3c', 55.) for i, p in enumerate(T)]
-    for q in ('hera', 'laje', 'pilar', 'aduela', 'muro'): pass
-    ambiente_chapado(); traco_sem_sombra() if patio else None; return dict(grade=G, tochas=T)
+    vivo = ruina.ergue(np.random.default_rng(5), PEDRA) if patio else None
+    ambiente_chapado(); traco_sem_sombra() if patio else None; return dict(grade=G, tochas=T, vivo=vivo)

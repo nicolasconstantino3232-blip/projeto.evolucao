@@ -8,12 +8,7 @@ INI = {}; _t = 0
 for c, _, a, b in CORTES: INI[c] = _t-a; _t += b-a
 TOTAL = _t; seg = lambda c, f: (INI[c]+f)/30
 AV = 240/30   # a luta empurra tudo o que vem depois dela
-VOZES = [('abertura', 0., 6.86, 0.), ('luta', 0., 1.19, 6.87), ('luta', 1.19, 2.62, 6.74), ('luta', 2.62, 3.78, 6.85), ('luta', 3.78, 4.80, 7.02), ('luta', 4.80, 6.52, 7.46), ('luta', 6.56, 7.82, 9.55), ('luta', 7.82, 9.80, 9.56), ('abertura', 11.43, 19.9, AV)]   # gravação, de, até, quanto anda no filme
-_a = lambda p, d: [(w, t+d, k) for w, t, k in p]
-FALA = [[('Essa', .08, 0), ('é', .347, 0), ('a', .40, 0), ('Nina,', .48, 1)], [('escovando', 1.12, 0), ('o', 1.627, 0), ('dente', 1.68, 0)], [('de', 1.96, 0), ('um', 2.04, 0), ('DRAGÃO.', 2.16, 1)], [('Calma.', 3.28, 0)], [('Ele', 4.0, 0), ('tá', 4.16, 0), ('morto.', 4.32, 1)], [('Por', 5.41, 0), ('mais', 5.48, 0), ('um', 5.76, 0), ('minuto.', 5.92, 1)],
-        _a([('Masmorra', .08, 0), ('é', .62, 0), ('assim:', .74, 0)], 6.87), _a([('o', 1.28, 0), ('herói', 1.36, 0), ('DESVIA…', 1.72, 1)], 6.74), _a([('APANHA…', 2.72, 1)], 6.85), _a([('PULA…', 3.90, 1)], 7.02), _a([('quase', 4.86, 0), ('vira', 5.20, 0), ('CHURRASCO…', 5.44, 1)], 7.46), _a([('e', 6.71, 0), ('MATA', 6.80, 1)], 9.55), _a([('o', 7.0, 0), ('chefão.', 7.16, 0)], 9.55), _a([('Pega', 7.84, 0), ('o', 8.04, 0), ('prêmio,', 8.16, 1)], 9.56), _a([('e', 8.68, 0), ('vai', 8.80, 0), ('dar', 8.96, 0), ('entrevista.', 9.04, 1)], 9.56)]+[_a(p, AV) for p in (
-        [('Só', 11.50, 0), ('que', 11.60, 0), ('o', 11.71, 0), ('chefão', 11.76, 0), ('VOLTA.', 12.28, 1)], [('Todo', 13.09, 0), ('dia,', 13.28, 0)], [('na', 13.84, 0), ('mesma', 14.04, 0), ('hora.', 14.40, 1)], [('E', 15.52, 0), ('alguém', 15.60, 0)], [('tem', 16.0, 0), ('que', 16.12, 0), ('LIMPAR', 16.24, 1), ('tudo…', 16.72, 0)], [('antes.', 17.44, 1)])]
-FIM_ = (.95, 1.85, 3.02, 3.86, 5.1, 6.75, 7.97, 9.32, 10.70, 11.95, 13.95, 16.50, 17.32, 18.16, 19.42)+tuple(x+AV for x in (13.02, 13.80, 15.08, 15.96, 17.38, 18.7)); LEG = [(p[0][1]-.05, b, p) for p, b in zip(FALA, FIM_)]
+import dublagem as DB; VOZES, FALA, FIM_ = DB.monta(DB.ABERTURA); LEG = [(p[0][1]-.05, b, p) for p, b in zip(FALA, FIM_)]
 def Q(s, c): return round(s*30)-INI[c]        # segundo do filme → quadro do corte
 # ---------------------------------------------------------------- efeitos grudados no mundo (antes do desfoque de movimento)
 class Ctx:
@@ -208,7 +203,7 @@ def etiqueta(T, x, y, t, tam, cor='#ffffff', fundo='#12142a', borda='#e8b84a', a
 def tx_boca(T, f, C):
     for i, t0 in enumerate((74, 79)): t = f-t0; X, Y, M = C.p(f, 'ponta'); 0 <= t < 12 and grito(T, 'TOC', X+(210, 330)[i], Y+(150, 330)[i]-t*2, 120*pop(t), (8, -6)[i], min(1, (12-t)/4), ('#ffffff', '#cfe0ff'))
 def tx_morto(T, f, C):
-    t = f-14; X, Y, M = C.m(f, (1.5, 7.2, 3.55)); a = sua(t/6)*min(1, (64-f)/3); N = C.p(f, 'topo', 0); t >= 0 and T.bicho(min(960, max(500, X-60)), 420, 40, 'Dragão de Brasa', 0., a); t0 = Q(4.32, 'morto'); u = f-t0; 0 <= u and etiqueta(T, min(960, max(500, X-60)), 560, 'MORTO', 70, '#ffb0b0', '#4a0f1e', '#ff5a5a', a, pop(u))
+    t = f-14; X, Y, M = C.m(f, (1.5, 7.2, 3.55)); a = sua(t/6)*min(1, (64-f)/3); N = C.p(f, 'topo', 0); t >= 0 and T.bicho(min(960, max(500, X-60)), 420, 40, 'Dragão de Brasa', 0., a); t0 = Q(4.58, 'morto'); u = f-t0; 0 <= u and etiqueta(T, min(960, max(500, X-60)), 560, 'MORTO', 70, '#ffb0b0', '#4a0f1e', '#ff5a5a', a, pop(u))
 def tx_olho(T, f, C):
     t0 = Q(5.41, 'olho'); t = f-t0; v = f < 34; a = sua((t+3)/6)*min(1, (50-f)/3); T.relogio(60 if v else 59, a, y=520, tam=190, alerta=not v, pulo=0 if v else math.exp(-(f-34)/4), rotulo='ELE VOLTA EM')
 def tx_luta(T, f, C):

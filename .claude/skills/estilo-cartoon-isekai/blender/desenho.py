@@ -46,6 +46,9 @@ class Folha:
         s.pp[c] = P; return s
     def rosto(s, *R): s.ro += [(f, r) for f, r in R]; return s
     def pisca(s, *f): s.pis += f; return s
+    def fala(s, L):
+        """L = [(quadro, boca ou None)] da dublagem: por cima do rosto já desenhado troca só a boca; None devolve o rosto. chamar depois de rosto() e antes de assa()"""
+        or_ = lambda f: dict([r for a, r in sorted(s.ro, key=lambda k: k[0]) if a <= f+1e-6][-1]); fim = [f for f, m in L if m is None]; b = lambda f: next((m for a, m in reversed(L) if a <= f), None); N = {f: dict(or_(f), boca=b(f)) if b(f) else or_(f) for f in range(min(f for f, _ in L), max(fim)+1)}; s.ro = [(a, r) for a, r in s.ro if a not in N or a < min(N)]+list(N.items()); s.ro.sort(key=lambda k: k[0]); return s
     def vara(s, *K, pela_mao=()):
         """objeto comprido na mão: (quadro, 'corpo' ou 'mundo', base, ponta, modo). pela_mao = [(quadro0, quadro1, altura)]: nesse trecho quem faz o arco é a mão, e a base gira em volta dela"""
         s.va = K; s.vm = pela_mao; return s

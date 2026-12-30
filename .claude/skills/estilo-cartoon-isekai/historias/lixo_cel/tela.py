@@ -108,7 +108,7 @@ class Tela:
             tm = tam; esp = larg(' ', tm)*1.05
             while sum(larg(w, tm) for w, _, _ in P)+esp*(len(P)-1) > 1280: tm -= 4; esp = larg(' ', tm)*1.05
             x = W/2-(sum(larg(w, tm) for w, _, _ in P)+esp*(len(P)-1))/2; some = lim((b-t)/.07)
-            for w, q, am in P: u = lim((t-q+.05)/.10); l = larg(w, tm); u > 0 and s.texto(x+l/2, y+(1-u)*16, w, tm*(1+.07*math.sin(math.pi*u)), '#ffffff', u*some, brilho=am, cont=tm*.095); x += l+esp
+            for w, q, am in P: u = lim((t-q+.05)/.10); l = larg(w, tm); u > 0 and s.texto(x+l/2, y+(1-u)*16, w, tm*(1+.07*math.sin(math.pi*u)), am if isinstance(am, str) else '#ffffff', u*some, brilho=am == 1, cont=tm*.095); x += l+esp
     def caixa(s, x0, y0, x1, y1, r, cor, a=1., borda=None, bw=5):
         q = 2; w, h = int(x1-x0+bw*4), int(y1-y0+bw*4); im = Image.new('RGBA', (w*q, h*q), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = tuple(int(v*255) for v in hx(cor)) if isinstance(cor, str) else cor; e = bw*2*q; d.rounded_rectangle((e, e, (w*q-e), (h*q-e)), r*q, fill=(*c, int(255*a)), outline=(*(int(v*255) for v in hx(borda)), int(255*min(1, a*1.2))) if borda else None, width=bw*q if borda else 0); im = im.resize((w, h), Image.LANCZOS); px, py = int(x0-bw*2), int(y0-bw*2)
         if px > -w and py > -h: s.topo.alpha_composite(im.crop((max(0, -px), max(0, -py), w, h)), (max(0, px), max(0, py))); s.usat = True
