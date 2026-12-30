@@ -60,7 +60,9 @@ class Dragao(DR.Dragao):
     def pose(s, *a, **q):
         super().pose(*a, **q)
         ab = q.get('olhos', 1.); [setattr(p_, 'default_value', 1.-min(1., ab)) for p_ in s.val['palpebra']]   # olho fecha com pálpebra, não apaga
-        for luz_, nada in s.val['olho']: luz_.default_value = 1.05
+        so = float(np.ravel(q.get('some', 0.))[0]); u = min(1., max(0., (so-.18)/.14)) # ao renascer, o olho só acende quando já tem rosto em volta
+        for luz_, nada in s.val['olho']: luz_.default_value = 1.05; nada.default_value = u*u*(3-2*u)
+        for o in s.m: o.hide_render = so > .80
         return s
     def ponta(s): # (meio da boca, na ponta; alto do focinho, entre as narinas; eixos da cabeça), medidos na malha: a cabeça passa bem do osso
         m = lambda n: s.arm.matrix_world@s.arm.pose.bones[OS[n]].matrix; e = s.raiz.scale.x/4.4; w = lambda M, p: M.translation+M.to_3x3().normalized()@V(p)*e; c = m('cab'); return (w(c, (0, 1.08, .08))+w(m('queixo'), (0, .82, .22)))/2, w(c, (.01, .97, -.115)), c.to_3x3().normalized()
