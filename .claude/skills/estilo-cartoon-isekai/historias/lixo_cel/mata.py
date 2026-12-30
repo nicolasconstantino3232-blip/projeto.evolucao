@@ -184,7 +184,7 @@ def floresta(g, folhas_n):
         if aberta(x, y, .35) or (abs(x) < 7.8 and abs(y-PORTAO_Y) < .8): continue
         for k in range(4): B.append((x, y, g.uniform(.10, .9), k*1.57+i, g.uniform(.5, .95)))
     fl.ramos(g, B); fl.samambaia(g, [(x+math.cos(a)*(r+.35), y+math.sin(a)*(r+.35), g.uniform(.4, .8)) for x, y, r in pos if math.hypot(x, y-5) < 13 for a in g.uniform(0, 6.283, 2)]+[(x, PORTAO_Y-.7+g.normal(0, .15), g.uniform(.35, .6)) for x in (-6.2, -5.1, -4., -3., 3.1, 4.2, 5.4, 6.4)])
-    fl.coracao(g, [(x, y, g.uniform(.25, .5), g.uniform(-.8, .8), g.uniform(.20, .34), ('#3f7a34', '#56923a', '#2f6438')[i % 3]) for i, (x, y) in enumerate(((-3.9, 3.0), (-4.2, 3.5), (4.1, 4.6), (3.8, 5.0), (-3.6, 9.2), (3.5, 10.4)))], fl.mat_folha('folha_cor', .3, .05))
+    fl.coracao(g, [(x, y, g.uniform(.25, .5), g.uniform(-.8, .8), g.uniform(.20, .34), ('#3f7a34', '#56923a', '#2f6438')[i % 3]) for i, (x, y) in enumerate(((-9.9, 2.2), (-10.2, 2.8), (10.0, 4.6), (9.8, 5.2), (-9.2, 7.6), (8.4, 9.4)))], fl.mat_folha('folha_cor', .3, .05))
     fl.chao(g, (-7, 7, -6, 14), folhas_n)
     if fl.VOLTA: fl.chao(g, (-13, 13, -14, -5.5), folhas_n//2)   # folha seca também atrás da câmera de antes
     return pos
@@ -200,7 +200,7 @@ def monta(cam, folhas=26000, semente=11, patio=False, roda=None):
     """clareira da ruína: portal ao fundo, muros caindo para os lados, árvores enormes por trás e por dentro"""
     import ruina; fl.ALTO = 32.; LIVRE[:] = [roda] if roda else []; fl.VOLTA[:] = [roda[:2]] if roda else []; g = np.random.default_rng(semente); fl.PLANO = varrido if patio else None; floresta(g, folhas)
     ruina.piso_roda(g) if patio else laje(g); arco_pedras(PORTAO_Y, g); pedras('muro', muro((1.75, PORTAO_Y, 0), (1, .06), 5.6, 3.4, g)+muro((-1.75, PORTAO_Y, 0), (-1, .10), 5.6, 3.0, g), 3); G = grade(PORTAO_Y)
-    pedras('pilar_caido', [(V((-2.9, 7.2, .28+.02*i))+V((.62*i, .16*i, 0)), (.60, .62, .60), .26) for i in range(4)]+[(V((3.0, 6.0, .18)), (.7, .55, .42), .5), (V((3.3, 9.4, .22)), (.8, .6, .5), -.4), (V((-3.5, 3.6, .15)), (.6, .5, .36), .9)], 4)
+    pedras('pilar_caido', [(V((-9.6, 6.6, .28+.02*i))+V((.62*i, .16*i, 0)), (.60, .62, .60), .26) for i in range(4)]+[(V((9.4, 6.4, .18)), (.7, .55, .42), .5), (V((-9.3, -.6, .15)), (.6, .5, .36), .9)], 4)
     hera(g, [((x, PORTAO_Y-.32, z), c) for x, z, c in ((-1.9, 3.3, 1.7), (1.6, 3.9, 1.3), (.3, 4.05, .7), (-3.4, 2.6, 1.5), (3.2, 3.2, 1.9), (4.8, 2.5, 1.2), (-5., 2.0, 1.1))])
     cam.data.lens = 17   # o cartão do céu nasce do tamanho da lente mais aberta
     T = [tocha((l*2.06, PORTAO_Y-.36, 1.72)) for l in (-1, 1)]; ceu_volta(); sol(); fl.nevoa(*amb.CLIMAS['mata']['nevoa']); amb.VENTO.clear(); amb.bruma('mata', (7.5, 11.2, 15.5)); roda and bruma_volta(); [luz_ponto('tocha%d' % i, p+V((0, -.25, .15)), '#ff9a3c', 55.) for i, p in enumerate(T)]

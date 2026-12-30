@@ -2,7 +2,7 @@
 nina(), valente(), guarda() · luz_gente(cor, sombra) pinta todo mundo com a luz do lugar · poe_fogo(p, cor, forca) acende um lado"""
 from mata import *; import elenco as E, modelo2 as M2; from modelo import linha, hx
 from elenco import *
-def rosto_cel(pele, cab, olho=1., px=0., py=0., sobr=0., sobry=0., boca='sorriso', modo='', iris='#3a2418', suor=False, sobrancelha=None, rubor=.35, sujo=(), barba=0, cilio=0, sono=0., verm=0., **_):
+def rosto_cel(pele, cab, olho=1., px=0., py=0., sobr=0., sobry=0., boca='sorriso', modo='', iris='#3a2418', suor=False, sobrancelha=None, rubor=.35, sujo=(), barba=0, cilio=0, sono=0., verm=0., fuligem=0., **_):
     """X e Z em raios da cabeça. sobr > 0 = brava, < 0 = triste; sono 0..1 desce a pálpebra; modo 'feliz' (arcos), 'x', 'pisca'"""
     W = 1200; k = W/2; X = lambda x: k+x*k; Z = lambda z: k-z*k; T = '#2a1620'; P_ = hx(pele); im = Image.new('RGB', (W, W), pele); mul_ = lambda f: tuple(int(v) for v in (P_*np.array(f)).clip(0, 255))
     def nevoa_(forma, cor, borra): # mancha de aerógrafo
@@ -11,6 +11,8 @@ def rosto_cel(pele, cab, olho=1., px=0., py=0., sobr=0., sobry=0., boca='sorriso
     nevoa_(lambda d: d.ellipse((X(-.86), Z(.42), X(-.10), Z(-.60)), fill=58), mul_((1.16, 1.10, 1.04)), .20)
     nevoa_(lambda d: d.rectangle((0, 0, W, Z(.36)), fill=125), mul_((.74, .56, .58)), .045)
     if rubor: [nevoa_(lambda d, s=s: d.ellipse((X(s*.40-.115), Z(-.17), X(s*.40+.115), Z(-.36)), fill=int(255*rubor)), mul_((1.10, .62, .56)), .022) for s in (-1, 1)]
+    if fuligem: # cara preta de explosão: só sobra a pele em volta dos olhos, onde ele piscou
+        g = Image.new('L', (W, W), int(225*fuligem)); q = ImageDraw.Draw(g); [q.ellipse((X(s*.185-.150), Z(-.045+.155), X(s*.185+.150), Z(-.045-.150)), fill=0) for s in (-1, 1)]; [q.ellipse((X(a-.07), Z(b+.05), X(a+.07), Z(b-.05)), fill=90) for a, b in ((-.52, .22), (.50, -.30), (.10, .44))]; im = Image.composite(Image.new('RGB', (W, W), '#3a2f3c'), im, g.filter(ImageFilter.GaussianBlur(.012*k)))
     d = ImageDraw.Draw(im); ey = -.045; sc = sobrancelha or cab; tr = lambda P, w, c=T: linha(d, [(X(a), Z(b)) for a, b in P], c, w*k)
     def barra(P, w, c): # traço de grossura igual e ponta redonda
         q = spline([V((X(a), Z(b), 0)) for a, b in P], 40)
@@ -43,6 +45,33 @@ def rosto_cel(pele, cab, olho=1., px=0., py=0., sobr=0., sobry=0., boca='sorriso
 def troca_rosto(h, **fixo): h.cache.clear(); h.desenha_rosto = lambda pele, cab, iris='#3a2418', **q: rosto_cel(pele, cab, iris=fixo.get('iris_', iris), **{**dict(sono=.40), **{a: b for a, b in fixo.items() if a != 'iris_'}, **q}); return h
 def nina(): return troca_rosto(E.nina(), sobrancelha='#4e1a12', sujo=[(-.56, -.20, .11)], rubor=.10, iris_='#2c5a40')
 def valente(): return troca_rosto(E.valente(), sobrancelha='#a8701c', rubor=.18)
+def farda(azul='#2f9088', faixa='#f2e6c4'):
+    """túnica de guarda da masmorra: verde-água, faixa creme cruzada, botões, GUARDA no peito e nas costas"""
+    def f(d, X, B, Y, c):
+        es, ln, cl = E.mul(c, .66), E.mul(c, .36), E.mul(c, 1.25)
+        for F in (X, B): [E.vinco(d, F, Y, l, v, .05, es, 28) for l in (-1, 1) for v in (.30, .62)]; E.mancha(d, [(F(.52), Y(.96)), (F(.96), Y(.96)), (F(.96), Y(.05)), (F(.70), Y(.05))], es)
+        P = [(X(-.78), Y(1)), (X(-.44), Y(1)), (X(.82), Y(.10)), (X(.50), Y(.02))]; d.polygon(P, fill=faixa); d.line(P+P[:1], fill=ln, width=11, joint='curve'); P = [(B(-.78), Y(1)), (B(-.44), Y(1)), (B(.82), Y(.10)), (B(.50), Y(.02))]; d.polygon(P, fill=faixa); d.line(P+P[:1], fill=ln, width=11, joint='curve')
+        d.polygon([(X(-.34), Y(1)), (X(.34), Y(1)), (X(.16), Y(.86)), (X(-.16), Y(.86))], fill='#c8452e', outline=ln)
+        for v in (.70, .50, .30): E.oval(d, X(.02), Y(v), 24, 24, fill='#f2c14a', outline=ln, width=8)
+        d.rounded_rectangle((X(.22), Y(.78), X(.74), Y(.62)), 12, fill='#f7f0de', outline=ln, width=8); d.text((X(.48), Y(.70)), 'GUARDA', font=E.fonte_(30), fill='#2a3a4a', anchor='mm')
+    return f
+def manga_farda(faixa='#f2e6c4'):
+    def f(d, X, B, Y, c): [E.vinco(d, F, Y, l, v, e, E.mul(c, .66)) for F in (X, B) for l, v, e in ((-1, .46, .03), (1, .42, -.025), (-1, .14, .02))]; [(d.rectangle((0, Y(b), 900, Y(a)), fill=faixa), d.line((0, Y(a), 900, Y(a)), fill=E.mul(c, .36), width=9), d.line((0, Y(b), 900, Y(b)), fill=E.mul(c, .36), width=9)) for a, b in ((.80, .85), (.70, .75))]
+    return f
+def bigode(cor='#d9d2c8', risco='#6a6470'):
+    """bigodão que cobre o lábio: duas mechas que sobem na ponta. a boca aparece por baixo"""
+    def cria(s):
+        for l in (-1, 1): s.peca('big%d' % l, cor, 16, 16, 2.4, f=lambda d, w, h: [d.line((w*u, 0, w*u+20, h), fill=risco, width=7) for u in np.linspace(.05, .95, 9)], pai=s.cb, esp=.0042).mover([V((l*x*R, -R*y, R*z)) for x, y, z in ((.0, 1.045, -.300), (.12, 1.05, -.315), (.26, 1.00, -.340), (.40, .92, -.310), (.50, .84, -.235))], [(.013, .012), (.020, .015), (.019, .014), (.012, .010), (.003, .003)], (0, 0, 1), .95)
+        return lambda p, G: None
+    return cria
+def elmo(cor='#c9a24a'):
+    """capacete de ferro de aba larga, com amassado e correia"""
+    def cria(s):
+        C = s.cb; f = lambda d, w, h: ([d.rectangle((w*u-22, 0, w*u+22, h), fill=E.mul(cor, .74)) for u in (.0, .25, .5, .75, 1.)], [d.ellipse((w*u-15, h*.84-15, w*u+15, h*.84+15), fill=E.mul(cor, 1.35), outline=E.mul(cor, .4), width=5) for u in np.arange(.06, 1, .125)])
+        s.peca('elm', cor, 18, 44, 2., f=f, pai=C, esp=.005).mover([(0, .010, R*.40), (0, .012, R*.74), (0, .014, R*1.10), (0, .016, R*1.42)], [(R*1.22, R*1.24), (R*1.18, R*1.20), (R*.92, R*.94), (R*.16, R*.16)], (0, -1, 0), .92); s.peca('ela', E.mul_hex(cor, .88) if hasattr(E, 'mul_hex') else '#b18d3e', 7, 44, 2., pai=C, esp=.005).mover([(0, .004, R*.34), (0, .008, R*.44), (0, .010, R*.52)], [(R*1.74, R*1.70), (R*1.56, R*1.54), (R*1.22, R*1.24)], (0, -1, 0), .96)
+        return lambda p, G: None
+    return cria
+def guarda(): return troca_rosto(E.Morador('guarda', pele='#e6a582', sombra='#d2c6c8', cabelo='#cfc8c0', risco='#7a7480', iris='#4a6a8a', cab=dict(semente=5, alto=(-.10, 0), ondas=(6, .02), franja=.30, bico=0), penteado=E.gomalina, rosto_=dict(), extra=None, cinto='#5a3a26', bota='#4a3240', biqueira='#7a5a62', cano=.150, kit=[elmo(), bigode()], roupa=dict(tronco='#2f9088', manga='#2f9088', calca='#3c4468', punho='#f2e6c4', punho_liso=1, luva='#8a5a3a', detalhe='#f2e6c4'), arte=dict(tronco=farda(), manga=manga_farda())), sobrancelha='#a9a2a0', rubor=.45)
 def luz_gente(cor='#e6def0'):
     """a cor do ar entra em todo mundo: nada de boneco mais vivo do que o lugar"""
     for t in M.LZ.values(): t.default_value = srgb(cor)

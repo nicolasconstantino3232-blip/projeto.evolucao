@@ -29,6 +29,18 @@ PARTE2 = [
  ('nar', 'nar_parte2', 13.10, 15.07, 14.56, 'Ela 13.12 tava 13.36 / quase 13.76 ACABANDO,* 14.16'), ('nar', 'nar_parte2', 15.08, 17.0, 16.54, 'quando 15.093 o 15.24 Valente 15.36 / TRANCOU* 15.84 o 16.2 portão. 16.32'),
  ('valente', 'valente', 11.0, 11.88, 18.72, 'Tem 11.05 alguém 11.22 AÍ?* 11.55'), ('nina', 'nina', 7.17, 8.42, 19.74, 'EU!* 7.21 AQUI!* 7.81'), ('valente', 'valente', 12.52, 13.2, 21.16, 'Ninguém. 12.57'),
  ('nar', 'nar_parte2', 18.0, 18.32, 22.75, 'ZERO.* 18.036'), ('nina', 'nina', 9.66, 10.26, 24.86, '…Oi. 9.72')]
+PARTE3 = [
+ ('nar', 'nar_parte3', .04, 1.62, .12, 'Dragão .08 não .72 / cospe 1.04 fogo. 1.60'),
+ ('nar', 'nar_parte3', 2.28, 5.0, 2.40, 'Cospe 2.32 GORDURA* 2.64 / pegando 3.04 FOGO.* 4.16'),
+ ('nar', 'nar_parte3', 5.48, 7.1, 5.30, 'O 5.52 GUARDA* 5.60 / tentou 6.12 ajudar. 6.40'),
+ ('guarda', 'guarda', .04, 1.30, 7.05, 'Calma, .08 moça! .60'), ('guarda', 'guarda', 1.32, 2.30, 8.33, 'Eu 1.36 AJUDO!* 1.60'), ('guarda', 'guarda', 3.80, 4.50, 9.72, 'TOMA!* 3.84'),
+ ('nina', 'nina', 11.28, 12.44, 10.40, 'ÁGUA* 11.32 NÃO!* 11.86'),
+ ('nar', 'nar_parte3', 7.62, 8.95, 11.62, 'NUNCA* 7.67 faz 8.0 isso. 8.32'),
+ ('nar', 'nar_parte3', 9.0, 11.36, 13.05, 'A 9.04 água 9.20 AFUNDA,* 9.44 / vira 10.08 VAPOR* 10.32 na 10.72 hora, 10.88'), ('nar', 'nar_parte3', 11.40, 14.1, 15.45, 'e 11.44 joga 11.64 o 11.89 óleo 12.0 / pegando 12.28 FOGO* 12.64 pra 12.88 todo 13.24 lado. 13.44'),
+ ('guarda', 'guarda', 6.40, 7.42, 19.77, 'Ih… 6.64'),
+ ('nar', 'nar_parte3', 14.44, 16.98, 21.35, 'Fogo 14.48 de 14.76 gordura 14.88 / se 15.44 apaga 15.64 TAMPANDO.* 16.0'), ('nar', 'nar_parte3', 17.0, 19.10, 24.05, 'Sem 17.04 AR,* 17.36 / não 17.84 tem 18.04 chama. 18.24'),
+ ('nar', 'nar_parte3', 19.16, 21.0, 26.55, 'E 19.20 o 19.28 que 19.40 é 19.52 que 19.60 ela 19.68 / tem 19.92 de 20.08 SOBRA?* 20.24'),
+ ('nina', 'nina', 13.54, 14.9, 29.15, 'ESPUMA.* 13.59')]
 def monta(L, folga=.55):
     """→ (VOZES para o som, FALA com a hora no filme, FIM_ de cada legenda)"""
     V, F, R = [], [], []

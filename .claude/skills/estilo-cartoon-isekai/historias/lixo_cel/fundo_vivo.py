@@ -51,3 +51,8 @@ def junta_vizinhos(d, f, C, viz=(-2, -1, 1, 2)):
         if not os.path.exists(aq): continue
         a, b, p, z = leva(le_guarda(aq), C(f+v), C0); r = z/np.maximum(k0['z'], 1e-3); w = p*((r > .95) & (r < 1.05)); S += np.clip(np.concatenate([a, b], -1), lo, hi)*w[..., None]; P += w
     S /= P[..., None]; return dict(cor=S[..., :3], sem=S[..., 3:], z=k0['z'], peso=P)
+def meio(d, f, C):
+    """quadro do cenário que não foi desenhado: os dois vizinhos (f-1 e f+1) andam até a câmera de f pela distância de cada ponto. onde só um viu, vale ele; onde os dois discordam na cor (chama, folha solta), fica o anterior inteiro, sem fantasma. A câmera de f vem de pontos.json"""
+    ka, kb = le_guarda(f'{d}/f{f-1:04d}.exr'), le_guarda(f'{d}/f{f+1:04d}.exr'); a, sa, pa, za = leva(ka, C(f-1), C(f)); b, sb, pb, zb = leva(kb, C(f+1), C(f)); r = za/np.maximum(zb, 1e-3); wa, wb = (pa+1e-4)*np.where(r > 1.05, .02, 1.), (pb+1e-4)*np.where(r < 1/1.05, .02, 1.)
+    bl = lambda x: cv2.GaussianBlur(x.astype(np.float32), (0, 0), 1.6); e = np.abs(bl(a)-bl(b)).max(-1)/(bl(a).max(-1)+bl(b).max(-1)+.02); wb = wb*np.where((e > .22) & (pa > .5), .02, 1.); w = cv2.GaussianBlur((wa/(wa+wb)).astype(np.float32), (0, 0), .8)[..., None]
+    return dict(cor=np.maximum(a*w+b*(1-w), 0), sem=np.maximum(sa*w+sb*(1-w), 0), z=np.where(w[..., 0] > .5, za, zb), peso=pa+pb)

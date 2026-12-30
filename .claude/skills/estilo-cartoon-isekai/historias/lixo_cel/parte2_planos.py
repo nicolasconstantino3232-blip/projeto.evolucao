@@ -43,7 +43,7 @@ class PlanoBaba(Plano):
     n = 99; chaves = 1; CAI = 24; BATE = 37; JOGA = 68
     def monta(s):
         D = s.D = dragao_cel.Dragao(); D.luz(); s.BI = bicho_morto(D, s.n); s.BI.assa(s.n+4); s.BI.pose(0, **G7); bpy.context.view_layer.update(); b, na, _ = D.ponta(); s.LI = Lingua(D); s.na = na; NI = s.NI = nina(); luz_gente(); b_, j = s.BATE, s.JOGA; P = V((na.x-.98, na.y-.17, 0)); GI = 62.; h = s.F = Folha(NI, lugar=tuple(P), giro=GI); fr = V((math.sin(GI*G), -math.cos(GI*G), 0)); la = V((-fr.y, fr.x, 0)); s.P = P
-        h.pes('E', ((P-la*.12+fr*.02).xy[:], GI-14)); h.pes('D', ((P+la*.12-fr*.03).xy[:], GI+18)); s.beico = na+V((-.20, -.03, -.43))
+        h.pes('E', ((P-la*.12+fr*.02).xy[:], GI-14)); h.pes('D', ((P+la*.12-fr*.03).xy[:], GI+18)); s.beico = na+V((-.27, -.13, -.44))
         h.col('quad', (0, (0, 0, -.02)), (b_-1, (.0, 0, -.018)), (b_+3, (.005, -.03, -.070), 'd'), (b_+11, (0, 0, -.026), 's'), (j-10, (0, .01, -.02)), (j, (.02, 0, -.03), 's'), (s.n, (.01, 0, -.02)))
         h.col('tronco', (0, (8, 0, 4)), (b_-1, (7, 0, 4)), (b_+3, (17, -5, 0), 'd'), (b_+12, (9, -2, 2), 's'), (j-12, (4, 2, -4), 's'), (j, (9, -4, 6), 's'), (s.n, (8, -3, 5)))
         h.col('cab', (0, (6, 0, 10)), (16, (4, 0, 8)), (b_+4, (24, 0, 4), 'd'), (b_+13, (20, 2, 0), 's'), (b_+22, (6, 4, -34), 's'), (j-6, (8, 3, -28)), (j+4, (20, 2, 0), 's'), (j+18, (20, 2, -2)), (j+25, (5, 5, -40), 's'), (s.n, (5, 5, -40)))
@@ -105,13 +105,13 @@ class Grade:
 def portal(p):
     """arco de pedra e muros do portão de saída: pintados no passe do cenário; nos outros passes viram recorte, para tapar quem está atrás"""
     antes = set(bpy.data.objects); g = np.random.default_rng(21); L, n = MT_.arco(PY, g)
+    q = np.random.default_rng(22); MU = MT_.muro((1.75, PY, 0), (1, -.04), 4.6, 3.4, q)+MT_.muro((-1.75, PY, 0), (-1, -.06), 4.6, 3.0, q)
     if p.A is not None:
-        MT_.arco_pedras(PY, g); MT_.pedras('muro', MT_.muro((1.75, PY, 0), (1, -.04), 4.6, 3.4, g)+MT_.muro((-1.75, PY, 0), (-1, -.06), 4.6, 3.0, g), 3); MT_.hera(g, [((x, PY-.32, z), c) for x, z, c in ((-1.9, 3.3, 1.5), (1.7, 3.9, .9), (.3, 4.05, .5), (-3.2, 2.6, 1.4), (3.2, 3.2, 1.6))])
+        MT_.arco_pedras(PY, g); MT_.pedras('muro', MU, 3); MT_.hera(g, [((x, PY-.32, z), c) for x, z, c in ((-1.9, 3.3, 1.5), (1.7, 3.9, .9), (.3, 4.05, .5), (-3.2, 2.6, 1.4), (3.2, 3.2, 1.6))])
         for o in set(bpy.data.objects)-antes: o['cenario'] = 1
     else:
         m = tinta2('recorte', '#000000', '#000000')
-        for c, t, a in L[:-n]: b = [V(c)+V((x*t[0]/2, y*t[1]/2, z*t[2]/2)) for z in (-1, 1) for y in (-1, 1) for x in (-1, 1)]; o = malha('recorte', b, [(0, 1, 3, 2)[::-1], (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6)[::-1], (0, 2, 6, 4)[::-1], (1, 3, 7, 5)], m, liso=False); o.is_holdout = True
-        for l in (-1, 1): b = [(l*x, PY+y, z) for z in (0, 3.) for y in (-.22, .22) for x in (2.0, 6.3)]; o = malha('recorte', b, [(0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5)], m, liso=False); o.is_holdout = True
+        for c, t, a in L[:-n]+MU: b = [V(c)+V((x*t[0]/2, y*t[1]/2, z*t[2]/2)) for z in (-1, 1) for y in (-1, 1) for x in (-1, 1)]; o = malha('recorte', b, [(0, 1, 3, 2)[::-1], (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6)[::-1], (0, 2, 6, 4)[::-1], (1, 3, 7, 5)], m, liso=False); o.is_holdout = True
 class PlanoTranca(Plano):
     """plano só: começa na Nina esfregando o focinho, a câmera recua por baixo do arco e mostra o Valente de costas para tudo, no celular, soltando a corrente. o portão cai. ele olha, não vê, vai embora"""
     n = 124; chaves = 1; SOLTA = 78; CLANG = 88; T0 = 14.43; roda = (0, -2.4, 9.4)
@@ -156,7 +156,7 @@ class PlanoNinguem(Plano):
         h.col('quad', *q, (76, (0, 0, -.03), 's'), (86, (0, 0, -.03)), (97, (0, .02, -.07), 's'), (fi, (0, .02, -.07))); h.col('ar', *a, (fi, 0.)); h.col('lugar', *l, (fi, tuple(P))); h.col('tronco', *tr, (80, (3, 0, 0), 's'), (97, (13, 0, 4), 's'), (fi, (14, 0, 4))); h.col('voE', (0, (-.13, .10, .10, 34))); h.col('voD', (0, (.13, .16, .16, 46)))
         h.col('brD', *[(p, (170 if i % 2 else 152, 40 if i % 2 else 6, 0, 22), 's') for i, p in enumerate(pu) if p < 78], (90, (74, 6, 0, 40), 's'), (fi, (72, 6, 0, 42))); h.col('brE', *[(p+3, (152 if i % 2 else 170, 6 if i % 2 else 40, 0, 22), 's') for i, p in enumerate(pu) if p < 76], (92, (74, 6, 0, 40), 's'), (fi, (72, 6, 0, 42))); h.col('deD', (0, 'aberta'), (82, 'aberta'), (92, 'cabo')); h.col('deE', (0, 'aberta'), (84, 'aberta'), (94, 'cabo'))
         h.col('cab', (0, (-12, 0, 0)), *[(p+1, (-12, 5 if i % 2 else -5, 24 if 30 < p < 74 else 10), 's') for i, p in enumerate(pu) if p < 78], (86, (-10, 6, 0), 's'), (99, (14, 3, 4), 's'), (fi, (15, 3, 4))); h.rosto((-99, dict(boca='o', sobry=.35, sono=.05)), (72, dict(boca='o', sobry=.45, sono=0.)), (92, dict(boca='traco', sobry=-.05, sono=.5))); h.pisca(28, 84, 97); h.fala(DB.bocas('nina', DB.PARTE2, s.T0, s.n, 'grito', 'fala')); h.assa(fi)
-        VA = s.VA = valente(); luz_gente(); Q = s.Q = V((.16, PY-.50, 0)); g = s.G_ = Folha(VA, lugar=tuple(Q), giro=180.); sai = 88
+        VA = s.VA = valente(); luz_gente(); Q = s.Q = V((.29, PY-.50, 0)); g = s.G_ = Folha(VA, lugar=tuple(Q), giro=180.); sai = 88
         g.pes('E', ((Q.x+.14, Q.y+.02), 192), (sai, sai+9, (Q.x+.30, Q.y-.28), 262., .08), (sai+18, sai+28, (Q.x+.95, Q.y-.44), 268., .09)); g.pes('D', ((Q.x-.14, Q.y+.04), 166), (sai+8, sai+18, (Q.x+.62, Q.y-.14), 268., .10)); g.col('giro', (0, (180.,)), (sai-1, (180.,)), (sai+14, (262.,), 's'), (fi, (266.,))); g.col('lugar', (0, tuple(Q)), (sai, tuple(Q)), (sai+28, tuple(Q+V((.80, -.34, 0))), 'c'))
         g.col('quad', (0, (0, -.05, -.05)), (34, (.03, -.05, -.05)), (62, (-.03, -.05, -.05)), (70, (0, 0, -.03), 's'), (77, (0, 0, .0), 's'), (84, (0, 0, -.03), 's'), (fi, (0, 0, -.03))); g.col('tronco', (0, (12, 0, 8)), (12, (14, 0, 12), 's'), (34, (14, 3, 14)), (56, (14, -3, -14), 's'), (66, (13, -3, -14)), (75, (-6, 0, 0), 's'), (84, (-2, 0, 0), 's'), (fi, (4, 0, 0)))
         g.col('cab', (0, (-14, 4, 12)), (12, (-16, 6, 18), 's'), (34, (-17, 6, 20)), (56, (-16, -7, -22), 's'), (66, (-15, -7, -24)), (75, (-10, 8, 0), 's'), (85, (-6, 2, 0), 's'), (sai+10, (-4, 0, 20), 's'), (fi, (-2, 0, 0)))

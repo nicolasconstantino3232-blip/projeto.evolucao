@@ -164,7 +164,11 @@ def piso_roda(g, r1=9.3):
             A, B_, C = [], [], []; rc = r+d/2; la = 2*math.pi*rc/n; cr = tuple(np.append(np.array(srgb(MT.PEDRA[int(g.integers(6))]))[:3]*g.uniform(.86, 1.12)*(np.array([1.40, 1.26, 1.02]) if friso else np.array([1.12, 1.09, 1.10])), 1)); MT._bloco(A, B_, C, (0, 0, 0), (la-.055, d-.055, .16), g, cr, 0., .03); q = len(vs); z = fl.altura(x, y)-.055+g.uniform(-.010, .010); ti = g.normal(0, .006, 2)
             vs += [(cx+math.sin(a+v[0]/rc)*(rc+v[1]), cy+math.cos(a+v[0]/rc)*(rc+v[1]), z+v[2]+v[0]*ti[0]+v[1]*ti[1]) for v in A]; fs += [tuple(q+k for k in f)[::-1] for f in B_]; co += C
         r += d; j += 1
-    solido('laje', vs, fs, co, .012, 'pedra_patio'); vs, fs, co = [], [], []; c = np.array(srgb('#a3937f'))[:3]
+    solido('laje', vs, fs, co, .012, 'pedra_patio'); vs, fs, co = [], [], []; R_ = np.arange(1.5, r1-.3, .30); n = 72   # rejunte: terra clara com musgo, para o vão entre as pedras não virar buraco preto
+    for i, q in enumerate(R_):
+        for k in range(n): a = 2*math.pi*k/n; x, y = cx+math.sin(a)*q, cy+math.cos(a)*q; vs.append((x, y, fl.altura(x, y)+.006)); mu = .5+.5*math.sin(x*1.7+math.sin(y*1.3)*2)*math.sin(y*1.9+1); co.append((*(np.array(srgb('#8a7470'))[:3]*(1-.6*mu)+np.array(srgb('#66804a'))[:3]*.6*mu), 1))
+        if i: fs += [((i-1)*n+k, i*n+k, i*n+(k+1) % n, (i-1)*n+(k+1) % n) for k in range(n)]
+    solido('rejunte', vs, fs, co, 0, 'pedra_patio'); vs, fs, co = [], [], []; c = np.array(srgb('#a3937f'))[:3]
     for r_, h, k in ((1.72, .030, 1.05), (1.38, .040, 1.38), (1.18, .046, .92)): _anel(vs, fs, co, V((cx, cy, -.046)), r_, r_, h+.012, (*c*k, 1), 48)
     for i in range(8): # estrela do medalhão
         a = i*math.pi/4; b = len(vs); q = .95 if i % 2 == 0 else .62

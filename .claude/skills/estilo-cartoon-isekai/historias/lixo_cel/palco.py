@@ -25,6 +25,8 @@ class Palco:
 def roda(P, q, pa, faixa):
     os.makedirs(pa, exist_ok=True); t0 = time.time(); C = Palco(P, q == 'fundo'); pl = C.pl; pl.calcula(pa) if q == 'calcula' else pl.carrega(pa); print('monta', round(time.time()-t0, 1), 'n', pl.n, flush=True); i0, i1, st = faixa; L = [i for i in range(i0, min(i1, pl.n), st)]
     if q == 'fundo': L = sorted({*range(0, pl.n, pl.chaves), pl.n-1})
+    if q == 'fundo' and os.environ.get('PULA', '1') == '1':   # com a câmera calma, o quadro ímpar é montado pelos dois vizinhos (fundo_vivo.meio); com ela rápida, desenha todos
+        pc = [V([l[3] for l in j['M'][:3]]) for j in json.load(open(pa+'/pontos.json'))]; L = [i for i in L if i % 2 == 0 or i == pl.n-1 or (pc[i+1]-pc[i-1]).length > .075]
     if q == 'brasa': L = list(pl.brasa)
     if 'PARTE' in os.environ: a, b = map(int, os.environ['PARTE'].split('/')); L = L[a::b]   # PARTE=1/4: divide os quadros entre processos
     if 'LISTA' in os.environ: L = [int(x) for x in os.environ['LISTA'].split(',') if x]
@@ -71,5 +73,6 @@ def roda(P, q, pa, faixa):
     print('FEITO', q, flush=True)
 if __name__ == '__main__':
     import planos; n, q, pa = sys.argv[1:4]
-    if n not in planos.PLANOS: import parte2_planos; planos.PLANOS.update(parte2_planos.P2)   # planos das partes novas
+    if n not in planos.PLANOS: import parte2_planos; planos.PLANOS.update(parte2_planos.P2)
+    if n not in planos.PLANOS: import parte3_planos; planos.PLANOS.update(parte3_planos.P3)   # planos das partes novas
     roda(planos.PLANOS[n], q, pa, [int(x) for x in (sys.argv[4:7] or (0, 9999, 1))])

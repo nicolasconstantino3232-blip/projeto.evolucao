@@ -13,7 +13,7 @@ VERDE = ('#6f9a26', '#b6d83c', '#e6f79a'); AGUA = ('#3a86d8', '#66c4f2', '#dff6f
 def gotas(T, C, f, t0, xyz, n, forca, cores, r0=.014, semente=1, cai=5.5, sobe=(.2, 1.1)):
     """gotas com peso, no espaço da cena: saem do ponto, sobem e caem até o chão"""
     t = (f-t0)/30
-    if not 0 <= t < .9: return
+    if not .05 <= t < .9: return
     g = np.random.default_rng(semente)
     for i in range(n):
         a = g.uniform(0, 6.283); v = g.uniform(.3, 1.)*forca; vz = g.uniform(*sobe)*forca; r = g.uniform(.6, 1.5)*r0; z = xyz[2]+vz*t-cai*t*t
@@ -32,7 +32,9 @@ def ef_baba(T, f, C):
         ba, mo, ch = np.array(j(f, 'balde')), np.array(j(f, 'baba')), np.array(j(f, 'chao')); de = sua((f-a_)/4); fim = sua((f-b_)/6); topo = ba*(1-fim)+(mo+[0, 0, .06])*fim; pe = ba*(1-de)+(mo+[0, 0, .05])*de
         if f >= a_+3: # bate na baba e escorre pelos lados, sem levar nada
             d2 = sua((f-a_-3)/5); f2 = sua((f-b_-1)/6)
-            for s_, dx in ((1, -.10), (2, .10)): c0 = mo+[dx*.8, -.03, .0]; c1 = np.array([mo[0]+dx*1.7, mo[1]-.06, 0.]); agua_cai(T, C, f, c0*(1-f2)+c1*f2, c0*(1-d2)+c1*d2, .026, .040, s_)
+            for s_, dx, la, lb, ate in ((1, -.13, .016, .030, 1.), (2, .07, .012, .020, .62), (3, .13, .009, .013, .38)): # escorre em fios desiguais; os curtos se partem em gotas
+                on = .035*math.sin(f*.8+s_*2); c0 = mo+[dx*.8, -.03, .01]; c1 = np.array([mo[0]+dx*1.9+on, mo[1]-.06, 0.]); c1 = c0*(1-ate)+c1*ate; agua_cai(T, C, f, c0*(1-f2)+c1*f2, c0*(1-d2)+c1*d2, la, lb, s_);
+            for q in range(a_+7, b_+2, 2): gotas(T, C, f, q, (mo[0]+.17, mo[1]-.05, mo[2]*.45), 4, .35, AGUA, .012, 70+q, sobe=(-.4, .1))
         fim < .98 and agua_cai(T, C, f, topo, pe, .050, .060, 0)
         for q in range(a_+3, b_+2, 3): gotas(T, C, f, q, j(q, 'baba'), 9, 1.25, AGUA, .010, q)
         for q in range(a_+8, b_+5, 4): gotas(T, C, f, q, (*ch[:2], .02), 7, 1.0, AGUA, .010, 50+q, sobe=(.8, 1.5))
