@@ -85,11 +85,13 @@ def tr_ladoa(T, f, C):
         if q < .03 or m <= 0: continue
         z0 = C.m(f, (float(np.linspace(-1.25, 1.25, 6)[i]), -4.6, 1.35 if f < 30 else max(.02, 1.35-.02*(f-30)))); T.claro(z0[0], z0[1], m*.42, '#ff8a2a', .55*q); r = bm*(.10+.12*sua((f-30)/50))*q; T.bola(bx, by, r*.34+4, '#7a1c10', .95, rx=r+6); T.bola(bx, by, r*.34, '#ff9a2e', 1., rx=r); T.bola(bx, by, r*.16, '#fff0b0', 1., rx=r*.6)
         for j in range(3): k = ((f*.045+j*.33+i*.17) % 1); yy = z0[1]+(by-z0[1])*k**1.7; f > 18 and yy < by-6 and (T.risco((z0[0]+m*.012*(j-1), yy-m*.10), (z0[0]+m*.012*(j-1), yy), m*.045, '#ff7a1c'), T.bola(z0[0]+m*.012*(j-1), yy, m*.018, '#ffe08a'))
+    v = sua((f-60)/10)
+    if v > .03: x, y, m = C.p(f, 'saco'); [fogo_(T, x+dx*m, y+m*.20, m*al*v, m*.13, f, i) for i, (dx, al) in enumerate(((-.22, .72), (.24, .80), (.02, 1.05)))]   # labareda grande atrás do saco
 def ef_ladoa(T, f, C):
     X, Y, M = C.p(f, 'mao'); fora = f > 70; u = sua((f-6)/14); T.claro(X, Y, M*.42, LA, .38)
     f < 76 and (fogo_(T, X, Y+M*.06, M*.34, M*.085, f, 2), T.faiscas(X, Y, (f % 5)/30, 7, .4, f//5)); v = sua((f-60)/10)
     if v > .03:
-        x, y, m = C.p(f, 'saco'); g, gy = x, C.m(f, (.30, -2.6, 0))[1]; T.claro(x, y, m*1.0, LA, .5*v); [fogo_(T, x+dx*m, gy+m*dy, m*al*v, m*.11, f, i) for i, (dx, dy, al) in enumerate(((-.16, -.18, .62), (.18, -.16, .70), (.02, -.24, .95), (-.24, .10, .22), (.25, .11, .25), (.02, .14, .17)))]; T.brasas(f, 26, 5, a=v)
+        x, y, m = C.p(f, 'saco'); g, gy = x, C.m(f, (.30, -2.6, 0))[1]; T.claro(x, y, m*.9, LA, .28*v); [fogo_(T, x+dx*m, y+m*dy, m*al*v, m*w, f, i+4) for i, (dx, dy, al, w) in enumerate(((-.19, .27, .24, .075), (.12, .30, .17, .07), (.07, -.20, .30, .06)))]; T.brasas(f, 26, 5, a=v)
         for q in range(64, 119, 6): t = f-q; 0 <= t < 30 and nuvem(T, x+m*.1*math.sin(q), y-m*(.55+.028*t), t/30, m*.17, q, CINZA, 1.0, .55, 8)
         for i in range(5): t = f-74-i*8; g_ = np.random.default_rng(i); 0 <= t < 34 and (lambda xx, yy, a: T.poli([(xx+math.cos(a)*34, yy+math.sin(a)*16), (xx-math.sin(a)*20, yy+math.cos(a)*14), (xx-math.cos(a)*34, yy-math.sin(a)*16), (xx+math.sin(a)*20, yy-math.cos(a)*14)], '#8fd08a' if t < 18 else '#5a4a4a'))(x+g_.uniform(-140, 140)+8*math.sin(t*.4+i)*4, y-m*.3-t*15, t*.3+i)   # notas de dinheiro subindo
 def ef_ladob(T, f, C):

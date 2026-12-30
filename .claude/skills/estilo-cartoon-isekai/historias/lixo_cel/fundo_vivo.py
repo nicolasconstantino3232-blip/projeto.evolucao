@@ -5,11 +5,18 @@ def le(aq):
     """camadas do EXR do Blender → dict com cor, sol (o que o sol pôs), z"""
     n = {}
     with OpenEXR.File(aq) as f:
+        q = f.parts[0].channels
+        if 'sol' in q: return dict(cor=q['cor'].pixels.astype(np.float32), sol=q['sol'].pixels.astype(np.float32), z=q['Z'].pixels.astype(np.float32))   # já compactado
         for p in f.parts:
             for k, v in p.channels.items(): x = v.pixels; n[k] = (x if x.ndim == 3 else x[..., None]).astype(np.float32)
     def rgb(q):
         L = [k for k in n if q in k]; m = next((k for k in L if n[k].shape[-1] >= 3), None); return n[m][..., :3] if m else np.concatenate([n[next(k for k in L if k.endswith('.'+c))] for c in 'RGB'], -1)
     z = next(v for k, v in n.items() if 'Depth' in k or k.endswith('.Z') or k == 'Z')[..., 0]; cor = rgb('Combined'); return dict(cor=cor, sol=np.minimum(rgb('Diffuse Direct') if any('Diffuse Direct' in k for k in n) else rgb('DiffDir'), 50)*rgb('Diffuse Color' if any('Diffuse Color' in k for k in n) else 'DiffCol'), z=np.minimum(z, 400.))
+def compacta(aq):
+    """troca o EXR do Blender (21 MB) por um só com o que a montagem usa, em meia precisão. devolve o tamanho novo; não mexe no que já foi compactado"""
+    with OpenEXR.File(aq) as f:
+        if 'sol' in f.parts[0].channels: return 0
+    k = le(aq); t = aq+'.tmp'; h = lambda x: np.ascontiguousarray(x.astype(np.float16)); OpenEXR.File({'compression': OpenEXR.DWAB_COMPRESSION, 'type': OpenEXR.scanlineimage}, {'cor': h(k['cor']), 'sol': h(k['sol']), 'Z': h(k['z'])}).write(t); os.replace(t, aq); return os.path.getsize(aq)
 class Camera:
     """mesma conta da câmera do Blender: M = matriz 4x4 no mundo, lente em mm, altura do sensor 24"""
     def __init__(s, M, lente, W, H): s.M = np.array(M, np.float64); s.f = lente/24*H; s.W, s.H = W, H

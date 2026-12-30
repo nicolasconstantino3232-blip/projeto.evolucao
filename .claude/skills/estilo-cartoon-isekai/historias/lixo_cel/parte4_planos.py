@@ -118,8 +118,8 @@ class PlanoLadoA(Plano):
         c = (.10, PY+1.1); s.C = girando((0, c, 3.4, 132, 1.10, (0, PY+.75, 1.25), 23), (g-6, c, 3.4, 118, 1.0, (.08, PY+.95, 1.15), 23), (g+20, c, 3.7, 112, .90, (.12, PY+1.28, 1.05), 21, 's'), (fi, c, 3.7, 120, .90, (.12, PY+1.28, 1.05), 21))
     def folha(s): return [('nina', s.F)]
     def desce(s, f): return max(0., min(1., (f-26)/62.))**1.4
-    def poe(s, f): s.F.pose(f); s.GR.sobe(-2.6*s.desce(f)); L = s.L; s.SA.poe(L+V((0, 0, .44)), (0, 0, 1)); s.BD.poe(L+V((.42, .22, 0)), (0, 0, 1)); s.BD.cheio(False); bpy.context.view_layer.update(); s.m = palma(s.NI, 1)
-    def frente(s): return [s.NI.raiz]
+    def poe(s, f): s.F.pose(f); s.GR.sobe(-2.6*s.desce(f)); L = s.L; s.SA.poe(L+V((0, 0, .44)), (0, 0, 1)); s.BD.poe(L+V((-.30, .52, 0)), (0, 0, 1)); s.BD.cheio(False); bpy.context.view_layer.update(); s.m = palma(s.NI, 1)
+    def frente(s): return [s.NI.raiz, s.SA.raiz, s.BD.raiz]
     def camera(s, f): return v_giro(s.C.em(f), f)
     def marca(s, f): return dict(nina=s.NI.cb.matrix_world.translation, mao=s.m, saco=s.L+V((0, 0, .25)), **{f'b{i}': (x, PY, max(.02, 2.9-2.9*s.desce(f)*1.05)) for i, x in enumerate(np.linspace(-1.25, 1.25, 6))})
     def luz_brasa(s, f): u = max(0, min(1, (f-s.PEGA)/8)); return V((-.05, PY+.35, .8)).lerp(s.L+V((-.1, -.2, .9)), u*.7), 40.*(.9+.1*math.sin(f*1.2))*(1+.6*u)
