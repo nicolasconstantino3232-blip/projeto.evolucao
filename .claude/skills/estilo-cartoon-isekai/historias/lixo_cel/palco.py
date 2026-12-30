@@ -74,5 +74,6 @@ def roda(P, q, pa, faixa):
 if __name__ == '__main__':
     import planos; n, q, pa = sys.argv[1:4]
     if n not in planos.PLANOS: import parte2_planos; planos.PLANOS.update(parte2_planos.P2)
-    if n not in planos.PLANOS: import parte3_planos; planos.PLANOS.update(parte3_planos.P3)   # planos das partes novas
+    if n not in planos.PLANOS: import parte3_planos; planos.PLANOS.update(parte3_planos.P3)
+    if n not in planos.PLANOS: import parte4_planos; planos.PLANOS.update(parte4_planos.P4)   # planos das partes novas
     roda(planos.PLANOS[n], q, pa, [int(x) for x in (sys.argv[4:7] or (0, 9999, 1))])

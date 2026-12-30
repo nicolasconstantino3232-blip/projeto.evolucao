@@ -40,7 +40,17 @@ PARTE3 = [
  ('guarda', 'guarda', 6.40, 7.42, 19.77, 'Ih… 6.64'),
  ('nar', 'nar_parte3', 14.44, 16.98, 21.35, 'Fogo 14.48 de 14.76 gordura 14.88 / se 15.44 apaga 15.64 TAMPANDO.* 16.0'), ('nar', 'nar_parte3', 17.0, 19.10, 24.05, 'Sem 17.04 AR,* 17.36 / não 17.84 tem 18.04 chama. 18.24'),
  ('nar', 'nar_parte3', 19.16, 21.0, 26.55, 'E 19.20 o 19.28 que 19.40 é 19.52 que 19.60 ela 19.68 / tem 19.92 de 20.08 SOBRA?* 20.24'),
- ('nina', 'nina', 13.54, 14.9, 29.15, 'ESPUMA.* 13.59')]
+ ('nina', 'nina', 13.84, 14.9, 29.15, 'ESPUMA.* 13.90')]
+PARTE4 = [
+ ('nar', 'nar_parte4', .04, 1.62, .25, 'Ele .08 puxou .32 / o .68 FOGO.* .88'), ('nar', 'nar_parte4', 1.94, 3.44, 2.55, 'E 1.98 saiu 2.08 BOLHA.* 2.48'),
+ ('nar', 'nar_parte4', 3.99, 6.05, 4.50, 'Escorregou 4.03 / na 4.52 própria 4.72 BABA.* 5.12'),
+ ('nar', 'nar_parte4', 6.59, 9.0, 8.35, 'E 6.63 pela 6.68 primeira 7.04 VEZ* 7.76 / na 8.0 HISTÓRIA,* 8.28'), ('nar', 'nar_parte4', 9.16, 11.2, 10.95, 'o 9.20 chefão 9.48 / NÃO* 10.0 voltou. 10.24'),
+ ('nar', 'nar_parte4', 11.62, 13.56, 13.20, 'Ela 11.66 não 12.0 matou 12.28 / o 12.52 dragão. 12.68'), ('nina', 'nina', 15.68, 16.78, 15.40, 'LIMPEI.* 15.74'),
+ ('nar', 'nar_parte4', 14.04, 17.74, 16.90, 'Só 14.08 que 14.28 todo 14.52 bicho 14.72 / que 15.08 a 15.16 Nina 15.24 limpa 15.52 / deixa 16.08 DOIS* 16.52 PODERES.* 16.80'), ('nar', 'nar_parte4', 17.72, 19.9, 20.70, 'E 17.76 ela 17.92 só 18.36 pode 18.60 / ficar 18.88 com 19.20 UM.* 19.44'),
+ ('nar', 'nar_parte4', 20.25, 24.0, 23.10, 'O 20.29 FOGO* 20.40 derrete 20.72 / o 21.16 portão, 21.36 / mas 22.08 queima 22.20 TUDO* 22.64 / o 22.84 que 22.92 ela 23.04 juntou. 23.20'),
+ ('nar', 'nar_parte4', 24.39, 28.2, 27.05, 'As 24.43 ASAS* 24.56 passam 25.04 / por 25.40 cima, 25.63 / mas 26.16 aí 26.32 TODO* 26.76 MUNDO* 26.96 / vai 27.25 ver. 27.44'),
+ ('nina', 'nina', 17.56, 18.10, 31.05, 'E 17.70 aí? 17.80'), ('nina', 'nina', 18.44, 19.85, 31.90, 'FOGO…* 18.51 / ou 19.10 ASAS?* 19.18'),
+ ('nar', 'nar_parte4', 28.27, 30.8, 33.55, 'COMENTA* 28.31 aí, 28.60 / que 29.08 a 29.16 parte 29.28 dois 29.60 / é 30.16 TUA.* 30.32')]
 def monta(L, folga=.55):
     """→ (VOZES para o som, FALA com a hora no filme, FIM_ de cada legenda)"""
     V, F, R = [], [], []
