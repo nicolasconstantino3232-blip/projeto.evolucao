@@ -59,3 +59,10 @@ O áudio foi **medido, não ouvido**. Voz, música e tipos de efeito não foram 
 - **H50 [aprendido em Doca 9]** Pelo feito de lâminas transparentes soma a velocidade de cada lâmina no passe de movimento: o corpo borra e a perna vira fantasma. Tire esse bicho do borrão (`PELO_ALFA` em `historias/doca9/acaba.py`) e confira ampliado, com os quadros vizinhos, porque em quadro solto o defeito não aparece.
 - **H51 [aprendido em Doca 9]** Objeto que está na mão tem destino: guardar no bolso, largar, entregar ou levar para o plano seguinte. Escondê-lo quando a mão sai para outra tarefa é erro grave. Guardar leva uns 12 quadros: a mão vai ao bolso, empurra e sai vazia.
 - **H52 [aprendido em Doca 9]** Palavra de som escrita na tela (TOC) fica do lado de onde o som vem e nunca em cima da mão que está agindo.
+
+## Dublagem [pedido do usuário, 2026-12-30: "coloque uma voz masculina pra contar a história, e cada personagem com a sua própria voz"]
+- **H40** Narrador é homem de voz grave e só conta. Quem está na cena fala por si: a fala do personagem sai da boca do narrador e vai para a dele. Legenda de personagem tem cor própria.
+- **H41** Grave todas as falas de uma voz numa tomada só, com pausas, e recorte por palavra (`lixo_cel/dublagem.py`). O tom fica igual e gasta menos crédito.
+- **H42 [erro achado]** O tempo das palavras que a transcrição devolve pode adiantar ou atrasar até 0,3 s. Confira o corte pela onda do som (`DB.onda`) antes de prender a boca nele.
+- **H43** A boca segue a força do som, quadro a quadro, com poucas formas (`DB.bocas`), e fecha entre as palavras.
+- **H44** Meça a folga da voz na faixa da fala, frase por frase. Abaixo de 6 dB, o efeito está cobrindo: abaixe o efeito, não suba a voz.

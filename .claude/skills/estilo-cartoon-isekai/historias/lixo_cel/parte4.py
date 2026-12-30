@@ -78,16 +78,18 @@ def ef_poderes(T, f, C):
     if f >= a:
         P_ = {n: C.p(f, n) for n in ('fogo', 'asas')}; f < c+6 and (cauda_luz(T, f, C, 'fogo', a, LA), cauda_luz(T, f, C, 'asas', a, AZ)); esc = {n: k*(1+(.30*math.exp(-(f-c)/5)*math.cos((f-c)*.7) if f >= c else 0)+(.28*sua((f-t0)/7)*(1-sua((f-t0-24)/6)))) for n, t0 in (('asas', 154), ('fogo', 126))}
         for n in ('fogo', 'asas'): orbe(T, f, *P_[n], n, esc[n]); t = f-c; 0 <= t < 10 and T.aro(P_[n][0], P_[n][1], P_[n][2]*(.12+.07*t), 20*(1-t/10), '#ffffff', .8*(1-t/10)); 0 <= t < 12 and T.faiscas(P_[n][0], P_[n][1], t/30, 16, .5, 3)
-def ef_ladoa(T, f, C):
-    X, Y, M = C.p(f, 'mao'); fora = f > 70; u = sua((f-6)/14); T.claro(X, Y, M*.7, LA, .6)
+def tr_ladoa(T, f, C):
+    """ferro derretido: pinga e empoça por trás dela"""
     for i in range(6): # cada barra: brasa no topo derretido, fio de ferro que escorre, poça
         x, y, m = C.p(f, f'b{i}'); bx, by, bm = C.m(f, (float(np.linspace(-1.25, 1.25, 6)[i]), -4.6, .02)); q = sua((f-14-abs(i-2)*3)/14)
         if q < .03 or m <= 0: continue
         z0 = C.m(f, (float(np.linspace(-1.25, 1.25, 6)[i]), -4.6, 1.35 if f < 30 else max(.02, 1.35-.02*(f-30)))); T.claro(z0[0], z0[1], m*.42, '#ff8a2a', .55*q); r = bm*(.10+.12*sua((f-30)/50))*q; T.bola(bx, by, r*.34+4, '#7a1c10', .95, rx=r+6); T.bola(bx, by, r*.34, '#ff9a2e', 1., rx=r); T.bola(bx, by, r*.16, '#fff0b0', 1., rx=r*.6)
         for j in range(3): k = ((f*.045+j*.33+i*.17) % 1); yy = z0[1]+(by-z0[1])*k**1.7; f > 18 and yy < by-6 and (T.risco((z0[0]+m*.012*(j-1), yy-m*.10), (z0[0]+m*.012*(j-1), yy), m*.045, '#ff7a1c'), T.bola(z0[0]+m*.012*(j-1), yy, m*.018, '#ffe08a'))
+def ef_ladoa(T, f, C):
+    X, Y, M = C.p(f, 'mao'); fora = f > 70; u = sua((f-6)/14); T.claro(X, Y, M*.42, LA, .38)
     f < 76 and (fogo_(T, X, Y+M*.06, M*.34, M*.085, f, 2), T.faiscas(X, Y, (f % 5)/30, 7, .4, f//5)); v = sua((f-60)/10)
     if v > .03:
-        x, y, m = C.p(f, 'saco'); g, gy = x, C.m(f, (.30, -2.6, 0))[1]; T.claro(x, y, m*1.0, LA, .5*v); [fogo_(T, x+dx*m, gy+m*dy, m*al*v, m*.11, f, i) for i, (dx, dy, al) in enumerate(((-.16, -.18, .62), (.18, -.16, .70), (.02, -.24, .95), (-.22, .02, .42), (.24, .03, .46), (.02, .05, .50)))]; T.brasas(f, 26, 5, a=v)
+        x, y, m = C.p(f, 'saco'); g, gy = x, C.m(f, (.30, -2.6, 0))[1]; T.claro(x, y, m*1.0, LA, .5*v); [fogo_(T, x+dx*m, gy+m*dy, m*al*v, m*.11, f, i) for i, (dx, dy, al) in enumerate(((-.16, -.18, .62), (.18, -.16, .70), (.02, -.24, .95), (-.24, .10, .22), (.25, .11, .25), (.02, .14, .17)))]; T.brasas(f, 26, 5, a=v)
         for q in range(64, 119, 6): t = f-q; 0 <= t < 30 and nuvem(T, x+m*.1*math.sin(q), y-m*(.55+.028*t), t/30, m*.17, q, CINZA, 1.0, .55, 8)
         for i in range(5): t = f-74-i*8; g_ = np.random.default_rng(i); 0 <= t < 34 and (lambda xx, yy, a: T.poli([(xx+math.cos(a)*34, yy+math.sin(a)*16), (xx-math.sin(a)*20, yy+math.cos(a)*14), (xx-math.cos(a)*34, yy-math.sin(a)*16), (xx+math.sin(a)*20, yy-math.cos(a)*14)], '#8fd08a' if t < 18 else '#5a4a4a'))(x+g_.uniform(-140, 140)+8*math.sin(t*.4+i)*4, y-m*.3-t*15, t*.3+i)   # notas de dinheiro subindo
 def ef_ladob(T, f, C):
@@ -104,7 +106,7 @@ def destaque(f):
     on = lambda a, b: sua((f-a)/5)*(1-sua((f-b)/5)); return on(28, 48)+sum(on(a, a+24) for a in (106, 154)), on(50, 74)+sum(on(a, a+24) for a in (130, 178))
 def cartao(T, x, y, letra, nome, cor, k, f, qual, tam=1., aceso=0.):
     if k <= .03: return
-    e = k*tam*(1+.07*aceso); w, h = 300*e, 190*e; aceso > .05 and T.claro(x, y, 420*e, cor, .45*aceso); T.caixa(x-w-10, y-h-10, x+w+10, y+h+10, 40*e, cor, min(1, .55+.45*aceso)); T.caixa(x-w, y-h, x+w, y+h, 34*e, '#12142a', .96); T.caixa(x-w+20*e, y-72*e, x-w+164*e, y+72*e, 71*e, cor, 1.); T.texto(x-w+92*e, y-6*e, letra, 112*e, '#ffffff', cont=4); T.texto(x+80*e, y+2*e, nome, 112*e, '#ffffff' if aceso < .5 else cor, cont=4)
+    e = k*tam*(1+.07*aceso); w, h = 300*e, 128*e; aceso > .05 and T.claro(x, y, 420*e, cor, .45*aceso); T.caixa(x-w-10, y-h-10, x+w+10, y+h+10, 40*e, cor, min(1, .55+.45*aceso)); T.caixa(x-w, y-h, x+w, y+h, 34*e, '#12142a', .96); T.caixa(x-w+20*e, y-72*e, x-w+164*e, y+72*e, 71*e, cor, 1.); T.texto(x-w+92*e, y-6*e, letra, 112*e, '#ffffff', cont=4); T.texto(x+80*e, y+2*e, nome, 112*e, '#ffffff' if aceso < .5 else cor, cont=4)
 def tx_bolha(T, f, C): t = f-90; 0 <= t < 24 and grito(T, 'BLUP!', 720+14*math.sin(t*1.7)*math.exp(-t/9), 560, 280*pop(t), -5, min(1, (24-t)/6), ('#ffffff', '#a8dcff')); t = f-24; 0 <= t < 40 and grito(T, 'HRRRR', 720+6*math.sin(t*2.9), 480, 170*pop(t), 4, min(1, (40-t)/8), ('#ffe2a0', '#ff6a2a'))
 def tx_escorrega(T, f, C):
     for a, x, y in ((17, 420, 700), (28, 1010, 830)): t = f-a; 0 <= t < 13 and grito(T, 'VUPT', x, y-t*4, 150*pop(t), (-8, 7)[a > 20], min(1, (13-t)/4), ('#ffffff', '#d8f08a'))
@@ -117,7 +119,7 @@ def tx_limpei(T, f, C): t = f-70; t >= 0 and etiqueta(T, 720, 330, 'CHEFÃO LIMP
 def tx_poderes(T, f, C):
     t = f-96; t >= 0 and etiqueta(T, 720, 330, '2 PODERES', 116, '#ffdc62', a=sua(t/4)*(1-sua((f-116)/5)), esc=pop(t)); [cartao(T, 720, 380, *q, sua((f-a)/5)*(1-sua((f-b)/5)), f, None, .92, 1.) for a, b, q in ((124, 150, ('A', 'FOGO', LA)), (154, 183, ('B', 'ASAS', AZ)))]
 def tx_ladoa(T, f, C): cartao(T, 720, 360, 'A', 'FOGO', LA, sua((f+2)/5), f, None, .92, 1.)
-def tx_ladob(T, f, C): cartao(T, 720, 360, 'B', 'ASAS', AZ, sua((f+2)/5), f, None, .92, 1.); t = f-78; t >= 0 and (T.caixa(96, 596, 402, 696, 18, '#d8283a', .96*sua(t/4)), T.bola(148, 646, 16, '#ffffff', 1. if (f//12) % 2 == 0 else .35), T.texto(262, 642, 'AO VIVO', 66, '#ffffff', sua(t/4), cont=0))
+def tx_ladob(T, f, C): cartao(T, 720, 360, 'B', 'ASAS', AZ, sua((f+2)/5), f, None, .92, 1.); t = f-78; t >= 0 and (T.caixa(70, 310, 376, 410, 18, '#d8283a', .96*sua(t/4)), T.bola(122, 360, 16, '#ffffff', 1. if (f//12) % 2 == 0 else .35), T.texto(236, 356, 'AO VIVO', 66, '#ffffff', sua(t/4), cont=0))
 def tx_escolha(T, f, C): d = destaque(f); cartao(T, 380, 420, 'A', 'FOGO', LA, sua((f-26)/5), f, None, .95, d[0]); cartao(T, 1060, 420, 'B', 'ASAS', AZ, sua((f-48)/5), f, None, .95, d[1]); t = f-80; t >= 0 and etiqueta(T, 720, 2130, 'COMENTA  A  OU  B', 116, '#ffdc62', a=sua(t/5), esc=pop(t)*(1+.02*math.sin(f*.25)))
 for k, v in list(globals().items()):
     if k[:3] in ('ef_', 'tx_', 'tr_'): setattr(A, k, v)
