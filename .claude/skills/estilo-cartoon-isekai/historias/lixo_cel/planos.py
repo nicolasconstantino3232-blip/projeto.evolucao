@@ -11,7 +11,7 @@ def v_giro(q, f=0., mao=1.):
 palma = lambda h, i: h.maos[i][0].matrix_world@V((0, 0, .062))   # meio da mão: 0 = E, 1 = D
 # ---------------------------------------------------------------- 1. dentro da boca: 0,0 a 3,1 s · "Essa é a Nina, escovando o dente de um dragão."
 class DentroDaBoca(Plano):
-    n = 93
+    n = 93; chaves = 4
     def monta(s):
         s.B = BC.Boca(4.6, z0=.20, z1=1.96); s.B.escovado('cima', 6); [setattr(o, 'hide_render', True) for o in s.B.o if o.name.startswith('bd_baba')]; s.NI = nina(); luz_gente(); s.ES = BC.Escovao(); C_ = BC.Escovao.COMP; h = s.F = Folha(s.NI, lugar=(-.17, 5.24, 0), giro=6.)
         s.C = girando((0, (-.02, 5.0), 1.46, 9, 1.30, (.03, 5.0, 1.50), 23), (46, (-.02, 5.1), 1.92, -2, 1.42, (.03, 5.2, 1.40), 23., 's'), (70, (-.02, 5.2), 2.78, -5, 1.26, (.0, 5.2, 1.22), 18.5, 's'), (92, (-.02, 5.2), 2.98, 3, 1.10, (.0, 5.2, 1.20), 18., 'd'))
@@ -78,7 +78,7 @@ class BichoMorto(Plano):
 # ---------------------------------------------------------------- 3. o olho: 5,25 a 6,9 s · "Por mais um minuto."
 class Olho(Plano):
     """bem de perto no olho fechado: a pálpebra treme, abre uma fresta, procura, e fecha. é a pista de que ele volta"""
-    n = 50
+    n = 50; chaves = 4
     def monta(s):
         D = s.D = dragao_cel.Dragao(); D.luz(); B = s.BI = bicho_morto(D, s.n); s.OL = V((.71, 4.43, 1.50))
         B.col('olhos', (0, 0.), (13, 0., 'h'), (15, .16), (17, .04), (19, .10), (21, .42, 's'), (30, .38), (35, 0., 'a'), (s.n, 0.)); c = PRANCHA['cab']; q = PRANCHA['queixo']; B.col('cab', (12, (c, 0, 0)), (15, (c-1.0, 0, .8)), (18, (c+.3, 0, -.3)), (23, (c-2.4, 0, 1.2), 's'), (31, (c-2.2, 0, 1.2)), (39, (c, 0, 0), 's')); B.col('queixo', (12, (q, 0, 0)), (22, (q-2.5, 0, 0)), (34, (q, 0, 0), 's')); B.assa(s.n+4)
@@ -144,7 +144,7 @@ class GolpeCai(Plano):
 from objetos_cel import *
 class Premio(Plano):
     """peito para cima, bicho caído atrás. o saco cai na mão, os microfones brotam da borda, e a Nina passa ao fundo com a vassoura"""
-    n = 65
+    n = 65; chaves = 4
     def monta(s):
         D = s.D = dragao_cel.Dragao(); D.luz(); s.BI = bicho_morto(D, s.n); s.BI.assa(s.n+4); s.BI.pose(0, **G7); VA = s.VA = valente(); luz_gente(); P = (-.40, .55, 0); h = s.F = Folha(VA, lugar=P, giro=6.); h.pes('E', ((-.52, .50), -14)); h.pes('D', ((-.28, .60), 24)); q = 10; m = 34   # q = o saco bate na mão; m = microfones
         h.col('quad', (0, (0, 0, -.02)), (q, (.01, 0, -.012)), (q+3, (.012, 0, -.045), 'd'), (q+9, (0, 0, -.015), 's'), (m-4, (-.02, 0, -.012)), (m+4, (.03, 0, -.022), 's'), (s.n, (.025, 0, -.018))); h.col('tronco', (0, (-4, 0, 6)), (q, (-7, 0, 10)), (q+3, (0, 4, 8), 'd'), (q+10, (-5, 0, 4), 's'), (m-5, (-3, 0, 8)), (m+4, (-9, -4, -14), 's'), (s.n-14, (-9, -4, -13)), (s.n-6, (-6, -6, -10), 's'))
@@ -195,7 +195,7 @@ class Dia3(GolpeSalto):
 # ---------------------------------------------------------------- 8. alguém tem que limpar: 15,1 a 19,3 s · "E alguém tem que limpar tudo... antes."
 class Limpa(Plano):
     """ela varre as moedas e escamas; o Valente cruza a frente olhando o celular e deixa pegada no chão limpo; ela para, olha a pegada, olha para nós. no 'antes', o olho do bicho abre atrás dela"""
-    n = 128; ABRE = 88
+    n = 128; chaves = 4; ABRE = 88
     def monta(s):
         import olho_cel; D = s.D = dragao_cel.Dragao(); D.luz(); s.BI = bicho_morto(D, s.n); s.BI.assa(s.n+4); s.BI.pose(0, **G7); bpy.context.view_layer.update(); [setattr(o, 'hide_render', True) for o in D.m if len(o.data.vertices) == 514]; OL = V((.71, 4.43, 1.50)); s.OC = olho_cel.OlhoCel(D, OL+V((-.02, -.06, .04)), (-.52, -.85, .06), 1.15); a_ = s.ABRE
         s.A = Coluna([(*k, 'c')[:3] for k in [(0, (0., 0., 0., 1., 0.)), (a_-6, (0., 0., 0., 1., 0.), 'h'), (a_-3, (.06, 0, 0, 1., .4)), (a_, (0., 0, 0, 1., .8)), (a_+7, (.95, .25, 0, .8, 0.), 's'), (a_+14, (.95, .25, 0, .45, 0)), (a_+20, (.90, -.30, -.10, .42, 0), 's'), (s.n, (.88, -.30, -.10, .40, 0))]])

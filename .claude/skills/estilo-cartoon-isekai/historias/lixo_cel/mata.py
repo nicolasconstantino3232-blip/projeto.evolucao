@@ -193,7 +193,7 @@ def traco_sem_sombra():
         t = m.node_tree; o = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); l = o.inputs[0].links[0].from_socket; x = t.nodes.new('ShaderNodeMixShader'); p = t.nodes.new('ShaderNodeLightPath'); b = t.nodes.new('ShaderNodeBsdfTransparent'); t.links.new(p.outputs['Is Shadow Ray'], x.inputs[0]); t.links.new(l, x.inputs[1]); t.links.new(b.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], o.inputs[0]); m['sem_sombra'] = 1
 def monta(cam, folhas=26000, semente=11, patio=False, roda=None):
     """clareira da ruína: portal ao fundo, muros caindo para os lados, árvores enormes por trás e por dentro"""
-    LIVRE[:] = [roda] if roda else []; fl.VOLTA[:] = [roda[:2]] if roda else []; g = np.random.default_rng(semente); fl.PLANO = varrido if patio else None; floresta(g, folhas)
+    fl.ALTO = 32.; LIVRE[:] = [roda] if roda else []; fl.VOLTA[:] = [roda[:2]] if roda else []; g = np.random.default_rng(semente); fl.PLANO = varrido if patio else None; floresta(g, folhas)
     laje(g, (-3.4, 4.0, -3.0, 12.), .0, True) if patio else laje(g); arco_pedras(PORTAO_Y, g); pedras('muro', muro((1.75, PORTAO_Y, 0), (1, .06), 5.6, 3.4, g)+muro((-1.75, PORTAO_Y, 0), (-1, .10), 5.6, 3.0, g), 3); G = grade(PORTAO_Y)
     pedras('pilar_caido', [(V((-2.9, 7.2, .28+.02*i))+V((.62*i, .16*i, 0)), (.60, .62, .60), .26) for i in range(4)]+[(V((3.0, 6.0, .18)), (.7, .55, .42), .5), (V((3.3, 9.4, .22)), (.8, .6, .5), -.4), (V((-3.5, 3.6, .15)), (.6, .5, .36), .9)], 4)
     hera(g, [((x, PORTAO_Y-.32, z), c) for x, z, c in ((-1.9, 3.3, 1.7), (1.6, 3.9, 1.3), (.3, 4.05, .7), (-3.4, 2.6, 1.5), (3.2, 3.2, 1.9), (4.8, 2.5, 1.2), (-5., 2.0, 1.1))])

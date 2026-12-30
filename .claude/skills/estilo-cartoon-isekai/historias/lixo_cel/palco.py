@@ -26,6 +26,7 @@ def roda(P, q, pa, faixa):
     os.makedirs(pa, exist_ok=True); t0 = time.time(); C = Palco(P, q == 'fundo'); pl = C.pl; pl.calcula(pa) if q == 'calcula' else pl.carrega(pa); print('monta', round(time.time()-t0, 1), 'n', pl.n, flush=True); i0, i1, st = faixa; L = [i for i in range(i0, min(i1, pl.n), st)]
     if q == 'fundo': L = sorted({*range(0, pl.n, pl.chaves), pl.n-1})
     if q == 'brasa': L = list(pl.brasa)
+    if 'PARTE' in os.environ: a, b = map(int, os.environ['PARTE'].split('/')); L = L[a::b]   # PARTE=1/4: divide os quadros entre processos
     if 'LISTA' in os.environ: L = [int(x) for x in os.environ['LISTA'].split(',') if x]
     anota = lambda W, H: dict(M=[list(r) for r in C.cam.matrix_world], lente=C.cam.data.lens, W=W, H=H); am = lambda d: int(os.environ.get('AM', d)); LG = int(os.environ.get('LARG', W0))
     if q == 'mede': [f.mede(n) for n, f in pl.folha()]

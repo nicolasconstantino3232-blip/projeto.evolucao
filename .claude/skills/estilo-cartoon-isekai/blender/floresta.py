@@ -33,6 +33,8 @@ def mat_casca(s=1):
     mu = q.rampa(q.conta('ADD', q.n('ShaderNodeSeparateColor', {0: g}).outputs[0], q.conta('MULTIPLY', q.conta('SUBTRACT', n, .5), 1.7)), [(.44, (0, 0, 0)), (.56, (1, 1, 1))]); vd = q.rampa(n2, [(.32, srgb('#1d3416')), (.52, srgb('#41682a')), (.68, srgb('#7d9a3c'))])
     c = q.mistura(mu, c, vd); alt = q.conta('ADD', h.outputs[0], q.conta('MULTIPLY', q.n('ShaderNodeRGBToBW', {0: mu}).outputs[0], n2)); b = q.n('ShaderNodeBump', {'Height': alt, 'Strength': .9, 'Distance': .05}).outputs[0]
     return q.fim(com_nevoa(q, q.n('ShaderNodeBsdfDiffuse', {0: c, 'Normal': b}).outputs[0]))
+ALTO = 0   # altura até onde os troncos continuam (32 = saem da tela mesmo com a câmera no chão). 0 = como sempre foi
+pende = lambda z, H: np.where(z <= H, 2*(z/H)**2, 2+4*(z/H-1))   # quanto o tronco já inclinou nesta altura
 def tronco(x, y, r, s, mat, H=13., raiz=1., toco=True):
     """cilindro torto que abre em raízes; cor.r = quanto de musgo cabe ali"""
     g = np.random.default_rng(int(s*97)+3); A, B = (90, 72) if toco else (36, 30); k = 5+int(g.random()*3); fa = g.random(k)*.5+np.arange(k)/k*6.283; fo = .7+g.random(k)*.7; tx, ty = (g.random(2)-.5)*.5; vs, uv, co = [], [], []; esp = max(1, round(r*2.4))
@@ -43,6 +45,9 @@ def tronco(x, y, r, s, mat, H=13., raiz=1., toco=True):
     if toco: # galhos secos quebrados
         for q in range(3):
             a = g.random()*6.283; z = 1.8+g.random()*3.6; L = .35+g.random()*.5; d = V((math.cos(a), math.sin(a), .35)); p = V((x, y, z))+d*r*.8; t = Tabua('galho', mat, None, 8, 8, 2); t.mover([p, p+d*L*.5, p+d*L+V((0, 0, .06))], [(.05, .05), (.03, .03), (.008, .008)], (.1, .2, 1))
+    if ALTO and H < 25: # o tronco continua até sair da tela: câmera baixa não pode ver a ponta cortada. Sem sombra, para não escurecer o palco
+        A, B = 26, 30; z = (H*.96+(ALTO-H*.96)*np.arange(A+1)/A)[:, None]; a = (np.arange(B+1)/B*2*np.pi)[None]; k = pende(z, H); rr = r*np.maximum(1-.028*z, .10)*(1+.05*np.sin(a*3+z*.7+s)+.03*np.sin(a*5-z*1.3)); X = x+np.cos(a)*rr+tx*k+.06*np.sin(z*.8+s); Y = y+np.sin(a)*rr+ty*k; C = B+1
+        t = malha('tronco_alto', np.stack(np.broadcast_arrays(X, Y, z-.10), -1).reshape(-1, 3).tolist(), [(i*C+j, i*C+j+1, (i+1)*C+j+1, (i+1)*C+j) for i in range(A) for j in range(B)], mat, np.stack(np.broadcast_arrays(a/(2*np.pi)*esp, z/(r*5.2)*.5*esp*.55), -1).reshape(-1, 2), cor=np.tile([0., 0, 0, 1], ((A+1)*C, 1))); t.visible_shadow = False
     ARV.append((x, y, r, H, tx, ty)); return o
 # ---------- folhas ----------
 def forma(t):
@@ -128,6 +133,13 @@ def veste(g, arv, moldes):
         while z < topo:
             u = z/H; p = (x+tx*u*u*2+math.cos(a)*r*.6, yr+ty*u*u*2+math.sin(a)*r*.6, z); seco = g.random() < .75*math.exp(-(z-1.2)/1.6); poe(n+int(g.random()*2) if seco else int(g.random()*n), p, a, e0*g.uniform(.7, 1.2)*(.62 if seco else 1), g.uniform(-.25, .18), not VOLTA or z < 3.5+yr*.62 or g.random() < .12); a += 2.4+g.normal(0, .3); z += g.uniform(.45, .85)*(2.1 if y > 10 else 1)
         dist, y = y, yr
+        if ALTO and H < 25: # copa de cima, no pedaço que continua
+            g2 = np.random.default_rng(int(abs(x*91+y*37)*100)+5); z = topo+.4; b = g2.uniform(0, 6.28)
+            while z < min(ALTO-4, 8+dist*1.5):
+                k = float(pende(np.float64(z), H)); M = Matrix.LocRotScale(V((x+tx*k+math.cos(b)*r*.4, y+ty*k+math.sin(b)*r*.4, z)), Euler((g2.normal(0, .15), g2.uniform(-.3, .12), b)), V((1, g2.choice([-1, 1]), 1))*float(e0*g2.uniform(.85, 1.5)))
+                for d, nm in zip(moldes[int(g2.random()*n)], ('copa_galho', 'copa_folha')):
+                    if d: o = bpy.data.objects.new(nm, d); o.matrix_world = M; o.visible_shadow = False; col.objects.link(o)
+                b += 2.4+g2.normal(0, .3); z += g2.uniform(.9, 1.5)
         if dist < 12 and g.random() < .45: # cipó pendurado entre galhos
             zt = g.uniform(4, 6); b = a+g.uniform(-1, 1); Tabua('cipo', mc, None, 16, 6, 2).mover([(x+math.cos(b)*r, y+math.sin(b)*r, zt), (x+math.cos(b)*(r+.35), y+math.sin(b)*(r+.35), zt*.62), (x+math.cos(b)*(r+.8), y+math.sin(b)*(r+.8), zt*.55), (x+math.cos(b)*(r+1.4), y+math.sin(b)*(r+1.4), zt*.95)], [(.014, .014)]*2, (.1, .1, 1))
 def samambaia(g, pts):
