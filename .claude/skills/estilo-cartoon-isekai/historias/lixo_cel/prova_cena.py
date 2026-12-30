@@ -61,6 +61,12 @@ if __name__ == '__main__':
             aq = f'{pa}/f{i:04d}'
             if os.path.exists(aq+'.json'): continue
             t = time.time(); C.mira(i, treme=False, folga=FOLGA); C.bate(aq+'.exr'); json.dump(anota(i, LG, LG*16//9), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
+    if q == 'monte': # folhas acumuladas em volta do dragão: só elas aparecem, o resto da cena recorta
+        C.poe(0); X, Y = FS.contorno(C.DG.m, ('thigh', 'shin', 'Spine', 'foot')); MO = FS.monte(X, Y); print('contorno', X[0].round(2), X[-1].round(2), Y.min().round(2), Y.max().round(2)); [setattr(o, 'is_holdout', True) for o in C.gente]; bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.004)); bpy.context.object.is_holdout = True; C.saida(W0, H0, int(os.environ.get('AM', 6)), True); r = C.sc.render; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = .25, 1, .24, .50
+        for i in L:
+            aq = f'{pa}/m{i:04d}.png'
+            if os.path.exists(aq): continue
+            t = time.time(); C.poe(i); C.bate(aq); print('monte', i, round(time.time()-t, 1), flush=True)
     if q in ('gente', 'sombra', 'brasa'):
         if q == 'gente': bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.004)); PL = bpy.context.object; PL.is_holdout = True; C.saida(W0, H0, int(os.environ.get('AM', 8)), True)
         else: # chão branco só com o sol: o que escurece é sombra de quem se mexe. ninguém da cena emite luz neste passe, senão a sombra sai manchada

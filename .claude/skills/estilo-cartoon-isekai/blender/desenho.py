@@ -32,8 +32,9 @@ class Folha:
     braço   brE, brD (frente: 0 caído, 90 na horizontal, 170 para cima, negativo para trás · lado: + afasta do corpo, - cruza na frente · roda: + dobra para dentro · dobra 5..150)
     mão     muE, muD (flexão, lado, palma) · deE, deD (cinco dedos ou nome)
     cotovelo poE, poD: para onde o cotovelo aponta (no tronco) enquanto a mão está presa
+    no ar   ar 0..1 = quanto os pés largaram o chão · voE, voD (x, y, z do pé no corpo, bico em graus): z a partir da sola em pé. lugar leva o corpo pelo ar
     objeto  vara: (base x y z, ponta x y z) no corpo ou no mundo; prende(c, quadro0, quadro1, altura) gruda a mão nela"""
-    BASE = dict(lugar=(0, 0, 0), giro=0., quad=(0, 0, 0), tronco=(0, 0, 0), cab=(0, 0, 0), brE=(6, 9, 8, 18), brD=(6, 9, 8, 18), muE=(0, 0, 0), muD=(0, 0, 0), deE=DEDOS['solta'], deD=DEDOS['solta'], abE=0., abD=0., poE=(-.75, .35, -.60), poD=(.75, .35, -.60), solto=0., vento=(0, 0, 0))
+    BASE = dict(lugar=(0, 0, 0), giro=0., quad=(0, 0, 0), tronco=(0, 0, 0), cab=(0, 0, 0), brE=(6, 9, 8, 18), brD=(6, 9, 8, 18), muE=(0, 0, 0), muD=(0, 0, 0), deE=DEDOS['solta'], deD=DEDOS['solta'], abE=0., abD=0., poE=(-.75, .35, -.60), poD=(.75, .35, -.60), solto=0., ar=0., voE=(-.09, .05, .0, 0.), voD=(.09, .05, .0, 0.), vento=(0, 0, 0))
     def __init__(s, h, lugar=(0, 0, 0), giro=0.): s.h = h; s.C = {}; s.k0 = dict(s.BASE, lugar=lugar, giro=giro); s.pp = {}; s.ro = [(-1e9, {})]; s.pis = []; s.pr = []; s.va = None; s.larg = .078
     def col(s, nome, *K):
         L = []
@@ -82,7 +83,7 @@ class Folha:
         """calcula todos os desenhos de uma vez: 0..n quadros"""
         T = {k: Coluna(s.C[k]) if k in s.C else Coluna([(0, v, 'c')]) for k, v in s.k0.items()}; s.T = T; N = n*sub+1; Y = []; ab = np.zeros(N+40)
         for i in range(-20, N+20): # o quadril desce o quanto a perna precisar, com antecedência e sem degrau
-            f = i/sub; pos, gi = V(T['lugar'].em(f)), T['giro'].em(f)[0]*G; q = V(T['quad'].em(f)); h = V((q.x, q.y, .885+q.z)); so = T['solto'].em(f)[0]; tz = T['tronco'].em(f)[2]*G
+            f = i/sub; pos, gi = V(T['lugar'].em(f)), T['giro'].em(f)[0]*G; q = V(T['quad'].em(f)); h = V((q.x, q.y, .885+q.z)); so = max(T['solto'].em(f)[0], T['ar'].em(f)[0]); tz = T['tronco'].em(f)[2]*G
             for j, c in enumerate('ED'):
                 l = -1 if c == 'E' else 1; o, g, e, _ = s._pe(c, f); t = Rz(-gi)@(o-pos)+Rz(g-gi)@Rx(e)@V((0, .012, .075)); a = h+Rz(tz*.4)@V((l*.070, 0, -.055)); hz = math.hypot(t.x-a.x, t.y-a.y); L = .7835; alto = t.z+math.sqrt(max(0., L*L-hz*hz)); ab[i+20] = max(ab[i+20], (a.z-alto)*(1-so))
         r = int(5*sub); m = np.array([ab[max(0, i-r):i+r+1].max() for i in range(len(ab))]); k = np.hanning(2*r+3)[1:-1]; k /= k.sum(); s.ab = np.convolve(np.pad(m, r, 'edge'), k, 'valid')
@@ -108,7 +109,7 @@ class Folha:
                 ei.normalize(); la = (ei-d*ei.dot(d)).normalized(); B0 = Matrix((la, -la.cross(d), d)).transposed()@Rz(mu[2]*G)@Rx(mu[0]*G)@Matrix.Rotation(mu[1]*G, 3, 'Y')
                 if base: B0 = B0.to_quaternion().slerp(base[0].to_quaternion(), base[1]).to_matrix()
                 p['mao'+c], p['cot'+c], p['eixo'+c], p['base'+c], p['dedos'+c], p['abre'+c] = tuple(mao), tuple(R.transposed()@polo), ei, B0, tuple(float(x) for x in de), float(Q['ab'+c][0]); p['_cot'+c] = j; p['_om'+c] = om
-                o, g, e, pe = s._pe(c, f); w_ = s_@(o-pos); p['pe'+c], p['virap'+c], p['bico'+c], p['_chao'+c] = tuple(w_), g-gi, e, pe; p['eixoP'+c] = Rz((g-gi)*.5+tor*.2)@V((-1, 0, 0))
+                o, g, e, pe = s._pe(c, f); w_ = s_@(o-pos); no_ar = float(Q['ar'][0]); vo = Q['vo'+c]; w_, e, pe, g = (w_.lerp(V(vo[:3]), no_ar), e+(vo[3]*G-e)*no_ar, pe if no_ar < .01 else 0., g+(gi+l*.18-g)*no_ar) if no_ar > 0 else (w_, e, pe, g); p['pe'+c], p['virap'+c], p['bico'+c], p['_chao'+c] = tuple(w_), g-gi, e, pe; p['eixoP'+c] = Rz((g-gi)*.5+tor*.2)@V((-1, 0, 0))
             p['_vara'] = vr; ro = dict([r for a, r in s.ro if a <= f+1e-6][-1])
             for q_ in s.pis:
                 if -1 <= f-q_ < 4: ro['olho'] = min(ro.get('olho', 1.), (.55, .1, .1, .1, .5)[int(f-q_+1)]); ro['modo'] = 'pisca' if 0 <= f-q_ < 3 else ro.get('modo', '')

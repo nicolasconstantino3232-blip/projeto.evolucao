@@ -17,6 +17,19 @@ class Folhas:
     def poe(s, P, R):
         """P (n, 3), R (n, 3, 3)"""
         L = [(q*s.tam[:, None, None])@R.transpose(0, 2, 1)+P[:, None] for q in s.b]; v = np.concatenate([L[0], L[1], L[2], np.repeat(P[:, None], 3, 1)], 1); s.o.data.vertices.foreach_set('co', v.astype(np.float32).ravel()); s.o.data.update()
+def contorno(ms, donos, faixa=.10, passo=.07):
+    """onde o bicho deitado encontra o chão, visto de frente: [(x, y da borda da frente)]. donos = pedaços do nome dos ossos que contam"""
+    dg = bpy.context.evaluated_depsgraph_get(); L = []
+    for o in ms:
+        g = {q.index for q in o.vertex_groups if any(d in q.name for d in donos)}
+        if not g: continue
+        n = len(o.data.vertices); ok = np.array([bool(v.groups) and max(v.groups, key=lambda q: q.weight).group in g for v in o.data.vertices]); e = o.evaluated_get(dg).data; v = np.empty(len(e.vertices)*3); e.vertices.foreach_get('co', v); M = np.array(o.matrix_world); v = (v.reshape(-1, 3)@M[:3, :3].T+M[:3, 3])[:n]; L.append(v[ok & (np.abs(v[:, 2]) < faixa)])
+    v = np.concatenate(L); x0, x1 = v[:, 0].min(), v[:, 0].max(); X = np.arange(x0, x1+passo, passo); Y = np.array([v[np.abs(v[:, 0]-x) < passo][:, 1].min() if (np.abs(v[:, 0]-x) < passo).any() else np.nan for x in X]); k = np.isfinite(Y); Y = np.interp(X, X[k], Y[k]); return X, np.array([Y[max(0, i-3):i+4].min() for i in range(len(Y))])
+def monte(X, Y, n=760, alto=.29, larg=.80, semente=8):
+    """folhas que o vento juntou em volta de quem dorme ali há dias: tapam a linha onde o corpo encontra o chão. não se mexe"""
+    g = np.random.default_rng(semente); x0, x1 = X[0]-.30, X[-1]+.30; yb = lambda x: np.interp(x, X, Y); ondas = lambda x: .72+.28*np.sin(x*4.1+1)*np.sin(x*1.7+.4); po = lambda x: np.clip(np.minimum(x-x0, x1-x)/.35, 0, 1)**.7; la = lambda x: larg*(.52+.30*np.sin(x*5.3+.6)*np.cos(x*2.1)+.18*np.sin(x*11.+2)); h = lambda x, d: alto*ondas(x)*po(x)*np.clip(1-d/la(x), 0, 1)**1.15
+    N, K = 60, 9; xs = np.linspace(x0, x1, N); ds = np.linspace(0, 1, K); v = [(x, yb(x)+.35-(.35+la(x)*.80)*d, max(-.02, h(x, max(0, (.35+la(x)*.80)*d-.35))-.045)) for x in xs for d in ds]; k = No('monte_base'); malha('monte_base', v, [(i*K+j, (i+1)*K+j, (i+1)*K+j+1, i*K+j+1) for i in range(N-1) for j in range(K-1)], k.fim(k.n('ShaderNodeEmission', {0: srgb('#4a2030')}).outputs[0]))
+    F = Folhas(n, semente); F.tam = g.uniform(.070, .118, n); x = g.uniform(x0, x1, n); d = la(x)*np.where(g.random(n) < .13, g.uniform(.9, 2.1, n), g.beta(1.0, 1.7, n)); P = np.stack([x, yb(x)-d+g.normal(0, .02, n), h(x, d)+g.uniform(.004, .030, n)], 1); inc = .30+.55*g.random(n); R = eixo_ang(np.stack([np.ones(n), g.normal(0, .55, n), 0*x], 1), inc)@eixo_ang(np.tile([0, 0, 1.], (n, 1)), g.uniform(0, 6.28, n)); F.poe(P, R); return F
 def eixo_ang(w, a):
     n = np.linalg.norm(w, axis=1, keepdims=True); w = w/np.maximum(n, 1e-9); c, k = np.cos(a), np.sin(a); x, y, z = w.T; C = 1-c
     return np.stack([np.stack([c+x*x*C, x*y*C-z*k, x*z*C+y*k], -1), np.stack([y*x*C+z*k, c+y*y*C, y*z*C-x*k], -1), np.stack([z*x*C-y*k, z*y*C+x*k, c+z*z*C], -1)], 1)

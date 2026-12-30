@@ -51,6 +51,8 @@ def compoe(a):
     if os.path.exists(f'{pa}/b{f:04d}.png'): # luz do espirro no chão, com a sombra na cor dela
         t = f-E; b = P.lin(cv2.imread(f'{pa}/b{f:04d}.png').min(2).astype(np.float32)/255); b[:hz] = 0; b = cv2.GaussianBlur(cv2.resize(cv2.medianBlur(b.astype(np.float32), 3), (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), 2.2)[..., None].clip(0, 1.4); im = im+(so*2.6+.05)*b*np.array([1.0, .47, .13], np.float32)*(.45, 1., 1., .92, .80, .66, .52, .38, .24, .12)[t]
     g = cv2.imread(f'{pa}/g{f:04d}.png', -1).astype(np.float32)/255; al = g[..., 3:]; g = np.dstack([g[..., 2::-1]*al, al])
+    if os.path.exists(f'{pa}/m{f:04d}.png'): # monte de folhas em volta do dragão, na sombra dele: tapa a linha onde a barriga encontra o chão
+        m = cv2.imread(f'{pa}/m{f:04d}.png', -1).astype(np.float32)/255; ma = m[..., 3:]; m = np.dstack([m[..., 2::-1]*ma*np.array([.70, .62, .86], np.float32), ma]); g = m+g*(1-ma); al = g[..., 3:]
     b = cv2.resize(al[..., 0], (W//4, H//4), interpolation=cv2.INTER_AREA); b = np.roll(b, 5, 0); b[:int(H/4*.62)] = 0; b = cv2.resize(cv2.GaussianBlur(b, (0, 0), 5.5), (W, H))[..., None]; im = im*(1-.42*b*np.array([1., 1., .82], np.float32))   # contato com o chão
     im = P.junta(im, g, W, raio=0); T = Tela(); efeitos(T, f, C, np.load(pa+'/folhas.npz')); im = T.junta(im); cv2.imwrite(aq, (im.clip(0, 1)[..., ::-1]*255).round().astype('uint8'), [1, 98]); return f
 def acaba(a):

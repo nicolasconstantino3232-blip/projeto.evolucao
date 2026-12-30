@@ -28,7 +28,7 @@ def roda(P, q, pa, faixa):
     anota = lambda W, H: dict(M=[list(r) for r in C.cam.matrix_world], lente=C.cam.data.lens, W=W, H=H); am = lambda d: int(os.environ.get('AM', d)); LG = int(os.environ.get('LARG', W0))
     if q == 'mede': [f.mede(n) for n, f in pl.folha()]
     if q == 'rascunho':
-        C.saida(360, 640, am(2), True)
+        C.saida(360, 640, am(2), True); bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.004)); k = No('chao_rasc'); bpy.context.object.data.materials.append(k.fim(k.n('ShaderNodeEmission', {0: srgb('#9a86a8')}).outputs[0]))
         for i in L: C.poe(i); C.bate(f'{pa}/r{i:04d}.png')
     if q == 'fundo':
         [setattr(o, 'hide_render', True) for o in C.gente]; [setattr(m.cycles, 'emission_sampling', 'NONE') for m in bpy.data.materials]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type != 'SUN']; vl = C.sc.view_layers[0]; vl.use_pass_diffuse_direct = vl.use_pass_diffuse_color = True; C.saida(LG, LG*16//9, am(4), False, exr=True)
