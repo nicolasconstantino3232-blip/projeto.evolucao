@@ -66,6 +66,7 @@ class Luta(Plano):
     def poe(s, f):
         s.fq = f; s.BI.pose(f, **G7); s.F.pose(f); g, p = s.F.vr; s.ES.poe(g, p, tuple(Rz(s.F.Y[f]['giro'])@V((.3, -1, .1)))); X = s._vira(f)
         if X is not None: bpy.context.view_layer.update(); s.VA.raiz.matrix_world = X@s.VA.raiz.matrix_world; s.ES.raiz.matrix_world = X@s.ES.raiz.matrix_world
+        cd = bpy.context.scene.camera.data; s.corte0 = getattr(s, 'corte0', cd.clip_start); cd.clip_start = 1.6 if 93 <= f <= 97 else s.corte0   # a asa passa a um palmo da lente: some só o que está colado nela
         k = s.fogo(f)
         if k > 0: # o corpo inteiro treme segurando a chama
             t = V((.011*math.sin(f*2.9), .009*math.sin(f*3.7+1), 0))*k; bpy.context.view_layer.update(); [setattr(o, 'matrix_world', Matrix.Translation(t)@o.matrix_world) for o in (s.VA.raiz, s.ES.raiz)]

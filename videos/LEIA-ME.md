@@ -55,3 +55,4 @@ O código fica em `.claude/skills/estilo-cartoon-isekai/`.
 - `roteiro-episodio1-narrado.md`: roteiro do episódio 1 no estilo narrado dos vídeos de referência.
 - `previa-episodio1-novo.mp4`: prévia do episódio "Sessenta segundos" no visual antigo, montada com os quadros que estavam prontos. Enviada em 29/12/2026; esse visual foi trocado pelo estilo novo no mesmo dia.
 - `prova-movimento.mp4` (8 s, 2K): estilo novo, com movimento desenhado parte por parte. A Nina varre ao lado do dragão que dorme, e ele espirra em cima de tudo. Crítica em `critica-prova-movimento.md`: aprovado, nota 8.
+- `luta-360.mp4` (10,4 s, 2K): a luta da abertura no estilo novo, com a câmera dando a volta completa em torno do Valente e do dragão. Crítica em `critica-luta-360.md`: aprovado, nota 8. Enviada em 30/12/2026, aguardando resposta. Mesmo autor do dragão a citar.
