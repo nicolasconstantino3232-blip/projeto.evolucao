@@ -1,6 +1,6 @@
 """CENÁRIO EM 2K SEM REDESENHAR TUDO: poucos quadros-chave do cenário (cor, luz do sol separada e distância) e, para cada quadro do filme, a câmera anda DENTRO deles com paralaxe de verdade.
 Sombra de quem se mexe: passe pequeno que diz quanto do sol cada ponto ainda recebe; a cor final tira só a luz do sol, então sombra em cima de sombra não escurece duas vezes."""
-import numpy as np, cv2, OpenEXR
+import os, numpy as np, cv2, OpenEXR
 def le(aq):
     """camadas do EXR do Blender → dict com cor, sol (o que o sol pôs), z"""
     n = {}
@@ -35,3 +35,19 @@ def entre(ka, Ca, kb, Cb, C, u):
 def sombra(cor, sol, V, tinta=(.96, .98, 1.10)):
     """V (h, w) 0..1 = quanto do sol chega depois das pessoas"""
     V = cv2.resize(V.astype(np.float32), (cor.shape[1], cor.shape[0]), interpolation=cv2.INTER_CUBIC).clip(0, 1)[..., None]; s = cor-sol*(1-V); return np.maximum(s, 0)*(1+(np.array(tinta, np.float32)-1)*(1-V))
+_L = {}
+def le_guarda(aq, max_=6):
+    """le() com memória curta: quadros seguidos usam os mesmos vizinhos"""
+    if aq not in _L:
+        while len(_L) >= max_: _L.pop(next(iter(_L)))
+        k = le(aq); k['sol'] = np.maximum(k['cor']-k['sol'], 0); _L[aq] = k   # aqui 'sol' já é a imagem SEM o sol
+    return _L[aq]
+def junta_vizinhos(d, f, C, viz=(-2, -1, 1, 2)):
+    """cenário do quadro f com o grão tirado pelos vizinhos: cada um vem para a câmera de f pela distância de cada ponto, é preso à faixa de cor que o quadro f mostra ali (galho que não casa não deixa fantasma) e entra na média. Sem isto a pincelada ferve.
+    d = pasta com f0000.exr; C(i) = câmera do quadro i"""
+    k0 = le_guarda(f'{d}/f{f:04d}.exr'); C0 = C(f); A = np.concatenate([k0['cor'], k0['sol']], -1).astype(np.float32); ker = np.ones((3, 3), np.uint8); lo, hi = [np.dstack([fn(A[..., i], ker) for i in range(6)]) for fn in (cv2.erode, cv2.dilate)]; S, P = A.copy(), np.ones(A.shape[:2], np.float32)
+    for v in viz:
+        aq = f'{d}/f{f+v:04d}.exr'
+        if not os.path.exists(aq): continue
+        a, b, p, z = leva(le_guarda(aq), C(f+v), C0); r = z/np.maximum(k0['z'], 1e-3); w = p*((r > .95) & (r < 1.05)); S += np.clip(np.concatenate([a, b], -1), lo, hi)*w[..., None]; P += w
+    S /= P[..., None]; return dict(cor=S[..., :3], sem=S[..., 3:], z=k0['z'], peso=P)

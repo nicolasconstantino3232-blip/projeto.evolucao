@@ -11,7 +11,7 @@ def v_giro(q, f=0., mao=1.):
 palma = lambda h, i: h.maos[i][0].matrix_world@V((0, 0, .062))   # meio da mão: 0 = E, 1 = D
 # ---------------------------------------------------------------- 1. dentro da boca: 0,0 a 3,1 s · "Essa é a Nina, escovando o dente de um dragão."
 class DentroDaBoca(Plano):
-    n = 93; chaves = 8
+    n = 93
     def monta(s):
         s.B = BC.Boca(4.6, z0=.20, z1=1.96); s.B.escovado('cima', 6); [setattr(o, 'hide_render', True) for o in s.B.o if o.name.startswith('bd_baba')]; s.NI = nina(); luz_gente(); s.ES = BC.Escovao(); C_ = BC.Escovao.COMP; h = s.F = Folha(s.NI, lugar=(-.17, 5.24, 0), giro=6.)
         s.C = girando((0, (-.02, 5.0), 1.46, 9, 1.30, (.03, 5.0, 1.50), 23), (46, (-.02, 5.1), 1.92, -2, 1.42, (.03, 5.2, 1.40), 23., 's'), (70, (-.02, 5.2), 2.78, -5, 1.26, (.0, 5.2, 1.22), 18.5, 's'), (92, (-.02, 5.2), 2.98, 3, 1.10, (.0, 5.2, 1.20), 18., 'd'))
@@ -55,7 +55,7 @@ class Lingua:
 def bicho_morto(D, fim):
     B = FolhaBicho(D, pos=POSB, giro=-2., parado=40., fixo=FIXO); [B.col(k, (0, (v, 0, 0))) for k, v in PRANCHA.items()]; B.col('olhos', (0, 0.)); B.col('asaE', (0, (22, 30, 0))).col('asaD', (0, (22, -30, 0))).col('r0', (0, RABO['r0'])).col('r3', (0, (-2, 0, 14))).col('r6', (0, RABO['r6'])); return B
 class BichoMorto(Plano):
-    n = 64; chaves = 6
+    n = 64
     def monta(s):
         D = s.D = dragao_cel.Dragao(); D.luz(); B = s.BI = bicho_morto(D, s.n); T1, T2 = 36, 45
         for t, e in ((T1, 1.), (T2, .7)): # a cabeça mole leva a pancada, afunda e volta balançando
@@ -78,7 +78,7 @@ class BichoMorto(Plano):
 # ---------------------------------------------------------------- 3. o olho: 5,25 a 6,9 s · "Por mais um minuto."
 class Olho(Plano):
     """bem de perto no olho fechado: a pálpebra treme, abre uma fresta, procura, e fecha. é a pista de que ele volta"""
-    n = 50; chaves = 6
+    n = 50
     def monta(s):
         D = s.D = dragao_cel.Dragao(); D.luz(); B = s.BI = bicho_morto(D, s.n); s.OL = V((.71, 4.43, 1.50))
         B.col('olhos', (0, 0.), (13, 0., 'h'), (15, .16), (17, .04), (19, .10), (21, .42, 's'), (30, .38), (35, 0., 'a'), (s.n, 0.)); c = PRANCHA['cab']; q = PRANCHA['queixo']; B.col('cab', (12, (c, 0, 0)), (15, (c-1.0, 0, .8)), (18, (c+.3, 0, -.3)), (23, (c-2.4, 0, 1.2), 's'), (31, (c-2.2, 0, 1.2)), (39, (c, 0, 0), 's')); B.col('queixo', (12, (q, 0, 0)), (22, (q-2.5, 0, 0)), (34, (q, 0, 0), 's')); B.assa(s.n+4)
@@ -98,7 +98,7 @@ def onda(B, f, dur, **K):
     return B
 class GolpeCorre(Plano):
     """de trás do herói: ele pequeno, correndo; o bicho enorme abre a boca"""
-    n = 26; chaves = 5
+    n = 26
     def monta(s):
         D = s.D = dragao_cel.Dragao(); D.luz(); B = s.BI = bicho_vivo(D); onda(B, 0, 9, p0=-6, p1=2, p2=-4, p3=-22, cab=-52, queixo=20); onda(B, 11, 7, p0=26, p1=14, p2=2, p3=-20, cab=-34, queixo=52); B.col('asaE', (9, (-6, -8, 0), 's'), (18, (12, 14, 0), 'd')).col('asaD', (9, (-6, 8, 0), 's'), (18, (12, -14, 0), 'd')); B.assa(s.n+4)
         s.VA = valente(); luz_gente(); s.ES = Espada(); s.y0 = -1.75
@@ -108,7 +108,7 @@ class GolpeCorre(Plano):
     def marca(s, f): b, na, _ = s.D.ponta(); return dict(boca=b, nariz=na, heroi=(-.42+.012*f, s.y0+f*VEL_CORRIDA, 0.), corpo=(1.0, 8.4, 2.2))
 class GolpeSalto(Plano):
     """de lado e de baixo: ele cruza a tela na diagonal, a espada desce no 'mata'"""
-    n = 22; chaves = 3; HIT = 18
+    n = 22; HIT = 18
     def monta(s):
         H_ = s.HIT; D = s.D = dragao_cel.Dragao(); D.luz(); B = s.BI = bicho_vivo(D, p0=22, p1=12, p2=2, p3=-20, cab=-36, queixo=46); onda(B, 0, 13, p0=44, p1=20, p2=2, p3=-26, cab=-34, queixo=56); [B.col(k, (H_, v)) for k, v in (('p0', (46, 0, 0)), ('p1', (21, 0, 0)), ('cab', (-34, 0, 0)))]; [B.col(k, (H_+4, v, 'D')) for k, v in (('p0', (60, 0, -10)), ('p1', (30, 0, -10)), ('cab', (-20, 0, -26)))]; B.assa(s.n+4)
         VA = s.VA = valente(); luz_gente(); s.ES = Espada(); h = s.F = Folha(VA, lugar=(-2.4, 2.9, .2), giro=74.); C_ = Espada.COMP
@@ -125,7 +125,7 @@ class GolpeSalto(Plano):
     def luz_brasa(s, f): g, p = s.F.vr; s.luzg = s.luzg or g+(p-g)*.8+V((0, -.35, .1)); return s.luzg, 260.*(1., .8, .5, .28)[min(3, f-18)]
 class GolpeCai(Plano):
     """ele pousa de costas para o bicho; a cabeça desaba atrás, levanta poeira, e ele já está sorrindo para a câmera"""
-    n = 23; chaves = 4; BAQUE = 11
+    n = 23; BAQUE = 11
     def monta(s):
         q = s.BAQUE; D = s.D = dragao_cel.Dragao(); D.luz(); B = s.BI = bicho_vivo(D, p0=52, p1=24, p2=-4, p3=-34, cab=-50, queixo=30)
         for j, k in enumerate(('p0', 'p1', 'p2', 'p3', 'cab', 'queixo')): v = PRANCHA[k]; B.col(k, (q-1+(j == 5), (v, 0, 0), 'a'), (q+3, (v-(5 if j in (0, 4) else 0), 0, 0), 'd'), (q+7, (v, 0, 0), 'a'))
@@ -144,7 +144,7 @@ class GolpeCai(Plano):
 from objetos_cel import *
 class Premio(Plano):
     """peito para cima, bicho caído atrás. o saco cai na mão, os microfones brotam da borda, e a Nina passa ao fundo com a vassoura"""
-    n = 65; chaves = 6
+    n = 65
     def monta(s):
         D = s.D = dragao_cel.Dragao(); D.luz(); s.BI = bicho_morto(D, s.n); s.BI.assa(s.n+4); s.BI.pose(0, **G7); VA = s.VA = valente(); luz_gente(); P = (-.40, .55, 0); h = s.F = Folha(VA, lugar=P, giro=6.); h.pes('E', ((-.52, .50), -14)); h.pes('D', ((-.28, .60), 24)); q = 10; m = 34   # q = o saco bate na mão; m = microfones
         h.col('quad', (0, (0, 0, -.02)), (q, (.01, 0, -.012)), (q+3, (.012, 0, -.045), 'd'), (q+9, (0, 0, -.015), 's'), (m-4, (-.02, 0, -.012)), (m+4, (.03, 0, -.022), 's'), (s.n, (.025, 0, -.018))); h.col('tronco', (0, (-4, 0, 6)), (q, (-7, 0, 10)), (q+3, (0, 4, 8), 'd'), (q+10, (-5, 0, 4), 's'), (m-5, (-3, 0, 8)), (m+4, (-9, -4, -14), 's'), (s.n-14, (-9, -4, -13)), (s.n-6, (-6, -6, -10), 's'))
@@ -170,7 +170,7 @@ class Premio(Plano):
 # ---------------------------------------------------------------- 6. a volta: 11,4 a 13,05 s · "Só que o chefão volta."
 class Volta(Plano):
     """as brasas do chão se juntam, o corpo se refaz de baixo para cima, os olhos acendem, e ele ruge na palavra volta"""
-    n = 50; chaves = 5; RUGE = 27
+    n = 50; RUGE = 27
     def monta(s):
         r = s.RUGE; D = s.D = dragao_cel.Dragao(); D.luz(); B = s.BI = bicho_vivo(D, p0=70, p1=30, p2=0, p3=-40, cab=-40, queixo=4); onda(B, 6, 12, p0=34, p1=18, p2=2, p3=-22, cab=-20, queixo=4); onda(B, 19, 6, p0=-8, p1=-2, p2=-8, p3=-18, cab=-46, queixo=10); onda(B, r-1, 4, p0=34, p1=18, p2=2, p3=-24, cab=-36, queixo=58, modo='d')
         for t in range(r+6, s.n+4, 3): k = 1 if (t//3) % 2 else -1; B.col('cab', (t, (-36+1.6*k, 1.2*k, 2.2*k))); B.col('queixo', (t, (58+2.5*k, 0, 0)))
@@ -195,7 +195,7 @@ class Dia3(GolpeSalto):
 # ---------------------------------------------------------------- 8. alguém tem que limpar: 15,1 a 19,3 s · "E alguém tem que limpar tudo... antes."
 class Limpa(Plano):
     """ela varre as moedas e escamas; o Valente cruza a frente olhando o celular e deixa pegada no chão limpo; ela para, olha a pegada, olha para nós. no 'antes', o olho do bicho abre atrás dela"""
-    n = 128; chaves = 8; ABRE = 88
+    n = 128; ABRE = 88
     def monta(s):
         import olho_cel; D = s.D = dragao_cel.Dragao(); D.luz(); s.BI = bicho_morto(D, s.n); s.BI.assa(s.n+4); s.BI.pose(0, **G7); bpy.context.view_layer.update(); [setattr(o, 'hide_render', True) for o in D.m if len(o.data.vertices) == 514]; OL = V((.71, 4.43, 1.50)); s.OC = olho_cel.OlhoCel(D, OL+V((-.02, -.06, .04)), (-.52, -.85, .06), 1.15); a_ = s.ABRE
         s.A = Coluna([(*k, 'c')[:3] for k in [(0, (0., 0., 0., 1., 0.)), (a_-6, (0., 0., 0., 1., 0.), 'h'), (a_-3, (.06, 0, 0, 1., .4)), (a_, (0., 0, 0, 1., .8)), (a_+7, (.95, .25, 0, .8, 0.), 's'), (a_+14, (.95, .25, 0, .45, 0)), (a_+20, (.90, -.30, -.10, .42, 0), 's'), (s.n, (.88, -.30, -.10, .40, 0))]])

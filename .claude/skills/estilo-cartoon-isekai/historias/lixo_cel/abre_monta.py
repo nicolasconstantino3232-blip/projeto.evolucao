@@ -62,6 +62,16 @@ def rastro(T, C, f, n=5, cor=('#fff6cc', '#ffd257'), dur=6):
     for i in L: e = (i-f+dur)/dur; g_, p_ = np.array(C.J[i]['p']['cabo']), np.array(C.J[i]['p']['ponta']); a = px(cam(C.J[f]), g_+(p_-g_)*(1-.62*e)); b = px(cam(C.J[f]), p_+(p_-g_)*.03); A.append(a[:2]); B.append(b[:2])
     def curva(P): P = np.array(P); t = np.arange(len(P)); u = np.linspace(0, len(P)-1, len(P)*5); return np.stack([np.interp(u, t, P[:, k]) for k in (0, 1)], 1) if len(P) < 4 else np.stack([__import__('scipy.interpolate', fromlist=['x']).PchipInterpolator(t, P[:, k])(u) for k in (0, 1)], 1)
     a, b = curva(A), curva(B); T.poli(np.concatenate([b, a[::-1]]), cor[1], .55, 2.); m = a+(b-a)*.55; T.poli(np.concatenate([b, m[::-1]]), cor[0], .88, 1.5)
+def rastro_arco(T, C, f, dur=5, cor=('#fffbe6', '#ffd257')):
+    """rastro da lâmina como arco de verdade: gira a direção da espada no espaço entre um quadro e outro, então golpe rápido não vira quina"""
+    L = list(range(max(0, f-dur), f+1)); c = cam(C.J[f]); g_ = np.array([C.J[i]['p']['cabo'] for i in L]); p_ = np.array([C.J[i]['p']['ponta'] for i in L]); d = p_-g_; n = np.linalg.norm(d[0]); d /= np.linalg.norm(d, axis=1)[:, None]; A, B, E_ = [], [], []
+    for i in range(len(L)-1):
+        w = math.acos(max(-1, min(1, float(d[i]@d[i+1]))))
+        for k in np.linspace(0, 1, 10, endpoint=i == len(L)-2): u = (d[i]*math.sin((1-k)*w)+d[i+1]*math.sin(k*w))/math.sin(w) if w > .02 else d[i]*(1-k)+d[i+1]*k; o = g_[i]*(1-k)+g_[i+1]*k; e = (i+k)/(len(L)-1); A.append(px(c, o+u*n*(1-.50*e))[:2]); B.append(px(c, o+u*n*1.02)[:2]); E_.append(e)
+    for q, co, al in ((0., cor[1], .55), (.45, cor[0], .85)):
+        m = np.zeros((H, W), np.uint8)
+        for i in range(len(A)-1): a0, a1, b0, b1 = (np.array(v) for v in (A[i], A[i+1], B[i], B[i+1])); a0, a1 = a0+(b0-a0)*q, a1+(b1-a1)*q; P_ = np.clip(np.array([a0, a1, b1, b0]), -4000, 6000); t = np.zeros_like(m) if False else m; cv2.fillConvexPoly(t, np.round(P_*16).astype(np.int32), int(255*E_[i+1]**1.2), cv2.LINE_AA, 4)
+        T.cobre(cv2.GaussianBlur(m, (0, 0), 1.6).astype(np.float32)/255, hx(co), al)
 def garra(T, C, f, dur=6):
     """quatro riscos das unhas: do começo ao fim da patada"""
     for n in range(4):
@@ -116,12 +126,12 @@ def ef_luta(T, f, C):
         X, Y, M = C.p(f, 'boca'); u = sua((f-111)/14); T.claro(X, Y, M*.75, '#ff7a20', .75*u); g = np.random.default_rng(5)
         for i in range(46): t0 = g.uniform(108, 122); dur = g.uniform(6, 11); k = (f-t0)/dur; a = g.uniform(0, 6.283); D = M*g.uniform(.8, 2.0); at = lambda e: (X+math.cos(a)*D*(1-e), Y+math.sin(a)*D*(1-e)*.8); 0 < k < 1 and T.risco(at(max(0, k*k-.10)), at(k*k), g.uniform(8, 18), ('#ffd257', '#ff8a2a')[i % 2], min(1, 3*k))
     if 125 <= f <= 175:
-        b, S, _, _, r0, r1 = _fogo(C, f); q = lambda v: px(cam(C.J[f]), v); R0, R1, S_ = q(r0), q(r1), q(S); av2 = sua((f-129)/5)*1.1; fi2 = 1-1.15*sua((f-167)/7); av2 > .02 and fi2 > .02 and T.jato(R0[:2], R1[:2], S_[2]*.16, S_[2]*.52, f, av2, fi2, semente=9); k = min(1, max(0, f-128)/4)*min(1, max(0, 170-f)/5)
-        k > 0 and (T.claro(S_[0], S_[1], S_[2]*.7, '#ffd890', .55*k), T.faiscas(S_[0], S_[1], (f % 4)/30+.01, 12, .9, f//4), T.brasas(f, 40, 4, a=.95*k)); t = f-128; 0 <= t < 3 and T.estrela(S_[0], S_[1], S_[2]*.5*(1-.25*t), t, 10)
+        b, S, _, _, r0, r1 = _fogo(C, f); q = lambda v: px(cam(C.J[f]), v); R0, R1, S_ = q(r0), q(r1), q(S); av2 = sua((f-129)/5)*1.1; fi2 = 1-1.15*sua((f-163)/6); av2 > .02 and fi2 > .02 and T.jato(R0[:2], R1[:2], S_[2]*.16, S_[2]*.52, f, av2, fi2, semente=9); k = min(1, max(0, f-128)/4)*min(1, max(0, 170-f)/5)
+        k > 0 and (T.claro(S_[0], S_[1], S_[2]*.6, '#ffd890', .34*k), T.faiscas(S_[0], S_[1], (f % 4)/30+.01, 12, .9, f//4), T.brasas(f, 40, 4, a=.95*k)); t = f-128; 0 <= t < 3 and T.estrela(S_[0], S_[1], S_[2]*.5*(1-.25*t), t, 10)
     for q in range(134, 172, 5): t = f-q; 0 <= t < 14 and (lambda p: nuvem(T, p[0], p[1], t/30, p[2]*.19, q, PO, .45, .75, 8))(C.p(f, 'pes', q))   # empurrado para trás
-    for i, q in enumerate(range(166, 186, 3)): t = f-q; 0 <= t < 34 and (lambda p: nuvem(T, p[0], p[1]-t*p[2]*.012, t/30, p[2]*(.36 if i % 2 else .20), 300+q, CINZA, 1.1, .7, 10))(C.p(f, 'golpe' if i % 2 else 'boca', min(q, 175) if i % 2 else q))
+    for i, q in enumerate(range(166, 181, 3)): t = f-q; 0 <= t < 20 and (lambda p: nuvem(T, p[0], p[1]-t*p[2]*.012, t/30, p[2]*(.36 if i % 2 else .20), 300+q, CINZA, .66, .7, 10))(C.p(f, 'golpe' if i % 2 else 'boca', q))
     # 5. o troco
-    183 <= f <= 192 and rastro(T, C, f); t = f-188; 0 <= t < 14 and pancada(T, C, f, t, 188, .95); deriva(T, C, f, 204, 211, 2, .13); lascas(T, C, f, 204, (*p0('pes', 204)[:2], .03), 7, .7)
+    184 <= f <= 192 and rastro_arco(T, C, f); t = f-188; 0 <= t < 14 and pancada(T, C, f, t, 188, .95); deriva(T, C, f, 204, 211, 2, .13); lascas(T, C, f, 204, (*p0('pes', 204)[:2], .03), 7, .7)
     # 6. o rugido, e o herói arranca para o golpe final
     t = f-221
     if t >= 0: X, Y, M = C.p(f, 'boca'); T.claro(X, Y, M*.8, '#ff7a22', .55*sua(t/4)); T.velocidade(f, X, Y, 40, .42, '#fff2e0', 620); [(lambda k: k < 13 and T.aro(X, Y, M*(.30+.28*k), 24*(1-k/13), '#ffe2b8', .5*(1-k/13), .85))(t-d) for d in range(0, t+1, 5)]; T.brasas(f, 24, 8, a=.8*sua(t/4))
@@ -129,7 +139,7 @@ def ef_luta(T, f, C):
     if 0 <= t < 16: X, Y, M = C.p(f, 'pes', 232); [nuvem(T, X+M*dx, Y, t/30, M*.27, 70+j, PO, .55, .85, 10) for j, dx in enumerate((-.18, .20))]; T.aro(X, Y, M*(.2+.20*t), 24*max(0, 1-t/8), '#fff2d8', .5*max(0, 1-t/8), .24)
 def ef_salto(T, f, C):
     H_ = 18
-    if 14 <= f <= 21: rastro(T, C, f)
+    if 14 <= f <= 21: rastro_arco(T, C, f, 6)
     t = f-H_
     if t >= 0:
         X, Y, M = C.p(f, 'golpe', H_); t < 3 and T.estrela(X, Y, M*(.62-.10*t), t, 11); T.claro(X, Y, M*1.3, '#ffd27a', .8*(1-t/5)); T.faiscas(X, Y, (t+1)/30, 46, 1.35, 5); T.aro(X, Y, M*(.35+.36*t), 40*(1-t/6), '#fff2c8', .85*(1-t/6)); T.velocidade(f, X, Y, 40, .55*(1-t/6), '#fff6e0', 420+t*90)
@@ -204,8 +214,8 @@ def tx_olho(T, f, C):
 def tx_luta(T, f, C):
     vida = 1. if f < 188 else 1-.16*sua((f-188)/4); T.bicho(720, 420, 40, 'Dragão de Brasa', vida, sua((f-2)/6), dano=1. if 188 <= f < 200 else None)
     def num(ref, t, txt, dx, dy, tam, cor, tinta): X, Y, M = C.p(f, 'golpe', ref); T.texto(min(1080, max(330, X+dx)), Y-M*dy-t*12, txt, tam*pop(t), cor, min(1, (22-t)/6), cont=15, tinta=tinta)
-    t = f-19; 0 <= t < 16 and (lambda q: grito(T, 'NHAC!', min(1040, q[0]+250), q[1]-q[2]*.75-t*3, 170*pop(t), 8, min(1, (16-t)/5), ('#ffffff', '#ffd0a0')))(C.p(f, 'boca', 18))
-    t = f-49; 0 <= t < 22 and num(48, t, '-120', 60, .75, 170, '#ff8a80', (90, 10, 24)); t = f-189; 0 <= t < 22 and num(188, t, '-1.600', 60, .70, 170, '#fff3c4', (120, 20, 24))
+    t = f-19; 0 <= t < 16 and (lambda q: grito(T, 'NHAC!', 1010, 700-t*3, 180*pop(t), 8, min(1, (16-t)/5), ('#ffffff', '#ffd0a0')))(C.p(f, 'boca', 18))
+    t = f-49; 0 <= t < 22 and num(48, t, '-120', 60, .75, 170, '#ff8a80', (90, 10, 24)); t = f-189; 0 <= t < 22 and T.texto(1080, 690-t*5, '-1.600', 170*pop(t), '#fff3c4', min(1, (22-t)/6), cont=15, tinta=(120, 20, 24))
     t = f-223; 0 <= t < 17 and grito(T, 'ROOAR!', 760+8*math.sin(t*2.3)*math.exp(-t/9), 640, 210*pop(t), -5, min(1, (17-t)/5), ('#ffe2a0', '#ff6a2a'))
 def tx_salto(T, f, C):
     t = f-18
@@ -225,8 +235,11 @@ tx_dia1, tx_dia2, tx_dia3 = dia(1), dia(47), dia(112)
 def tx_limpa(T, f, C):
     t0 = Q(17.44+AV, 'limpa'); t = f-t0; a = sua(t/5); s = max(0, 10-max(0, t)//30); t >= 0 and T.relogio(s, a, y=470, tam=180, alerta=True, pulo=math.exp(-(t % 30)/4), rotulo='ELE VOLTA EM')
 # ---------------------------------------------------------------- junta os passes
+def cenario(base, f, CA):
+    """cenário pintado do quadro f, com sol e só com a luz do céu. todo quadro tem o seu desenho; os vizinhos só tiram o grão"""
+    J = lambda i: cam(json.load(open(f'{base}/f{i:04d}.json'))); d = FV.junta_vizinhos(base, f, J); s = lambda x: cv2.resize(P.kuwahara(P.tira_ponto(P.srg(np.maximum(x, 0)).astype(np.float32)), 5).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1); return s(d['cor']), s(d['sem']*np.array([.96, .98, 1.10], np.float32))
 def compoe(a):
-    pa, corte, pl, f = a; d = f'{pa}/{pl}'; o = f'{pa}/x_{corte}'; C = Ctx(pa, pl); CA = cam(C.J[f]); base = f'{pa}/salto' if pl in ('dia2', 'dia3') else d; KS = sorted(int(os.path.basename(x)[1:5]) for x in glob.glob(base+'/f*.json')); i = max([k for k in KS if k <= f], default=KS[0]); j = min([k for k in KS if k > i], default=None); ka, Ca = chave(base, i); kb, Cb = chave(base, j) if j is not None and f > i else (None, None); im, so = FV.entre(ka, Ca, kb, Cb, CA, (f-i)/(j-i) if kb is not None else 0.)
+    pa, corte, pl, f = a; d = f'{pa}/{pl}'; o = f'{pa}/x_{corte}'; C = Ctx(pa, pl); CA = cam(C.J[f]); base = f'{pa}/salto' if pl in ('dia2', 'dia3') else d; im, so = cenario(base, f, CA)
     up = lambda v, s: cv2.GaussianBlur(cv2.resize(cv2.medianBlur(v.astype(np.float32), 3), (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), s)[..., None]; sv = cv2.imread(f'{d}/s{f:04d}.png'); hz = HZ.chao_visto(CA.M, C.J[f]['lente'], sv.shape[1], sv.shape[0]); v = sv.min(2).astype(np.float32)/255; V = np.clip((P.lin(v)/.70-.22)/.55, 0, 1); V = 1-(1-V)*hz; V = up(V, 2.6).clip(0, 1); im, tom = ceu(corte, im, so, V)
     if os.path.exists(f'{d}/b{f:04d}.png'): b = P.lin(cv2.imread(f'{d}/b{f:04d}.png').min(2).astype(np.float32)/255); b = b*hz; b = up(b, 2.2).clip(0, 1.4); im = im+(so*2.6+.05)*b*P.lin(hx({'volta': '#ff7a22', 'luta': '#ff7a22'}.get(pl, '#ffd27a')).astype(np.float32))   # luz de efeito: clareia o chão e recorta a sombra na cor dela
     le = lambda n: (lambda i: i if i.shape[0] == H else cv2.resize(i, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1))(cv2.imread(n, -1).astype(np.float32)/255); g = le(f'{d}/g{f:04d}.png'); al = g[..., 3:]; g = np.dstack([g[..., 2::-1]*al*np.array(tom, np.float32), al])

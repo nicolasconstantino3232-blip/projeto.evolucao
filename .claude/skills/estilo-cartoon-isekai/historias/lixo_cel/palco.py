@@ -3,7 +3,7 @@ python palco.py <plano> calcula|rascunho|fundo|gente|sombra|brasa|mede <pasta> [
 import sys, os, json, time; from prova_mov import *; import dragao_cel, folhas_soltas as FS, horizonte as HZ
 W0, H0 = 1440, 2560; FOLGA = 1.06
 class Plano:
-    n = 60; chaves = 8; patio = True; brasa = ()   # chaves = de quantos em quantos quadros o cenário é redesenhado
+    n = 60; chaves = 1; patio = True; brasa = ()   # chaves = de quantos em quantos quadros o cenário é redesenhado. 1 = todos: com a câmera dando a volta, montar entre chaves quebra os galhos
     def __init__(s, p): s.p = p
     def monta(s): pass
     def calcula(s, pa): pass
@@ -41,7 +41,7 @@ def roda(P, q, pa, faixa):
         for i in L:
             aq = f'{pa}/f{i:04d}'
             if os.path.exists(aq+'.json'): continue
-            t = time.time(); C.mira(i, FOLGA); C.bate(aq+'.exr'); json.dump(anota(LG, LG*16//9), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
+            t = time.time(); C.mira(i, FOLGA if pl.chaves > 1 else 1.); C.bate(aq+'.exr'); json.dump(anota(LG, LG*16//9), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
     if q == 'xfrente': # recorte de quem está na frente: efeito que nasce atrás passa por trás dele
         def filhos(o): return [o]+[x for c in o.children for x in filhos(c)]
         fr = {o.name for r_ in pl.frente() for o in filhos(r_)}; [setattr(o, 'hide_render', True) for o in C.gente if o.name not in fr]; C.saida(W0//2, H0//2, am(3), True)
