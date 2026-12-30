@@ -64,6 +64,7 @@ def ef_salto(T, f, C):
 def ef_cai(T, f, C):
     t = f-4
     if 0 <= t < 16: X, Y, M = C.p(f, 'pes', 4); [nuvem(T, X+M*dx, Y+M*.06, t/30, M*.13, 11+j, PO, .5, 1.2, 9) for j, dx in enumerate((-.34, .30))]
+def tr_cai(T, f, C):
     t = f-11
     if t >= 0: # a cabeça bate no chão: onda de pó para os dois lados
         X, Y, M = C.m(f, (.95, 3.8, .02))
@@ -84,7 +85,7 @@ def ef_volta(T, f, C):
             if not 0 < k < 1: continue
             e = k*k; a0 = np.array(C.m(f, (g.uniform(-2.6, 4.2), g.uniform(4.4, 8.5), 0))[:2]); b0 = np.array(C.m(f, (g.normal(.9, .9), 7., g.uniform(.3, 3.4)))[:2]); no = np.array([-(b0-a0)[1], (b0-a0)[0]])*g.uniform(-.35, .35); at = lambda e: a0*(1-e)+b0*e+no*math.sin(math.pi*e); p1, p0 = at(e), at(max(0, e-.09)); T.risco(p0, p1, g.uniform(9, 22), ('#ffd257', '#ff8a2a', '#ffb040')[i % 3], min(1, (1-k)*4))
         T.claro(X, Y, M*2.4, '#ff7a22', .50*sua(u*1.6)); T.aro(X, Y+M*.5, M*(2.6-2.2*((f % 12)/12)), 16*((f % 12)/12), '#ffb060', .5, .3)
-        for i in range(5): xx, yy, mm = C.m(f, (-1.3+i*1.15, 5.7+(i % 2)*.5, 0)); T.chama(xx, yy, mm*(.55+.25*(i % 2))*sua(f/9)*(1-sua((f-18)/6)), mm*.16, f, i, forca=1.) if f < 24 else None
+        for i, (gx, gy, al, la) in enumerate(((-1.6, 5.3, .75, .24), (-.55, 6.3, 1.45, .40), (.35, 5.6, .55, .20), (1.15, 6.6, 1.7, .46), (1.9, 5.4, .70, .25), (3.0, 6.0, 1.2, .36))): xx, yy, mm = C.m(f, (gx, gy, 0)); k = sua((f-i % 3)/9)*(1-sua((f-17-i % 3)/6)); k > .05 and T.chama(xx, yy, mm*al*k, mm*la*(.5+.5*k), f, i)
     t = f-28
     if t >= 0: # o rugido
         X, Y, M = C.p(f, 'boca'); T.claro(X, Y, M*.9, '#ff7a22', .55); T.velocidade(f, X, Y, 46, .50*max(.25, 1-t/26), '#fff2e0', 560)
@@ -99,7 +100,7 @@ def chuva(T, f, a=.55):
     for i in range(170): v = g.uniform(150, 230); l = g.uniform(70, 170); x = g.uniform(-200, W); y = (g.uniform(0, H+300)+f*v) % (H+300)-200; z = g.uniform(.4, 1.); T.risco((x+y*.10, y), (x+y*.10+l*.10, y+l), 7*z, '#dfe6ff', a*z)
 def ventania(T, f):
     g = np.random.default_rng(8)
-    for i in range(34): v = g.uniform(26, 60); x = (g.uniform(0, W+400)+f*v) % (W+400)-200; y = g.uniform(200, H)+60*math.sin(f*.3+i); r = g.uniform(13, 30); a = f*.4+i; c, s = math.cos(a), math.sin(a); T.poli([(x+c*r, y+s*r), (x-s*r*.45, y+c*r*.45*math.cos(a*1.3)), (x-c*r, y-s*r), (x+s*r*.45, y-c*r*.45*math.cos(a*1.3))], ('#f0852a', '#ffb23c', '#d8501e')[i % 3])
+    for i in range(60): v = g.uniform(26, 60); x = (g.uniform(0, W+400)+f*v) % (W+400)-200; y = g.uniform(200, H)+60*math.sin(f*.3+i); r = g.uniform(16, 52); a = f*.4+i; c, s = math.cos(a), math.sin(a); T.poli([(x+c*r, y+s*r), (x-s*r*.45, y+c*r*.45*math.cos(a*1.3)), (x-c*r, y-s*r), (x+s*r*.45, y-c*r*.45*math.cos(a*1.3))], ('#f0852a', '#ffb23c', '#d8501e')[i % 3])
 def ef_dia1(T, f, C): ef_salto(T, f, C)
 def ef_dia2(T, f, C): ef_salto(T, f, C); chuva(T, f)
 def ef_dia3(T, f, C): ef_salto(T, f, C); ventania(T, f)
@@ -110,12 +111,12 @@ def outono(im):
 def ceu(corte, im, so, V):
     if corte == 'dia2': c = so*.80+im*.10; l = c.mean(-1, keepdims=True); return (c*.62+l*.38)*np.array([.66, .78, 1.02], np.float32), (.66, .74, .94)
     r = im*V+so*(1-V)
-    if corte == 'dia3': return outono(r)*np.array([1.06, .98, .86], np.float32), (1.05, .97, .86)
+    if corte == 'dia3': r = outono(r); l = r.mean(-1, keepdims=True); return (r*.62+l*.38*np.array([1.30, .92, .62], np.float32))*np.array([1.22, .98, .70], np.float32), (1.08, .95, .80)
     return r, (1., 1., 1.)
 IMP = {'salto': 18, 'dia1': 18}   # quadro de impacto: dois tons, um quadro só, seguido de um quadro claro
 def impacto(im, C, f):
     """quadro de impacto de anime: preto-roxo e amarelo claro, riscos saindo do golpe"""
-    l = cv2.GaussianBlur(P.srg(im.clip(0, 1)).astype(np.float32).max(-1), (0, 0), 1.2); m = np.clip((l-.50)/.05, 0, 1)[..., None]; X, Y, M = C.p(f, 'golpe', f); d = np.hypot(PM.np.arange(W)[None]-X, np.arange(H)[:, None]-Y)/M; m = np.maximum(m, np.clip((.55-d)/.05, 0, 1)[..., None]); r = P.lin(hx('#1c0a2c').astype(np.float32))*(1-m)+P.lin(hx('#fff3c4').astype(np.float32))*m; T = Tela(); T.velocidade(f, X, Y, 70, .95, '#fff3c4', 560); T.estrela(X, Y, M*.55, 0, 12, '#ffffff', '#ff9a30'); return P.lin(T.junta(P.srg(r)).clip(0, 1))
+    l = cv2.GaussianBlur(P.srg(im.clip(0, 1)).astype(np.float32)@np.array([.26, .62, .12], np.float32), (0, 0), 1.2); m = np.clip((l-.47)/.05, 0, 1)[..., None]; X, Y, M = C.p(f, 'golpe', f); d = np.hypot(PM.np.arange(W)[None]-X, np.arange(H)[:, None]-Y)/M; m = np.maximum(m, np.clip((.30-d)/.05, 0, 1)[..., None]); r = P.lin(hx('#1c0a2c').astype(np.float32))*(1-m)+P.lin(hx('#fff3c4').astype(np.float32))*m; T = Tela(); T.velocidade(f, X, Y, 70, .95, '#fff3c4', 560); T.estrela(X, Y, M*.55, 0, 12, '#ffffff', '#ff9a30'); return P.lin(T.junta(P.srg(r)).clip(0, 1))
 # ---------------------------------------------------------------- texto e placas do jogo (por cima de tudo, sem desfoque)
 def pop(t, d=7.): return 0. if t < 0 else 1+.30*math.exp(-t/2.2)*math.cos(t*1.2) if t < 14 else 1.
 def etiqueta(T, x, y, t, tam, cor='#ffffff', fundo='#12142a', borda='#e8b84a', a=1., esc=1.):
@@ -137,28 +138,31 @@ def tx_premio(T, f, C):
     t = f-36; t >= 0 and (T.caixa(96, 356, 402, 456, 18, '#d8283a', .96*sua(t/4)), T.bola(148, 406, 16, '#ffffff', 1. if (f//12) % 2 == 0 else .35), T.texto(262, 402, 'AO VIVO', 66, '#ffffff', sua(t/4), cont=0))
 def tx_volta(T, f, C):
     z = 13-f/2.2; f < 27 and T.relogio(max(0, 3-f//9), sua(f/4)*min(1, (27-f)/3), y=470, tam=180, alerta=True, pulo=math.exp(-(f % 9)/3))
-    t = f-27; t >= 0 and (T.bicho(720, 430, 40, 'Dragão de Brasa', sua(t/12), sua(t/3)), 0 <= t < 20 and grito(T, 'ROOOAR!', 720+9*math.sin(t*2.3)*math.exp(-t/9), 2010+7*math.cos(t*2.9)*math.exp(-t/9), 300*pop(t), 5+2*math.sin(t*1.7)*math.exp(-t/6), min(1, (22-t)/5), ('#ffe2a0', '#ff6a2a')))
+    t = f-27; t >= 0 and (T.bicho(720, 430, 40, 'Dragão de Brasa', sua(t/12), sua(t/3)), 0 <= t < 20 and grito(T, 'ROOOAR!', 720+9*math.sin(t*2.3)*math.exp(-t/9), 2110+7*math.cos(t*2.9)*math.exp(-t/9), 300*pop(t), 5+2*math.sin(t*1.7)*math.exp(-t/6), min(1, (22-t)/5), ('#ffe2a0', '#ff6a2a')))
 def dia(n): 
-    def g(T, f, C): etiqueta(T, 720, 430, f'DIA {n}', 150, '#ffffff', a=1., esc=pop(f-1)); T.texto(720, 585, '00:00', 92, '#ff9a8a', 1., cont=8); tx_salto(T, f, C)
+    def g(T, f, C): etiqueta(T, 720, 330, f'DIA {n}', 140, '#ffffff', a=1., esc=pop(f-1)); T.texto(720, 478, '00:00', 84, '#ff9a8a', 1., cont=8); tx_salto(T, f, C)
     return g
 tx_dia1, tx_dia2, tx_dia3 = dia(1), dia(47), dia(112)
 def tx_limpa(T, f, C):
     t0 = Q(17.44, 'limpa'); t = f-t0; a = sua(t/5); s = max(0, 10-max(0, t)//30); t >= 0 and T.relogio(s, a, y=470, tam=180, alerta=True, pulo=math.exp(-(t % 30)/4), rotulo='ELE VOLTA EM')
 # ---------------------------------------------------------------- junta os passes
 def compoe(a):
-    pa, corte, pl, f = a; d = f'{pa}/{pl}'; o = f'{pa}/x_{corte}'; J = json.load(open(f'{d}/g{f:04d}.json')); CA = cam(J); C = Ctx(pa, pl); base = f'{pa}/salto' if pl in ('dia2', 'dia3') else d; KS = sorted(int(os.path.basename(x)[1:5]) for x in glob.glob(base+'/f*.json')); i = max([k for k in KS if k <= f], default=KS[0]); j = min([k for k in KS if k > i], default=None); ka, Ca = chave(base, i); kb, Cb = chave(base, j) if j is not None and f > i else (None, None); im, so = FV.entre(ka, Ca, kb, Cb, CA, (f-i)/(j-i) if kb is not None else 0.)
+    pa, corte, pl, f = a; d = f'{pa}/{pl}'; o = f'{pa}/x_{corte}'; C = Ctx(pa, pl); CA = cam(C.J[f]); base = f'{pa}/salto' if pl in ('dia2', 'dia3') else d; KS = sorted(int(os.path.basename(x)[1:5]) for x in glob.glob(base+'/f*.json')); i = max([k for k in KS if k <= f], default=KS[0]); j = min([k for k in KS if k > i], default=None); ka, Ca = chave(base, i); kb, Cb = chave(base, j) if j is not None and f > i else (None, None); im, so = FV.entre(ka, Ca, kb, Cb, CA, (f-i)/(j-i) if kb is not None else 0.)
     up = lambda v, s: cv2.GaussianBlur(cv2.resize(cv2.medianBlur(v.astype(np.float32), 3), (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), s)[..., None]; sv = cv2.imread(f'{d}/s{f:04d}.png'); hz = int(sv.shape[0]*(1-CHAO.get(pl, .45)))+2; v = sv.min(2).astype(np.float32)/255; V = np.clip((P.lin(v)/.70-.22)/.55, 0, 1); V[:hz] = 1; V = up(V, 2.6).clip(0, 1); im, tom = ceu(corte, im, so, V)
     if os.path.exists(f'{d}/b{f:04d}.png'): b = P.lin(cv2.imread(f'{d}/b{f:04d}.png').min(2).astype(np.float32)/255); b[:hz] = 0; b = up(b, 2.2).clip(0, 1.4); im = im+(so*2.6+.05)*b*P.lin(hx({'volta': '#ff7a22'}.get(pl, '#ffd27a')).astype(np.float32))   # luz de efeito: clareia o chão e recorta a sombra na cor dela
-    le = lambda n: cv2.imread(n, -1).astype(np.float32)/255; g = le(f'{d}/g{f:04d}.png'); al = g[..., 3:]; g = np.dstack([g[..., 2::-1]*al*np.array(tom, np.float32), al])
+    le = lambda n: (lambda i: i if i.shape[0] == H else cv2.resize(i, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1))(cv2.imread(n, -1).astype(np.float32)/255); g = le(f'{d}/g{f:04d}.png'); al = g[..., 3:]; g = np.dstack([g[..., 2::-1]*al*np.array(tom, np.float32), al])
     if os.path.exists(f'{d}/m{f:04d}.png'): m = le(f'{d}/m{f:04d}.png'); ma = m[..., 3:]; m = np.dstack([m[..., 2::-1]*ma*np.array([.70, .62, .86], np.float32)*np.array(tom, np.float32), ma]); g = m+g*(1-ma); al = g[..., 3:]
     b = cv2.resize(al[..., 0], (W//4, H//4), interpolation=cv2.INTER_AREA); b = np.roll(b, 5, 0); b[:int(H/4*(1-CHAO.get(pl, .45)))] = 0; b = cv2.resize(cv2.GaussianBlur(b, (0, 0), 5.5), (W, H))[..., None]; im = im*(1-.42*b*np.array([1., 1., .82], np.float32))   # contato com o chão
-    im = P.junta(im, g, W, raio=0); T = Tela(); E = globals().get('ef_'+corte); E and E(T, f, C); im = T.junta(im)
+    im = P.junta(im, g, W, raio=0); T = Tela()
+    if 'tr_'+corte in globals(): # efeitos que nascem atrás de alguém: desenhados à parte e recortados pela silhueta
+        U = Tela(); globals()['tr_'+corte](U, f, C); xf = cv2.resize(cv2.imread(f'{d}/x{f:04d}.png', -1)[..., 3].astype(np.float32)/255, (W, H), interpolation=cv2.INTER_CUBIC)[..., None].clip(0, 1); im = im*xf+U.junta(im)*(1-xf)
+    E = globals().get('ef_'+corte); E and E(T, f, C); im = T.junta(im)
     if IMP.get(corte) == f: im = P.srg(impacto(P.lin(im.clip(0, 1)), C, f))
     os.makedirs(o, exist_ok=True); cv2.imwrite(f'{o}/c{f:04d}.jpg', (im.clip(0, 1)[..., ::-1]*255).round().astype('uint8'), [1, 98]); return f
 CHAO = dict(limpa=.52, premio=.40, boca=.02, olho=.02)
 def acaba(a):
     pa, corte, pl, f = a; o = f'{pa}/x_{corte}'; import importlib.util as iu; sp = iu.spec_from_file_location('pf', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lixo_lendario', 'prova_fim.py')); pf = iu.module_from_spec(sp); sp.loader.exec_module(pf); h = IMP.get(corte, -9); L = lambda i: P.lin(cv2.imread(f'{o}/c{i:04d}.jpg')[..., ::-1].astype(np.float32)/255).astype(np.float32) if os.path.exists(f'{o}/c{i:04d}.jpg') and (i != h or i == f) else None
-    im = L(f) if f == h else pf.borra(L(f), L(f-1), L(f+1), .40, 9, 60.); im = P.final(P.srg(im).astype(np.float32), INI[corte]+f); C = Ctx(pa, pl); T = Tela(); E = globals().get('tx_'+corte); E and f != h and E(T, f, C); T.legenda(LEG, seg(corte, f)); im = T.texto_por_cima(T.junta(im)); cv2.imwrite(f'{o}/j{f:04d}.jpg', (im.clip(0, 1)[..., ::-1]*255).round().astype('uint8'), [1, 96]); return f
+    im = L(f) if f == h else pf.borra(L(f), L(f-1), L(f+1), .40, 9, 60.); im = P.final(P.srg(im).astype(np.float32), INI[corte]+f); C = Ctx(pa, pl); T = Tela(); E = globals().get('tx_'+corte); E and f != h and E(T, f, C); T.legenda(LEG, seg(corte, f), y=1790); im = T.texto_por_cima(T.junta(im)); cv2.imwrite(f'{o}/j{f:04d}.jpg', (im.clip(0, 1)[..., ::-1]*255).round().astype('uint8'), [1, 96]); return f
 if __name__ == '__main__':
     q, pa = sys.argv[1:3]
     if q == 'lista': # ordem final dos quadros, para o ffmpeg

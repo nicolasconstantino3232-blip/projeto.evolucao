@@ -8,6 +8,7 @@ class Plano:
     def monta(s): pass
     def calcula(s, pa): pass
     def carrega(s, pa): pass
+    def frente(s): return []      # raízes de quem tapa os efeitos de trás
     def folha(s): return []       # [(nome, Folha)] para medir
     def marca(s, f): return {}    # pontos do mundo que os efeitos seguem: nome → (x, y, z)
     def luz_brasa(s, f): return V((0, 0, 1)), 0.   # lugar e força da luz colorida do quadro
@@ -41,6 +42,12 @@ def roda(P, q, pa, faixa):
             aq = f'{pa}/f{i:04d}'
             if os.path.exists(aq+'.json'): continue
             t = time.time(); C.mira(i, FOLGA); C.bate(aq+'.exr'); json.dump(anota(LG, LG*16//9), open(aq+'.json', 'w')); print('fundo', i, round(time.time()-t, 1), flush=True)
+    if q == 'xfrente': # recorte de quem está na frente: efeito que nasce atrás passa por trás dele
+        def filhos(o): return [o]+[x for c in o.children for x in filhos(c)]
+        fr = {o.name for r_ in pl.frente() for o in filhos(r_)}; [setattr(o, 'hide_render', True) for o in C.gente if o.name not in fr]; C.saida(W0//2, H0//2, am(3), True)
+        for i in L:
+            aq = f'{pa}/x{i:04d}'
+            if not os.path.exists(aq+'.png'): C.poe(i); C.bate(aq+'.png')
     if q in ('gente', 'sombra', 'brasa'):
         BR = None
         if q == 'gente': bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.004)); bpy.context.object.is_holdout = True; C.saida(LG, LG*16//9, am(8), True)
