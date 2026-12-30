@@ -53,7 +53,7 @@ def main():
     # 6. a volta: brasas correm, corpo se refaz, ruge
     d = .95; k = T(d); u = k/d; poe(OUT, A('volta', 0), ru(d, 250, 5000)*u**2.2*np.minimum(1, (1-u)*18), .44, 0, .4); poe(OUT, A('volta', 0), som(45+60*u**2)*u**1.4*np.minimum(1, (1-u)*18), .50, 0, .3)
     for i in range(40): poe(OUT, A('volta', 24*g.uniform(.05, 1)**.6), tique(g.uniform(.4, 1.2)), .05, g.uniform(-.8, .8), .4)
-    for i in range(3): poe(OUT, A('volta', i*9), bip(740, .13), .28, 0, .2)
+    for i in range(3): poe(OUT, A('volta', i*7), bip(740, .13), .28, 0, .2)
     poe(OUT, A('volta', 27), baque(1., 38, 1.1), .42, 0, .4); poe(OUT, A('volta', 27), rugido(.90, (130, 205, 170, 92))*np.interp(T(.90), (0, .08, .5, .66, .9), (.8, .38, .38, 1., 1.)), .80, .05, .4); poe(OUT, A('volta', 27), ru(.75, 120, 2400)*np.exp(-T(.75)*3), .20, 0, .4)
     # 7. todo dia: a mesma pancada três vezes
     for c, v in (('dia1', .85), ('dia2', .72), ('dia3', .62)): poe(OUT, A(c, 10), espada(.26), .30*v); golpe(c, .8*v); poe(OUT, A(c, 1), tique(.7), .30, 0, .3); poe(OUT, A(c, 1), pano(.12, 300, 3000), .10)

@@ -140,7 +140,7 @@ def tx_premio(T, f, C):
     if 0 <= t < 24: X, Y, M = C.p(f, 'saco'); v = int(20000*sua(t/11)); T.texto(min(1010, X+60), Y-M*.42-t*3, '+R$ '+f'{v:,}'.replace(',', '.'), 128*pop(t), '#ffdc62', min(1, (24-t)/6), cont=13, brilho=True)
     t = f-36; t >= 0 and (T.caixa(96, 356, 402, 456, 18, '#d8283a', .96*sua(t/4)), T.bola(148, 406, 16, '#ffffff', 1. if (f//12) % 2 == 0 else .35), T.texto(262, 402, 'AO VIVO', 66, '#ffffff', sua(t/4), cont=0))
 def tx_volta(T, f, C):
-    z = 13-f/2.2; f < 27 and T.relogio(max(0, 3-f//9), sua(f/4)*min(1, (27-f)/3), y=470, tam=180, alerta=True, pulo=math.exp(-(f % 9)/3))
+    z = 13-f/2.2; f < 22 and T.relogio(max(1, 3-f//7), sua((f+2)/4)*min(1, (22-f)/3), y=380, tam=180, alerta=True, pulo=math.exp(-(f % 7)/3))
     t = f-27; t >= 0 and (T.bicho(720, 430, 40, 'Dragão de Brasa', sua(t/12), sua(t/3)), 0 <= t < 20 and grito(T, 'ROOOAR!', 720+9*math.sin(t*2.3)*math.exp(-t/9), 2110+7*math.cos(t*2.9)*math.exp(-t/9), 300*pop(t), 5+2*math.sin(t*1.7)*math.exp(-t/6), min(1, (22-t)/5), ('#ffe2a0', '#ff6a2a')))
 def dia(n): 
     def g(T, f, C): etiqueta(T, 720, 330, f'DIA {n}', 140, '#ffffff', a=1., esc=pop(f-1)); T.texto(720, 478, '00:00', 84, '#ff9a8a', 1., cont=8); tx_salto(T, f, C)
