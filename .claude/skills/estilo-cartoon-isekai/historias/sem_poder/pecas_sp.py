@@ -10,6 +10,17 @@ def otto(): return TU.aluno('otto', '#f2cdb0', '#c9842e', '#f0b85a', '#4a6a2a', 
 FIG = [('#f0c8a0', '#3a2a22', '#7a5a44', '#3f9fe0', 'rav'), ('#8a5838', '#1e1a22', '#4a4258', '#e2bc62', 'cha'), ('#e8b48c', '#a8502c', '#e08a4a', '#5fb85a', 'chn'), ('#d79a6c', '#23283a', '#4a587a', '#f0602a', 'tig'), ('#f4d8c4', '#e6c878', '#fff0b8', '#8a5ac8', 'chn'), ('#6e4228', '#2a1a1c', '#6a3a34', '#5ab0ea', 'ben'), ('#ecc09a', '#5a3a6a', '#9a70b8', '#e0609a', 'cha'), ('#b87a50', '#2a2420', '#5a4a40', '#a4d03a', 'rav')]
 PENT = dict(rav=lambda: TU.redemoinho(41), cha=lambda: TU.rabo_chama(42), chn=lambda: E2.chanel(np.random.default_rng(43)), tig=tigela, ben=E2.bento_c)
 def figurante(i): p, c, r, g, k = FIG[i % len(FIG)]; return TU.aluno('fig%d' % i, p, c, r, '#4a3a2a', g, PENT[k], ('#5a6a8a', '#8a4a4a', '#4a7a6a')[i % 3], TU.E.mul(c, .8) if isinstance(TU.E.mul(c, .8), str) else c, rubor=.25, sono=.05)
+def leve(h):
+    """figurante de rascunho: as 50 mechas viram uma peça parada, cadarço e ilhós somem. De 125 peças para 40"""
+    if os.environ.get('LEVE') != '1': return h
+    def ts(o): return [o]+[x for c in o.children for x in ts(c)]
+    O = [o for o in ts(h.raiz) if o.type == 'MESH']; M = [o for o in O if 'mecha' in o.name]; h.tufos = []
+    for o in O:
+        if any(k in o.name for k in ('gm', 'cad', 'ling', 'reb', 'orl')): o.hide_render = o.hide_viewport = True
+        [o.modifiers.remove(m) for m in list(o.modifiers) if m.type == 'SOLIDIFY']
+    if M:
+        with bpy.context.temp_override(active_object=M[0], object=M[0], selected_objects=M, selected_editable_objects=M): bpy.ops.object.join()
+    return h
 RODA = 5.7
 BR = [(14, 12, 10, 30), (40, 16, 40, 118), (96, 14, 40, 130), (30, 22, 30, 100)]   # como cada um espera: braço solto, cruzado, mão na boca, punhos
 def lugar_roda(a, r=RODA): a = a*G; return r*math.cos(a), r*math.sin(a), a/G-90.   # giro que olha para o meio
@@ -18,7 +29,7 @@ class Plateia:
     def __init__(s, n, angs, susto=(), festa=None, olha=None):
         s.F = []
         for i, a in enumerate(angs if os.environ.get('PLAT', '1') == '1' else []):   # PLAT=0: ensaio rápido sem a plateia
-            g = np.random.default_rng(100+i); x, y, gi = lugar_roda(a, RODA+g.uniform(-.15, .35)); F = em_pe(figurante(i), x, y, gi, .12); vive(F, n, 200+i, c=(-6, 0, 0)); d = float(g.integers(0, 5)); K = [(0, *BR[i % len(BR)])]; R_ = [(-99, D(boca=('riso', 'o', 'fala', 'sorriso')[i % 4], olho=1.05, sobr=.2, sobry=.3))]
+            g = np.random.default_rng(100+i); x, y, gi = lugar_roda(a, RODA+g.uniform(-.15, .35)); F = em_pe(leve(figurante(i)), x, y, gi, .12); vive(F, n, 200+i, c=(-6, 0, 0)); d = float(g.integers(0, 5)); K = [(0, *BR[i % len(BR)])]; R_ = [(-99, D(boca=('riso', 'o', 'fala', 'sorriso')[i % 4], olho=1.05, sobr=.2, sobry=.3))]
             for q in susto: b = K[0][1:5]; K += [(q-1+d, *b), (q+6+d, 60, 40, 0, 100, 's'), (q+24+d, 54, 36, 0, 104), (q+38+d, *b, 's')]; R_ += [(q+2+d, D(boca='o', olho=1.3, sobr=-.5, sobry=1.)), (q+34+d, R_[0][1])]
             if festa is not None:
                 K = [k for k in K if k[0] < festa]; h = 14+int(g.integers(0, 4)); K += [(festa+d, *K[-1][1:5])]+[(festa+8+d+j*h, 158 if j % 2 == 0 else 128, 22, 0, 24 if j % 2 == 0 else 60, 's') for j in range(9)]; R_ += [(festa+3+d, D(boca='grito' if i % 2 else 'riso', olho=1., sobr=.3, sobry=.6))]
