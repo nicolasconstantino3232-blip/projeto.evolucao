@@ -45,18 +45,18 @@ def ef_briga(T, f, C):
     po_no_sol(T, f, 26, 4); k = sua((f-62)/7)
     if k > 0: # fogo na mão dela, areia rodando na dele: a luz de cada um pinta em volta
         X, Y, M = C.p(f, 'maoM'); r = M*.085*k; T.claro(X, Y-r, r*3.2, '#ff7a22', .42*k); T.chama(X, Y+r*.2, r*2.5, r*1.3, f, 3); [T.bola(X+r*1.3*math.sin(i*2.1+f*.21), Y-r*(((f*.055+i*.17) % 1)*3.6), 7*(1-((f*.055+i*.17) % 1))+2, ('#ffd257', '#ff8a2a')[i % 2]) for i in range(8)]
-        X, Y, M = C.p(f, 'maoG'); r = M*.105*k; T.claro(X, Y, r*2.6, '#f2cc6a', .28*k)
-        for i in range(70): a = i*2.399+f*(.30-.0012*i); q = i/70; R = r*(.35+1.0*q); x, y = X+math.cos(a)*R, Y-r*1.3*(q-.35)+math.sin(a)*R*.34; T.risco((x-math.sin(a)*-13, y-math.cos(a)*4.5), (x+math.sin(a)*-13, y+math.cos(a)*4.5), 9-3*q, AREIA[1+(i % 2)] if math.sin(a) > -.2 else AREIA[0])
+        X, Y, M = C.p(f, 'maoG'); r = M*.125*k; T.claro(X, Y, r*2.6, '#f2cc6a', .34*k)
+        for i in range(120): a = i*2.399+f*(.30-.0012*i); q = i/120; R = r*(.35+1.0*q); x, y = X+math.cos(a)*R, Y-r*1.3*(q-.35)+math.sin(a)*R*.34; T.risco((x-math.sin(a)*-13, y-math.cos(a)*4.5), (x+math.sin(a)*-13, y+math.cos(a)*4.5), 14-5*q, AREIA[1+(i % 2)] if math.sin(a) > -.2 else AREIA[0])
 def ef_regra(T, f, C):
     po_no_sol(T, f, 40, 5); cx, cy = 720, 1330; t = f-44; F0 = 108
     if 0 <= t and f < F0: # brasa e grão se aproximam em espiral
         u = t/(F0-44); R = 520*(1-u)**1.15+4; a = 2.6+u*u*7.5
         for s_, c, b in ((0, '#ff7a22', '#ffe08a'), (math.pi, '#c8963a', '#fbe6a4')):
-            P_ = lambda w: (cx+math.cos(a-w+s_)*(R+w*70), cy+math.sin(a-w+s_)*(R+w*70)*.62-120*math.sin(u*3.14)); [T.bola(*P_(w), 15*(1-w/.9), c, .5*(1-w/.9)) for w in np.linspace(.75, .08, 9)]; x, y = P_(0); T.claro(x, y, 90, c, .5 if s_ == 0 else .22); T.bola(x, y, 17, c); T.bola(x-3, y-3, 9, b)
+            P_ = lambda w: (cx+math.cos(a-w+s_)*(R+w*70), cy+math.sin(a-w+s_)*(R+w*70)*.62-120*math.sin(u*3.14)); [T.bola(*P_(w), 34*(1-w/1.1)+7, '#5a2016', .8*(1-w/1.1)) for w in np.linspace(1., .05, 16)]; [T.bola(*P_(w), 34*(1-w/1.1), c, .95*(1-w/1.2)) for w in np.linspace(1., .05, 16)]; x, y = P_(0); T.claro(x, y, 190, c, .5 if s_ == 0 else .3); T.bola(x, y, 45, '#5a2016'); T.bola(x, y, 38, c); T.bola(x-6, y-6, 22, b); [T.bola(x+math.cos(i*2.4+f*.3)*(58+14*(i % 3)), y+math.sin(i*2.4+f*.3)*(58+14*(i % 3)), 8, (c, b)[i % 2]) for i in range(7)]
     t = f-F0
     if t >= 0: # os dois viram uma gota de vidro que cai
         y = cy+max(0, t-9)**2*1.9; x = cx; e = math.exp(-t/4); t < 11 and (T.claro(x, cy, 300*(1-t/11), '#e8fbff', .7), T.aro(x, cy, 40+t*32, 13*(1-t/11), '#ffffff', 1-t/11))
-        if y < H+80: r = 46*(1+.5*e); T.claro(x, y, r*2.6, '#bfeeff', .4); T.bola(x, y, r+6, '#3a7a9a', .9); T.bola(x, y, r, '#a8e4f4', .72); T.bola(x+r*.2, y+r*.25, r*.62, '#e0fbff', .55); T.bola(x-r*.34, y-r*.36, r*.26, '#ffffff'); 2 < t < 14 and brilho(T, x+r*.7, y-r*.8, 90*math.sin(math.pi*(t-2)/12))
+        if y < H+80: r = 74*(1+.5*e); T.claro(x, y, r*2.6, '#bfeeff', .4); T.bola(x, y, r+6, '#3a7a9a', .9); T.bola(x, y, r, '#a8e4f4', .72); T.bola(x+r*.2, y+r*.25, r*.62, '#e0fbff', .55); T.bola(x-r*.34, y-r*.36, r*.26, '#ffffff'); 2 < t < 14 and brilho(T, x+r*.7, y-r*.8, 90*math.sin(math.pi*(t-2)/12))
 def compoe(a):
     pa, c, _, f = a; d = f'{pa}/{c}'; o = f'{pa}/x_{c}'; C = Ctx(pa, c); CA = cam(C.J[f]); im, _s, _z = cenario(d, f, CA); tem = lambda i: os.path.exists(f'{d}/f{i:04d}.exr'); i = f if tem(f) else min((q for q in range(max(0, f-9), f+10) if tem(q)), key=lambda q: abs(q-f)); z = FV.le(f'{d}/f{i:04d}.exr')['z']; im = desfoca(im, z, c)*np.array([.955, 1.0, 1.085], np.float32)
     if os.path.exists(f'{d}/g{f:04d}.png'): g = cv2.imread(f'{d}/g{f:04d}.png', -1); g = g.astype(np.float32)/(65535 if g.dtype == np.uint16 else 255); g = cv2.resize(g, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1); al = g[..., 3:]; g = np.dstack([g[..., 2::-1]*al*np.array([1.01, .995, .965], np.float32), al]); im = P.junta(im, g, W, raio=0)

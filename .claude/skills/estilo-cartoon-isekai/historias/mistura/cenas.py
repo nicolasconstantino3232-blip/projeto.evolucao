@@ -104,7 +104,7 @@ class Regra(Cena):
     def monta(s): s.F = ()
     def poe(s, f): pass
     def pontos(s, f): return D(meio=(0, 5.2, 2.35))
-    def camera(s, f): return s.cam(f, (0, (0, .8, 1.25), (0, 8, 1.35), 34.), (40, (0, 2.2, 1.75), (0, 11.5, 2.40), 40., 's'), (144, (0, 3.6, 2.05), (0, 11.5, 2.45), 44., 's'))
+    def camera(s, f): return s.cam(f, (0, (0, .4, 1.25), (0, 8, 1.35), 33.), (40, (0, 1.3, 1.75), (0, 11.5, 2.32), 37., 's'), (144, (0, 1.95, 1.95), (0, 11.5, 2.36), 38., 's'))
 CENAS = dict(cadeira=Cadeira, suco=Suco, pao=PaoCena, briga=Briga, regra=Regra)
 def recorte(): # o que fica na frente da gente vira buraco no passe dela
     O = RF.mesa_principal(); K = RF.Bloco('cadeiras', 1., .010, 2); [RF.cadeira(K, x, LY+.06) for x in (-X, 0, X)]; O.append(K.fim()); return O
