@@ -134,7 +134,11 @@ def ef_placa(T, f, C):
     t = f-49; 0 <= t < 20 and T.poeira(X, Y+M*.8, t/30, 12, M*.22, 50, ('#6a4a5a', '#a08090', '#d0b8c4'))
 def ef_escolha(T, f, C):
     al = .5+.5*math.sin(f*.21); v = max(0, al-.25)*(1-.5*sua((f-60)/30)); T.claro(150, 760, 1150, '#ff3a3a', .30*v); T.claro(1290, 700, 1100, '#ff3a3a', .30*max(0, .75-al)*(1-.5*sua((f-60)/30)))
-    for q, n in ((8, 'bu1'), (14, 'bu1'), (20, 'bu2'), (27, 'bu2')): p = C.J[f]['p'][n]; pe_de_po(T, C, f, q, (p[0], p[1]-1.6, 0), .6, 4, ('#4a4478', '#6a62a0', '#9a92cc'), 1.); pedras(T, C, f, q, (p[0], p[1]-1.2, 0), 10, 1.1, ('#3a3460', '#5a5490', '#8a82b8'))
+    T2 = Tela()
+    for q, n in ((8, 'bu1'), (14, 'bu1'), (20, 'bu2'), (27, 'bu2')): p = C.J[f]['p'][n]; pe_de_po(T2, C, f, q, (p[0], p[1]-1.6, 0), .95, 7, ('#4a4478', '#6a62a0', '#9a92cc'), 1.); pedras(T2, C, f, q, (p[0], p[1]-1.2, 0), 10, 1.1, ('#3a3460', '#5a5490', '#8a82b8'))
+    jm = f'{C.pa}/{C.c}/m{f:04d}.png'
+    if os.path.exists(jm): T2.t *= 1-cv2.resize(cv2.imread(jm, -1)[..., 3].astype(np.float32)/255, (W, H), interpolation=cv2.INTER_CUBIC)[..., None].clip(0, 1)   # poeira das feras passa atrás dos amigos
+    T.t = T.t*(1-T2.t[..., 3:])+T2.t; T.usa = True
     for n, e, t0 in (('mD', 'som', 38), ('mJ', 'gelo', 44), ('mI', 'gravidade', 41), ('mB', 'planta', 47)):
         t = f-t0
         if t < 0: continue
