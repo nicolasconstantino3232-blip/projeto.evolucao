@@ -105,7 +105,7 @@ def ef_ladoa(T, f, C):
         for q in range(64, 119, 6): t = f-q; 0 <= t < 30 and nuvem(T, x+m*.1*math.sin(q), y-m*(.55+.028*t), t/30, m*.17, q, CINZA, 1.0, .55, 8)
         for i in range(5): t = f-74-i*8; g_ = np.random.default_rng(i); 0 <= t < 34 and (lambda xx, yy, a: T.poli([(xx+math.cos(a)*34, yy+math.sin(a)*16), (xx-math.sin(a)*20, yy+math.cos(a)*14), (xx-math.cos(a)*34, yy-math.sin(a)*16), (xx+math.sin(a)*20, yy-math.cos(a)*14)], '#8fd08a' if t < 18 else '#5a4a4a'))(x+g_.uniform(-140, 140)+8*math.sin(t*.4+i)*4, y-m*.3-t*15, t*.3+i)   # notas de dinheiro subindo
 def ef_ladob(T, f, C):
-    X, Y, M = C.p(f, 'nina'); T.claro(X, Y+M*.3, M*1.3, AZ, .34); g = np.random.default_rng(4)
+    X, Y, M = C.p(f, 'nina'); T.claro(X, Y+M*.3, M*1.3, AZ, .10); g = np.random.default_rng(4)
     for i in range(30): t0 = g.uniform(0, 115); t = f-t0; q = int(max(0, t0)); p = C.p(f, 'nina', q); 0 <= t < 26 and p[2] > 0 and T.bola(p[0]+g.normal(0, .35)*p[2], p[1]+p[2]*(.4+.02*t), 9*(1-t/26)+2, '#dff4ff', .85)
     for i, (x, d) in enumerate(((130, 0), (420, 7), (740, 3), (1080, 9), (1340, 5))): # celulares que sobem
         u = sua((f-70-d)/9)
