@@ -3,6 +3,7 @@ fundo pintado → desfoque pela distância → gente nítida → efeitos grudado
 import sys, os, json, math, time; _d = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, _d); import falas as FL, dublagem as DB
 import abre_monta as A; from abre_monta import *
 A.VOZES, A.FALA, A.FIM_ = DB.monta(FL.FALAS); A.LEG = [(p[0][1]-.05, b, p) for p, b in zip(A.FALA, A.FIM_)]; A.INI = FL.INI
+_CT = sorted(v/30 for v in FL.INI.values())+[FL.TOTAL/30]; A.LEG = [(a, min((c for c in _CT if c > p[-1][1]+.12), default=b) if b and any(p[-1][1]+.12 < c < b for c in _CT) else b, p) for a, b, p in A.LEG]   # a legenda morre no corte, nunca sobra na cena seguinte
 FOCO = dict(cadeira=(3.6, 9., 3.6), suco=(1.9, 6., 9.5), pao=(1.9, 6., 9.5), briga=(3.0, 8., 6.5), regra=(30., 60., 0.))   # distância até onde fica nítido, distância do desfoque cheio, tamanho em pontos
 AREIA = ('#8a6424', '#d8ac4c', '#f6dc8c'); CARV = ('#1c141c', '#3a2e38', '#6a5a66')
 def desfoca(im, z, c):
@@ -31,14 +32,15 @@ def ef_suco(T, f, C):
     po_no_sol(T, f, 22, 2); f0, f1 = 28, 47; g = np.random.default_rng(f)
     if f0 <= f < f1+7: # o jorro: largo na boca do copo, abre um pouco embaixo
         i = min(f, f1); X, Y, M = C.p(f, 'boca', i); U, D_, _ = C.p(f, 'tampo', i); ini = max(0., (f-f1)/7)**2; fim = min(1., ((f-f0+1)/6)**2); L, R = [], []
-        for u in np.linspace(ini, max(ini+.01, fim), 16): x = X-M*.045*u**.6; y = Y+(D_-Y)*u; w = M*(.021+.008*u)*(1+.10*math.sin(u*19-f*1.9)); L.append((x-w, y)); R.append((x+w*.9, y))
+        for u in np.linspace(ini, max(ini+.01, fim), 16): x = X-M*.045*u**.6; y = Y+(D_-Y)*u; w = M*(.021+.008*u)*(1+.10*math.sin(u*19-f*1.9))*(1 if f <= f1 else min(1., .12+(u-ini)*5)); L.append((x-w, y)); R.append((x+w*.9, y))
         T.poli([(x-5, y) for x, y in L]+[(x+5, y) for x, y in R[::-1]], AREIA[0]); T.poli(L+R[::-1], AREIA[1]); T.poli([(x+(a-x)*.18, y) for (x, y), (a, _) in zip(L, R)]+[(x+(a-x)*.52, y) for (x, y), (a, _) in zip(L, R)][::-1], AREIA[2])
     cai_po(T, C, f, f0, f1+4, 'boca', 'tampo', AREIA, 90, (3.5, 7.5), -.12)
     if f > f0+4: i = min(f, 47); X, Y, M = C.p(f, 'tampo', 44); k = sua((f-f0-4)/20); monte(T, X-M*.045, Y+M*.03, M*.115*k**.5, M*.075*k, AREIA, 2); t = f-f0-5; 0 <= t < 26 and T.poeira(X-M*.045, Y, t, 7, 60, 5, ('#a8823c', '#d8b468', '#f2dc9c'), .9)
+PO_ = (lambda g: [(g.normal(0, .042), g.normal(0, .007), g.uniform(0, .99)) for _ in range(90)])(np.random.default_rng(8))   # pó espalhado em volta do montinho
 def ef_pao(T, f, C):
     po_no_sol(T, f, 22, 3); cai_po(T, C, f, 31, 46, 'ponta', 'tampo', CARV, 110, (4, 11), .02, 7); X, Y, M = C.p(f, 'ponta'); t = f-32
     if 0 <= t < 30: T.poeira(X, Y, t, 9, 78, 4, ('#2a2028', '#4a3c46', '#7a6a76'), 1.); T.poeira(X+M*.03, Y+M*.05, max(0, t-6), 7, 70, 9, ('#2a2028', '#4a3c46', '#7a6a76'), 1.)
-    if f > 36: X, Y, M = C.p(f, 'tampo', 50); k = sua((f-36)/14); monte(T, X, Y+M*.02, M*.10*k**.5, M*.06*k, CARV, 4)
+    if f > 36: X, Y, M = C.p(f, 'tampo', 50); k = sua((f-36)/14); [T.bola(X+M*q, Y+M*(.004+r), 3+4*z, CARV[int(3*z)]) for n_, (q, r, z) in enumerate(PO_) if n_ < 90*k]; monte(T, X, Y+M*.008, M*.055*k**.5, M*.026*k, CARV, 4)
 def ef_briga(T, f, C):
     po_no_sol(T, f, 26, 4); k = sua((f-62)/7)
     if k > 0: # fogo na mão dela, areia rodando na dele: a luz de cada um pinta em volta
