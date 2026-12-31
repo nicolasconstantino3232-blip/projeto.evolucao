@@ -144,7 +144,7 @@ class PlanoLadoB(Plano):
 # ---------------------------------------------------------------- 8. a escolha: 30,95 a 37,6 s
 class PlanoEscolha(Plano):
     """ela mostra uma mão, mostra a outra, e estende as duas para quem assiste"""
-    n = 200; T0 = 30.95; roda = RODA3; cor_brasa = '#ffb050'; brasa = tuple(range(0, 200)); F1, A1 = 30, 50
+    n = 200; T0 = 22.98; roda = RODA3; cor_brasa = '#ffb050'; brasa = tuple(range(0, 200)); F1, A1 = 30, 50
     def monta(s):
         fi = s.n+4; a, b = s.F1, s.A1; D = s.D = dragao_cel.Dragao(); D.luz(); s.BI = dorme(D, s.n); s.BI.pose(0, **G7); bpy.context.view_layer.update(); s.b, s.na, _ = D.ponta(); NI = s.NI = nina(); luz_gente(); P = s.P = V((-.10, .95, 0)); h = s.F = Folha(NI, lugar=tuple(P), giro=0.); h.pes('E', ((P.x-.15, P.y), -16)); h.pes('D', ((P.x+.15, P.y+.02), 18))
         h.col('quad', (0, (0, 0, -.02)), (a, (.04, 0, -.03), 's'), (b, (-.04, 0, -.03), 's'), (76, (0, -.02, -.02), 's'), (120, (.02, -.02, -.02), 's'), (160, (-.02, -.02, -.02), 's'), (fi, (0, -.02, -.02), 's')); h.col('tronco', (0, (0, 0, 0)), (a, (3, -4, 12), 's'), (b, (3, 4, -12), 's'), (78, (6, 0, 0), 's'), (120, (6, 0, 4), 's'), (160, (6, 0, -4), 's'), (fi, (6, 0, 0), 's')); h.col('cab', (0, (0, -6, 0)), (a-4, (0, 0, 0), 's'), (a+6, (2, 6, -14), 's'), (b+6, (2, -6, 14), 's'), (78, (-2, -7, 0), 's'), (120, (-2, 5, 0), 's'), (160, (-2, -6, 0), 's'), (fi, (-2, -6, 0)))

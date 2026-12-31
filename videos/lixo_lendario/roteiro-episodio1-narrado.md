@@ -27,8 +27,6 @@ Montado como os vídeos de referência: um narrador conta tudo em frases curtas,
 | 19 | "Escorregou na própria **baba**." | O dragão patina, cai, e a luz sai dele | Pancada, poeira |
 | 20 | "E pela primeira vez na história, o chefão não voltou. Ela não matou o dragão. Ela **limpou**." | O relógio tenta 01:00 e se apaga | A mata clareia |
 | 21 | "Só que todo bicho que a Nina limpa deixa dois **poderes**. E ela só pode ficar com um." | Fogo numa mão, asas na outra | Dois cartões |
-| 22 | "O **fogo** derrete o portão, mas queima tudo o que ela juntou." | O lado A acende | |
-| 23 | "As **asas** passam por cima, mas aí todo mundo vai ver." | O lado B acende; atrás da grade, Valente começa a se virar | |
 | 24 | "Fogo ou asas? **Comenta aí**, que a parte dois é tua." | Os dois lados esperando | |
 
 ## Por que prende
@@ -36,7 +34,7 @@ Montado como os vídeos de referência: um narrador conta tudo em frases curtas,
 - **7 s:** um prazo correndo na tela.
 - **Planta e colhe:** a baba que só sai com sabão, no começo, é o que vence o dragão no fim.
 - **Ciência de verdade:** sabão gruda em gordura e em água; água em óleo pegando fogo vira vapor e espalha a chama; espuma apaga porque corta o ar. É o que bombeiro usa em fogo de combustível.
-- **Escolha com preço dos dois lados:** o fogo custa o trabalho dela, as asas custam o segredo.
+- **Escolha no escuro:** o vídeo mostra os dois poderes, mas não conta o que cada um faz. O preço (o fogo queima o que ela juntou, as asas entregam o segredo) só aparece no episódio 2.
 
 ## Dublagem: quem fala o quê
 
@@ -111,8 +109,6 @@ Narrador de voz grave e uma voz para cada personagem; a boca de quem fala mexe j
 | 1:43.9 | **NINA** | LIMPEI. |
 | 1:45.4 | NARRADOR | Só que todo bicho que a Nina limpa deixa DOIS PODERES. |
 | 1:49.2 | NARRADOR | E ela só pode ficar com UM. |
-| 1:51.6 | NARRADOR | O FOGO derrete o portão, mas queima TUDO o que ela juntou. |
-| 1:55.6 | NARRADOR | As ASAS passam por cima, mas aí TODO MUNDO vai ver. |
-| 1:59.6 | **NINA** | E aí? |
-| 2:00.4 | **NINA** | FOGO… ou ASAS? |
-| 2:02.1 | NARRADOR | COMENTA aí, que a parte dois é TUA. |
+| 1:51.6 | **NINA** | E aí? |
+| 1:52.5 | **NINA** | FOGO… ou ASAS? |
+| 1:54.1 | NARRADOR | COMENTA aí, que a parte dois é TUA. |

@@ -1,7 +1,7 @@
-"""MONTAGEM DA PARTE 4 (37,6 s): python3 parte4.py compoe|acaba <pasta> <corte> [i0 i1 passo] · python3 parte4.py lista <pasta>. Passes de parte4_planos.py."""
+"""MONTAGEM DA PARTE 4 (29,7 s): python3 parte4.py compoe|acaba <pasta> <corte> [i0 i1 passo] · python3 parte4.py lista <pasta>. Passes de parte4_planos.py."""
 import sys, os, json, math, time, numpy as np, cv2; from multiprocessing import Pool
 import abre_monta as A, dublagem as DB, parte3 as P3, oleo2d as O2; from abre_monta import nuvem, PO, CINZA, grito, pop, etiqueta, brilho, sua, deriva, W, H; from tela import Tela; from parte3 import bolha3, fogo_, IDT
-CORTES = [('bolha', 'bolha', 0, 129), ('escorrega', 'escorrega', 0, 114), ('naovoltou', 'naovoltou', 0, 150), ('limpei', 'limpei', 0, 111), ('poderes', 'poderes', 0, 186), ('ladoa', 'ladoa', 0, 119), ('ladob', 'ladob', 0, 120), ('escolha', 'escolha', 0, 200)]
+CORTES = [('bolha', 'bolha', 0, 129), ('escorrega', 'escorrega', 0, 114), ('naovoltou', 'naovoltou', 0, 150), ('limpei', 'limpei', 0, 111), ('poderes', 'poderes', 0, 186), ('escolha', 'escolha', 0, 200)]
 INI = {}; _t = 0
 for c, _, a, b in CORTES: INI[c] = _t-a; _t += b-a
 TOTAL = _t; seg = lambda c, f: (INI[c]+f)/30; A.CORTES, A.INI, A.TOTAL, A.IMP = CORTES, INI, TOTAL, {}
