@@ -42,7 +42,7 @@ def ef_pao(T, f, C):
     if 0 <= t < 30: T.poeira(X, Y, t, 9, 78, 4, ('#2a2028', '#4a3c46', '#7a6a76'), 1.); T.poeira(X+M*.03, Y+M*.05, max(0, t-6), 7, 70, 9, ('#2a2028', '#4a3c46', '#7a6a76'), 1.)
     if f > 36: X, Y, M = C.p(f, 'tampo', 50); k = sua((f-36)/14); [T.bola(X+M*q, Y+M*(.004+r), 3+4*z, CARV[int(3*z)]) for n_, (q, r, z) in enumerate(PO_) if n_ < 90*k]; monte(T, X, Y+M*.008, M*.055*k**.5, M*.026*k, CARV, 4)
 def ef_briga(T, f, C):
-    po_no_sol(T, f, 26, 4); k = sua((f-62)/7)
+    po_no_sol(T, f, 26, 4); k = sua((f-62)/7); X, Y, M = C.p(f, 'po'); [T.bola(X+M*q, Y+M*(.004+r), 2+3*z, CARV[int(3*z)]) for q, r, z in PO_]; monte(T, X, Y+M*.008, M*.050, M*.024, CARV, 4)   # o carvão da cena anterior continua na mesa
     if k > 0: # fogo na mão dela, areia rodando na dele: a luz de cada um pinta em volta
         X, Y, M = C.p(f, 'maoM'); r = M*.085*k; T.claro(X, Y-r, r*3.2, '#ff7a22', .42*k); T.chama(X, Y+r*.2, r*2.5, r*1.3, f, 3); [T.bola(X+r*1.3*math.sin(i*2.1+f*.21), Y-r*(((f*.055+i*.17) % 1)*3.6), 7*(1-((f*.055+i*.17) % 1))+2, ('#ffd257', '#ff8a2a')[i % 2]) for i in range(8)]
         X, Y, M = C.p(f, 'maoG'); r = M*.125*k; T.claro(X, Y, r*2.6, '#f2cc6a', .34*k)

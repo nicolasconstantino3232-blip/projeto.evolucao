@@ -24,6 +24,7 @@ class Pao:
         s.m = malha('pao_miolo', [(math.cos(a)*.053*(1+.05*math.sin(a*5)), math.sin(a)*.046*(1+.05*math.sin(a*5)), .1335+.004*math.sin(a*4)) for a in np.linspace(0, 6.283, 40, endpoint=False)], [tuple(range(40))], cr, liso=False, pai=s.raiz)
         for z in (.045, .085): tubo_('pao_r', [(-.030, -.0375, z-.010), (-.012, -.0455, z-.004), (.012, -.0455, z+.004), (.030, -.0375, z+.010)], [.002, .0075, .0075, .002], cr, 10, 12, .0, s.raiz, .5)
     def poe(s, a, b, resta=1.): d = (V(b)-V(a)).normalized(); s.raiz.location = a; s.raiz.rotation_quaternion = d.to_track_quat('Z', 'Y'); s.q.scale = (1, 1, 1); s.q.location = (0, 0, 0); s.q.scale.z = resta; s.q.location.z = .125*(1-resta); s.q.hide_render = resta < .06
+PEGA = V((0, .058, 0))   # a mão fica do lado da câmera e o objeto atrás dos dedos: senão o copo tapa a mão e ninguém segura nada
 def dedos(F, c, *K): F.col('de'+c, *K)
 class Cena(Plano):
     patio = False; roda = None; luz_firme = True
@@ -64,12 +65,12 @@ class Suco(Cena):
     def monta(s):
         ma = TU.maya(); luz_gente(); s.co = Copo('#e8c46a'); F = senta(ma, -X, 0.); q = [(0, (0, 0, QZ)), (10, (0, 0, QZ)), (14, (0, .035, QZ-.012), 's'), (19, (0, .02, QZ)), (24, (0, -.03, QZ+.012), 's')]+respira(F, s.n, f0=34, q=(0, -.025, QZ+.008)); F.col('quad', *q); F.col('tronco', (0, (-3, 0, 4)), (10, (-4, 0, 4)), (14, (-9, 0, 0), 's'), (20, (-6, 0, 0)), (25, (13, 0, 8), 's'), (29, (10, 0, 6)), (52, (10, 0, 6)), (57, (15, 2, 10), 's'), (62, (12, 1, 8)), (80, (12, 1, 8)))
         F.col('cab', (0, (-12, 0, 4)), (10, (-13, 0, 4)), (13, (6, 0, 0), 's'), (20, (3, 0, 2)), (25, (-5, -4, 2), 's'), (40, (-3, -3, 4)), (46, (2, 3, 16), 's'), (53, (-6, -3, 26), 's'), (80, (-5, -3, 27)))
-        m = lambda f, b, d, md='s': (f, 'mundo', V(b), V(b)+V(d).normalized()*Copo.COMP, md); x = -X
+        m = lambda f, b, d, md='s': (f, 'mundo', V(b)-PEGA, V(b)-PEGA+V(d).normalized()*Copo.COMP, md); x = -X
         F.vara(m(-9, (x+.045, .30, 1.045), (-.10, .38, .62)), m(9, (x+.045, .30, 1.05), (-.10, .42, .58)), m(14, (x+.10, .19, .98), (0, .12, 1)), m(20, (x+.11, .18, .985), (0, .08, 1)), m(26, (x+.20, .14, 1.02), (-.55, -.10, .62)), m(31, (x+.21, .14, 1.02), (-1., -.12, -.22)), m(52, (x+.21, .14, 1.02), (-1., -.12, -.36)), m(58, (x+.21, .12, .97), (-.2, -.1, 1)), m(64, (x+.21, .13, Z+.022), (0, 0, 1), 'a'), m(80, (x+.21, .13, Z+.022), (0, 0, 1))); F.prende('D', -40, 9999, .075)
         F.col('brD', (0, (60, 14, 26, 90))); F.col('brE', (0, MESA_E), (10, MESA_E), (15, (30, 34, 14, 70), 's'), (21, (32, 24, 22, 66)), (26, (62, 40, 10, 74), 's'), (30, (58, 38, 12, 78)), (52, (58, 38, 12, 80)), (57, (70, 44, 6, 60), 's'), (63, (40, 18, 30, 60), 'a')); dedos(F, 'E', (0, .3), (12, .3), (15, 'aberta'), (21, .3), (26, 'aberta'), (36, .15), (44, .05), (57, .0), (62, .1)); F.col('muE', (0, (0, 0, 0)), (22, (0, 0, 0)), (27, (-18, 0, -30), 's'), (55, (-16, 0, -30)), (62, (0, 0, 0), 's'))
         F.rosto((-99, D(boca='o', modo='feliz')), (10, D(boca='traco', olho=1.25, sobry=.9, sono=0.)), (21, D(boca='dentes', sobr=1.1, sobry=-.5, sono=.1)), (52, D(boca='dentes', sobr=1.2, sobry=-.6, sono=.15, px=.8))).pisca(17); s.fecha(('maya', F)); s.M = F
-    def extra(s, f): s.co.poe(*s.M.vr); u = sua_((f-28)/16); s.co.suco.scale = (1, 1, 1-.86*u)
-    def pontos(s, f): a, b = s.M.vr; return D(boca=b+(V((0, 0, -.03))), base=a, tampo=(b.x-.02, b.y, Z+.004), rosto=(-X, LY-.25, 1.2))
+    def extra(s, f): s.co.poe(*[q+PEGA for q in s.M.vr]); u = sua_((f-28)/16); s.co.suco.scale = (1, 1, 1-.86*u)
+    def pontos(s, f): a, b = [q+PEGA for q in s.M.vr]; return D(boca=b+(V((0, 0, -.03))), base=a, tampo=(b.x-.02, b.y, Z+.004), rosto=(-X, LY-.25, 1.2))
     def camera(s, f): return s.cam(f, (-10, (-X+.22, -1.30, 1.22), (-X+.03, .5, 1.05), 40.), (22, (-X+.18, -1.22, 1.20), (-X+.03, .5, 1.06), 41.), (30, (-X+.12, -1.02, 1.17), (-X+.04, .5, 1.06), 41.), (90, (-X+.02, -.98, 1.15), (-X+.05, .5, 1.06), 42.))
 sua_ = lambda u: (lambda v: v*v*(3-2*v))(max(0., min(1., u)))
 class PaoCena(Cena):
@@ -77,11 +78,11 @@ class PaoCena(Cena):
     n, nome = 64, 'pao'
     def monta(s):
         ga = TU.gael(); luz_gente(); s.pa = Pao(); F = senta(ga, X, 0.); F.col('quad', *respira(F, s.n)); F.col('tronco', (0, (8, 5, -6)), (8, (5, 3, -4), 's'), (30, (5, 3, -4)), (36, (7, 4, -6), 's'), (64, (7, 4, -6))); F.col('cab', (0, (6, -8, -4)), (9, (0, -8, 6), 's'), (28, (0, -8, 8)), (35, (6, -10, 2), 's'), (46, (4, -9, 0)), (51, (-2, -4, -26), 's'), (64, (-2, -4, -28)))
-        m = lambda f, b, d, md='s': (f, 'mundo', V(b), V(b)+V(d).normalized()*Pao.COMP, md); x = X; F.vara(m(-9, (x-.17, .20, Z+.08), (.3, -.05, .12)), m(1, (x-.17, .20, Z+.08), (.3, -.05, .12)), m(9, (x-.205, .17, 1.01), (.10, -.10, 1)), m(14, (x-.20, .17, .985), (.06, -.12, 1)), m(30, (x-.20, .17, .985), (.06, -.12, 1)), m(36, (x-.205, .165, .97), (.02, -.14, 1)), m(64, (x-.205, .165, .97), (.02, -.14, 1))); F.prende('E', -40, 9999, .055); F.col('brE', (0, (50, 12, 24, 80)))
+        m = lambda f, b, d, md='s': (f, 'mundo', V(b)-PEGA*.8, V(b)-PEGA*.8+V(d).normalized()*Pao.COMP, md); x = X; F.vara(m(-9, (x-.17, .20, Z+.08), (.3, -.05, .12)), m(1, (x-.17, .20, Z+.08), (.3, -.05, .12)), m(9, (x-.205, .17, 1.01), (.10, -.10, 1)), m(14, (x-.20, .17, .985), (.06, -.12, 1)), m(30, (x-.20, .17, .985), (.06, -.12, 1)), m(36, (x-.205, .165, .97), (.02, -.14, 1)), m(64, (x-.205, .165, .97), (.02, -.14, 1))); F.prende('E', -40, 9999, .055); F.col('brE', (0, (50, 12, 24, 80)))
         F.col('brD', (0, (12, 16, 10, 34)), (20, (14, 16, 10, 36)), (28, (12, 16, 10, 34)), (34, (56, 26, 16, 78), 's'), (39, (52, 24, 18, 82)), (64, (52, 24, 18, 84))); dedos(F, 'D', (0, .3), (28, .3), (34, 'aberta', 's'), (42, .12), (64, .2)); F.col('muD', (0, (0, 0, 0)), (28, (0, 0, 0)), (35, (-14, 0, 34), 's'), (64, (-14, 0, 34)))
         F.rosto((-99, D(boca='traco', sono=.55, sobry=(-.1, .6), px=-.6, py=.1)), (30, D(boca='torta', sono=.60, sobry=(-.1, .7))), (50, D(boca='torta', sono=.45, sobry=(-.2, .9), px=-.8))).pisca(5, 44); s.fecha(('gael', F)); s.G = F
-    def extra(s, f): s.pa.poe(*s.G.vr, 1-.97*sua_((f-31)/14))
-    def pontos(s, f): a, b = s.G.vr; k = 1-.97*sua_((f-31)/14); return D(ponta=a.lerp(b, (.125+.115*k)/.24), base=a, tampo=(a.x+.01, a.y-.02, Z+.004))
+    def extra(s, f): s.pa.poe(*[q+PEGA*.8 for q in s.G.vr], 1-.97*sua_((f-31)/14))
+    def pontos(s, f): a, b = [q+PEGA*.8 for q in s.G.vr]; k = 1-.97*sua_((f-31)/14); return D(ponta=a.lerp(b, (.125+.115*k)/.24), base=a, tampo=(a.x+.01, a.y-.02, Z+.004))
     def camera(s, f): return s.cam(f, (-10, (X-.30, -1.22, 1.17), (X-.07, .5, 1.03), 39.), (74, (X-.14, -1.08, 1.14), (X-.06, .5, 1.04), 40.))
 class Briga(Cena):
     """os dois se debruçam por cima do Ravi, que vai sumindo no meio: brasa de um lado, areia do outro"""
@@ -95,8 +96,8 @@ class Briga(Cena):
         Gf.rosto((-99, D(boca='traco', sono=.4, sobry=(.1, .8), px=-.6)), (31, D(boca='torta', sono=.55, sobry=(-.1, .8), px=-.6)), (64, D(boca='torta', sono=.35, sobr=.8, sobry=-.3, px=-.7))).pisca(24, 56)
         R = senta(ra, 0, 0., LY+.05); R.col('quad', (0, (0, 0, QZ+.02)), (6, (0, .05, QZ-.02), 's'), (36, (0, .05, QZ-.03)), (62, (0, .05, QZ-.03)), (72, (0, .06, QZ-.10), 's'), (96, (0, .06, QZ-.115))); R.col('tronco', (0, (4, 0, 0)), (6, (-7, 0, 0), 's'), (36, (-6, 0, 0)), (66, (-5, 0, 0)), (74, (3, 0, 0), 's')); R.col('cab', (0, (0, 0, -10)), (6, (6, 0, -30), 's'), (30, (5, 0, -28)), (36, (6, 0, 28), 's'), (60, (5, 0, 26)), (68, (12, 0, 0), 's'), (96, (12, 0, 0))); [R.col('br'+c, (0, (30, 14, 34, 90)), (6, (42, 14, 34, 122), 's'), (66, (42, 14, 34, 122)), (74, (44, 10, 36, 122), 's')) for c in 'ED']; [dedos(R, c, (0, .3), (5, .1), (12, .35), (66, .35), (74, .75)) for c in 'ED']
         R.rosto((-99, D(boca='dentes', olho=1.2, sobr=-.8, sobry=.7, suor=True, px=-.8)), (33, D(boca='dentes', olho=1.2, sobr=-.8, sobry=.7, suor=True, px=.8)), (65, D(boca='triste', olho=1.25, sobr=-1., sobry=.8, suor=True))).pisca(18, 50, 84); s.fecha(('maya', M), ('gael', Gf), ('ravi', R)); s.M, s.G = M, Gf
-    def extra(s, f): s.co.poe((-X-.26, .13, Z+.022), (-X-.26, .13, Z+.2)); s.pa.poe((X+.05, .10, Z+.07), (X+.27, .12, Z+.07), .03)
-    def pontos(s, f): W = lambda F, c: V(F.Y[f]['pos'])+Rz(F.Y[f]['giro'])@V(F.Y[f]['mao'+c]); return D(maoM=W(s.M, 'E'), maoG=W(s.G, 'D'), meio=(0, .25, 1.0))
+    def extra(s, f): s.co.poe((-.30, .10, Z+.004), (-.30, .10, Z+.2)); s.pa.poe((.14, .02, Z+.050), (.30, .045, Z+.050), .03)
+    def pontos(s, f): W = lambda F, c: V(F.Y[f]['pos'])+Rz(F.Y[f]['giro'])@V(F.Y[f]['mao'+c]); return D(maoM=W(s.M, 'E'), maoG=W(s.G, 'D'), po=(.345, .06, Z+.004), meio=(0, .25, 1.0))
     def camera(s, f): return s.cam(f, (-10, (.20, -2.35, 1.42), (0, .5, .98), 32.5), (58, (.0, -2.10, 1.34), (0, .5, .99), 33.), (100, (-.05, -1.82, 1.24), (0, .5, .98), 31.5))
 class Regra(Cena):
     """a câmera sobe da mesa vazia para o quadro na parede; uma brasa e um grão de areia se cruzam no ar"""
