@@ -166,9 +166,9 @@ def chao_vivo(g):
     for x, y, k in ((-14.6, 13.2, 3), (13.9, 13.5, 2), (14.6, -12.9, 3)): [(B.cx((x+(i % 2)*.85, y+(i//2)*.1, .38+(i//2)*.76), (.78, .74, .74), '#a8703a', g.uniform(-.2, .2), .02), B.cx((x+(i % 2)*.85, y-.385+(i//2)*.1, .38+(i//2)*.76), (.70, .03, .10), '#7a4a28')) for i in range(k)]
     for x, y in ((-7.0, 14.6), (7.2, 14.6), (-14.7, 6.5), (14.7, 7.4), (-14.7, -7.), (14.7, -6.4)): B.torno((x, y, 0), ((.30, 0), (.46, .42), (.52, .50), (.44, .50)), '#c86a44', 16); moita(F, (x, y, .62), (.55, .55, .62), g, 130, 20, .13)
     F.fim(); B.fim()
-def monta(cam, patio=False, roda=None, hora='tarde', rachado=0., extra=None):
+def monta(cam, patio=False, roda=None, hora='tarde', rachado=0., extra=None, poco_=True):
     g = np.random.default_rng(12); PT.HORAS['tarde'].update(alto='#3c80d6', meio='#f0b0b4', baixo='#ffe2a6', amb='#a8a0d8', famb=.50, forca=4.9, sol='#ffd89c', nevoa='#f4cfae'); V_ = []
-    def mais(): [vestido(q, i == 0, i+1, hora) for i, q in enumerate((0, 90, 180, 270))]; V_.extend(jardins(g, hora)); fundo(g, hora); varais(g); chao_vivo(g); poco(g); extra and extra()
+    def mais(): [vestido(q, i == 0, i+1, hora) for i, q in enumerate((0, 90, 180, 270))]; V_.extend(jardins(g, hora)); fundo(g, hora); varais(g); chao_vivo(g); poco_ and poco(g); extra and extra()
     r = PT.monta(cam, hora=hora, rachado=rachado, extra=mais); fl.nevoa(PT.HORAS[hora]['nevoa'], 22., 130.); return dict(vivo=lambda f: [c.em(f, cam.location) for c in V_])
 if __name__ == '__main__':
     aq, W, am, h = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; c = [float(x) for x in sys.argv[5:]] or [0, -10, 1.6, 0, 4, 5.5, 24]; limpar(); cam = MT.camera(W); t = time.time(); MT.mira(cam, V(c[:3]), V(c[3:6]), c[6]); bpy.context.view_layer.update(); r = monta(cam, hora=h); r['vivo'](5); print('monta', round(time.time()-t, 1), flush=True); sc = bpy.context.scene; sc.cycles.samples = am; sc.cycles.use_denoising = am >= 16; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; sc.cycles.denoising_prefilter = 'ACCURATE'; sc.render.filepath = aq; t = time.time(); bpy.ops.render.render(write_still=True); print('OK', round(time.time()-t, 1))
