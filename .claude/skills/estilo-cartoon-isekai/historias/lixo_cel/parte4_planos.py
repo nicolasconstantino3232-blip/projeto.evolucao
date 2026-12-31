@@ -57,7 +57,7 @@ class PlanoEscorrega(Plano):
 # ---------------------------------------------------------------- 3. "E pela primeira vez na história, o chefão não voltou.": 8,1 a 13,1 s
 class PlanoNaoVoltou(Plano):
     """o relógio desce até zero. ela, encolhida atrás do balde, abre um olho. nada. a mata clareia"""
-    n = 150; T0 = 8.1; roda = RODA3; ZERO = 74
+    n = 150; luz_firme = False; T0 = 8.1; roda = RODA3; ZERO = 74
     def monta(s):
         z = s.ZERO; fi = s.n+4; D = s.D = dragao_cel.Dragao(); D.luz(); s.BI = dorme(D, s.n); s.BI.pose(0, **G7); bpy.context.view_layer.update(); s.b, s.na, _ = D.ponta(); NI = s.NI = nina(); luz_gente(); P = s.P = V((-.55, .55, 0)); h = s.F = Folha(NI, lugar=tuple(P), giro=8.); h.pes('E', ((P.x-.15, P.y), -18)); h.pes('D', ((P.x+.15, P.y+.03), 24))
         h.col('quad', (0, (0, .10, -.40)), (z+6, (0, .10, -.41)), (z+34, (0, .08, -.34), 's'), (112, (0, .08, -.34)), (134, (0, 0, -.03), 's'), (fi, (0, 0, -.015))); h.col('tronco', (0, (34, 0, 0)), (z+6, (38, 0, 0)), (z+34, (26, 0, 8), 's'), (112, (24, 0, 12)), (134, (0, 0, 14), 's'), (fi, (-2, 0, 14)))

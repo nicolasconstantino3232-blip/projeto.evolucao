@@ -22,18 +22,18 @@ class Palco:
         if exr: i.media_type = 'MULTI_LAYER_IMAGE'; i.file_format = 'OPEN_EXR_MULTILAYER'; i.color_depth = '16'; i.exr_codec = 'DWAB'; s.sc.view_layers[0].use_pass_z = True
         else: i.media_type = 'IMAGE'; i.file_format = 'PNG'; i.color_mode = 'RGBA' if alfa else 'RGB'
     def bate(s, aq): s.sc.render.filepath = aq; bpy.ops.render.render(write_still=True)
-def chaves_calmas(pc):
-    """quais quadros do cenário desenhar: até 4 de distância se a câmera andou no máximo 10 cm entre eles, 2 se andou até 16 cm, senão todos. Os do meio nascem dos vizinhos (fundo_vivo.meio)"""
+def chaves_calmas(pc, longe=True):
+    """quais quadros do cenário desenhar: até 8 de distância (4 se longe=False, para plano em que a luz muda) se a câmera andou no máximo 10 cm entre eles, 2 se andou até 16 cm, senão todos. Os do meio nascem dos vizinhos (fundo_vivo.meio)"""
     d = [0.]
     for a, b in zip(pc, pc[1:]): d.append(d[-1]+(b-a).length)
     i, K, n = 0, [0], len(pc)
-    while i < n-1: i = next((i+g for g, m in ((4, .10), (3, .10), (2, .16)) if i+g < n and d[i+g]-d[i] <= m), i+1); K.append(i)
+    while i < n-1: i = next((i+g for g, m in (((8, .10), (6, .10), (5, .10)) if longe else ())+((4, .10), (3, .10), (2, .16)) if i+g < n and d[i+g]-d[i] <= m), i+1); K.append(i)
     return K
 def roda(P, q, pa, faixa):
     os.makedirs(pa, exist_ok=True); t0 = time.time(); C = Palco(P, q == 'fundo'); pl = C.pl; pl.calcula(pa) if q == 'calcula' else pl.carrega(pa); print('monta', round(time.time()-t0, 1), 'n', pl.n, flush=True); i0, i1, st = faixa; L = [i for i in range(i0, min(i1, pl.n), st)]
     if q == 'fundo': L = sorted({*range(0, pl.n, pl.chaves), pl.n-1})
     if q == 'fundo' and os.environ.get('PULA', '1') == '1':   # com a câmera calma, os quadros do meio são montados pelos dois vizinhos; com ela rápida, desenha todos
-        pc = [V([l[3] for l in j['M'][:3]]) for j in json.load(open(pa+'/pontos.json'))]; L = chaves_calmas(pc) if pl.chaves == 1 else L
+        pc = [V([l[3] for l in j['M'][:3]]) for j in json.load(open(pa+'/pontos.json'))]; L = chaves_calmas(pc, getattr(P, 'luz_firme', True)) if pl.chaves == 1 else L
     if q == 'brasa': L = list(pl.brasa)
     if 'PARTE' in os.environ: a, b = map(int, os.environ['PARTE'].split('/')); L = L[a::b]   # PARTE=1/4: divide os quadros entre processos
     if 'LISTA' in os.environ: L = [int(x) for x in os.environ['LISTA'].split(',') if x]
