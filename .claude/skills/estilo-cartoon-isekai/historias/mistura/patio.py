@@ -80,7 +80,7 @@ class Onda:
             for j in range(N-1):
                 for i in range(nu-1): q = [k(j, i, l), k(j+1, i, l), k(j+1, i+1, l), k(j, i+1, l)]; q = q if l == 0 else q[::-1]; fs += [tuple(q[:3]), (q[0], q[2], q[3])]
         for j in (0, N-1): fs += [(k(j, i, 0), k(j, i+1, 0), k(j, i+1, 1), k(j, i, 1)) for i in range(nu-1)]
-        s.fs = fs; s.cor = [pal[int(s.g.integers(5))] for _ in fs]; q = No('vidro_onda'); at = q.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]; lw = q.n('ShaderNodeLayerWeight', {0: .5}).outputs[1]; brilho = q.rampa(lw, [(0., (.36, .36, .36)), (.45, (.50, .50, .50)), (.72, (.72, .72, .72)), (.86, (.95, .95, .95))], 'CONSTANT'); c = q.mistura(q.rampa(lw, [(0., (0, 0, 0)), (.80, (.55, .55, .55)), (.90, (1, 1, 1))], 'CONSTANT'), at, (.92, 1., 1., 1)); m = q.fim(q.n('ShaderNodeMixShader', {0: brilho, 1: q.n('ShaderNodeBsdfTransparent', {0: (.80, .95, 1., 1)}).outputs[0], 2: q.n('ShaderNodeEmission', {0: c}).outputs[0]}).outputs[0])
+        s.fs = fs; s.cor = [pal[int(s.g.integers(5))] for _ in fs]; q = No('vidro_onda'); at = q.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]; lw = q.n('ShaderNodeLayerWeight', {0: .5}).outputs[1]; brilho = q.rampa(lw, [(0., (.36, .36, .36)), (.45, (.50, .50, .50)), (.72, (.72, .72, .72)), (.86, (.95, .95, .95))], 'CONSTANT'); c = q.mistura(q.rampa(lw, [(0., (0, 0, 0)), (.80, (.55, .55, .55)), (.90, (1, 1, 1))], 'CONSTANT'), at, (.92, 1., 1., 1)); visto = q.n('ShaderNodeMixShader', {0: brilho, 1: q.n('ShaderNodeBsdfTransparent', {0: (.80, .95, 1., 1)}).outputs[0], 2: q.n('ShaderNodeEmission', {0: c}).outputs[0]}).outputs[0]; m = q.fim(q.n('ShaderNodeMixShader', {0: q.n('ShaderNodeLightPath').outputs['Is Shadow Ray'], 1: visto, 2: q.n('ShaderNodeBsdfTransparent', {0: (.42, .86, 1., 1)}).outputs[0]}).outputs[0])   # a sombra do vidro no chão é azul, não preta
         nv = len(fs)*3+2*(nu-1); s.idx = [i for f in fs for i in f]; vs = [(0, 0, 0)]*len(s.idx); f2, b = [], 0
         for f in fs: f2.append(tuple(range(b, b+len(f)))); b += len(f)
         s.o = malha(nome+'_v', vs, f2, m, liso=False, cor=[(*c, 1) for f, c in zip(fs, s.cor) for _ in f], pai=s.raiz); s.poe(1.)
@@ -101,7 +101,10 @@ class Onda:
         for j in range(n):
             for i in range(n):
                 for t in (((i, j), (i+1, j), (i+1, j+1)), ((i, j), (i+1, j+1), (i, j+1))): b = len(vs); vs += [P[q] for q in t]; fs.append((b, b+1, b+2)); co += [(*pal[int(g.integers(5))], 1)]*3
-        s.b = malha('onda_bloco', vs, fs, s.o.data.materials[0], liso=False, cor=co, pai=s.raiz); return s.b
+        m = s.o.data.materials[0].copy(); m.name = 'vidro_bloco'; ra = [n for n in m.node_tree.nodes if n.type == 'VALTORGB'][0]
+        for n in m.node_tree.nodes: # mais limpo que o da onda: quem está preso aparece
+            if n.type == 'VALTORGB' and n.color_ramp.elements[0].color[0] > .3: [setattr(e, 'color', (k, k, k, 1)) for e, k in zip(n.color_ramp.elements, (.13, .26, .55, .92))]
+        s.b = malha('onda_bloco', vs, fs, m, liso=False, cor=co, pai=s.raiz); return s.b
     def poe(s, k, t=0.): P = s.pontos(k, t)[s.idx]; s.o.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); s.o.data.update(); s.o.hide_render = k < .02
 if __name__ == '__main__': # python patio.py saida.png largura amostras hora rachado onda(0..1) [de x y z  para x y z  lente]
     aq, W, am, h, ra, on = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], float(sys.argv[5]), float(sys.argv[6]); c = [float(x) for x in sys.argv[7:]] or [0, -5, 1.6, 0, 4, 3., 24]; limpar(); cam = MT.camera(W); t = time.time(); monta(cam, hora=h, rachado=ra); on and Onda().poe(on); print('monta', round(time.time()-t, 1), flush=True); MT.mira(cam, V(c[:3]), V(c[3:6]), c[6]); sc = bpy.context.scene; sc.cycles.samples = am; sc.render.filepath = aq; t = time.time(); bpy.ops.render.render(write_still=True); print('OK', round(time.time()-t, 1))

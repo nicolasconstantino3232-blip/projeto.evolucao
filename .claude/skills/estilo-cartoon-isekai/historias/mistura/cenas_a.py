@@ -27,19 +27,19 @@ def tralha(raiz):
     mo = tinta2('tr_moc', '#d84a3a'); b = grupo('tr_moc', (-2.2, -1.9, 4.1), (.3, -.5, .2), 1.4); tubo_('tr_m', [(0, 0, -.24), (0, 0, -.1), (0, 0, .14), (0, 0, .26)], [.17, .20, .19, .10], mo, 20, 14, .008, b, .7); tubo_('tr_m2', [(0, -.15, -.16), (0, -.15, .02)], [.12, .12], tinta2('tr_moc2', '#f0b43a'), 14, 6, .006, b, .5); [tubo_('tr_al', [(l*.10, .12, .2), (l*.16, .25, .05), (l*.11, .14, -.18)], [.018, .018], mo, 8, 10, .004, b) for l in (-1, 1)]
     pe = tinta2('tr_per', '#8a5a34'); p = grupo('tr_per', (1.75, -1.75, 5.1), (-.5, .3, .1), 1.5); [tubo_('tr_f', [(0, .02, .16), (math.cos(a)*.13, math.sin(a)*.13, .13), (math.cos(a)*.20, math.sin(a)*.20, -.02), (math.cos(a)*.21, math.sin(a)*.21, -.10)], [.05, .055, .045, .015], pe, 8, 10, .006, p) for a in np.linspace(0, 6.283, 13, endpoint=False)]; return [c, b, p]
 FERA_P, FERA_E = (.35, 6.5, -.1), 1.62
-PRESA = dict(tr=(.10, 0, -.10), omD=(-1.95, .25, .2), anD=(-.55, 0, 0), omE=(.25, .30, 0), anE=(-.5, 0, 0), queixo=(.42, 0, 0), cab=(.10, 0, .10))   # braço erguido para o golpe que não chegou
+PRESA = dict(tr=(.10, 0, -.10), omD=(-.60, -.10, -.15), anD=(-.75, 0, 0), omE=(.25, .30, 0), anE=(-.5, 0, 0), queixo=(.42, 0, 0), cab=(.10, 0, .10))   # braço erguido para o golpe que não chegou
 ONDA_P = (-.35, 5.2, 0)
 class Gancho(Patio):
     """começa colado no vidro, no pano com o brasão; a câmera desce e recua até o Ravi, que olha para trás, olha para nós e pergunta"""
     nome = 'gancho'
     def monta(s):
-        ra = TU.ravi(); luz_gente(s.ar); s.fe = E2.Fera(); s.fe.pose(pos=FERA_P, giro=0., esc=FERA_E, osso=PRESA); s.on = PT.Onda(ONDA_P); s.on.poe(1.); s.on.bloco((.7, 1.4, 2.2), (4.0, 3.4, 3.6)); tralha(s.on.raiz); R = em_pe(ra, 0, -.4, 0., .17); n = s.n
+        ra = TU.ravi(); luz_gente(s.ar); s.fe = E2.Fera(); s.fe.pose(pos=FERA_P, giro=0., esc=FERA_E, osso=PRESA); s.on = PT.Onda(ONDA_P); s.on.poe(1.); s.on.bloco((.7, 1.4, 2.2), (4.7, 3.5, 3.9)); tralha(s.on.raiz); R = em_pe(ra, 0, -.4, 0., .17); n = s.n
         R.col('quad', (0, (0, .02, -.10)), (96, (0, .02, -.10)), (110, (0, .0, -.05), 's'), (150, (0, 0, -.045)), (160, (0, .02, -.08), 's'), (184, (0, .02, -.075)), (191, (0, 0, -.03), 's'), (n, (0, 0, -.035))); R.col('tronco', (0, (10, 0, 0)), (98, (10, 0, 0)), (110, (-4, 0, 34), 's'), (148, (-5, 0, 37)), (160, (4, 0, 0), 's'), (184, (4, 0, 0)), (192, (8, 4, 0), 's'), (n, (8, 4, 0)))
         R.col('cab', (0, (-6, 0, 0)), (92, (-6, 0, 0)), (104, (-22, 0, 66), 's'), (146, (-24, 0, 70)), (156, (4, 0, 0), 's'), (184, (2, 0, 0)), (190, (4, 11, 0), 's'), (n, (3, 12, 0))); a = (58, 58, 0, 20)
         for c, q in (('E', 0), ('D', 3)): R.col('br'+c, (0, a), (30, (59, 60, 0, 17)), (60, (57, 57, 0, 21)), (98+q, a), (112+q, (44, 48, 0, 36), 's'), (150+q, (44, 48, 0, 36)), (164+q, (20, 22, 6, 40), 's'), (184+q, (20, 22, 6, 40)), (194+q, (42, 40, -10, 104), 's'), (n, (42, 40, -10, 102))); R.col('de'+c, (0, 'aberta'), (150, 'aberta'), (164, .3), (184, .3), (192, 'aberta')); R.col('mu'+c, (0, (-24, 0, 0)), (150, (-24, 0, 0)), (164, (0, 0, 0)), (186, (0, 0, 0)), (195, (0, 0, 70 if c == 'E' else -70), 's'))
         R.rosto((-99, D(boca='dentes', olho=1.25, sobr=-.7, sobry=1., suor=True)), (100, D(boca='o', olho=1.2, sobr=-.5, sobry=1., suor=True)), (156, D(boca='traco', olho=1.1, sobr=-.6, sobry=.8, suor=True)), (186, D(boca='torta', olho=1.05, sobr=-.6, sobry=.9, suor=True))).pisca(62, 150, 176, 214); s.fecha(('ravi', R)); s.R = R
     def pontos(s, f): return D(pano=(.35, 4.7, 2.6), topo=(.6, 5., 6.4), rosto=(0, -.5, 1.62), peruca=(1.4, 3.5, 5.1))
-    def camera(s, f): return s.cam(f, (0, (1.0, 1.25, 2.55), (.35, 5., 3.0), 34.), (34, (.8, .5, 2.7), (.30, 5., 3.2), 32., 's'), (92, (-.9, -4.6, 1.25), (-.05, 2.2, 2.75), 23., 's'), (150, (.35, -4.5, 1.35), (0, 2.2, 2.6), 24., 's'), (182, (.30, -2.75, 1.52), (0, 0, 1.48), 30., 's'), (s.n+8, (.22, -2.45, 1.52), (0, 0, 1.49), 31.))
+    def camera(s, f): return s.cam(f, (0, (1.0, 1.25, 2.55), (.35, 5., 3.0), 34.), (34, (.8, .5, 2.7), (.30, 5., 3.2), 32., 's'), (92, (-.9, -4.6, 1.25), (-.05, 2.2, 2.38), 23., 's'), (150, (.35, -4.5, 1.35), (0, 2.2, 2.25), 24., 's'), (182, (.30, -2.75, 1.52), (0, 0, 1.48), 30., 's'), (s.n+8, (.22, -2.45, 1.52), (0, 0, 1.49), 31.))
 # ---------- 2. o teste ----------
 class Fila(Parede):
     """a fila no tapete, de costas; a câmera sobe por cima das cabeças e a parede cresce"""
@@ -106,7 +106,7 @@ def principal(CENAS):
     palco.monta = (lambda cam, patio=False, roda=None: P.monta_cen(cam)) if P.monta_cen else (lambda cam, patio=False, roda=None: PT.monta(cam, hora=P.hora, rachado=P.rach))
     if q == 'fundo': # a sombra das pessoas cai no cenário; elas não aparecem
         c0, m2 = palco.Palco.saida, palco.Palco.mira
-        def c1(s, *a, **k): c0(s, *a, **k); [(setattr(o, 'hide_render', False), setattr(o, 'visible_camera', False)) for o in s.gente if len(o.data.materials) and not o.name.startswith(('onda', 'acesa', 'pano', 'copo'))]
+        def c1(s, *a, **k): c0(s, *a, **k); [(setattr(o, 'hide_render', False), setattr(o, 'visible_camera', False)) for o in s.gente if len(o.data.materials) and not o.name.startswith(('acesa', 'copo'))]
         def m3(s, f, folga=1.): s.pl.poe(f); m2(s, f, folga)
         palco.Palco.saida, palco.Palco.mira = c1, m3
     roda(P, q, pa, [int(x) for x in (sys.argv[4:7] or (0, 9999, 1))])

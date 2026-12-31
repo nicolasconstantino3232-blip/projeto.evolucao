@@ -14,7 +14,7 @@ def sinal(d, e, x, y, r, c):
     elif e == 'sal': [d.polygon([(x+r*a, y+r*(b-.42)), (x+r*(a+.38), y+r*(b-.1)), (x+r*a, y+r*(b+.3)), (x+r*(a-.38), y+r*(b-.1))], fill=c) for a, b in ((0, -.5), (-.5, .45), (.5, .45))]
     else: d.arc((x-r*.75, y-r*.9, x+r*.75, y+r*.6), 180, 360, fill=c, width=int(r*.42)); [d.rectangle((x+s_*r*.54-r*.21, y-r*.16, x+s_*r*.54+r*.21, y+r*.9), fill=c) for s_ in (-1, 1)]
 def desenho_placa(e, acesa):
-    W, H = 700, 840; im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); a, b = COR_E.get(e, ('#8fe6f4', '#ffffff')); fd, ln, ic = (a, b, b) if acesa else ('#8f7f86', '#5f525e', '#6c5e6a')
+    W, H = 700, 840; im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); a, b = COR_E.get(e, ('#8fe6f4', '#ffffff')); fd, ln, ic = (a, b, b) if acesa else ('#a8949c', '#c8a868', '#574a5c')
     d.rounded_rectangle((12, 12, W-12, H-12), 80, fill='#5a4c58' if not acesa else E.mul(a, .55)); d.rounded_rectangle((44, 44, W-44, H-44), 60, fill=fd, outline=ln, width=16)
     if e == 'risco': [d.line(q, fill=b if acesa else '#4a3f4a', width=26) for q in ((130, 180, 560, 640), (150, 620, 590, 190), (110, 400, 600, 450), (240, 110, 420, 730))]; return im
     sinal(d, e, W/2, 345, 190, ic); d.text((W/2, 690), e.upper(), font=RC(118 if len(e) < 8 else 84), fill=ic, anchor='mm'); return im
@@ -47,8 +47,8 @@ def monta(cam, patio=False, roda=None):
     for q in bpy.data.objects:
         if q.name.startswith(('lat', 'vit', 'est')): q.visible_shadow = False
     vs, fs = [], []; u = D.cross(V((0, 0, 1))).normalized(); v = u.cross(D).normalized(); c0 = V((0, 1, 2.4))-D*9 # fachos: a luz entra pelos vitrais e deixa a parede meio na sombra
-    for a in np.arange(-15, 15, 3.4): b = len(vs); vs.extend(tuple(c0+u*(a+x)+v*z) for x, z in ((0, -12), (1.35, -12), (1.35, 12), (0, 12))); fs.append((b, b+1, b+2, b+3))
+    for a in np.arange(-15, 15, 3.4): b = len(vs); vs.extend(tuple(c0+u*(a+x)+v*z) for x, z in ((0, -12), (1.0, -12), (1.0, 12), (0, 12))); fs.append((b, b+1, b+2, b+3))
     s = No('gobo3'); go = malha('caixilho', vs, fs, s.fim(s.n('ShaderNodeBsdfDiffuse', {0: (0, 0, 0, 1)}).outputs[0]), liso=False); go.visible_camera = False; go.data.materials[0]['amb'] = 1
-    fl.nevoa('#c8b4d8', 7., 46.); MT.ambiente_chapado(.62, '#a89cd0'); MT.traco_sem_sombra(); return dict(vivo=None)
+    fl.nevoa('#c8b4d8', 7., 46.); MT.ambiente_chapado(.80, '#b8a8dc'); MT.traco_sem_sombra(); return dict(vivo=None)
 if __name__ == '__main__':
     aq, W, am = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); c = [float(x) for x in sys.argv[4:]] or [0, -6.5, 2.2, 0, 2, 2.9, 24]; limpar(); cam = MT.camera(W); monta(cam); [Placa(e) for e in ('fogo', 'gravidade')]; MT.mira(cam, V(c[:3]), V(c[3:6]), c[6]); sc = bpy.context.scene; sc.cycles.samples = am; sc.render.filepath = aq; bpy.ops.render.render(write_still=True); print('OK')
