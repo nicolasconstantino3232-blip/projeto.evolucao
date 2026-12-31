@@ -69,4 +69,4 @@ O vídeo não mostra o resultado de nenhuma das duas.
 7. **A verdade:** as feras são alunos antigos, misturados três a três, que o sol nunca separou.
 8. **Mistura de todos:** para separar as feras, o Zeca precisa misturar a escola inteira, e ninguém sabe quem ele vai ser quando o sol nascer.
 
-**Por que dura:** cada episódio tem uma mistura nova, escolhida pelo público. Com 10 elementos já são 45 pares.
+**Por que dura:** cada episódio tem uma mistura nova, escolhida pelo público. Só com os 9 elementos da tabela já são 36 misturas de dois.
