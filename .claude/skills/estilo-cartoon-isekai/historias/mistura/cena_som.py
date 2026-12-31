@@ -9,7 +9,7 @@ def grav(n, a=0., b=None, alvo=.16):
 def passo(v=1.): return (baque(1., 78, .22)[:int(.2*R)]*.8+ru(.2, 900, 5000)*np.exp(-T(.2)*55)*.5)*v
 def vidro(f=2650): return metal(f, .55, 9)
 def main():
-    voz(); D_ = FL.TOTAL/30; S = lambda c: (lambda q: A(c, q))
+    voz(); VOZ[:] *= 1.4; D_ = FL.TOTAL/30; S = lambda c: (lambda q: A(c, q))
     # o salão: burburinho que cala quando a briga acende
     amb = grav('refeitorio', 2, 2+D_, .085); k = np.arange(len(amb))/R; amb *= np.interp(k, (0, .25, A('briga', 60), A('briga', 74), A('regra', 30), D_), (.4, 1, 1, .22, .22, .5)); poe(OUT, 0, amb, 1.0, 0, .15)
     a = S('cadeira'); [poe(OUT, a(q), passo(.9), .30+.06*i, (-.1, .1)[i % 2], .3) for i, q in enumerate((3, 17, 31, 45, 59))]
