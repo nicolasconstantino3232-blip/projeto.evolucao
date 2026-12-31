@@ -58,7 +58,7 @@ def roda(P, q, pa, faixa):
         for i in L:
             aq = f'{pa}/x{i:04d}'
             if os.path.exists(aq+'.png'): continue
-            C.poe(i)
+            C.poe(i); [setattr(o, 'hide_render', True) for o in C.gente if o.name not in fr]   # a pose pode reacender peça escondida (bicho)
             if hasattr(pl, 'frente_em'): fr = {o.name for r_ in pl.frente_em(i) for o in filhos(r_)}; [setattr(o, 'hide_render', o.name not in fr) for o in C.gente]   # quem tapa o efeito muda ao longo do plano
             C.bate(aq+'.png')
     if q in ('gente', 'sombra', 'brasa'):
