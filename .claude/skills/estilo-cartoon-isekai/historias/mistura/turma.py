@@ -28,6 +28,14 @@ def duna(semente=9):
         for j in range(8): T.append((fluxo(l*(3+j*3), 74-j*4, l*(50+j*7), -34-j*3, 1.05+.012*j, .13, 1.10, l*(9-j), 9), .036, .018, j % 3, .15))
         for j in range(3): T.append((fluxo(l*(82+j*16), 34, l*4, -42, 1.05, .08, 1.10, l*5, 8), .034, .016, j % 3, .2))
     return T
+# ---------- logo ----------
+ARCO = ('#f0602a', '#f2b632', '#5fb85a', '#3f9fe0', '#8a5ac8')   # fogo, areia, planta, gelo, sombra
+def logo(d, x, y, r, fundo=CREME, ln='#17332e', nome=False):
+    """Colégio Prisma: escudo com um prisma; entra um raio branco e sai um leque de cores. nome=True escreve embaixo"""
+    P = [(x-r, y-r*.92), (x, y-r*1.12), (x+r, y-r*.92), (x+r*.94, y+r*.30), (x+r*.55, y+r*.86), (x, y+r*1.22), (x-r*.55, y+r*.86), (x-r*.94, y+r*.30)]; w = max(3, int(r*.12)); d.polygon(P, fill=MOST); d.line(P+P[:2], fill=ln, width=w, joint='curve'); Q = [(x+(a-x)*.84, y+(b-y)*.84) for a, b in P]; d.polygon(Q, fill='#17463e')
+    for i, c in enumerate(ARCO): a, b = -.42+i*.20, -.42+(i+1)*.20; d.polygon([(x+r*.10, y-r*.04), (x+r*.80, y+r*a*1.05+r*.04), (x+r*.80, y+r*b*1.05+r*.04)], fill=c)
+    d.line((x-r*.80, y+r*.26, x-r*.16, y+r*.02), fill='#ffffff', width=max(3, int(r*.11))); T = [(x, y-r*.62), (x+r*.52, y+r*.42), (x-r*.52, y+r*.42)]; d.polygon(T, fill='#dff4f2'); d.polygon([T[0], T[1], (x+r*.10, y+r*.42)], fill='#a9d8dc'); d.line(T+T[:2], fill=ln, width=w, joint='curve')
+    if nome: d.text((x, y+r*1.62), nome if isinstance(nome, str) else 'PRISMA', font=E.fonte_(int(r*.62)), fill=fundo, stroke_width=max(2, int(r*.05)), stroke_fill=ln, anchor='mm')
 # ---------- roupa ----------
 def colete(cor_el, sujo=None):
     def f(d, X, B, Y, c):
@@ -36,7 +44,7 @@ def colete(cor_el, sujo=None):
         d.polygon([(X(-.42), Y(1)), (X(.42), Y(1)), (X(0), Y(.42))], fill=CREME); g_ = [(X(-.085), Y(.93)), (X(.085), Y(.93)), (X(.13), Y(.56)), (X(0), Y(.45)), (X(-.13), Y(.56))]; d.polygon(g_, fill=cor_el); d.line(g_+g_[:1], fill=E.mul(cor_el, .42), width=9, joint='curve'); [d.polygon([(X(l*.02), Y(.93)), (X(l*.10), Y(1)), (X(l*.44), Y(1)), (X(l*.24), Y(.80))], fill='#fffaf0', outline=ln) for l in (-1, 1)]
         for l in (-1, 1): d.line((X(l*.45), Y(1), X(0), Y(.40)), fill=MOST, width=30); d.line((X(l*.49), Y(1), X(0), Y(.355)), fill=ln, width=9)
         [(d.rectangle((min(F(-1), F(1)), Y(.10), max(F(-1), F(1)), Y(.04)), fill=MOST), d.line((F(-1), Y(.10), F(1), Y(.10)), fill=ln, width=8)) for F in (X, B)]
-        x, y, r = X(.50), Y(.62), 62; d.polygon([(x, y-r), (x+r*.8, y), (x, y+r), (x-r*.8, y)], fill=CREME, outline=ln); d.polygon([(x, y-r*.62), (x+r*.5, y), (x, y+r*.62), (x-r*.5, y)], fill=cor_el)
+        logo(d, X(.50), Y(.62), 104); logo(d, B(0), Y(.64), 215, nome=True)
         sujo and sujo(d, X, Y)
     return f
 def manga_camisa(dobra=.60, pele='#c98a5c'):
