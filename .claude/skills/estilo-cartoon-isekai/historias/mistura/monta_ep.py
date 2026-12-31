@@ -1,6 +1,9 @@
 """MONTAGEM DAS CENAS NOVAS DO EPISÓDIO 1: python3 monta_ep.py compoe|acaba <pasta> <cena> · mesma receita do refeitório, mais a luz de filme:
 contorno de sol na gente, sombra de contato, raios na poeira, ar que esfria ao longe e brilho em volta do que emite luz"""
 import monta_cena as MC; from monta_cena import *; from prova_monta import grito, nuvem
+NOVAS = ('gancho', 'parede', 'toque', 'cola', 'tenta', 'sentenca', 'fera', 'luta', 'nada', 'corre', 'maos', 'onda', 'troca', 'placa', 'escolha')
+for _c in NOVAS: # cena com nome igual ao de Lixo Lendário não herda efeito de lá
+    [globals().pop(p+_c, None) for p in ('tr_', 'ef_', 'tx_')]; [vars(A).pop(p+_c, None) for p in ('tr_', 'ef_', 'tx_')]; A.IMP.pop(_c, None)
 MC.FOCO.update(gancho=(9., 30., 4.5), parede=(7., 16., 4.), toque=(2.6, 7., 6.), cola=(2.6, 7., 6.), tenta=(2.6, 7., 6.), sentenca=(2.6, 5., 9.), fera=(16., 40., 4.), luta=(14., 34., 4.5), nada=(9., 26., 5.), corre=(8., 24., 6.), maos=(4., 14., 9.), onda=(16., 40., 3.5), troca=(4., 16., 8.), placa=(3., 9., 6.), escolha=(5., 18., 7.))
 SOL = dict(parede=((-.55, -.80), '#ffe2b0', .55), escolha=((.6, -.7), '#a8b8ff', .60)); [SOL.setdefault(c, SOL['parede']) for c in ('toque', 'cola', 'tenta', 'sentenca', 'placa')]; SOL0 = ((-.62, -.72), '#ffd894', .75)   # de onde vem o contorno na tela, cor e força
 def contorno(g, c):
@@ -64,11 +67,11 @@ def ef_luta(T, f, C):
     [pe_de_po(T, C, f, k, p, .24, 3, PO_P, .55) for k, p in ((83, (-1.35, .9, 0)), (97, (-3.18, -.1, 0)), (100, (-3.3, -.15, 0)), (176, (3.04, -1.14, 0)), (179, (3.1, -1.2, 0)))]
     if 98 <= f < 160: # areia: entra no peito e sai do outro lado sem fazer nada
         a, b = _jorro(C, f, 'g', 0, 0); c = np.array(C.J[f]['p']['atras']); ini, fim_ = 100, 150
-        for i in range(330):
+        for i in range(420):
             g = i*.6180339 % 1; h = i*.7548776 % 1; vida = 24; fase = (f-ini+g*vida); k0 = math.floor(fase/vida); nasce = ini+k0*vida-g*vida
             if nasce < ini-1 or nasce > fim_: continue
             u = (fase/vida-k0); P0 = a+(b-a)*min(1, u/.55) if u < .55 else b+(c-b)*((u-.55)/.45); d = b-a; l = np.array([-d[1], d[0], 0]); l = l/np.linalg.norm(l); r = (.08+.42*u)*(.3+h); an = i*2.4+u*13; P1 = P0+l*math.cos(an)*r+np.array([0, 0, math.sin(an)*r-.25*max(0, u-.55)]); X, Y, M = q(P1); e = math.sin(an); dentro = .50 < u < .62
-            if M > 0 and not dentro: T.risco((X-math.sin(an)*M*.04-6, Y), (X+math.sin(an)*M*.04+6, Y+4), M*(.030 if h > .4 else .046)*(1-.35*u), GR[0 if e < -.5 else 1+(i % 2)], .95)
+            if M > 0 and not dentro: T.risco((X-math.sin(an)*M*.08-6, Y), (X+math.sin(an)*M*.08+6, Y+4), M*(.062 if h > .4 else .100)*(1-.25*u), GR[0 if e < -.5 else 1+(i % 2)], .95)
         A_, B_ = q(a), q(b); T.claro(A_[0], A_[1], A_[2]*.7, '#f6cc6a', .35)
     t = f-162; 0 <= t < 10 and (lambda P: (T.velocidade(f, P[0], P[1], 30, .42*(1-t/10), '#fff2e0', 420), t < 3 and T.estrela(P[0], P[1]-P[2]*.8, P[2]*.7*(1-.2*t), t, 10, '#ffffff', '#ffc890')))(C.p(f, 'gael', 162)); pedras(T, C, f, 162, (1.6, .8, .9), 12, .8, LAMA)
 def tx_luta(T, f, C):
@@ -92,7 +95,7 @@ def _braco_luz(T, C, f, l, u, cores):
 def ef_maos(T, f, C):
     po_no_sol(T, f, 26, 29); u = sua((f-10)/46); ap = 1-sua((f-60)/8); _braco_luz(T, C, f, 'E', u if f < 60 else 1., CE['fogo']); _braco_luz(T, C, f, 'D', u if f < 60 else 1., CE['areia']); t = f-58; X, Y, M = C.p(f, 'peito')
     if t >= 0: # as duas viram uma terceira
-        T.claro(X, Y, M*(1.2+.05*min(t, 20)), '#8fe8ff', .85*min(1, t/3)); t < 4 and T.estrela(X, Y, M*.75*(1-.15*t), t, 12, '#ffffff', '#8fe8ff'); [0 <= t-d < 12 and T.aro(X, Y, M*(.2+.24*(t-d)), 34*(1-(t-d)/12), VD[1], .9*(1-(t-d)/12)) for d in (0, 6, 14)]; g = np.random.default_rng(12)
+        T.claro(X, Y, M*1.25, '#6fd8ff', .26*min(1, t/3)+.40*math.exp(-t/3.5)*(t > 0)); t < 4 and T.estrela(X, Y, M*.75*(1-.15*t), t, 12, '#ffffff', '#8fe8ff'); [0 <= t-d < 12 and T.aro(X, Y, M*(.2+.24*(t-d)), 34*(1-(t-d)/12), VD[1], .9*(1-(t-d)/12)) for d in (0, 6, 14)]; g = np.random.default_rng(12)
         for i in range(34): # cacos de vidro que nascem e giram em volta
             a0, r, z = g.uniform(0, 6.28), g.uniform(.5, 1.25), g.uniform(-.7, .75); a = a0+t*.085; k = min(1, t/10); x, y = X+M*math.cos(a)*r*k, Y+M*(z*k+.16*math.sin(a)); s_ = M*g.uniform(.02, .055)*k; q = f*.2+i; math.sin(a) > -.35 and s_ > 2 and (T.poli([(x-s_*math.cos(q)*1.2, y), (x, y-s_*2.2), (x+s_*math.cos(q)*1.2, y), (x, y+s_*1.5)], VD[0]), T.poli([(x-s_*math.cos(q)*.8, y), (x, y-s_*1.7), (x+s_*math.cos(q)*.2, y), (x, y+s_*1.1)], VD[1+(i % 2)]))
 def tr_onda(T, f, C):
@@ -103,7 +106,7 @@ def ef_onda(T, f, C):
         t0 = g.uniform(3, 28); t = (f-t0)/30; k = t0/28; p0 = np.array([-5.4+7.5*k, g.uniform(3, 4.6), .5+6.*math.sin(min(1, k*1.2)*1.57)]); v = np.array([g.uniform(-1, 3.4), g.uniform(-2.6, .4), g.uniform(.5, 3.2)]); s_ = g.uniform(.05, .15)
         if not 0 <= t < .8: continue
         p = p0+v*t+np.array([0, 0, -4.9*t*t]); x, y, m = C.m(f, p); r = m*s_*(1-t); a = i+t*9; m > 0 and (T.poli([(x-r*math.cos(a), y-r*.3), (x, y-r*1.6), (x+r*math.cos(a), y+r*.2), (x, y+r)], VD[i % 3], .95))
-    t = f-31; 0 <= t < 14 and (T.aro(X, Y, M*(1.+.55*t), 60*(1-t/14), '#e8fbff', .8*(1-t/14)), T.claro(X, Y, M*6, '#d8f8ff', .9*max(0, 1-t/7)), t < 10 and T.velocidade(f, X, Y, 44, .45*(1-t/10), '#e8fbff', 620)); pe_de_po(T, C, f, 6, (-4.5, 3.6, 0), .5, 4); pe_de_po(T, C, f, 16, (-1.5, 3.2, 0), .5, 4); pe_de_po(T, C, f, 28, (2.4, 3.2, 0), .5, 5)
+    t = f-31; 0 <= t < 14 and (T.aro(X, Y, M*(1.+.55*t), 60*(1-t/14), '#e8fbff', .8*(1-t/14)), T.claro(X, Y, M*5, '#a8ecff', .7*max(0, 1-t/7)), t < 10 and T.velocidade(f, X, Y, 44, .45*(1-t/10), '#e8fbff', 620)); pe_de_po(T, C, f, 6, (-4.5, 3.6, 0), .5, 4); pe_de_po(T, C, f, 16, (-1.5, 3.2, 0), .5, 4); pe_de_po(T, C, f, 28, (2.4, 3.2, 0), .5, 5)
     for i, q in enumerate((36, 44, 53, 63, 74)): t = f-q; h = np.random.default_rng(q); 0 <= t < 16 and brilho(T, X+M*h.uniform(-3.6, 3.), Y-M*h.uniform(-.4, 3.2), 150*math.sin(math.pi*t/16))
 def tx_onda(T, f, C): tx_grito(T, f, 31, 26, 'CRISHHH!', 720, 520, 270, -5, ('#ffffff', '#8fe4ff'))
 def ef_troca(T, f, C):
@@ -111,8 +114,10 @@ def ef_troca(T, f, C):
     if 0 <= t < 8: P_ = C.p(f, 'maoM', 20); T.estrela(P_[0], P_[1], M*.13*(1-t/8), t, 8, '#ffffff', '#ffd27a')
     if f >= 21 and f < 66: # em vez de fogo, areia
         D_ = C.p(f, 'chao'); cai = min(1., ((f-21)/9)**2); solta = sua((f-56)/10); L, R_ = [], []
-        for u in np.linspace(solta, max(solta+.01, cai), 18): y = Y+(H+60-Y)*u; w = M*(.020+.012*u)*(1+.14*math.sin(u*21-f*1.7)); L.append((X-w, y)); R_.append((X+w*.9, y))
-        T.poli([(x-6, y) for x, y in L]+[(x+6, y) for x, y in R_[::-1]], GR[0]); T.poli(L+R_[::-1], GR[1]); T.poli(L+[(x*.55+a*.45, y) for (x, y), (a, _) in zip(L, R_)][::-1], GR[2]); g = np.random.default_rng(f//2); [T.bola(X+M*g.normal(0, .05), Y+M*g.uniform(0, 1.1)*cai, g.uniform(3, 9), GR[1+i % 2]) for i in range(22)]
+        for u in np.linspace(solta, max(solta+.01, cai), 40): y = Y+M*.02+(H+60-Y)*u; w = M*(.012+.030*u**.7)*(1+.22*math.sin(u*31-f*1.9)+.14*math.sin(u*67-f*2.7)); q = M*.010*math.sin(u*17-f*1.1); L.append((X+q-w, y)); R_.append((X+q+w*.9, y))
+        T.poli([(x-5, y) for x, y in L]+[(x+5, y) for x, y in R_[::-1]], GR[0]); T.poli(L+R_[::-1], GR[1]); T.poli([(x*.8+a*.2, y) for (x, y), (a, _) in zip(L, R_)]+[(x*.52+a*.48, y) for (x, y), (a, _) in zip(L, R_)][::-1], GR[2]); g = np.random.default_rng(3)
+        for i in range(150): # grãos soltos em volta do fio, caindo junto
+            u = (g.uniform()+f*.055) % 1; x = X+M*g.normal(0, .020+.075*u); y = Y+M*.02+(H-Y)*u; solta < u < cai and T.risco((x, y-10-16*u), (x, y+10+16*u), g.uniform(5, 13), GR[i % 3], .95)
     t = f-51
     if 0 <= t < 26: # espirro de fogo
         X, Y, M = C.p(f, 'nariz', 51); u = sua(t/4); fi = 1-1.05*sua((t-9)/7); fi > .03 and (T.claro(X-M*.1, Y+M*.35, M*1.3, '#ff7a22', .65*fi), T.jato((X, Y), (X-M*.22, Y+M*1.0), M*.05, M*.36, f, u*1.05, fi, semente=8)); T.faiscas(X-M*.1, Y+M*.3, (t+1)/30, 34, 1.1, 51); t > 6 and [nuvem(T, X+M*.06*(j-1), Y-M*.02*(t-6), (t-6)/30, M*.10, 90+j, ('#4a3c44', '#7a6a70', '#b0a4a2'), .6, .7, 8) for j in range(3)]
@@ -142,11 +147,14 @@ def ef_gancho(T, f, C):
     for i, q in enumerate((6, 40, 74, 118, 160, 200)): # o vidro estala e brilha
         t = f-q; g = np.random.default_rng(q); 0 <= t < 16 and brilho(T, g.uniform(150, 1290), g.uniform(160, 1100), 130*math.sin(math.pi*t/16))
 def compoe(a):
-    pa, c, _, f = a; d = f'{pa}/{c}'; o = f'{pa}/x_{c}'; C = Ctx(pa, c); C.pa, C.c = pa, c; CA = cam(C.J[f]); im, _s, _z = cenario(d, f, CA); tem = lambda i: os.path.exists(f'{d}/f{i:04d}.exr'); i = f if tem(f) else min((q for q in range(max(0, f-9), f+10) if tem(q)), key=lambda q: abs(q-f)); z = FV.le(f'{d}/f{i:04d}.exr')['z']; im = desfoca(im, z, c); im = raios(im, z, c, f)
+    pa, c, _, f = a; d = f'{pa}/{c}'; o = f'{pa}/x_{c}'; C = Ctx(pa, c); C.pa, C.c = pa, c; CA = cam(C.J[f]); im, _s, _z = cenario(d, f, CA); tem = lambda i: os.path.exists(f'{d}/f{i:04d}.exr'); i = f if tem(f) else min((q for q in range(max(0, f-9), f+10) if tem(q)), key=lambda q: abs(q-f)); z = FV.le(f'{d}/f{i:04d}.exr')['z']; im = desfoca(im, z, c)*np.array([.955, 1.0, 1.08], np.float32); im = raios(im, z, c, f)
     T0 = Tela(); q = globals().get('tr_'+c); q and q(T0, f, C); im = T0.junta(im) if q else im
     if os.path.exists(f'{d}/g{f:04d}.png'):
         g = cv2.imread(f'{d}/g{f:04d}.png', -1); g = g.astype(np.float32)/(65535 if g.dtype == np.uint16 else 255); g = cv2.resize(g, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1); g = contorno(np.dstack([g[..., 2::-1], g[..., 3]]), c); al = g[..., 3:]; b = np.roll(cv2.resize(al, (W//4, H//4), interpolation=cv2.INTER_AREA), 5, 0); b = cv2.resize(cv2.GaussianBlur(b*HZ.chao_visto(CA.M, C.J[f]['lente'], W//4, H//4), (0, 0), 5.5), (W, H))[..., None]; im = im*(1-.40*b*np.array([1., .95, .80], np.float32)); im = P.junta(im, np.dstack([g[..., :3]*al, al]), W, raio=0)
-    T = Tela(); q = globals().get('ef_'+c); q and q(T, f, C); im = T.junta(im); os.makedirs(o, exist_ok=True); cv2.imwrite(f'{o}/c{f:04d}.jpg', (im.clip(0, 1)[..., ::-1]*255).round().astype('uint8'), [1, 98]); return f
+    T = Tela(); q = globals().get('ef_'+c); q and q(T, f, C); jx = f'{d}/x{f:04d}.png'
+    if os.path.exists(jx): xf = cv2.resize(cv2.imread(jx, -1)[..., 3].astype(np.float32)/255, (W, H), interpolation=cv2.INTER_CUBIC)[..., None].clip(0, 1); e = T.junta(im); im = e*(1-xf)+(im*.78+e*.22)*xf   # o efeito nasce atrás de quem está na frente: só um resto da luz passa por cima
+    else: im = T.junta(im)
+    os.makedirs(o, exist_ok=True); cv2.imwrite(f'{o}/c{f:04d}.jpg', (im.clip(0, 1)[..., ::-1]*255).round().astype('uint8'), [1, 98]); return f
 def acaba(a): [setattr(A, k, v) for k, v in globals().items() if k[:3] == 'tx_']; return A.acaba(a)
 if __name__ == '__main__':
     q, pa, c = sys.argv[1:4]; N = dict(FL.CORTES); i0, i1, st = [int(x) for x in (sys.argv[4:7] or (0, N[c], 1))]; L = [int(x) for x in os.environ['LISTA'].split(',')] if 'LISTA' in os.environ else list(range(i0, min(i1, N[c]), st)); cv2.setNumThreads(1); n = int(os.environ.get('NUCLEOS', 4)); t0 = time.time()
