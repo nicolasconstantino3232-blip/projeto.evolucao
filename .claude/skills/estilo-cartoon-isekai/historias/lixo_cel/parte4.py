@@ -14,7 +14,16 @@ def _pt(C, pl, q, n): # ponto de outro plano da mesma cena, para o que continua 
 _PT = {}
 def pocas(T, f, C):
     """poças de baba no chão, por baixo de todo mundo"""
-    pE, pD = _pt(C, 'escorrega', 0, 'pataE'), _pt(C, 'escorrega', 0, 'pataD'); [gosma(T, C, f, x, y, r, i) for i, (x, y, r) in enumerate(((pE[0], pE[1]-.85, .50), (pD[0], pD[1]-.75, .55), (.75, 3.0, .60)))]
+    pE, pD = _pt(C, 'escorrega', 0, 'pataE'), _pt(C, 'escorrega', 0, 'pataD'); cr = lambda i: sua((f-6-i*5)/26) if A._CO == 'bolha' else 1.; [cr(i) > .03 and gosma(T, C, f, x, y, r*cr(i), i) for i, (x, y, r) in enumerate(((pE[0], pE[1]-.85, .50), (pD[0], pD[1]-.75, .55), (.75, 3.0, .60)))]
+def baba_cai(T, f, C):
+    """fios de baba que caem da boca do bicho e enchem as poças"""
+    for i in range(11):
+        t0 = i*3.2-3; x, y, z = C.J[max(0, int(t0))]['p']['boca']; t = (f-t0)/30; g = np.random.default_rng(60+i); q = z-.12-4.9*t*t; ox, oy = g.uniform(-.22, .22), g.uniform(-.55, -.1)
+        if t < 0: continue
+        if q > .03: X, Y, M = C.m(f, (x+ox, y+oy, q)); X0, Y0, _ = C.m(f, (x+ox, y+oy, q+.10+.9*t)); T.risco((X0, Y0), (X, Y), M*.050+5, BABA[0]); T.risco((X0, Y0), (X, Y), M*.050, BABA[1]); T.bola(X, Y, M*.040+3, BABA[0]); T.bola(X, Y, M*.040, BABA[1]); T.bola(X-M*.012, Y-M*.012, M*.011, BABA[2])
+        else:
+            u = t-math.sqrt(max(0, z-.15)/4.9); X, Y, M = C.m(f, (x+ox, y+oy, .02))
+            if u < .2: [T.bola(X+a*M*(.10+.9*u), Y-M*(1.3*u-6*u*u)*(1+.3*a*a), M*.022, BABA[1]) for a in (-1, -.4, .5, 1.1)]
 def ceu4(corte, im, so, V):
     """a mata clareia depois do zero: luz mais quente e alta"""
     u = manha(corte, A._f)
@@ -50,6 +59,7 @@ def gosma(T, C, f, x, y, r, sem=0):
     h = g.uniform(0, 6.283, 4); w = lambda a: 1+.10*math.sin(2*a+h[0])+.08*math.sin(3*a+h[1])+.05*math.sin(5*a+h[2])   # borda redonda, com lóbulos
     P = [(X+math.cos(a)*M*r*w(a), Y+math.sin(a)*M*r*.26*w(a)) for a in np.linspace(0, 6.283, 72, endpoint=False)]; c = np.mean(P, 0); T.poli(c+(np.array(P)-c)*1.06+[0, 3], BABA[0]); T.poli(P, BABA[1], .95); T.bola(X-M*r*.3, Y-M*r*.06, M*r*.05, BABA[2], .9, rx=M*r*.32)
 def ef_bolha(T, f, C):
+    f < 50 and baba_cai(T, f, C)
     u = sua((f-10)/42)*(1-sua((f-86)/6)); X, Y, M = C.p(f, 'peito'); T.claro(X, Y, M*1.1, '#ff7a22', .55*u); X, Y, M = C.p(f, 'boca'); T.claro(X, Y, M*.7, '#ff9a30', .75*u)
     if 14 <= f < 86:
         g = np.random.default_rng(5)
@@ -141,7 +151,7 @@ def tx_escolha(T, f, C): d = destaque(f); cartao(T, 380, 420, 'A', 'FOGO', LA, s
 for k, v in list(globals().items()):
     if k[:3] in ('ef_', 'tx_', 'tr_'): setattr(A, k, v)
 A.ceu = ceu4; _comp = A.compoe
-def compoe(a): A._f, A._PA, A._C = a[3], a[0], A.Ctx(a[0], a[2]); r = _comp(a); a[1] == 'escolha' and aproxima(f'{a[0]}/x_escolha/c{a[3]:04d}.jpg', a[3]); return r
+def compoe(a): A._f, A._PA, A._CO, A._C = a[3], a[0], a[1], A.Ctx(a[0], a[2]); r = _comp(a); a[1] == 'escolha' and aproxima(f'{a[0]}/x_escolha/c{a[3]:04d}.jpg', a[3]); return r
 if __name__ == '__main__':
     q, pa = sys.argv[1:3]
     if q == 'lista': L = [f'{pa}/x_{c}/j{f:04d}.jpg' for c, _, a, b in CORTES for f in range(a, b)]; fal = [x for x in L if not os.path.exists(x)]; print('quadros', len(L), 'segundos', round(len(L)/30, 2), 'faltam', len(fal), fal[:3]); open(pa+'/ordem4.txt', 'w').write('\n'.join(L)); [print(c, 'começa em', round(seg(c, a), 2)) for c, _, a, b in CORTES]; sys.exit()

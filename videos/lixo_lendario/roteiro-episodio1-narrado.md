@@ -1,6 +1,6 @@
 # LIXO LENDÁRIO, episódio 1: "Fogo de gordura"
 
-Montado como os vídeos de referência: um narrador conta tudo em frases curtas, cada frase tem uma imagem, a ciência resolve a luta e o final é uma escolha do público. Cerca de 2 min 6 s, vertical.
+Montado como os vídeos de referência: um narrador conta tudo em frases curtas, cada frase tem uma imagem, a ciência resolve a luta e o final é uma escolha do público. Cerca de 1 min 58 s, vertical.
 
 **Nina:** faxineira de masmorra. Deboche, pálpebra caída, luva amarela. **Valente:** o herói que só quer aparecer. **Guarda:** quer ajudar e piora tudo.
 
