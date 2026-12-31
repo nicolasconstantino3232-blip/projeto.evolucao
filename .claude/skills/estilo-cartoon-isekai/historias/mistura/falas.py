@@ -1,13 +1,22 @@
-"""DUBLAGEM da cena do refeitório. Vozes (ElevenLabs, eleven_v4): narrador Nikolas qFUlzR6oDn8rdvk5O5jr ([confident, lively storyteller, natural male pitch, amused]: 172 Hz, sobe e desce de 115 a 268) · Maya Shaiane h8kzD6SXQDNXVWapDkfs · Gael Pedro nttpiX4gdPfWKzBEKOzX ([annoyed, firm, sarcastic teenager, wide awake]) · Ravi Zel O4zHchxaTYyyLhoM3tNt ([friendly teenager, a bit nervous, clear voice])
+"""DUBLAGEM da cena do refeitório. Vozes (ElevenLabs, eleven_v4): narrador Nikolas qFUlzR6oDn8rdvk5O5jr ([confident, lively storyteller, natural male pitch, amused]: 172 Hz, sobe e desce de 115 a 268) · Maya Shaiane h8kzD6SXQDNXVWapDkfs · Gael Pedro nttpiX4gdPfWKzBEKOzX ([annoyed, firm, sarcastic teenager, wide awake]) · Ravi diretora Salina Karine JGtej6zmb7gr7TwbIdRU ([stern headmistress, crisp, cold authority]) · Ravi Zel O4zHchxaTYyyLhoM3tNt ([friendly teenager, a bit nervous, clear voice])
 O usuário reprovou o narrador grave e seco (91 Hz, quase sem variar): "muito baixa e com sono". Pedir "excited, high energy, loud" passa do ponto: 239 Hz, gritado."""
 import os, sys; _d = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(_d, '..', 'lixo_cel')); import dublagem as DB
 DB.AQ = _d; DB.COR.update(maya='#ffb48a', gael='#f6e08a', ravi='#a6d8ff')
-CORTES = [('cadeira', 153), ('suco', 80), ('pao', 64), ('briga', 96), ('regra', 134)]; INI = {}; _t = 0
+DB.COR.update(salina='#e6d6ff'); CORTES = [('gancho', 220), ('parede', 138), ('toque', 70), ('cola', 62), ('tenta', 104), ('sentenca', 116), ('cadeira', 153), ('suco', 80), ('pao', 64), ('briga', 96), ('regra', 134), ('fera', 84), ('luta', 210), ('nada', 72), ('corre', 58), ('maos', 96), ('onda', 90), ('troca', 132), ('placa', 112), ('escolha', 250)]; INI = {}; _t = 0
 for c, n in CORTES: INI[c] = _t; _t += n
 TOTAL = _t; s = lambda c, t: INI[c]/30+t
-FALAS = [('nar', 'nar', .14, 1.90, .15, 'Só .18 sobrou .42 UMA* .97 cadeira. 1.29'), ('nar', 'nar', 2.44, 3.98, 1.98, 'Bem 2.48 no 2.73 meio 3.05 / da 3.37 BRIGA.* 3.53'),
- ('ravi', 'ravi', .02, 1.24, 3.62, 'Esse .06 lugar .34 / tá .65 LIVRE?* .77'),
+FALAS = [('nar', 'nar1', .04, 2.70, .12, 'Esse .088 é .368 o .448 RAVI.* .528 / Primeiro 1.208 dia 1.848 de 2.088 aula. 2.248'), ('nar', 'nar1', 2.70, 6.20, 2.84, 'E 2.728 ele 2.808 acabou 2.968 / de 3.608 quebrar 3.768 / a 4.208 ÚNICA* 4.408 regra 4.888 / da 5.248 escola. 5.368'), ('ravi', 'ravi2', .36, 1.30, 6.36, 'Dá .40 pra .56 COLAR?* .84'),
+ ('nar', 'nar1', 6.21, 7.66, s('parede', .10), 'Quatro 6.248 horas 6.568 ANTES.* 6.968'), ('nar', 'nar1', 7.66, 10.79, s('parede', 1.52), 'No 7.688 Colégio 7.848 PRISMA,* 8.248 / todo 8.808 mundo 9.128 nasce 9.528 / com 9.808 um 9.888 ELEMENTO.* 10.008'),
+ ('nar', 'nar1', 10.79, 12.98, s('toque', .06), 'FOGO!* 10.808 / SOM!* 11.448 / GRAVIDADE!* 11.928'), ('nar', 'nar1', 13.10, 14.72, s('cola', .06), 'Teve 13.128 um 13.528 que 13.688 tirou 13.848 / COLA.* 14.248'),
+ ('salina', 'sal', .15, 1.22, s('sentenca', .30), 'SEM* .172 elemento. .412'), ('salina', 'sal', 1.26, 3.40, s('sentenca', 1.52), 'Tem 1.292 até 1.452 o 1.772 PÔR* 1.879 do 2.092 SOL* 2.252 / pra 2.492 arrumar 2.612 a 2.892 mala. 2.972'),
+ ('nar', 'nar', .14, 1.90, s('cadeira', .15), 'Só .18 sobrou .42 UMA* .97 cadeira. 1.29'), ('nar', 'nar', 2.44, 3.98, s('cadeira', 1.98), 'Bem 2.48 no 2.73 meio 3.05 / da 3.37 BRIGA.* 3.53'),
+ ('ravi', 'ravi', .02, 1.24, s('cadeira', 3.62), 'Esse .06 lugar .34 / tá .65 LIVRE?* .77'),
  ('maya', 'maya', .08, 1.86, s('suco', .72), 'Tem .10 AREIA* .322 / no .80 meu .92 suco! 1.30'), ('gael', 'gael', .03, 1.76, s('pao', .32), 'Tem .06 CARVÃO* .32 / no .92 meu 1.04 pão. 1.36'),
  ('maya', 'maya', 4.08, 4.94, s('briga', .10), 'Foi 4.12 VOCÊ!* 4.40'), ('gael', 'gael', 2.52, 3.68, s('briga', 1.12), 'Foi 2.56 sem 2.80 QUERER.* 3.04'), ('ravi', 'ravi', 1.98, 2.62, s('briga', 2.45), 'Ih… 2.04'),
- ('nar', 'nar', 4.32, 5.94, s('regra', .10), 'A 4.36 regra 4.49 / tá 4.89 na 5.05 PAREDE:* 5.17'), ('nar', 'nar', 5.95, 8.23, s('regra', 1.80), 'elementos 5.98 / NÃO* 6.97 se 7.29 misturam. 7.40')]
+ ('nar', 'nar', 4.32, 5.94, s('regra', .10), 'A 4.36 regra 4.49 / tá 4.89 na 5.05 PAREDE:* 5.17'), ('nar', 'nar', 5.95, 8.23, s('regra', 1.80), 'elementos 5.98 / NÃO* 6.97 se 7.29 misturam. 7.40'),
+ ('nar', 'nar2', .12, 1.44, s('luta', .95), 'FOGO* .162 não .486 resolvia. .686'), ('nar', 'nar2', 1.48, 3.12, s('luta', 3.30), 'AREIA* 1.526 não 2.086 resolvia. 2.366'),
+ ('nar', 'nar2', 3.16, 5.34, s('nada', .10), 'E 3.206 o 3.326 Ravi… 3.406 / não 4.166 tinha 4.406 NADA.* 4.806'), ('ravi', 'ravi2', 1.94, 2.74, s('corre', .95), 'Me 2.0 dá 2.12 a 2.24 MÃO!* 2.32'),
+ ('nar', 'nar2', 6.44, 8.66, s('maos', .55), 'Só 6.486 que 6.726 FOGO* 7.126 / com 7.526 AREIA…* 7.766'), ('nar', 'nar2', 8.76, 9.98, s('onda', .06), 'vira 8.806 VIDRO!* 9.366'),
+ ('maya', 'maya2', .20, 2.06, s('troca', 2.25), 'O .231 que .32 você .48 / FEZ* .88 comigo?! 1.28'), ('salina', 'sal', 4.54, 5.84, s('placa', 1.70), 'Quem 4.572 mais 4.732 SABE* 5.012 disso? 5.292'),
+ ('ravi', 'ravi2', 3.28, 5.76, s('escolha', 1.05), 'Gente! 3.333 / Eu 4.08 só 4.20 tenho 4.32 / DUAS* 4.64 mãos! 4.96'), ('nar', 'nar2', 11.09, 12.76, s('escolha', 3.72), 'O 11.118 que 11.206 nasce 11.366 / dessa 11.686 MISTURA?* 12.006'), ('nar', 'nar2', 12.77, 14.64, s('escolha', 5.55), 'COMENTA* 12.806 aí, 13.126 / que 13.553 você 13.646 DECIDE!* 14.166')]
 def bocas(quem, corte, **k): return DB.bocas(quem, FALAS, INI[corte]/30, dict(CORTES)[corte], **k)
