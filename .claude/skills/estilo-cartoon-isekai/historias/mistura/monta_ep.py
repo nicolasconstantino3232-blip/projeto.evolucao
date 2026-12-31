@@ -142,7 +142,7 @@ def ef_escolha(T, f, C):
     for n, e, t0 in (('mD', 'som', 38), ('mJ', 'gelo', 44), ('mI', 'gravidade', 41), ('mB', 'planta', 47)):
         t = f-t0
         if t < 0: continue
-        X, Y, M = C.p(f, n); k = sua(t/8)*(1+.05*math.sin(f*.2+t0)); c, b = CE[e]; Y -= M*.13; r = M*.105*k; T.claro(X, Y, r*4.2, c, .55*k)
+        X, Y, M = C.p(f, n); k = sua(t/8)*(1+.05*math.sin(f*.2+t0)); c, b = CE[e]; tr_ = n in ('mJ', 'mB'); Y -= M*(.17 if tr_ else .13); r = M*.105*k; T.claro(X, Y, r*2.6, c, (.20 if tr_ else .34)*k)
         if e == 'som': [T.aro(X, Y, r*(.3+1.5*((f*.035+i/3) % 1)), 11, b if i % 2 else c, 1-((f*.035+i/3) % 1)) for i in range(3)]; T.bola(X, Y, r*.32, b)
         if e == 'gelo': [T.risco((X-math.cos(a)*r*1.15, Y-math.sin(a)*r*1.15), (X+math.cos(a)*r*1.15, Y+math.sin(a)*r*1.15), r*.26, (c, b, b)[i]) for i, a in enumerate(np.arange(3)*1.047+f*.018)]; T.bola(X, Y, r*.30, '#ffffff'); [T.bola(X+r*1.7*math.cos(i*2.4+f*.03), Y+r*1.5*math.sin(i*1.7+f*.04), 5, '#ffffff', .9) for i in range(8)]
         if e == 'gravidade': T.bola(X, Y, r*.52+5, '#2a1a5a'); T.bola(X, Y, r*.52, c); T.bola(X-r*.16, Y-r*.16, r*.20, b); [T.bola(X+r*1.25*math.cos(f*.12+i*1.57), Y+r*.42*math.sin(f*.12+i*1.57), r*.15, b) for i in range(4)]
