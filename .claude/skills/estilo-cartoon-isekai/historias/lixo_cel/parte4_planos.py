@@ -97,6 +97,7 @@ class PlanoPoderes(Plano):
         h.rosto((-99, dict(boca='traco', sono=.35, px=.4)), (a+8, dict(boca='o', sono=.05, sobry=.45, px=.5)), (c+8, dict(boca='traco', sono=.1, sobry=.4, px=-.4)), (106, dict(boca='traco', sono=.15, sobry=.3, px=.4)), (126, dict(boca='traco', sono=.3, sobry=(.3, -.2), px=-.6)), (154, dict(boca='traco', sono=.3, sobry=(-.2, .3), px=.6)), (172, dict(boca='torta', sono=.4))); h.pisca(14, 66, 104, 150, 170); h.assa(fi)
         s.C = girando((0, (P.x, P.y), 3.5, -26, 1.0, (.25, 1.8, 1.50), 23), (50, (P.x, P.y), 3.3, 8, .95, (.10, 1.4, 1.55), 23), (c+6, (P.x, P.y), 3.0, 18, 1.10, (-.08, 1.1, 1.32), 23, 's'), (130, (P.x, P.y), 2.55, 2, 1.15, (-.10, 1.0, 1.32), 24), (fi, (P.x, P.y), 2.7, -16, 1.10, (-.10, 1.0, 1.32), 24))
     def folha(s): return [('nina', s.F)]
+    def frente(s): return [s.NI.raiz]   # as luzes nascem no peito do bicho, atrás dela
     def orbes(s, f):
         """onde estão as duas luzes (fogo do lado do cartão A, asas do lado do B)"""
         a, c = s.SAI, s.CHEGA; u = max(0., min(1., (f-a)/(c-a))); e = u*u*(3-2*u); R = []

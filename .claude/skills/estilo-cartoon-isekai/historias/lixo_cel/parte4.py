@@ -8,13 +8,17 @@ TOTAL = _t; seg = lambda c, f: (INI[c]+f)/30; A.CORTES, A.INI, A.TOTAL, A.IMP = 
 VOZES, FALA, FIM_ = DB.monta(DB.PARTE4); A.LEG = [(p[0][1]-.05, b, p) for p, b in zip(FALA, FIM_)]
 BABA = ('#4a6a1c', '#b6d83c', '#e6f79a'); AZ, LA = '#6ad0ff', '#ff8a2a'
 def manha(corte, f): return {'bolha': 0., 'escorrega': 0., 'naovoltou': sua((f-82)/56)}.get(corte, 1.)
+def _pt(C, pl, q, n): # ponto de outro plano da mesma cena, para o que continua depois do corte
+    if (pl, q) not in _PT: _PT[pl, q] = json.load(open(f'{A._PA}/{pl}/pontos.json'))[q]['p']
+    return _PT[pl, q][n]
+_PT = {}
 def pocas(T, f, C):
     """poças de baba no chão, por baixo de todo mundo"""
-    pE, pD = C.J[0]['p']['pataE'], C.J[0]['p']['pataD']; [gosma(T, C, f, x, y, r, i) for i, (x, y, r) in enumerate(((pE[0], pE[1]-.85, .50), (pD[0], pD[1]-.75, .55), (.75, 3.0, .60)))]
+    pE, pD = _pt(C, 'escorrega', 0, 'pataE'), _pt(C, 'escorrega', 0, 'pataD'); [gosma(T, C, f, x, y, r, i) for i, (x, y, r) in enumerate(((pE[0], pE[1]-.85, .50), (pD[0], pD[1]-.75, .55), (.75, 3.0, .60)))]
 def ceu4(corte, im, so, V):
     """a mata clareia depois do zero: luz mais quente e alta"""
     u = manha(corte, A._f)
-    if corte == 'escorrega': T = Tela(); pocas(T, A._f, A._C); im, so = T.junta(im), T.junta(so)
+    if corte in ('bolha', 'escorrega', 'naovoltou'): T = Tela(); pocas(T, A._f, A._C); im, so = T.junta(im), T.junta(so)
     r = im*V+so*(1-V); q = np.array([1.20, 1.06, .84], np.float32); return r*(1+(q*1.10-1)*u), tuple(1+(np.array([1.08, 1.02, .93])-1)*u)
 def raios_sol(T, f, u):
     """feixes dourados e poeira de luz que descem da copa"""
@@ -43,7 +47,8 @@ def cauda_luz(T, f, C, nome, a, cor):
 def gosma(T, C, f, x, y, r, sem=0):
     X, Y, M = C.m(f, (x, y, 0)); g = np.random.default_rng(sem)
     if M <= 0: return
-    P = [(X+math.cos(a)*M*r*g.uniform(.8, 1.15), Y+math.sin(a)*M*r*.26*g.uniform(.8, 1.15)) for a in np.linspace(0, 6.283, 15, endpoint=False)]; c = np.mean(P, 0); T.poli(c+(np.array(P)-c)*1.06+[0, 3], BABA[0]); T.poli(P, BABA[1], .95); T.bola(X-M*r*.3, Y-M*r*.06, M*r*.05, BABA[2], .9, rx=M*r*.32)
+    h = g.uniform(0, 6.283, 4); w = lambda a: 1+.10*math.sin(2*a+h[0])+.08*math.sin(3*a+h[1])+.05*math.sin(5*a+h[2])   # borda redonda, com lóbulos
+    P = [(X+math.cos(a)*M*r*w(a), Y+math.sin(a)*M*r*.26*w(a)) for a in np.linspace(0, 6.283, 72, endpoint=False)]; c = np.mean(P, 0); T.poli(c+(np.array(P)-c)*1.06+[0, 3], BABA[0]); T.poli(P, BABA[1], .95); T.bola(X-M*r*.3, Y-M*r*.06, M*r*.05, BABA[2], .9, rx=M*r*.32)
 def ef_bolha(T, f, C):
     u = sua((f-10)/42)*(1-sua((f-86)/6)); X, Y, M = C.p(f, 'peito'); T.claro(X, Y, M*1.1, '#ff7a22', .55*u); X, Y, M = C.p(f, 'boca'); T.claro(X, Y, M*.7, '#ff9a30', .75*u)
     if 14 <= f < 86:
@@ -53,6 +58,8 @@ def ef_bolha(T, f, C):
     if f >= 88:
         p = C.J[90]['p']['boca']; [bolha3(T, C, f, 88+q, (p[0], p[1]-.15, p[2]), 7, 200+q, 4.2-.05*q, 60, 1.9) for q in range(0, 40, 5)]; [bolha3(T, C, f, 88+q, (p[0], p[1]-.1, p[2]), 8, 300+q, 1.6, 50, 2.2) for q in range(0, 40, 4)]; t = f-88; t < 10 and T.velocidade(f, X, Y, 34, .4*(1-t/10), '#eaf6ff', 600)
 def ef_escorrega(T, f, C):
+    p = _pt(C, 'bolha', 90, 'boca')   # as bolhas do sopro continuam no ar depois do corte
+    for q in range(0, 40, 4): bolha3(T, C, f, 88+q-129, (p[0], p[1]-.1, p[2]), 8, 300+q, 1.6, 50, 2.2); q % 5 == 0 and bolha3(T, C, f, 88+q-129, (p[0], p[1]-.15, p[2]), 7, 200+q, 4.2-.05*q, 60, 1.9)
     for a, b, n in ((16, 24, 'pataE'), (27, 36, 'pataD')): # a pata foge: riscos e respingos
         if a <= f < b+6:
             X, Y, M = C.p(f, n); [T.risco((X+(k-.5)*M*.35, Y+M*.04*k), (X+(k-.5)*M*.75, Y+M*.10*k), 15, BABA[2], .8) for k in (0, .5, 1)]; g = np.random.default_rng(a); t = (f-a)/30
@@ -72,8 +79,11 @@ def ef_limpei(T, f, C):
     raios_sol(T, f, 1.); ronca(T, C, f); borboletas(T, f, 1., 3, 4); X, Y, M = C.p(f, 'mao')
     for q in (10, 18, 26): t = f-q; 0 <= t < 14 and (lambda p: (nuvem(T, p[0], p[1], t/30, p[2]*.075, q, CINZA, .5, .8, 8), t < 3 and T.estrela(p[0], p[1], p[2]*.10, t, 7, '#ffffff', '#ffe6a0')))(C.p(f, 'mao', q))
     for i, (t0, x, y, z) in enumerate(((40, 1.5, 6.0, 2.4), (52, .4, 6.6, 2.9), (63, 1.9, 4.9, 1.6), (80, 1.2, 5.6, 2.2), (92, .8, 6.8, 2.7))): t = f-t0; p = C.m(f, (x, y, z)); 0 <= t < 16 and p[2] > 0 and brilho(T, p[0], p[1], p[2]*.26*math.sin(math.pi*(t+1)/17))
-def ef_poderes(T, f, C):
-    raios_sol(T, f, .9); ronca(T, C, f); a, c = 22, 84; k = sua((f-a)/10)
+ATRAS = 60   # até aqui as luzes voam atrás dela: recortadas pela silhueta (palco xfrente)
+def tr_poderes(T, f, C): f < ATRAS and luzes(T, f, C)
+def ef_poderes(T, f, C): raios_sol(T, f, .9); ronca(T, C, f); f >= ATRAS and luzes(T, f, C)
+def luzes(T, f, C):
+    a, c = 22, 84; k = sua((f-a)/10)
     if f < a+16: X, Y, M = C.m(f, (.9, 4.6, 1.3)); T.claro(X, Y, M*1.2, '#fff2c0', .7*sua((f-6)/14)*(1-sua((f-a)/16)))
     if f >= a:
         P_ = {n: C.p(f, n) for n in ('fogo', 'asas')}; f < c+6 and (cauda_luz(T, f, C, 'fogo', a, LA), cauda_luz(T, f, C, 'asas', a, AZ)); esc = {n: k*(1+(.30*math.exp(-(f-c)/5)*math.cos((f-c)*.7) if f >= c else 0)+(.28*sua((f-t0)/7)*(1-sua((f-t0-24)/6)))) for n, t0 in (('asas', 154), ('fogo', 126))}
@@ -126,7 +136,7 @@ def tx_escolha(T, f, C): d = destaque(f); cartao(T, 380, 420, 'A', 'FOGO', LA, s
 for k, v in list(globals().items()):
     if k[:3] in ('ef_', 'tx_', 'tr_'): setattr(A, k, v)
 A.ceu = ceu4; _comp = A.compoe
-def compoe(a): A._f, A._C = a[3], A.Ctx(a[0], a[2]); return _comp(a)
+def compoe(a): A._f, A._PA, A._C = a[3], a[0], A.Ctx(a[0], a[2]); return _comp(a)
 if __name__ == '__main__':
     q, pa = sys.argv[1:3]
     if q == 'lista': L = [f'{pa}/x_{c}/j{f:04d}.jpg' for c, _, a, b in CORTES for f in range(a, b)]; fal = [x for x in L if not os.path.exists(x)]; print('quadros', len(L), 'segundos', round(len(L)/30, 2), 'faltam', len(fal), fal[:3]); open(pa+'/ordem4.txt', 'w').write('\n'.join(L)); [print(c, 'começa em', round(seg(c, a), 2)) for c, _, a, b in CORTES]; sys.exit()
