@@ -112,7 +112,12 @@ def ef_ladob(T, f, C):
         if u <= 0: continue
         y = H+260-u*(520+60*(i % 2))+8*math.sin(f*.2+i); a = .10*math.sin(i*2.1); c_, s_ = math.cos(a), math.sin(a); R = lambda L: [(x+px*c_-py*s_, y+px*s_+py*c_) for px, py in L]; T.poli(R([(-46, 120), (60, 110), (90, 620), (-90, 620)]), '#20163a'); T.poli(R([(-104, -186), (104, -186), (104, 176), (-104, 176)]), '#120c24'); T.poli(R([(-90, -166), (90, -166), (90, 156), (-90, 156)]), '#8fb4ff'); asinha(T, *R([(0, -10)])[0], 62, f+i*3, ('#ffffff', '#ffffff', '#4a72d8')); [T.bola(*R([(-108, 40+36*k)])[0], 22, '#2c2050') for k in range(4)]; T.bola(*R([(66, -146)])[0], 9, '#ff4a4a')
         t = (f-82-d*3) % 26; f > 82+d*3 and t < 4 and (T.estrela(*R([(-60, -150)])[0], (190, 240, 140, 70)[t], 0, 8, '#ffffff', '#dfe8ff'), T.claro(x, y-150, 600, '#e6ecff', .4*(1-t/4)))
-def ef_escolha(T, f, C): raios_sol(T, f, .9); ronca(T, C, f); d = destaque(f); [orbe(T, f, *C.p(f, n), n, 1+.30*k) for n, k in (('fogo', d[0]), ('asas', d[1]))]
+def ef_escolha(T, f, C): raios_sol(T, f, .9); ronca(T, C, f); d = destaque(f); [orbe(T, f, *ao_lado(C, f, n, 1+.30*k), n, 1+.30*k) for n, k in (('fogo', d[0]), ('asas', d[1]))]
+def ao_lado(C, f, n, k): # a bola nunca tapa o rosto de quem fala
+    X, Y, M = C.p(f, n); x, _, m = C.p(f, 'nina'); e = m*.150+M*.098*k*1.45*.88; return (min(X, x-e) if n == 'fogo' else max(X, x+e)), Y, M
+def aproxima(o, f): # o corte entra de perto, no rosto, e a câmera recua até mostrar os dois poderes
+    z = 1+.24*(1-sua((f-6)/26))
+    if z > 1.001: i = cv2.imread(o); x, y, _ = A._C.p(f, 'nina'); cv2.imwrite(o, cv2.warpAffine(i, np.float32([[z, 0, x*(1-z)], [0, z, (y+60)*(1-z)]]), (W, H), flags=cv2.INTER_LANCZOS4), [1, 98])
 def destaque(f):
     """qual lado está aceso: fogo quando ela diz fogo, asas quando diz asas, depois um de cada vez"""
     on = lambda a, b: sua((f-a)/5)*(1-sua((f-b)/5)); return on(28, 48)+sum(on(a, a+24) for a in (106, 154)), on(50, 74)+sum(on(a, a+24) for a in (130, 178))
@@ -136,7 +141,7 @@ def tx_escolha(T, f, C): d = destaque(f); cartao(T, 380, 420, 'A', 'FOGO', LA, s
 for k, v in list(globals().items()):
     if k[:3] in ('ef_', 'tx_', 'tr_'): setattr(A, k, v)
 A.ceu = ceu4; _comp = A.compoe
-def compoe(a): A._f, A._PA, A._C = a[3], a[0], A.Ctx(a[0], a[2]); return _comp(a)
+def compoe(a): A._f, A._PA, A._C = a[3], a[0], A.Ctx(a[0], a[2]); r = _comp(a); a[1] == 'escolha' and aproxima(f'{a[0]}/x_escolha/c{a[3]:04d}.jpg', a[3]); return r
 if __name__ == '__main__':
     q, pa = sys.argv[1:3]
     if q == 'lista': L = [f'{pa}/x_{c}/j{f:04d}.jpg' for c, _, a, b in CORTES for f in range(a, b)]; fal = [x for x in L if not os.path.exists(x)]; print('quadros', len(L), 'segundos', round(len(L)/30, 2), 'faltam', len(fal), fal[:3]); open(pa+'/ordem4.txt', 'w').write('\n'.join(L)); [print(c, 'começa em', round(seg(c, a), 2)) for c, _, a, b in CORTES]; sys.exit()
