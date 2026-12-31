@@ -126,7 +126,9 @@ def ef_troca(T, f, C):
             u = (g.uniform()+f*.055) % 1; x = X+M*g.normal(0, .020+.075*u); y = Y+M*.02+(H-Y)*u; solta < u < cai and T.risco((x, y-10-16*u), (x, y+10+16*u), g.uniform(5, 13), GR[i % 3], .95)
     t = f-51
     if 0 <= t < 26: # espirro de fogo
-        X, Y, M = C.p(f, 'nariz', 51); u = sua(t/4); fi = 1-1.05*sua((t-9)/7); fi > .03 and (T.claro(X-M*.1, Y+M*.35, M*1.3, '#ff7a22', .65*fi), T.jato((X, Y), (X-M*.22, Y+M*1.0), M*.05, M*.36, f, u*1.05, fi, semente=8)); T.faiscas(X-M*.1, Y+M*.3, (t+1)/30, 34, 1.1, 51); t > 6 and [nuvem(T, X+M*.06*(j-1), Y-M*.02*(t-6), (t-6)/30, M*.10, 90+j, ('#4a3c44', '#7a6a70', '#b0a4a2'), .6, .7, 8) for j in range(3)]
+        X, Y, M = C.p(f, 'nariz', 51); u = sua(t/4); fi = 1-1.05*sua((t-9)/7); fi > .03 and (T.claro(X-M*.1, Y+M*.35, M*1.3, '#ff7a22', .65*fi), T.jato((X, Y), (X-M*.22, Y+M*1.0), M*.05, M*.36, f, u*1.05, fi, semente=8)); T.faiscas(X-M*.1, Y+M*.3, (t+1)/30, 34, 1.1, 51)
+        N = C.p(f, 'nariz') # a fumaça sai pelo lado do rosto, sem tapar os olhos
+        t > 7 and [nuvem(T, N[0]+M*(.17+.05*j+.10*sua((t-7)/14)), N[1]+M*(.07-.05*j-.012*(t-7)), (t-7)/30, M*.045, 90+j, ('#4a3c44', '#7a6a70', '#b0a4a2'), .6, .7, 8) for j in range(3)]
 def tx_troca(T, f, C): tx_grito(T, f, 51, 22, 'ATCHIM!', 720, 480, 270, -6, ('#ffffff', '#ff9a4a'))
 def ef_placa(T, f, C):
     po_no_sol(T, f, 22, 31); X, Y, M = C.p(f, 'placa'); k = sua((f-10)/3)*(1-.72*sua((f-41)/8)); g = .8+.2*math.sin(f*.5); on = f >= 10 and not 13 <= f < 15
