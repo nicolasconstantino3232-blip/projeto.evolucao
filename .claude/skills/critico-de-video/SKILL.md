@@ -46,6 +46,8 @@ Quadros seguidos resolvem quase tudo: para passo ao contrário, veja se o pé qu
 
 **História fraca também é erro grave.** Responda em uma frase cada: o que a pessoa principal quer, o que perde se falhar, por que o perigo aparece agora e que ideia ou decisão dela resolve. Se uma resposta faltar na tela, reprove, por mais bonita que a imagem esteja. Em luta, cada golpe tem que mudar a situação, e quem assiste precisa temer por alguém.
 
+**Nada dito fica sem consequência.** Liste cada ameaça, prazo e promessa das falas. Para cada um, ache na tela a reação de quem ouviu, o que a pessoa fez por causa disso e a hora em que o prazo venceu. Faltou um dos três: erro grave de história.
+
 **A câmera acompanha a voz.** Passe a narração palavra por palavra: o que ela cita tem que estar em destaque na tela naquele instante. Voz falando de uma coisa e câmera em outra é erro grave quando confunde a história e médio nos outros casos.
 
 **Veredito:** um único erro grave reprova, mesmo com o resto lindo, porque é dele que o público vai lembrar. Sem grave, aprova com nota 7 ou mais. A nota final não é média: um 2 em física não se compensa com um 9 em cor.
