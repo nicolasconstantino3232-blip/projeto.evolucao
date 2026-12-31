@@ -45,7 +45,7 @@ def brasao(): im = Image.new('RGBA', (900, 1100)); logo(ImageDraw.Draw(im), 450,
 def rosacea():
     """mosaico no meio do piso: o prisma e o leque de cores"""
     im = Image.new('RGBA', (1600, 1600)); d = ImageDraw.Draw(im); d.ellipse((10, 10, 1590, 1590), fill='#a8704e'); d.ellipse((60, 60, 1540, 1540), fill='#f0d8a8')
-    for i in range(24): d.pieslice((110, 110, 1490, 1490), i*15, i*15+15, fill=(*ARCO, '#e6d2a0')[i % 6] if i % 2 else '#e6cc98')
+    for i in range(24): d.pieslice((110, 110, 1490, 1490), i*15, i*15+15, fill=(*ARCO, '#e6d2a0')[i//2 % 6] if i % 2 else '#e6cc98')
     d.ellipse((330, 330, 1270, 1270), fill='#f0d8a8', outline='#8a5a3a', width=18); logo(d, 800, 800, 330); return im
 def arvore(F, T, x, y, g, s=1.):
     T.torno((x, y, 0), ((1.15*s, 0), (1.15*s, .42), (1.0*s, .42), (1.0*s, .30)), '#c9a078', 20); T.torno((x, y, .3), ((.26*s, 0), (.17*s, .8*s), (.15*s, 2.4*s)), '#7a4a30', 10); P = [(x+g.normal(0, .75)*s, y+g.normal(0, .75)*s, (3.3+g.uniform(-.7, 1.2))*s, g.uniform(.62, 1.05)*s) for _ in range(11)]
