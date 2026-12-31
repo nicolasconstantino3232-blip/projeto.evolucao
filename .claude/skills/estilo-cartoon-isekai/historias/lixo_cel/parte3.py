@@ -32,14 +32,17 @@ def pingo_fogo(T, C, f, t0, a, vel, semente, fica=60, k=1.):
     if t < tc: X, Y, M = C.m(f, P(t)); x0, y0, _ = C.m(f, P(max(0, t-.09))); M > 0 and O2.gota_acesa(T, IDT, X, Y, M*.030*k, X-x0, Y-y0, f, semente)
     else:
         p = P(tc); q = f-t0-tc*30; p[2] = 0; X, Y, M = C.m(f, p); vive = min(1, q/4)*min(1, max(0, fica-q)/10); q < 8 and T.faiscas(X, Y, q/30, 8, .4, semente); vive > .05 and poca_fogo(T, C, f, p, .36*k*vive, semente, 3)
+def tr_sopro(T, f, C): # atrás da Nina: recortada pela silhueta dela (palco xfrente)
+    a, z = 38, 136
+    if a <= f <= z+10: # a labareda passa por cima dela e da lente
+        b = np.array(C.J[f]['p']['boca']); ni = np.array(C.J[f]['p']['nina']); M4 = np.array(C.J[f]['M'])[:3, 3]; d = M4-b; d[2] = 0; L = np.linalg.norm(d); d /= L; e = b+d*(L*.74); e[2] = max(ni[2]+1.05, M4[2]+1.05); X0, Y0, m0 = C.m(f, b-d*.10+[0, 0, .05]); X1, Y1, m1 = C.m(f, e); v = np.array([X1-X0, Y1-Y0]); v /= max(1, np.hypot(*v)); P1 = np.array([X0, Y0])+v*max(1700, np.hypot(X1-X0, Y1-Y0)); av = sua((f-a)/7)*1.12; fi = 1-1.15*sua((f-z)/9); T.jato((X0, Y0), tuple(P1), m0*.13, 620, f*.72, av, fi); T.claro(X0, Y0, m0*.8, '#ffd890', .5*min(1, (f-a)/4)*max(0, fi))
+        f < a+10 and T.velocidade(f, X0, Y0, 40, .45*(1-(f-a)/10), '#fff2e0', 560)
 def ef_sopro(T, f, C):
     a, z = 38, 136
     if 6 <= f < a+3: # puxa o ar
         X, Y, M = C.p(f, 'boca'); u = sua((f-6)/26); T.claro(X, Y, M*.8, '#ff7a20', .7*u); g = np.random.default_rng(5)
         for i in range(56): t0 = g.uniform(3, 32); dur = g.uniform(7, 13); k = (f-t0)/dur; an = g.uniform(0, 6.283); D = M*g.uniform(.9, 2.4); at = lambda e: (X+math.cos(an)*D*(1-e), Y+math.sin(an)*D*(1-e)*.8); 0 < k < 1 and T.risco(at(max(0, k*k-.10)), at(k*k), g.uniform(8, 18), ('#ffd257', '#ff8a2a', '#ffffff')[i % 3], min(1, 3*k))
-    if a <= f <= z+10: # a labareda passa por cima dela e da lente
-        b = np.array(C.J[f]['p']['boca']); ni = np.array(C.J[f]['p']['nina']); M4 = np.array(C.J[f]['M'])[:3, 3]; d = M4-b; d[2] = 0; L = np.linalg.norm(d); d /= L; e = b+d*(L*.74); e[2] = max(ni[2]+1.05, M4[2]+1.05); X0, Y0, m0 = C.m(f, b-d*.10+[0, 0, .05]); X1, Y1, m1 = C.m(f, e); v = np.array([X1-X0, Y1-Y0]); v /= max(1, np.hypot(*v)); P1 = np.array([X0, Y0])+v*max(1700, np.hypot(X1-X0, Y1-Y0)); av = sua((f-a)/7)*1.12; fi = 1-1.15*sua((f-z)/9); T.jato((X0, Y0), tuple(P1), m0*.13, 620, f*.72, av, fi); T.claro(X0, Y0, m0*.8, '#ffd890', .5*min(1, (f-a)/4)*max(0, fi)); T.brasas(f, 40, 4, a=.9*min(1, (f-a)/6)*max(0, min(1, fi*2)))
-        f < a+10 and T.velocidade(f, X0, Y0, 40, .45*(1-(f-a)/10), '#fff2e0', 560)
+    if a <= f <= z+10: T.brasas(f, 40, 4, a=.9*min(1, (f-a)/6)*max(0, min(1, 2-2.3*sua((f-z)/9))))
     g = np.random.default_rng(17); px = C.J[0]['p']['pe']
     for i in range(11): t0 = 48+i*7.5; pingo_fogo(T, C, f, t0, (px[0]+(1 if i % 2 else -1)*g.uniform(.55, 1.5), px[1]+g.uniform(.2, 1.4), 2.35), (g.uniform(-.1, .1), g.uniform(-.7, -.2), 0), 30+i, 66)
     pingo_fogo(T, C, f, 72, (px[0]-.62, px[1]+.15, 2.4), (-.05, -.75, 0), 91, 200, 1.5)   # o que ela olha
