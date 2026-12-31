@@ -37,7 +37,7 @@ def ef_toque(T, f, C):
         t = f-t0; X, Y, M = C.p(f, e); c, b = CE[e]
         if t < 0 or not -300 < X < W+300: continue
         T.claro(X, Y, M*.9, c, .50*max(.35, 1-t/16)); t < 9 and T.aro(X, Y, M*(.25+.11*t), 26*(1-t/9), b, .9*(1-t/9)); t < 3 and T.estrela(X, Y, M*.40*(1-.2*t), t, 10, '#ffffff', c); T.faiscas(X, Y, (t+1)/30, 26, 1.1, t0, (b, b, c))
-        if e == 'fogo': [T.chama(X+M*x, Y+M*.52, M*h*min(1, t/4), M*w, f, i) for i, (x, h, w) in enumerate(((-.30, .55, .20), (0, .80, .26), (.28, .60, .20)))]
+        if e == 'fogo': [T.chama(X+M*x, Y+M*(.66+.05*(i % 2)), M*h*min(1, t/4), M*w, f, i) for i, (x, h, w) in enumerate(((-.40, .62, .19), (.40, .58, .19), (-.22, .92, .24), (.22, .86, .24), (0, 1.10, .28)))]; T.t *= np.clip(1-(np.arange(H, dtype=np.float32)-Y-M*.40)/(M*.16), 0, 1)[:, None, None]; T.claro(X, Y+M*.42, M*.60, '#ff9a3a', .60*min(1, t/4))
         if e == 'som': [T.aro(X, Y, M*(.2+((f*.05+i/3) % 1)*.85), 12, b, .7*(1-((f*.05+i/3) % 1))) for i in range(3)]
         if e == 'gravidade': [(T.bola(X+M*(.62*math.cos(i*1.05+f*.05)), Y+M*(.45*math.sin(i*1.9+f*.04)-.012*min(t, 20)), M*(.018+.010*(i % 3))+4, '#3a2a6a'), T.bola(X+M*(.62*math.cos(i*1.05+f*.05)), Y+M*(.45*math.sin(i*1.9+f*.04)-.012*min(t, 20)), M*(.018+.010*(i % 3)), (c, b)[i % 2])) for i in range(9)]
 def ef_cola(T, f, C):
@@ -48,7 +48,6 @@ def ef_cola(T, f, C):
         [T.bola(X-M*.05*k+M*g.uniform(-.05, .05), Y+M*(.06+.05*i)+min(40, (f-30)*.8*i*.4), M*.016*(1.3-.2*i), '#fffaf0') for i in range(4)]
 def ef_tenta(T, f, C):
     po_no_sol(T, f, 26, 24)
-    for t0, n, k in ((13, 'som', .5), (41, 'areia', .5), (76, 'testa', .9)): t = f-t0; X, Y, M = C.p(f, n); 0 <= t < 14 and (T.poeira(X+M*.3*(n != 'testa')*(1 if n == 'som' else -1), Y, t/30, 9, M*.12*k, t0, ('#9a8a98', '#c0b0bc', '#e8dce4')), T.faiscas(X, Y, (t+1)/30, 7, .35, t0, ('#ffffff', '#d8c8e0', '#b8a8c8')))
 def ef_sentenca(T, f, C): po_no_sol(T, f, 30, 25)
 def ef_fera(T, f, C):
     po_no_sol(T, f, 30, 26); [pe_de_po(T, C, f, q, (.2+1.7*math.cos(q*2.1), 4.2+.7*math.sin(q*1.3), 0), .30, 2, PO_P, .7) for q in range(2, 20, 4)]; [pedras(T, C, f, q, (.2+.8*math.cos(q), 4.6, 0), n, k, c) for q, n, k, c in ((8, 6, .6, PO_P), (18, 16, 1.25, PO_P), (24, 14, 1.5, LAMA), (32, 12, 1.4, LAMA))]
@@ -152,7 +151,7 @@ def compoe(a):
     if os.path.exists(f'{d}/g{f:04d}.png'):
         g = cv2.imread(f'{d}/g{f:04d}.png', -1); g = g.astype(np.float32)/(65535 if g.dtype == np.uint16 else 255); g = cv2.resize(g, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1); g = contorno(np.dstack([g[..., 2::-1], g[..., 3]]), c); al = g[..., 3:]; b = np.roll(cv2.resize(al, (W//4, H//4), interpolation=cv2.INTER_AREA), 5, 0); b = cv2.resize(cv2.GaussianBlur(b*HZ.chao_visto(CA.M, C.J[f]['lente'], W//4, H//4), (0, 0), 5.5), (W, H))[..., None]; im = im*(1-.40*b*np.array([1., .95, .80], np.float32)); im = P.junta(im, np.dstack([g[..., :3]*al, al]), W, raio=0)
     T = Tela(); q = globals().get('ef_'+c); q and q(T, f, C); jx = f'{d}/x{f:04d}.png'
-    if os.path.exists(jx): xf = cv2.resize(cv2.imread(jx, -1)[..., 3].astype(np.float32)/255, (W, H), interpolation=cv2.INTER_CUBIC)[..., None].clip(0, 1); e = T.junta(im); im = e*(1-xf)+(im*.78+e*.22)*xf   # o efeito nasce atrás de quem está na frente: só um resto da luz passa por cima
+    if os.path.exists(jx): xf = cv2.resize(cv2.imread(jx, -1)[..., 3].astype(np.float32)/255, (W, H), interpolation=cv2.INTER_CUBIC)[..., None].clip(0, 1); e = T.junta(im); im = e*(1-xf)+(im*.88+e*.12)*xf   # o efeito nasce atrás de quem está na frente: só um resto da luz passa por cima
     else: im = T.junta(im)
     os.makedirs(o, exist_ok=True); cv2.imwrite(f'{o}/c{f:04d}.jpg', (im.clip(0, 1)[..., ::-1]*255).round().astype('uint8'), [1, 98]); return f
 def acaba(a): [setattr(A, k, v) for k, v in globals().items() if k[:3] == 'tx_']; return A.acaba(a)

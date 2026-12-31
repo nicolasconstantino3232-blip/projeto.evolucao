@@ -59,6 +59,7 @@ def encosta(F, c, f, e=None, x=None, z=None, dx=0.):
     return alcanca(F, c, f, ((XP(e) if e else x)+dx, TOCA_Y-.075, (z or PD.ZP)-.12), 14., (70, 10, 40))
 class Toque(Parede):
     """três mãos, três luzes: a câmera pula de placa em placa no ritmo do narrador"""
+    def frente(s): return [F.h.raiz for _, F in s.F]
     nome = 'toque'; CH = (('maya', 'fogo', 2), ('dora', 'som', 21), ('icaro', 'gravidade', 36))
     def monta(s):
         fn = dict(maya=TU.maya, dora=E2.dora, icaro=E2.icaro); luz_gente(s.ar); L = []; s.pl = {}

@@ -58,7 +58,7 @@ class LutaFera(Ataque):
     def extra(s, f): s.B.poe(f)
     def pontos(s, f): s.B.poe(f); return dict(s.pt_fera(), mE=s.mao(s.M, 'E', f), mD=s.mao(s.M, 'D', f), gE=s.mao(s.Q, 'E', f), gD=s.mao(s.Q, 'D', f), maya=tuple(s.M.Y[f]['pos']), gael=tuple(s.Q.Y[f]['pos']), atras=(ALVO.x+(ALVO.x-1.4)*1.1, 11.5, 1.6), soco=(-1.7, 1.35, 0))
     def camera(s, f):
-        a = Coluna([(-4, (-52., 8.8, 1.6), 'c'), (30, (-14., 8.2, 1.6), 'c'), (66, (20., 8.6, 1.7), 'c'), (92, (44., 8.8, 2.1), 'c'), (102, (62., 9.2, 2.5), 'c'), (122, (165., 11.4, 3.4), 'c'), (142, (272., 10.0, 2.9), 'c'), (162, (314., 9.0, 2.2), 'c'), (214, (346., 8.4, 1.5), 'c')]).em(f); u = a[0]*G; c = V((-.1, 2.1, 0)); b = max(0., 1-abs(f-s.SOCO-2)/7)+.7*max(0., 1-abs(f-s.VARRE-2)/6); v = V((.05*math.sin(f*2.7), .04*math.sin(f*2.1), .08*math.sin(f*3.3)))*b; return c+V((math.sin(u)*a[1]*-1, -math.cos(u)*a[1], a[2]))+v, c+V((0, .5, 1.75))+v, 21.
+        a = Coluna([(-4, (-52., 8.8, 1.6), 'c'), (30, (-14., 8.2, 1.6), 'c'), (66, (20., 8.6, 1.7), 'c'), (92, (56., 8.9, 2.1), 'c'), (102, (88., 9.4, 2.6), 'c'), (126, (188., 11.4, 3.4), 'c'), (149, (282., 10.0, 2.9), 'c'), (164, (318., 9.0, 2.2), 'c'), (214, (346., 8.4, 1.5), 'c')]).em(f); u = a[0]*G; c = V((-.1, 2.1, 0)); b = max(0., 1-abs(f-s.SOCO-2)/7)+.7*max(0., 1-abs(f-s.VARRE-2)/6); v = V((.05*math.sin(f*2.7), .04*math.sin(f*2.1), .08*math.sin(f*3.3)))*b; return c+V((math.sin(u)*a[1]*-1, -math.cos(u)*a[1], a[2]))+v, c+V((0, .5, 1.75))+v, 21.
 # ---------- 5. nada ----------
 class Nada(Ataque):
     """a câmera chega no Ravi: olha as mãos vazias, a sombra da fera passa por cima dele"""
