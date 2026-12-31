@@ -66,12 +66,19 @@ def ef_luta(T, f, C):
     [pe_de_po(T, C, f, k, p, .24, 3, PO_P, .55) for k, p in ((83, (-1.35, .9, 0)), (97, (-3.18, -.1, 0)), (100, (-3.3, -.15, 0)), (176, (3.04, -1.14, 0)), (179, (3.1, -1.2, 0)))]
     if 98 <= f < 160: # areia: entra no peito e sai do outro lado sem fazer nada
         a, b = _jorro(C, f, 'g', 0, 0); c = np.array(C.J[f]['p']['atras']); ini, fim_ = 100, 150
-        for i in range(420):
-            g = i*.6180339 % 1; h = i*.7548776 % 1; vida = 24; fase = (f-ini+g*vida); k0 = math.floor(fase/vida); nasce = ini+k0*vida-g*vida
-            if nasce < ini-1 or nasce > fim_: continue
-            u = (fase/vida-k0); P0 = a+(b-a)*min(1, u/.55) if u < .55 else b+(c-b)*((u-.55)/.45); d = b-a; l = np.array([-d[1], d[0], 0]); l = l/np.linalg.norm(l); r = (.08+.42*u)*(.3+h); an = i*2.4+u*13; P1 = P0+l*math.cos(an)*r+np.array([0, 0, math.sin(an)*r-.25*max(0, u-.55)]); X, Y, M = q(P1); e = math.sin(an); dentro = .50 < u < .62
-            if M > 0 and not dentro: T.risco((X-math.sin(an)*M*.08-6, Y), (X+math.sin(an)*M*.08+6, Y+4), M*(.062 if h > .4 else .100)*(1-.25*u), GR[0 if e < -.5 else 1+(i % 2)], .95)
-        A_, B_ = q(a), q(b); T.claro(A_[0], A_[1], A_[2]*.7, '#f6cc6a', .35)
+        g_ = cv2.imread(f'{C.pa}/{C.c}/g{f:04d}.png', -1); vaza = 1-cv2.resize(g_[..., 3].astype(np.float32)/(65535 if g_.dtype == np.uint16 else 255), (W, H)).clip(0, 1)[..., None]; costas = 104 <= f < 145
+        for saida in (0, 1): # a parte que está atrás do corpo da fera some atrás dela
+            T2 = Tela(); d = b-a; l = np.array([-d[1], d[0], 0]); l = l/np.linalg.norm(l); rn = np.random.default_rng(31+saida)
+            for i in range(300 if saida else 620):
+                n0, vida = rn.uniform(100, 150), (9 if saida else 13)*rn.uniform(.85, 1.2); r0 = abs(rn.normal(0, .5)); an = rn.uniform(0, 6.283); k = rn.uniform(); u = (f-n0-(13 if saida else 0))/vida
+                if not 0 <= u <= 1: continue
+                def onde(u): P1 = (b+(c-b)*(.25+.9*u) if saida else a+d*u)+(l*math.cos(an+u*3)+np.array([0, 0, math.sin(an+u*3)]))*r0*(.05+.42*u if not saida else .30+.5*u); return P1-np.array([0, 0, .55*u*u if saida else 0])
+                p0, p1 = q(onde(max(0, u-.10))), q(onde(u))
+                if min(p0[2], p1[2]) <= 0: continue
+                T2.risco(p0[:2], p1[:2], max(5, p1[2]*(.050+.065*k)*(1-.35*u*saida)), GR[int(k*3) % 3], .95)
+            if saida != costas: T2.t *= vaza
+            T.t = T.t*(1-T2.t[..., 3:])+T2.t; T.usa = True
+        A_, B_ = q(a), q(b); costas or T.claro(A_[0], A_[1], A_[2]*.7, '#f6cc6a', .35)
     t = f-162; 0 <= t < 10 and (lambda P: (T.velocidade(f, P[0], P[1], 30, .42*(1-t/10), '#fff2e0', 420), t < 3 and T.estrela(P[0], P[1]-P[2]*.8, P[2]*.7*(1-.2*t), t, 10, '#ffffff', '#ffc890')))(C.p(f, 'gael', 162)); pedras(T, C, f, 162, (1.6, .8, .9), 12, .8, LAMA)
 def tx_luta(T, f, C):
     vida = 1.; T.bicho(720, 400, 40, 'Fera de Lama', vida, sua((f-2)/6)*min(1, (208-f)/6))
