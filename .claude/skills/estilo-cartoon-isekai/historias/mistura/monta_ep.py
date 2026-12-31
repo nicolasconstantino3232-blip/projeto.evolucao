@@ -83,7 +83,7 @@ def ef_luta(T, f, C):
 def tx_luta(T, f, C):
     vida = 1.; T.bicho(720, 400, 40, 'Fera de Lama', vida, sua((f-2)/6)*min(1, (208-f)/6))
     t = f-40; 0 <= t < 24 and T.texto(1060, 640-t*4, '-0', 190*A.pop(t), '#ff9a6a', min(1, (24-t)/6), cont=15, tinta=(80, 20, 20)); t = f-116; 0 <= t < 24 and T.texto(390, 640-t*4, '-0', 190*A.pop(t), '#ffe08a', min(1, (24-t)/6), cont=15, tinta=(80, 50, 20)); tx_grito(T, f, 92, 20, 'BLAM!', 720, 700, 300, -6, ('#ffffff', '#ffc27a')); tx_grito(T, f, 163, 15, 'VUPT!', 760, 720, 220, 7, ('#ffffff', '#ffd8a0'))
-def tx_fera(T, f, C): tx_grito(T, f, 19, 17, 'CRRRAC!', 720, 640, 250, -5, ('#ffffff', '#ffd0a0')); tx_grito(T, f, 57, 24, 'GROOOAR!', 720, 470, 250, 4, ('#ffe2a0', '#ff7a3a'))
+def tx_fera(T, f, C): tx_grito(T, f, 19, 17, 'CRRRAC!', 720, 640, 250, -5, ('#ffffff', '#ffd0a0')); tx_grito(T, f, 57, 24, 'GROOOAR!', 720, 470, 212, 4, ('#ffe2a0', '#ff7a3a'))
 def ef_nada(T, f, C):
     po_no_sol(T, f, 34, 28); g = np.random.default_rng(6)
     for i in range(16): t0 = g.uniform(-10, 66); t = f-t0; x, r = g.uniform(60, 1380), g.uniform(7, 20); y = -40+t*t*1.5+t*14; 0 <= t and y < H and T.poli([(x-r, y), (x, y-r*1.2), (x+r, y+2), (x+r*.2, y+r)], LAMA[i % 3])
@@ -97,13 +97,13 @@ def _braco_luz(T, C, f, l, u, cores):
     P0 = [np.array(C.p(f, n)[:2]) for n in ('m'+l, 'c'+l, 'o'+l, 'peito')]; M = C.p(f, 'peito')[2]; S_ = [0]+list(np.cumsum([np.linalg.norm(b-a) for a, b in zip(P0, P0[1:])])); at = lambda s: next((P0[i]+(P0[i+1]-P0[i])*((s-S_[i])/(S_[i+1]-S_[i])) for i in range(3) if s <= S_[i+1]), P0[-1]); fim_ = u*S_[-1]; N_ = 26
     for w, c, a in ((.085, cores[0], .30), (.050, cores[0], .85), (.022, cores[1], 1.)):
         L = [at(fim_*i/N_)+np.array([0, M*.012*math.sin(i*1.1-f*.7)]) for i in range(N_+1)]; [T.risco(tuple(L[i]-(L[i+1]-L[i])*.6), tuple(L[i+1]+(L[i+1]-L[i])*.6), M*w*(1-.25*i/N_)*(1+.15*math.sin(i*.9-f*.8)), c, a) for i in range(N_)]
-    h = at(fim_); T.claro(h[0], h[1], M*.55, cores[0], .55); T.bola(h[0], h[1], M*.045, cores[1]); T.faiscas(h[0], h[1], (f % 4)/30+.02, 10, .45, f//4, (cores[1], cores[1], cores[0])); [T.bola(*(at(fim_*((i*.37+f*.02) % 1))+np.array([M*.05*math.sin(i*3+f*.2), -M*(.03+.05*((i*.61+f*.03) % 1))])), M*.010, cores[i % 2], .9) for i in range(12)]
+    h = at(fim_); T.claro(h[0], h[1]+M*.08, M*.42, cores[0], .30 if u < .7 else .30-.16*(u-.7)/.3); T.bola(h[0], h[1], M*.045, cores[1]); T.faiscas(h[0], h[1], (f % 4)/30+.02, 10, .45, f//4, (cores[1], cores[1], cores[0])); [T.bola(*(at(fim_*((i*.37+f*.02) % 1))+np.array([M*.05*math.sin(i*3+f*.2), -M*(.03+.05*((i*.61+f*.03) % 1))])), M*.010, cores[i % 2], .9) for i in range(12)]
 def ef_maos(T, f, C):
     po_no_sol(T, f, 26, 29); u = sua((f-10)/46); ap = 1-sua((f-60)/8); _braco_luz(T, C, f, 'E', u if f < 60 else 1., CE['fogo']); _braco_luz(T, C, f, 'D', u if f < 60 else 1., CE['areia']); t = f-58; X, Y, M = C.p(f, 'peito')
     if t >= 0: # as duas viram uma terceira
         T.claro(X, Y, M*1.25, '#6fd8ff', .26*min(1, t/3)+.40*math.exp(-t/3.5)*(t > 0)); t < 4 and T.estrela(X, Y, M*.75*(1-.15*t), t, 12, '#ffffff', '#8fe8ff'); [0 <= t-d < 12 and T.aro(X, Y, M*(.2+.24*(t-d)), 34*(1-(t-d)/12), VD[1], .9*(1-(t-d)/12)) for d in (0, 6, 14)]; g = np.random.default_rng(12)
         for i in range(34): # cacos de vidro que nascem e giram em volta
-            a0, r, z = g.uniform(0, 6.28), g.uniform(.5, 1.25), g.uniform(-.7, .75); a = a0+t*.085; k = min(1, t/10); x, y = X+M*math.cos(a)*r*k, Y+M*(z*k+.16*math.sin(a)); s_ = M*g.uniform(.02, .055)*k; q = f*.2+i; math.sin(a) > -.35 and s_ > 2 and (T.poli([(x-s_*math.cos(q)*1.2, y), (x, y-s_*2.2), (x+s_*math.cos(q)*1.2, y), (x, y+s_*1.5)], VD[0]), T.poli([(x-s_*math.cos(q)*.8, y), (x, y-s_*1.7), (x+s_*math.cos(q)*.2, y), (x, y+s_*1.1)], VD[1+(i % 2)]))
+            a0, r, z = g.uniform(0, 6.28), g.uniform(.5, 1.25), g.uniform(-.7, .75); a = a0+t*.085; k = min(1, t/10); x, y = X+M*math.cos(a)*r*k, Y+M*(z*k+.16*math.sin(a)); s_ = M*g.uniform(.02, .055)*k; q = f*.2+i; math.sin(a) > -.35 and s_ > 2 and not (abs(x-X) > M*.50 and y < Y+M*.05) and (T.poli([(x-s_*math.cos(q)*1.2, y), (x, y-s_*2.2), (x+s_*math.cos(q)*1.2, y), (x, y+s_*1.5)], VD[0]), T.poli([(x-s_*math.cos(q)*.8, y), (x, y-s_*1.7), (x+s_*math.cos(q)*.2, y), (x, y+s_*1.1)], VD[1+(i % 2)]))
 def tr_onda(T, f, C):
     u = sua((f-2)/30); X, Y, M = C.p(f, 'centro'); T.claro(X, Y, M*4.5, '#7fe0ff', .55*u*(1-.55*sua((f-34)/30)))
 def ef_onda(T, f, C):
