@@ -2,6 +2,7 @@
 Em cima de cada quadro 3D: neve, clarões, letreiros, medidor de gelo, votação e legenda. Os pontos vêm do pNNNN.json da câmera."""
 import sys, os, json, math, subprocess; _d = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [_d, os.path.join(_d, '..', 'lixo_cel')]
 import numpy as np, cv2; import tela as TL, falas2 as FL, dublagem as DB; from tela import Tela, W, H, lim, sua, larg, hx; from prova_monta import grito; from abre_monta import pop, etiqueta; import parte4 as P4; cv2.setNumThreads(1)
+_fo = TL.fonte; TL.fonte = lambda t, *g, **k: _fo(max(1, t), *g, **k) # letra que ainda está nascendo tem tamanho 0
 N_ = dict(FL.CORTES); _, FALA, FIM_ = DB.monta(FL.FALAS); _fc = lambda t: next((FL.INI[c]+n)/30 for c, n in FL.CORTES if t*30 < FL.INI[c]+n); LEG = [(p[0][1]-.05, min(b, _fc(p[0][1])), p) for p, b in zip(FALA, FIM_)]; MEM = os.environ.get('MEM', '/tmp/claude-0/s/638701535923/scratchpad/e2/mem'); AZ, LA = '#7fd4ff', '#ff9a3c'
 class Cam:
     """ponto do mundo → tela 1440x2560 (x, y, pixels por metro)"""
