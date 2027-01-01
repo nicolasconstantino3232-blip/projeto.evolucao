@@ -120,9 +120,9 @@ class Luva(Peca3):
 class Lingua:
     """da boca até o gelo, esticando"""
     def __init__(s): s.m = tinta2('lingua', '#ff8a9c', '#ee5a78'); s.o = None; s.raiz = raiz('lingua')
-    def poe(s, a, b, r=.034):
+    def poe(s, a, b, r=.034, fora=None):
         for o in list(s.raiz.children): bpy.data.objects.remove(o)
-        a, b = V(a), V(b); m = (a+b)/2+V((0, 0, -.25*(b-a).length)); tubo_('ling', [a, m, b], [r*.9, r*.75, r*1.25], s.m, 12, 14, .006, s.raiz, .6)
+        a, b = V(a), V(b); m = (a+b)/2+V((0, 0, -.25*(b-a).length)); L = [a, m, b] if fora is None else [a, a+V(fora)*min(1, (b-a).length*4), m, b]; tubo_('ling', L, [r*.9, r*.75, r*1.25] if fora is None else [r*.9, r*.9, r*.75, r*1.25], s.m, 12, 14, .006, s.raiz, .6)
 class Gota:
     """molécula d'água com cara: bola azul, olhos, dois braços. mao(l) alcança o ponto dado"""
     def __init__(s, r=.30, cor='#4ab4ff', som='#2a6fd0', nome='gota'):
