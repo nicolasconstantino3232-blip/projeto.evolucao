@@ -26,6 +26,19 @@ Refeito depois do gráfico de retenção do episódio 1 (`retencao-episodio1.md`
 | 12 | 70 a 75 s | "Uma luva. Igual à DELA." NINA: "Essa luva… não é MINHA." | A luva amarela velha boiando |
 | 13 | 75 a 80 s | NINA: "GELO… ou FORÇA?" "COMENTA aí!" | Os dois poderes aparecem enquanto ela ainda segura a luva. Corta assim que a pergunta acaba |
 
+## Versão filmada (82 s)
+
+O usuário pediu (2027-01-01) uma parte explicando que a Nina fechou a masmorra, saiu de férias e, sem querer, abriu outra. Ela entra logo depois do susto da onda, contada com imagem:
+
+| Tempo | Narrador | O que aparece |
+|---|---|---|
+| 7 a 10 s | "Ontem, ela FECHOU a masmorra do dragão…" | Lembrança do episódio 1: o dragão limpo |
+| 10 a 12 s | "…e foi descansar na PRAIA." | Ela larga a vassoura e desaba na cadeira; o mar ainda é mar |
+| 12 a 16 s | "Só que, quando uma masmorra FECHA… outra ABRE." | Ela sai voando por cima do portão; o castelo rasga o gelo |
+| 16 a 20 s | "E, sem querer… ela abriu ESSA." NINA: "Ah, NÃO." | Ela de picolé na boca, o castelo atrás, o gigante saindo |
+
+O tempo de cada fala e de cada corte está em `.claude/skills/estilo-cartoon-isekai/historias/lixo_ep2/falas2.py`.
+
 ## As asas, que o público escolheu
 
 - **Cena 6, dá errado:** ela pega o guarda e sobe. O frio cobre as asas de gelo, ela pesa e cai no mar congelado.
