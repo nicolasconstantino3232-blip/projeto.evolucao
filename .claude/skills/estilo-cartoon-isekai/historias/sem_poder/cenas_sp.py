@@ -19,6 +19,9 @@ def s_mao(F, c, f): y = F.Y[f]; return tuple(V(y['pos'])+Rz(y['giro'])@(V(y['mao
 def solta(F, bo='solta'): [F.col('de'+c, (0, bo)) for c in 'ED']; return F
 def treme(f, *q): b = sum(max(0., 1-abs(f-x)/w)*k if f >= x else 0. for x, w, k in q); return V((.05*math.sin(f*2.7), .04*math.sin(f*2.1), .07*math.sin(f*3.3)))*b
 # 1 ---------- "Mexe em MIM, então!" · "Mentira grande sempre chama briga grande."
+def redemoinho_areia(f, k):
+    """areia girando em volta do Gael parado: começa no desafio e continua na fuga até ele arremessar"""
+    g = np.random.default_rng(5); n = 90; a = g.uniform(0, 6.283, n)+f*.17; z = (g.uniform(0, 1, n)+f*.012*g.uniform(.5, 1.5, n)) % 1; q = .55+.45*z+.12*np.sin(a*2); P = np.array([-1.5, 0, 0])+np.stack([np.cos(a)*q, np.sin(a)*q, z*1.9*k+.05], 1); return (P, .062*g.uniform(.5, 1.4, n)*np.sin(np.pi*z)**.6*k) if k > .02 else (None, None)
 class Desafio(Luta):
     nome = 'desafio'
     def monta(s):
@@ -27,7 +30,7 @@ class Desafio(Luta):
         Q.col('brD', (0, (30, 14, 20, 100)), (8, (20, 26, 10, 80), 's'), (15, (56, -6, 34, 138), 's'), (40, (54, -6, 34, 138)), (56, (30, 24, 10, 60), 's'), (72, (10, 46, 0, 40), 's'), (84, (40, 38, 10, 62), 's'), (n, (44, 38, 10, 60))); Q.col('brE', (0, (20, 12, 10, 40)), (15, (6, 26, 8, 34), 's'), (56, (10, 24, 8, 34)), (72, (10, 46, 0, 40), 's'), (84, (40, 38, 10, 62), 's'), (n, (44, 38, 10, 60))); Q.col('deD', (0, .6), (14, (1, 1, 1, 1, 0), 's'), (44, (1, 1, 1, 1, 0)), (72, 'aberta', 's'), (90, 'garra', 's')); Q.col('deE', (0, .5), (72, 'aberta', 's'), (90, 'garra', 's')); [Q.col('mu'+c, (0, (0, 0, 0)), (66, (0, 0, 0)), (84, (0, 0, 90 if c == 'E' else -90), 's')) for c in 'ED']; Q.rosto((-99, D(boca='torta', sobr=.7, sobry=-.2)), (50, D(boca='torta', sobr=.8, sobry=-.2)), (76, D(boca='dentes', sobr=1., sobry=-.4))).pisca(30, 58, 104)
         R = s.R = em_pe(TU.ravi(), 1.5, 0, -90, .12); vive(R, n, 3, t=(-3, 0, 0), c=(-6, 0, 0), q=(0, .02, -.05)); rel(R, (0, 14, 14, 16, 60), (20, 14, 14, 16, 60), (30, 52, 22, 20, 104, 's'), (78, 50, 22, 20, 104), (88, 62, 30, 14, 100, 's'), (n, 60, 30, 14, 102)); [R.col('de'+c, (0, .4), (30, 'aberta')) for c in 'ED']; [R.col('mu'+c, (0, (0, 0, 0)), (22, (0, 0, 0)), (32, (-40, 0, 0), 's')) for c in 'ED']; R.rosto((-99, D(boca='o', olho=1.15, sobr=-.4, sobry=.8)), (80, D(boca='dentes', olho=1.3, sobr=-.7, sobry=1., suor=True))).pisca(24, 70, 118); s.fim(('gael', Q), ('ravi', R))
     def extra(s, f): # a areia sobe do chão e roda nos braços dele
-        g = np.random.default_rng(5); n = 90; k = float(sm((f-62)/40)); a = g.uniform(0, 6.283, n)+f*.17; z = (g.uniform(0, 1, n)+f*.012*g.uniform(.5, 1.5, n)) % 1; q = .55+.45*z+.12*np.sin(a*2); P = np.array([-1.5, 0, 0])+np.stack([np.cos(a)*q, np.sin(a)*q, z*1.9*k+.05], 1); s.areia.em((P, .062*g.uniform(.5, 1.4, n)*np.sin(np.pi*z)**.6*k) if k > .02 else (None, None))
+        s.areia.em(redemoinho_areia(f, float(sm((f-62)/40))))
     def camera(s, f): return s.cam(f, (-4, (.35, -1.35, 1.48), (-1.5, 0, 1.42), 24.), (34, (.10, -1.60, 1.46), (-1.5, 0, 1.40), 24.), (76, (-.8, -4.0, 1.40), (0, 0, 1.05), 15.5, 's'), (N_['desafio']+6, (-3.3, -2.5, 1.7), (.0, 0, 1.05), 16.))
 # 2 ---------- "só sabia fazer UMA coisa: FUGIR!"
 C0 = 146; C1 = 202
@@ -59,7 +62,7 @@ class Fuga(Luta):
             s.R.h.pose(**p)
         s.extra(f)
     def extra(s, f):
-        L = [jato(f, 53, 66, s.m(s.Q, 'D', f), (3.6, .0, 1.45), 80, 12., .12, .10, .0, 1), estouro(f, 66, (3.9, 0, 1.2), 30, .05, .05, 18, .08, 2), jato(f, 86, 97, (-1.0, -.1, .25), (3.8, .15, .14), 80, 16., .16, .11, .0, 3, .6), estouro(f, 127, (1.55, 0, .05), 80, .085, .17, 26, .12, 4), monte((1.55, 0, 0), .8, .5, float(sm((f-126)/4)*(1-sm((f-190)/30))), 44, 5)]
+        L = [redemoinho_areia(f+136, 1-float(sm((f-44)/12)))] if f < 56 else []; L += [jato(f, 53, 66, s.m(s.Q, 'D', f), (3.6, .0, 1.45), 80, 12., .12, .10, .0, 1), estouro(f, 66, (3.9, 0, 1.2), 30, .05, .05, 18, .08, 2), jato(f, 86, 97, (-1.0, -.1, .25), (3.8, .15, .14), 80, 16., .16, .11, .0, 3, .6), estouro(f, 127, (1.55, 0, .05), 80, .085, .17, 26, .12, 4), monte((1.55, 0, 0), .8, .5, float(sm((f-126)/4)*(1-sm((f-190)/30))), 44, 5)]
         for i, q in enumerate((163, 174, 182, 190)): c = curva_ravi(q-6)[0]; L += [jato(f, q-2, q+4, s.m(s.Q, 'E' if i % 2 == 0 else 'D', f), c+V((0, 0, .2)), 26, 8., .10, .08, .0, 20+i), estouro(f, q+4, c, 26, .05, .11, 16, .09, 30+i)]
         L += [jato(f, 205, 216, s.m(s.Q, 'D', f), T+V((.2, 0, .1)), 40, 8., .10, .09, .0, 6), monte(T, .62, .62, float(sm((f-200)/14)), 80, 7, .12)]; s.areia.em(*L)
     ORB = ((-4, -56.), (46, -48.), (78, -24.), (110, 48.), (146, 136.), (204, 286.), (256, 372.)); ALT = ((-4, 1.75), (46, 1.7), (78, 1.45), (110, 1.3), (146, 1.65), (204, 1.7), (256, 1.4))
