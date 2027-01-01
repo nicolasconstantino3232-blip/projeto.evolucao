@@ -11,7 +11,7 @@ def quadro(c, f, n):
     a = cv2.imread(f'{pv}/{c}/f{f:04d}.jpg').astype(np.float32); g = cv2.imread(f'{pv}/{c}/g{f:04d}.png', -1).astype(np.float32); al = g[..., 3]/255; pr = g[..., :3].max(-1) < 3; s = cv2.GaussianBlur(np.where(pr, al, 0), (0, 0), 1.1); al = np.where(pr, 0, al)[..., None]
     a *= 1-s[..., None]*np.array([.34, .50, .50], np.float32); im = cv2.resize(g[..., :3]*al+a*(1-al), (W, H), interpolation=cv2.INTER_CUBIC); im += (im-cv2.GaussianBlur(im, (0, 0), 1.6))*.5; t = n/30; i = next((i for i, p in enumerate(FALA) if p[0][1]-.05 <= t < FIM[i]), None)
     if i is not None: l = legenda(i); y = 1400; q = l[..., 3:]/255; im[y:y+220] = im[y:y+220]*(1-q)+l[..., 2::-1]*q
-    cv2.putText(im, 'RASCUNHO', (36, 70), cv2.FONT_HERSHEY_DUPLEX, 1.3, (255, 255, 255), 2, cv2.LINE_AA); return im.clip(0, 255).astype('uint8')
+    im = im.clip(0, 255).astype('uint8'); cv2.putText(im, 'RASCUNHO', (36, 70), cv2.FONT_HERSHEY_DUPLEX, 1.3, (255, 255, 255), 2, cv2.LINE_AA); return im
 if __name__ == '__main__':
     so = os.environ.get('CORTES'); p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-i', wav, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', sai], stdin=subprocess.PIPE)
     for c, n in FL.CORTES:

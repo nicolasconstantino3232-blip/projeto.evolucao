@@ -66,6 +66,8 @@ class Fuga(Luta):
     def trilho(s):
         """câmera que enquadra os dois sozinha: dá a volta no ângulo pedido, mira no meio do ângulo entre eles e recua só o que precisa para os dois caberem. Depois alisa"""
         from scipy.ndimage import gaussian_filter1d as gs, maximum_filter1d as mx
+        aq = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trilho_fuga.npz')
+        if not hasattr(s, 'Q'): z = np.load(aq); s.tri = (z['a'], z['b']); return # só o pátio: usa o trilho guardado quando a gente foi desenhada
         n = s.n; O = Coluna([(a, (b, 0, 0), 'c') for a, b in s.ORB]); A = Coluna([(a, (b, 0, 0), 'c') for a, b in s.ALT]); L = []; M = []
         for f in range(-3, n+4):
             k = min(max(f, 0), n-1); g = V(s.Q.Y[k]['pos']); v = curva_ravi(min(max(f, C0), C1))[0] if f >= C0-5 and f < C1 else (T if f >= C1 else V(s.R.Y[k]['pos'])); g.z = v.z = 0; u = O.em(f)[0]*G; d = V((math.sin(u), -math.cos(u), 0)); lado = V((math.cos(u), math.sin(u), 0)); c = (g+v)*.5
@@ -74,7 +76,7 @@ class Fuga(Luta):
                 for p in (g, v): q = p-c; z = r-q.dot(d); an += [math.atan2(q.dot(lado)+e, max(z, .3)) for e in (-.46, .46)]
                 if (max(an)-min(an))/2 < .375 and min(r-(p-c).dot(d) for p in (g, v)) > 2.0: break
             m = (max(an)+min(an))/2; L.append((u, r, A.em(f)[0])); M.append(tuple(c+lado*(r*math.tan(m))))
-        L = np.array(L); M = np.array(M); L[:, 1] = gs(mx(L[:, 1], 9), 9, mode='nearest'); s.tri = (L, gs(M, 8, axis=0, mode='nearest'))
+        L = np.array(L); M = np.array(M); L[:, 1] = gs(mx(L[:, 1], 9), 9, mode='nearest'); s.tri = (L, gs(M, 8, axis=0, mode='nearest')); np.savez(aq, a=s.tri[0], b=s.tri[1])
     def camera(s, f):
         if not hasattr(s, 'tri'): s.trilho()
         x = min(max(f+3, 0), len(s.tri[0])-1); i = int(x); k = x-i; j = min(i+1, len(s.tri[0])-1); u, r, h = s.tri[0][i]*(1-k)+s.tri[0][j]*k; m = s.tri[1][i]*(1-k)+s.tri[1][j]*k; c = V(m); v = treme(f, (55, 8, .6), (127, 12, 1.2), (209, 10, .7)); return V((c.x+math.sin(u)*r, c.y-math.cos(u)*r, h))+v, V((c.x, c.y, 1.0))+v*.6, 16.
