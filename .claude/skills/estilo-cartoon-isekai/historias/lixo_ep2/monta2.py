@@ -16,10 +16,10 @@ def neve(T, f, n=46, forca=1., dx=-300, sem=1):
     g = np.random.default_rng(sem)
     for i in range(n): r = g.uniform(3, 10)*(1+.8*(i % 9 == 0)); v = 180+r*44*forca; x = (g.uniform(0, W)+dx*forca*f/30*(r/8)) % (W+80)-40; y = (g.uniform(0, H)+v*f/30) % (H+60)-30; T.bola(x+14*math.sin(f*.1+i), y, r, '#ffffff', .85)
 def clarao(im, k, cor='#ffffff'): return im*(1-k)+hx(cor)*k
-def medidor(T, f, v, a=1.):
+def medidor(T, f, v, a=1., y=330):
     """quanto do guarda já virou gelo: é o relógio da história"""
     if a <= .02: return
-    x, y, w, h = 720, 330, 430, 46; al = v > .8; tr = 7*math.sin(f*2.1) if al else 0; T.caixa(x-w-18+tr, y-h-18, x+w+18+tr, y+h+18, 42, '#12142a', .90*a, '#ff5a5a' if al else AZ, 6); q = max(.04, lim(v)); T.caixa(x-w+tr, y-h, x-w+2*w*q+tr, y+h, 30, '#ff6a7a' if al else '#58c4ff', a); T.caixa(x-w+14+tr, y-h+8, x-w+2*w*q-14+tr, y-h+24, 8, '#ffd0d4' if al else '#dff6ff', .8*a) if 2*w*q > 60 else None; T.texto(x+tr, y-4, f'GUARDA {int(v*100)}% GELO', 66, '#ffffff', a, cont=8)
+    x, w, h = 720, 430, 46; al = v > .8; tr = 7*math.sin(f*2.1) if al else 0; T.caixa(x-w-18+tr, y-h-18, x+w+18+tr, y+h+18, 42, '#12142a', .90*a, '#ff5a5a' if al else AZ, 6); q = max(.04, lim(v)); T.caixa(x-w+tr, y-h, x-w+2*w*q+tr, y+h, 30, '#ff6a7a' if al else '#58c4ff', a); T.caixa(x-w+14+tr, y-h+8, x-w+2*w*q-14+tr, y-h+24, 8, '#ffd0d4' if al else '#dff6ff', .8*a) if 2*w*q > 60 else None; T.texto(x+tr, y-4, f'GUARDA {int(v*100)}% GELO', 66, '#ffffff', a, cont=8)
 def raios(T, f, x, y, cor, n=14, a=.35, r=2400, r0=150):
     for i in range(n): b = f*.014+i*6.283/n; c = .09+.05*math.sin(i*2.3+f*.1); T.poli([(x+math.cos(b)*r0, y+math.sin(b)*r0), (x+math.cos(b-c)*r, y+math.sin(b-c)*r), (x+math.cos(b+c)*r, y+math.sin(b+c)*r)], cor, a)
 def brilho4(T, x, y, r, a=1.): [T.risco((x-dx*r, y-dy*r), (x+dx*r, y+dy*r), r*.24, '#ffffff', a) for dx, dy in ((1, 0), (-1, 0), (0, 1.4), (0, -1.4))]
@@ -58,7 +58,7 @@ def fx_voo(T, f, C):
     for i, (q, dx, dy) in enumerate(((72, -430, 150), (88, 440, 60), (104, -400, 330), (118, 420, 300))): t = f-q; 0 <= t < 18 and grito(T, 'crec', lim(x+dx, 200, 1240), y+dy, 120*pop(t), (-9, 8)[i % 2], min(1, (18-t)/5), ('#ffffff', '#8adcff'))
     t = f-210
     if t >= 0: X, Y, K = C.p(f, 'chao'); grito(T, 'TUM!', 800+14*math.sin(t*2.3), 560, 300*pop(t), -6, 1, ('#ffffff', '#8adcff')); t < 3 and T.estrela(X, Y, 340-60*t, f, cor='#ffffff', fora='#8adcff')
-    198 <= f < 210 and T.velocidade(f, 720, 1400, n=30, a=.7, livre=620); medidor(T, f, C.v(f, 'nivel')[0]/1.5, 1.)
+    198 <= f < 210 and T.velocidade(f, 720, 1400, n=30, a=.7, livre=620); medidor(T, f, C.v(f, 'nivel')[0]/1.5, 1., 2150)
     return (.7, '#ffffff') if f == 210 else None
 def fx_heroi(T, f, C):
     neve(T, f, sem=4); x, y, k = C.p(f, 'valente'); t = f-12
