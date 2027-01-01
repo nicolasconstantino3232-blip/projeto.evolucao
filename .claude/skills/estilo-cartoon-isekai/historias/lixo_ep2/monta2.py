@@ -52,7 +52,7 @@ def fx_asas(T, f, C):
     neve(T, f, sem=2); x, y, k = C.p(f, 'peito'); t = f-46
     if t >= 0: T.claro(x, y, 900, '#5ab4ff', .55*math.exp(-t/16)+.12); t < 14 and T.velocidade(f, x, y, n=30, a=.7*(1-t/14), livre=640); t < 2 and T.estrela(x, y, 560, f, 12, '#ffffff', '#8adcff'); T.faiscas(x, y, t/30, 26, 1.5, 5, ('#ffffff', '#bfeaff', '#5ab0ff'), .2)
     t = f-18
-    if t >= 0: e = pop(t)*sua(t/3); T.caixa(720-560*e, 250-60*e, 720+560*e, 250+150*e, 50, '#12142a', .92, '#ffd257', 8); T.texto(720, 236, 'VOCÊS ESCOLHERAM', 88*e, '#ffffff', cont=5); w = 120*e*(1+.25*math.exp(-max(0, f-58)/5)*(f >= 58)); T.texto(720, 336, 'ASAS' if f >= 50 else '. . .', w, '#8adcff', cont=6)
+    if t >= 0: e = pop(t)*sua(t/3); T.caixa(720-560*e, 285-130*e, 720+560*e, 285+130*e, 50, '#12142a', .92, '#ffd257', 8); T.texto(720, 236, 'VOCÊS ESCOLHERAM', 88*e, '#ffffff', cont=5); w = 120*e*(1+.25*math.exp(-max(0, f-58)/5)*(f >= 58)); T.texto(720, 336, 'ASAS' if f >= 50 else '. . .', w, '#8adcff', cont=6)
     return (.75*math.exp(-(f-46)/1.8), '#eaf8ff') if 46 <= f < 54 else None
 def fx_voo(T, f, C):
     neve(T, f, 60, 1.3, sem=3); x, y, k = C.p(f, 'nina'); 30 < f < 62 and T.velocidade(f, 720, 1200, n=14, a=.35, livre=900)
@@ -79,10 +79,10 @@ def fx_sobe(T, f, C):
     if f >= 36: T.claro(x, y, 800, '#5ab4ff', .30); raios(T, f, x, y, '#ffffff', 12, .10*lim((f-36)/4)); f >= 62 and T.velocidade(f, x, y+500, n=30, a=.6, livre=760)
     return (.6, '#eaf8ff') if f in (21, 62) else None
 def fx_luta(T, f, C):
-    neve(T, f, 40, 1.2, sem=7); vi = np.interp(f, (0, 88, 132, 150, 170), (1, 1, .42, .36, 0)); T.bicho(720, 300, 41, 'Gigante de Gelo', vi, min(1, (192-f)/6)); x, y, k = C.p(f, 'nina')
+    neve(T, f, 40, 1.2, sem=7); vi = np.interp(f, (0, 88, 132, 150, 170), (1, 1, .42, .36, 0)); T.bicho(720, 2160, 41, 'Gigante de Gelo', vi, min(1, (192-f)/6)); x, y, k = C.p(f, 'nina')
     for a, tx, X, Y in ((25, 'VUUM', 400, 900), (51, 'VUUM', 1040, 820)): t = f-a; 0 <= t < 16 and (grito(T, tx, X+t*6, Y, 190*pop(t), (-8, 8)[a > 40], min(1, (16-t)/5), ('#ffffff', '#8adcff')), 3 < t < 11 and T.velocidade(f, x, y, n=22, a=.5, livre=620))
     88 <= f < 126 and grito(T, 'TSSSSS', 1040+6*math.sin(f*2.1), 1050, 160*pop(f-88), 6, min(1, (126-f)/8), ('#ffffff', '#a8dcff')); t = f-168
-    if t >= 0: X, Y, K = C.p(f, 'chao'); grito(T, 'SPLASH!', 720+14*math.sin(t*2.3)*math.exp(-t/8), 640, 290*pop(t), -5, min(1, (30-t)/6), ('#ffffff', '#6ac8ff')); t < 3 and T.estrela(X, Y-200, 480, f, 12, '#ffffff', '#8adcff'); T.faiscas(X, Y-100, t/30, 30, 1.6, 12, ('#ffffff', '#bfeaff', '#5ab0ff'))
+    if t >= 0: X, Y, K = C.p(f, 'chao'); grito(T, 'SPLASH!', 720+14*math.sin(t*2.3)*math.exp(-t/8), 1180, 290*pop(t), -5, min(1, (30-t)/6), ('#ffffff', '#6ac8ff')); t < 3 and T.estrela(X, Y-200, 480, f, 12, '#ffffff', '#8adcff'); T.faiscas(X, Y-100, t/30, 30, 1.6, 12, ('#ffffff', '#bfeaff', '#5ab0ff'))
     return (.8*math.exp(-t/2.), '#eaf8ff') if 0 <= t < 8 else None
 def fx_poca(T, f, C):
     if f < 56: t = f-38; 0 <= t < 18 and grito(T, 'glub', 760, 900-t*3, 150*pop(t), 5, min(1, (18-t)/6), ('#ffffff', '#a8dcff'))
@@ -107,7 +107,7 @@ def punho(T, x, y, r, f):
 def poder(T, f, x, y, r, qual):
     cor, c2 = ((AZ, '#1a66c8') if qual == 'gelo' else ('#ffb050', '#c83a1a')); T.claro(x, y, r*3.4, cor, .55); T.aro(x, y, r*(1.34+.05*math.sin(f*.3)), 8, '#ffffff', .8); T.bola(x, y, r*1.18, c2, .92); T.bola(x-r*.1, y-r*.12, r*1.0, cor, .35); (floco if qual == 'gelo' else punho)(T, x, y, r*(.92 if qual == 'gelo' else .72), f); [T.bola(x+math.cos(f*.13+i*1.047)*r*1.52, y+math.sin(f*.13+i*1.047)*r*1.52, 6, '#ffffff', .8) for i in range(6)]
 def fx_escolha(T, f, C):
-    for m, q, a in (('maoE', 'gelo', 2), ('maoD', 'forca', 6)): x, y, k = C.p(f, m); e = pop(f-a)*sua((f-a)/4); d = {'gelo': 24, 'forca': 50}[q]; ac = math.exp(-max(0, f-d)/10)*(f >= d); r = k*.140*e*(1+.18*ac); x = min(max(x, k*.14*1.5+24), W-k*.14*1.5-24); e > .05 and poder(T, f, x, y-.30*k, r, q)
+    for m, q, a in (('maoE', 'gelo', 2), ('maoD', 'forca', 6)): x, y, k = C.p(f, m); e = pop(f-a)*sua((f-a)/4); d = {'gelo': 24, 'forca': 50}[q]; ac = math.exp(-max(0, f-d)/10)*(f >= d); r = k*.140*e*(1+.18*ac); x = min(max(x, k*.14*1.5+24), W-k*.14*1.5-24); e > .05 and poder(T, f, x, y-.47*k, r*.92, q)
 def tx_escolha(T, f, C): P4.cartao(T, 372, 2010, 'A', 'GELO', '#4ab0ff', sua((f-22)/4)*pop(f-22), f, 'asas', 1.06, lim(1-abs(f-32)/14)+(.5+.5*math.sin(f*.35))*(80 < f)*.5); P4.cartao(T, 1068, 2010, 'B', 'FORÇA', '#ff8a3c', sua((f-48)/4)*pop(f-48), f, 'fogo', 1.06, lim(1-abs(f-58)/14)+(.5-.5*math.sin(f*.35))*(80 < f)*.5)
 def quadro(pa, c, f):
     T = Tela(); C = Cam(pa, c); mem = {'ontem': ('limpei', f+4)}.get(c) or (('ladob', f) if c == 'castelo' and f < 62 else None)
