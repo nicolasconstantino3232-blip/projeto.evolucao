@@ -62,8 +62,22 @@ class Fuga(Luta):
         L = [jato(f, 53, 66, s.m(s.Q, 'D', f), (3.6, .0, 1.45), 80, 12., .12, .10, .0, 1), estouro(f, 66, (3.9, 0, 1.2), 30, .05, .05, 18, .08, 2), jato(f, 86, 97, (-1.0, -.1, .25), (3.8, .15, .14), 80, 16., .16, .11, .0, 3, .6), estouro(f, 127, (1.55, 0, .05), 80, .085, .17, 26, .12, 4), monte((1.55, 0, 0), .8, .5, float(sm((f-126)/4)*(1-sm((f-190)/30))), 44, 5)]
         for i, q in enumerate((163, 174, 182, 190)): c = curva_ravi(q-6)[0]; L += [jato(f, q-2, q+4, s.m(s.Q, 'E' if i % 2 == 0 else 'D', f), c+V((0, 0, .2)), 26, 8., .10, .08, .0, 20+i), estouro(f, q+4, c, 26, .05, .11, 16, .09, 30+i)]
         L += [jato(f, 205, 216, s.m(s.Q, 'D', f), T+V((.2, 0, .1)), 40, 8., .10, .09, .0, 6), monte(T, .62, .62, float(sm((f-200)/14)), 80, 7, .12)]; s.areia.em(*L)
+    ORB = ((-4, -56.), (46, -48.), (78, -24.), (110, 48.), (146, 136.), (204, 286.), (256, 372.)); ALT = ((-4, 1.75), (46, 1.7), (78, 1.45), (110, 1.3), (146, 1.65), (204, 1.7), (256, 1.4))
+    def trilho(s):
+        """câmera que enquadra os dois sozinha: dá a volta no ângulo pedido, mira no meio do ângulo entre eles e recua só o que precisa para os dois caberem. Depois alisa"""
+        from scipy.ndimage import gaussian_filter1d as gs, maximum_filter1d as mx
+        n = s.n; O = Coluna([(a, (b, 0, 0), 'c') for a, b in s.ORB]); A = Coluna([(a, (b, 0, 0), 'c') for a, b in s.ALT]); L = []; M = []
+        for f in range(-3, n+4):
+            k = min(max(f, 0), n-1); g = V(s.Q.Y[k]['pos']); v = curva_ravi(min(max(f, C0), C1))[0] if f >= C0-5 and f < C1 else (T if f >= C1 else V(s.R.Y[k]['pos'])); g.z = v.z = 0; u = O.em(f)[0]*G; d = V((math.sin(u), -math.cos(u), 0)); lado = V((math.cos(u), math.sin(u), 0)); c = (g+v)*.5
+            for r in np.arange(2.9, 7., .05):
+                an = []
+                for p in (g, v): q = p-c; z = r-q.dot(d); an += [math.atan2(q.dot(lado)+e, max(z, .3)) for e in (-.46, .46)]
+                if (max(an)-min(an))/2 < .375 and min(r-(p-c).dot(d) for p in (g, v)) > 2.0: break
+            m = (max(an)+min(an))/2; L.append((u, r, A.em(f)[0])); M.append(tuple(c+lado*(r*math.tan(m))))
+        L = np.array(L); M = np.array(M); L[:, 1] = gs(mx(L[:, 1], 9), 9, mode='nearest'); s.tri = (L, gs(M, 8, axis=0, mode='nearest'))
     def camera(s, f):
-        a = Coluna([(-4, (-14., 4.0, 1.35), 'c'), (46, (6., 4.0, 1.30), 'c'), (110, (112., 4.1, 1.45), 'c'), (146, (186., 4.4, 1.75), 'c'), (204, (318., 4.4, 1.9), 'c'), (254, (346., 3.8, 1.35), 'c')]).em(f); u = a[0]*G; rv = curva_ravi(min(max(f, C0), C1))[0]*.5; al = Coluna([(0, (.05, 0, 1.0), 'c'), (110, (.3, -.2, .95), 'c'), (146, (.2, -.6, .9), 'c'), (150, (*rv[:2], .9), 'c'), (204, (*rv[:2], .9), 'c'), (222, (-1.2, 0, .95), 'c')]).em(f) if not 150 < f < 204 else (*rv[:2], .9); v = treme(f, (55, 8, .6), (127, 12, 1.2), (209, 10, .7)); return V((math.sin(u)*a[1], -math.cos(u)*a[1], a[2]))+v, V(al)+v*.6, 15.5
+        if not hasattr(s, 'tri'): s.trilho()
+        x = min(max(f+3, 0), len(s.tri[0])-1); i = int(x); k = x-i; j = min(i+1, len(s.tri[0])-1); u, r, h = s.tri[0][i]*(1-k)+s.tri[0][j]*k; m = s.tri[1][i]*(1-k)+s.tri[1][j]*k; c = V(m); v = treme(f, (55, 8, .6), (127, 12, 1.2), (209, 10, .7)); return V((c.x+math.sin(u)*r, c.y-math.cos(u)*r, h))+v, V((c.x, c.y, 1.0))+v*.6, 16.
 def funde(p, q, k):
     """do desenho p para o q"""
     r = dict(q if k > .5 else p)
