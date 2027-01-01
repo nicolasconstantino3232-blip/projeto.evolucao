@@ -1,6 +1,6 @@
 # LIXO LENDÁRIO, episódio 2: "Gelo na praia"
 
-O público escolheu a opção **B, ASAS** (usuário, 2027-01-01). Cerca de 1 min 45 s, vertical. **Vozes:** Nina, Valente e guarda com as mesmas do episódio 1; narrador com a voz da série da escola de elementos (pedido do usuário, 2027-01-01).
+O público escolheu a opção **B, ASAS** (usuário, 2027-01-01). Cerca de 1 min 20 s, vertical. **Vozes:** Nina, Valente e guarda com as mesmas do episódio 1; narrador com a voz da série da escola de elementos (pedido do usuário, 2027-01-01).
 
 **Em uma frase:** uma masmorra de gelo brota na praia, o guarda está virando picolé, e o poder novo da Nina só piora tudo.
 
@@ -8,21 +8,23 @@ O público escolheu a opção **B, ASAS** (usuário, 2027-01-01). Cerca de 1 min
 **O que perde se falhar:** o único que tentou ajudar quando ela ficou trancada.
 **O que resolve:** sal, mostrado como truque de praia nos primeiros 20 segundos.
 
+Refeito depois do gráfico de retenção do episódio 1 (`retencao-episodio1.md`): perigo no primeiro quadro, ninguém explica regra com a tela vazia, e cerca de 80 s em vez de 118 s.
+
 | # | Tempo | O narrador e as falas | O que aparece |
 |---|---|---|---|
-| 1 | 0 a 6 s | "Essa é a Nina, no primeiro dia de FÉRIAS." NINA: "Que calor." "Durou SEIS segundos." | Nina de óculos escuros na cadeira de praia, picolé na mão. Uma sombra azul cobre o sol, e o mar congela atrás dela com a onda de pé |
-| 2 | 6 a 13 s | "Quando uma masmorra FECHA, outra ABRE. Ela fechou a do dragão. Abriu ESSA." | Um castelo de gelo rasga a areia. Guarda-sóis voam, gente corre |
-| 3 | 13 a 22 s | GUARDA: "Põe SAL no gelo, moça! Gela mais rápido!" | Um instante antes do castelo, no isopor do guarda: ele joga sal, o gelo derrete e a latinha fica branca de frio. O saco de sal fica ao lado |
-| 4 | 22 a 30 s | GUARDA: "Calma! Eu AJUDO!" | Ele cutuca o gigante de gelo com o guarda-sol. O gigante pisa, e o gelo prende o pé dele |
-| 5 | 30 a 36 s | "O gelo sobe um palmo por vez. Quando chegar na CABEÇA, acabou." | O gelo passa do joelho. Ele ainda sorri e faz joinha |
-| 6 | 36 a 52 s | **O poder que o público escolheu** (ver abaixo) | Parece que vai dar certo, e piora |
-| 7 | 52 a 62 s | VALENTE: "Deixa com o HERÓI!" | Ele bate com a espada, a língua gruda no gelo e ele fica preso ali. NINA: "Não lambe." |
-| 8 | 62 a 70 s | "Derreter não adianta. Água no frio vira GELO de novo." | O gelo já está no pescoço do guarda. Silêncio. Ele, sem sorriso: "Moça… vai embora." |
-| 9 | 70 a 80 s | "Mas água com SAL… demora muito mais pra congelar." | Nina olha o isopor. Mergulho dentro do gelo: bichinhos de água tentam dar as mãos, e os de sal se metem no meio |
-| 10 | 80 a 95 s | NINA: "FAXINA." | Câmera dando a volta no gigante. Ela escorrega por baixo da mão dele, abre o saco de sal e usa o poder do jeito certo. O gigante tenta se remontar, e escorre |
-| 11 | 95 a 101 s | "E o chefão… virou POÇA." | O gelo solta o guarda quando já estava no queixo. Ele, tremendo, faz joinha. Ela passa o rodo |
-| 12 | 101 a 108 s | "Só que tinha uma coisa DENTRO dele." | Na poça boia uma **luva amarela igual à da Nina**, velha e rasgada. Ela olha para a própria mão |
-| 13 | 108 a 115 s | "E todo bicho que ela limpa deixa DOIS poderes." NINA: "GELO… ou FORÇA?" "COMENTA aí." | Um em cada mão, sem mostrar o que fazem |
+| 1 | 0 a 3 s | "Essa é a Nina, no primeiro dia de FÉRIAS." | **Primeiro quadro:** rosto da Nina de perto, claro, picolé na boca, olhos fechados. Atrás dela, uma onda gigante já congelada no ar. Ela não viu |
+| 2 | 3 a 7 s | GUARDA: "Põe SAL no gelo, moça! Gela mais RÁPIDO!" "Durou SEIS segundos." | O guarda ao lado, sal no isopor, latinha branca de frio. A sombra da onda cobre os dois. Ela abre um olho |
+| 3 | 7 a 12 s | NINA: "Ah, NÃO." "Ela limpou a do dragão. Então abriu ESSA." | O castelo rasga a areia e o gigante de gelo sai. A Nina fica na tela o tempo todo, perto da câmera |
+| 4 | 12 a 19 s | GUARDA: "Calma! Eu AJUDO!" "Ih… meu PÉ." "Quando chegar na CABEÇA… acabou." | O gelo prende o pé e sobe. É o relógio do episódio |
+| 5 | 19 a 23 s | "Só que vocês escolheram as ASAS!" | As asas abrem nas costas dela. Placa: VOCÊS ESCOLHERAM: ASAS |
+| 6 | 23 a 33 s | NINA: "Segura em MIM!" "Só que asa molhada, no frio… CONGELA." "Tá PESANDO!" | Ela sobe com ele, as asas viram gelo, e os dois caem no mar congelado |
+| 7 | 33 a 41 s | VALENTE: "Deixa com o HERÓI!" "O Valente LAMBEU o monstro." NINA: "Não LAMBE." | Rosto dele enorme na tela, língua grudada |
+| 8 | 41 a 48 s | GUARDA: "Moça… vai EMBORA." NINA: "…Sal." | O gelo no pescoço. Silêncio. Close nela, e o olho vai para o isopor |
+| 9 | 48 a 54 s | "Pra virar gelo, a água tem que dar as MÃOS. E o sal se mete no MEIO." | Mergulho dentro do gelo, com bichinhos de água e de sal |
+| 10 | 54 a 66 s | NINA: "FAXINA!" "E choveu SAL!" "Ele tentou se juntar. Não DEU." | A luta, com a câmera dando a volta inteira |
+| 11 | 66 a 70 s | "E o chefão… virou POÇA." NINA: "Limpei." | O guarda solto, tremendo, faz joinha |
+| 12 | 70 a 75 s | "Uma luva. Igual à DELA." NINA: "Essa luva… não é MINHA." | A luva amarela velha boiando |
+| 13 | 75 a 80 s | NINA: "GELO… ou FORÇA?" "COMENTA aí!" | Os dois poderes aparecem enquanto ela ainda segura a luva. Corta assim que a pergunta acaba |
 
 ## As asas, que o público escolheu
 
