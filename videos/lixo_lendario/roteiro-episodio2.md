@@ -1,6 +1,6 @@
 # LIXO LENDÁRIO, episódio 2: "Gelo na praia"
 
-Aguardando aprovação e o poder que o público escolheu (FOGO ou ASAS). Cerca de 1 min 45 s, vertical. **Vozes:** Nina, Valente e guarda com as mesmas do episódio 1; narrador com a voz da série da escola de elementos (pedido do usuário, 2027-01-01).
+O público escolheu a opção **B, ASAS** (usuário, 2027-01-01). Cerca de 1 min 45 s, vertical. **Vozes:** Nina, Valente e guarda com as mesmas do episódio 1; narrador com a voz da série da escola de elementos (pedido do usuário, 2027-01-01).
 
 **Em uma frase:** uma masmorra de gelo brota na praia, o guarda está virando picolé, e o poder novo da Nina só piora tudo.
 
@@ -24,13 +24,11 @@ Aguardando aprovação e o poder que o público escolheu (FOGO ou ASAS). Cerca d
 | 12 | 101 a 108 s | "Só que tinha uma coisa DENTRO dele." | Na poça boia uma **luva amarela igual à da Nina**, velha e rasgada. Ela olha para a própria mão |
 | 13 | 108 a 115 s | "E todo bicho que ela limpa deixa DOIS poderes." NINA: "GELO… ou FORÇA?" "COMENTA aí." | Um em cada mão, sem mostrar o que fazem |
 
-## Cena 6 e cena 10, conforme o voto
+## As asas, que o público escolheu
 
-| | FOGO | ASAS |
-|---|---|---|
-| **Cena 6, dá errado** | Ela derrete o braço do gigante. A água escorre, congela de novo, e ele fica **com o dobro do tamanho** | Ela voa com o guarda nos braços. O frio cobre as asas de gelo, ela pesa e **cai no mar congelado** |
-| **Cena 10, dá certo** | Sal primeiro, fogo depois: ele derrete e não consegue congelar de volta | Ela sobe com o saco de sal e faz **chover sal** em cima dele |
-| **O preço** | O fogo queima o saco de lixo com tudo o que ela juntou | A praia inteira filma, e o segredo dela acaba |
+- **Cena 6, dá errado:** ela pega o guarda e sobe. O frio cobre as asas de gelo, ela pesa e cai no mar congelado.
+- **Cena 10, dá certo:** ela sobe com o saco de sal e faz chover sal em cima do gigante.
+- **O preço:** a praia inteira filma, e o segredo dela acaba.
 
 ## Por que prende
 - **Cada coisa causa a próxima:** ela fechou uma masmorra, por isso abriu outra. O guarda quis ajudar, por isso ficou preso. O poder piora, por isso ela precisa pensar.
@@ -42,3 +40,12 @@ Aguardando aprovação e o poder que o público escolheu (FOGO ou ASAS). Cerca d
 ## O que já existe e o que é novo
 - Pronto: Nina, guarda, Valente, as vozes dos três e a do narrador novo, rodo e balde.
 - Novo: praia, castelo de gelo, mar congelado, gigante de gelo, roupa de praia e o poder do público em uso.
+
+## O que tem que ficar melhor do que no episódio 1
+
+1. **Rosto:** pelo menos 10 expressões bem diferentes e um close a cada virada. Nada tapa o rosto de quem fala.
+2. **Lugares:** quatro climas de cor: praia dourada, mar congelado azul, dentro do gelo, pôr do sol depois da luta.
+3. **Corpo:** deitar na cadeira, escorregar, carregar peso, cair, tremer de frio. Ninguém parado de braço aberto.
+4. **Câmera:** vai até a coisa junto com a palavra do narrador. Calma na piada, volta inteira só na luta.
+5. **Som:** efeitos do ElevenLabs para mar, gelo estalando, vento, asa e sal.
+6. **Rascunho com movimento primeiro**, desenho final só depois de aprovado.
