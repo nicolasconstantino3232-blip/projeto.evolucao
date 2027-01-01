@@ -24,7 +24,7 @@ def raios(T, f, x, y, cor, n=14, a=.35, r=2400, r0=150):
     for i in range(n): b = f*.014+i*6.283/n; c = .09+.05*math.sin(i*2.3+f*.1); T.poli([(x+math.cos(b)*r0, y+math.sin(b)*r0), (x+math.cos(b-c)*r, y+math.sin(b-c)*r), (x+math.cos(b+c)*r, y+math.sin(b+c)*r)], cor, a)
 def brilho4(T, x, y, r, a=1.): [T.risco((x-dx*r, y-dy*r), (x+dx*r, y+dy*r), r*.24, '#ffffff', a) for dx, dy in ((1, 0), (-1, 0), (0, 1.4), (0, -1.4))]
 def ferias_hud(T, seg, a=1., fim=False, pulo=0.):
-    t = f'00:0{int(seg)}'; x, y = 720, 300; e = 1+.25*pulo; T.caixa(x-300*e, y-92*e, x+300*e, y+92*e, 46, '#a01c34' if fim else '#12142a', .90*a, '#ffd257', 7); T.texto(x-250*e, y-4, 'FÉRIAS', 84*e, '#ffdc62', a, 'lm', cont=6); T.texto(x+150*e, y-4, t, 110*e, '#ffffff', a, cont=6)
+    t = f'00:0{int(seg)}'; x, y = 360, 300; e = 1+.25*pulo; T.caixa(x-300*e, y-92*e, x+300*e, y+92*e, 46, '#a01c34' if fim else '#12142a', .90*a, '#ffd257', 7); T.texto(x-250*e, y-4, 'FÉRIAS', 84*e, '#ffdc62', a, 'lm', cont=6); T.texto(x+150*e, y-4, t, 110*e, '#ffffff', a, cont=6)
 # ---------- desenho por cena: fx(T, f, C) antes do texto; devolve (clarão, cor) se houver
 def fx_ferias(T, f, C):
     ferias_hud(T, min(6, (f+4)/30), sua((f-4)/6)); g = np.random.default_rng(5)
