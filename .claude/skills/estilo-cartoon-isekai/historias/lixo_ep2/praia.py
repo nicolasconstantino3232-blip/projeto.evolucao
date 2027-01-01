@@ -7,7 +7,7 @@ HORAS = dict(
  sol=dict(dir=(.50, .62, -.62), sol='#fff0c8', forca=2.5, amb='#b8c4f0', famb=.50, nevoa='#bfe4f6', perto=18, longe=95, ceu=('#2f8fe0', '#7cc8f4', '#fff0cc'), nuv=('#ffffff', '#c4d8f4'), ar='#fff6e8', gelo=('#3f9fe0', '#7fd0f6', '#d4f6ff')),
  frio=dict(dir=(.45, .70, -.60), sol='#d4e8ff', forca=1.55, amb='#8fa4ec', famb=.62, nevoa='#a9c8ee', perto=12, longe=62, ceu=('#39508f', '#7f9fd6', '#d2e6f8'), nuv=('#c8d6f2', '#7f93c8'), ar='#d6e2fa', gelo=('#3a80d4', '#6fbcf0', '#dcf8ff')),
  fim=dict(dir=(-.55, -.62, -.34), sol='#ffc07a', forca=2.5, amb='#a88ae0', famb=.52, nevoa='#ffc4a0', perto=14, longe=80, ceu=('#4a4fa8', '#e88aa0', '#ffd890'), nuv=('#ffe0b0', '#d87a9c'), ar='#ffe8d6', gelo=('#6f7ad8', '#9fc0f0', '#ffe9dc')))
-H = dict(HORAS['sol'])
+H = dict(HORAS['sol']); AR = (9.0, 5.0); ARENA = [False]; longe_ = lambda x, y, r=6.6: not ARENA[0] or math.hypot(x-AR[0], y-AR[1]) > r   # AR = meio da luta
 def nevoa(s, sh):
     """some na cor do horizonte com a distância, em degraus macios"""
     z = s.n('ShaderNodeCameraData').outputs['View Distance']; k = s.conta('MULTIPLY', s.n('ShaderNodeMapRange', {0: z, 1: H['perto'], 2: H['longe']}).outputs[0], .88); return s.n('ShaderNodeMixShader', {0: k, 1: sh, 2: s.n('ShaderNodeEmission', {0: srgb(H['nevoa'])}).outputs[0]}).outputs[0]
@@ -20,11 +20,11 @@ def pint(nome, cor=None, esc=2.2, var=.16, fino=14., f2=.07, desenho=None, brilh
     if desenho: c = desenho(s, c, p)
     am = srgb(H['amb']); e = s.n('ShaderNodeEmission', {0: s.mistura(1., c, am, 'MULTIPLY'), 1: H['famb']*1.55}); d = s.n('ShaderNodeBsdfDiffuse', {0: c}); sh = s.n('ShaderNodeAddShader', {0: e.outputs[0], 1: d.outputs[0]}).outputs[0]
     return s.fim(nevoa(s, sh))
-def gelo(nome='gelo', claro=1., transp=0., risca=True, luz=None):
+def gelo(nome='gelo', claro=1., transp=0., risca=True, luz=None, corte=(.40, .72)):
     """gelo em desenho: três tons pela direção da face, risco branco, borda que acende"""
     if bpy.data.materials.get(nome): return bpy.data.materials[nome]
     s = No(nome); g = s.n('ShaderNodeNewGeometry'); l = -V(luz or H['dir']).normalized(); l = V((l.x, l.y-.5, l.z)).normalized(); d = s.n('ShaderNodeVectorMath', {0: g.outputs['Normal'], 1: tuple(l)}, operation='DOT_PRODUCT').outputs['Value']; a, b, c_ = [srgb(x) for x in H['gelo']]
-    n = s.n('ShaderNodeTexNoise', {'Vector': g.outputs['Position'], 'Scale': 1.5, 'Detail': 3.}).outputs[0]; t = s.conta('ADD', d, s.conta('MULTIPLY', s.conta('SUBTRACT', n, .5), .7)); c = s.rampa(s.conta('ADD', s.conta('MULTIPLY', t, .5), .5), [(0., a), (.40, b), (.72, c_)], 'CONSTANT')
+    n = s.n('ShaderNodeTexNoise', {'Vector': g.outputs['Position'], 'Scale': 1.5, 'Detail': 3.}).outputs[0]; t = s.conta('ADD', d, s.conta('MULTIPLY', s.conta('SUBTRACT', n, .5), .7)); c = s.rampa(s.conta('ADD', s.conta('MULTIPLY', t, .5), .5), [(0., a), (corte[0], b), (corte[1], c_)], 'CONSTANT')
     if risca: v = s.n('ShaderNodeTexVoronoi', {'Vector': g.outputs['Position'], 'Scale': 1.1}, feature='DISTANCE_TO_EDGE').outputs[0]; c = s.mistura(s.rampa(v, [(0., (.75,)*3), (.016, (0, 0, 0))], 'CONSTANT'), c, srgb('#f4fdff'))
     lw = s.n('ShaderNodeLayerWeight', {0: .35}).outputs[1]; c = s.mistura(s.rampa(lw, [(0., (0, 0, 0)), (.70, (.55,)*3)], 'CONSTANT'), c, srgb('#f0fcff')); co = s.n('ShaderNodeVertexColor', layer_name='cor').outputs[0]; c = s.mistura(1., c, co, 'MULTIPLY'); sh = s.n('ShaderNodeEmission', {0: c, 1: claro}).outputs[0]
     if transp: sh = s.n('ShaderNodeMixShader', {0: s.rampa(lw, [(0., (1-transp,)*3), (.55, (1-transp*.4,)*3), (.8, (1, 1, 1))], 'CONSTANT'), 1: s.n('ShaderNodeBsdfTransparent', {0: (.80, .95, 1, 1)}).outputs[0], 2: sh}).outputs[0]
@@ -52,10 +52,10 @@ def ceu():
     for i in range(40):
         x0, y0, t = g.uniform(0, W), h*(.5-g.uniform(.03, .24)), g.uniform(.22, .62); B = [(x0+g.normal(0, 130)*t, y0-abs(g.normal(0, 34))*t, g.uniform(34, 88)*t) for _ in range(13)]; cam = Image.new('RGBA', (W, h), (0, 0, 0, 0)) if 0 else None; d = ImageDraw.Draw(im)
         for dx, dy, q, cor in ((0, 10*t, 1.0, so), (-7*t, -12*t, .90, cl)): [d.ellipse((x+dx+w-r*q*1.25, yy+dy-r*q, x+dx+w+r*q*1.25, yy+dy+r*q), fill=cor) for x, yy, r in B for w in (0, -W, W)]
-    im = im.filter(ImageFilter.GaussianBlur(1.6)); w = bpy.context.scene.world; t = w.node_tree; t.nodes.clear(); tc = t.nodes.new('ShaderNodeTexEnvironment'); tc.image = pil_img('ceu_praia', im); bg = t.nodes.new('ShaderNodeBackground'); o = t.nodes.new('ShaderNodeOutputWorld'); t.links.new(tc.outputs[0], bg.inputs[0]); t.links.new(bg.outputs[0], o.inputs[0])
+    im = im.filter(ImageFilter.GaussianBlur(1.6)); w = bpy.context.scene.world; w.cycles.sampling_method = 'NONE'; w.cycles_visibility.diffuse = False; w.cycles_visibility.glossy = False; t = w.node_tree; t.nodes.clear(); tc = t.nodes.new('ShaderNodeTexEnvironment'); tc.image = pil_img('ceu_praia', im); bg = t.nodes.new('ShaderNodeBackground'); o = t.nodes.new('ShaderNodeOutputWorld'); t.links.new(tc.outputs[0], bg.inputs[0]); t.links.new(bg.outputs[0], o.inputs[0])
 def alt(x, y):
     """altura da areia: duna leve, desce até o mar em y = 6"""
-    z = .10*math.sin(x*.55+1)*math.cos(y*.42)+.05*math.sin(x*1.3+y*.9); k = lim((y-3.2)/3.); r = math.hypot(x, y); return z*(.25+.75*lim((r-3)/4))*(1-k)-.22*k*k
+    z = .10*math.sin(x*.55+1)*math.cos(y*.42)+.05*math.sin(x*1.3+y*.9); k = lim((y-3.2)/3.); r = math.hypot(x, y); h = z*(.25+.75*lim((r-3)/4))*(1-k)-.22*k*k; q = lim((7.2-math.hypot(x-AR[0], y-AR[1]))/1.4) if ARENA[0] else 0.; return h*(1-q)-.16*q
 def areia():
     def des(s, c, p):
         x = s.n('ShaderNodeSeparateXYZ', {0: p}); n = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': .9, 'Detail': 2.}).outputs[0]; o = s.n('ShaderNodeTexWave', {'Vector': p, 'Scale': 1.15, 'Distortion': 7., 'Detail': 2., 'Detail Scale': .7}, bands_direction='Y').outputs[1]; c = s.mistura(1., c, s.rampa(o, [(0., (.90, .86, .84)), (.16, (1, 1, 1))], 'CONSTANT'), 'MULTIPLY')
@@ -63,6 +63,18 @@ def areia():
         if H is not None and H.get('geada', 0): q = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': 1.7, 'Detail': 5., 'Roughness': .65}).outputs[0]; c = s.mistura(s.rampa(s.conta('ADD', q, s.conta('MULTIPLY', x.outputs[1], .035)), [(0., (0, 0, 0)), (.63-.12*H['geada'], (.9,)*3)], 'CONSTANT'), c, srgb('#e4f2ff'))
         return c
     m = pint('areia', '#f2cf94', 1.1, .09, 30., .07, des); n = 130; X = np.linspace(-34, 34, n); Y = np.linspace(-16, 7.5, 60); v = [(x, y, alt(x, y)) for y in Y for x in X]; o = malha('areia', v, [(j*n+i, j*n+i+1, (j+1)*n+i+1, (j+1)*n+i) for j in range(59) for i in range(n-1)], m); o['cenario'] = 1
+def mar_agua():
+    """mar de verão: turquesa em faixas, risco de espuma, beirada molhada"""
+    s = No('mar_agua'); p = s.n('ShaderNodeNewGeometry').outputs['Position']; y = s.n('ShaderNodeSeparateXYZ', {0: p}).outputs[1]; n = s.n('ShaderNodeTexNoise', {'Vector': s.n('ShaderNodeVectorMath', {0: p, 1: (.35, 1.6, 1)}, operation='MULTIPLY').outputs[0], 'Scale': .8, 'Detail': 3., 'Distortion': .6}).outputs[0]; t = s.conta('ADD', s.conta('MULTIPLY', y, .012), s.conta('MULTIPLY', n, .55)); c = s.rampa(t, [(0., '#bff4ee'), (.27, '#6fe0e0'), (.36, '#38bfe0'), (.50, '#2a98dc'), (.72, '#2478c8')] and [(a, srgb(b)) for a, b in ((0., '#bff4ee'), (.27, '#6fe0e0'), (.36, '#38bfe0'), (.50, '#2a98dc'), (.72, '#2478c8'))], 'CONSTANT'); c = s.mistura(s.rampa(n, [(0., (0, 0, 0)), (.60, (.9,)*3), (.615, (0, 0, 0))], 'CONSTANT'), c, srgb('#ffffff'))
+    o = malha('mar', [(-90, 4.6, -.10), (90, 4.6, -.10), (90, 150, -.10), (-90, 150, -.10)], [(0, 1, 2, 3)], s.fim(nevoa(s, s.n('ShaderNodeEmission', {0: c}).outputs[0]))); o['cenario'] = 1
+def rinque():
+    """chão de gelo da luta, plano em z = 0, com beirada quebrada e pontas"""
+    g = np.random.default_rng(12); n = 64; A_ = np.linspace(0, 6.283, n, endpoint=False); q = 6.3*(1+.05*np.sin(A_*3+1)+.04*np.sin(A_*7)+g.normal(0, .025, n)); v = [(AR[0], AR[1], 0)]+[(AR[0]+math.cos(a)*r, AR[1]+math.sin(a)*r, 0) for a, r in zip(A_, q)]+[(AR[0]+math.cos(a)*r*1.02, AR[1]+math.sin(a)*r*1.02, -.45) for a, r in zip(A_, q)]; f = [(0, 1+i, 1+(i+1) % n) for i in range(n)]+[(1+i, 1+n+i, 1+n+(i+1) % n, 1+(i+1) % n) for i in range(n)]; o = malha('rinque', v, f, bpy.data.materials['mar_gelo'], liso=False); tracar(o, MT.tinta_fundo(), .02); o['cenario'] = 1; J = Junto('pontas', gelo(), .014)
+    for i in range(54):
+        a = g.uniform(0, 6.283); r = 6.3+g.uniform(-.1, .7); h = g.uniform(.25, 1.1); p = V((AR[0]+math.cos(a)*r, AR[1]+math.sin(a)*r, -.2))
+        if p.y < 2.2 and p.x < 11.5: continue   # por onde a Nina entra e a câmera filma
+        J.tronco([p, p+V((math.cos(a)*h*.4, math.sin(a)*h*.4, h+.2))], [h*.20, .01], (1, 1, 1, 1), 5, a)
+    J.fim()
 def mar():
     """placas de gelo até o horizonte: rachaduras, neve soprada, blocos empurrados para cima"""
     s = No('mar_gelo'); p = s.n('ShaderNodeNewGeometry').outputs['Position']; a, b, c_ = [srgb(x) for x in H['gelo']]; n = s.n('ShaderNodeTexNoise', {'Vector': p, 'Scale': .55, 'Detail': 4.}).outputs[0]; c = s.rampa(n, [(0., a), (.40, b), (.56, srgb('#a8e2fa')), (.66, srgb('#eef9ff'))], 'CONSTANT')
@@ -71,9 +83,9 @@ def mar():
     o = malha('mar', [(-90, 4.6, -.12), (90, 4.6, -.12), (90, 150, -.12), (-90, 150, -.12)], [(0, 1, 2, 3)], m); o['cenario'] = 1; g = np.random.default_rng(5); J = Junto('placas', gelo(), .012)
     for i in range(70):
         x, y = g.uniform(-26, 26), 6.5+g.random()**1.5*34
-        if abs(x) < 5 and y < 13: continue
+        if abs(x) < 5 and y < 13 or not longe_(x, y, 7.4) or math.hypot(x-CASTELO.x, y-CASTELO.y) < 8: continue
         t = g.uniform(.4, 1.5)*(1+y*.02); q = g.uniform(0, 6.28); J.tronco([(x, y, -.3), (x+.15*math.cos(q)*t, y+.15*math.sin(q)*t, .10+.35*t*g.random())], [t*.75, t*.68], (1, 1, 1, 1), int(g.integers(4, 7)), q)
-    for i in range(46): x, y = g.uniform(-24, 24), g.uniform(5.0, 7.4); t = g.uniform(.1, .4); abs(x) > 2.5 and J.tronco([(x, y, -.25), (x+g.normal(0, .1), y+g.normal(0, .1), t*1.3)], [t*.5, .01], (1, 1, 1, 1), 5, g.uniform(0, 6))
+    for i in range(46): x, y = g.uniform(-24, 24), g.uniform(5.0, 7.4); t = g.uniform(.1, .4); abs(x) > 2.5 and longe_(x, y) and J.tronco([(x, y, -.25), (x+g.normal(0, .1), y+g.normal(0, .1), t*1.3)], [t*.5, .01], (1, 1, 1, 1), 5, g.uniform(0, 6))
     J.fim()
 def m_onda():
     """parede da onda: azul fundo embaixo, turquesa claro em cima, fios d'água parados subindo para a crista"""
@@ -82,12 +94,12 @@ def m_onda():
     c = s.mistura(s.rampa(f, [(0., (0, 0, 0)), (.60, (.75,)*3), (.64, (0, 0, 0))], 'CONSTANT'), c, srgb('#dff8ff')); g = s.n('ShaderNodeNewGeometry'); vo = s.n('ShaderNodeTexVoronoi', {'Vector': g.outputs['Position'], 'Scale': .8}, feature='DISTANCE_TO_EDGE').outputs[0]; c = s.mistura(s.rampa(vo, [(0., (.55,)*3), (.014, (0, 0, 0))], 'CONSTANT'), c, srgb('#f4fdff')); return s.fim(nevoa(s, s.n('ShaderNodeEmission', {0: c}).outputs[0]))
 def MT_cor(c, f): return (c[0]*f, c[1]*f, c[2]*(.3+.7*f), 1)
 PERF = [(9.6, -.3), (9.0, .6), (8.55, 1.7), (8.45, 2.9), (8.55, 4.0), (8.3, 5.1), (7.6, 5.9), (6.6, 6.35), (5.55, 6.25), (4.75, 5.75), (4.25, 5.05), (4.02, 4.35)]
-def onda():
+def onda(dx=0.):
     """a onda parada no ar: parede côncava, crista que passa por cima da areia, espuma virada pedra, pingentes"""
-    g = np.random.default_rng(9); nx, n = 74, 46; X = np.linspace(-15, 9.5, nx); pf = spline([V((0, a, b)) for a, b in PERF], n-1); fo = [p+(V((0, 1.15, .55)) if i < n*.45 else V((0, .55+.9*(1-i/n), .75*(1-((i/n-.45)/.55)**3)))) for i, p in enumerate(pf)]; v, c = [], []
+    g = np.random.default_rng(9); nx, n = 74, 46; X = np.linspace(-17, 6.2, nx); pf = spline([V((0, a, b)) for a, b in PERF], n-1); fo = [p+(V((0, 1.15, .55)) if i < n*.45 else V((0, .55+.9*(1-i/n), .75*(1-((i/n-.45)/.55)**3)))) for i, p in enumerate(pf)]; v, c = [], []
     for lad, Q in ((0, pf), (1, fo)):
         for i, x in enumerate(X):
-            k = lim((x+15)/5)*lim((9.5-x)/4.5); k = .18+.82*suave(k); k *= 1+.06*math.sin(x*.7)+.04*math.sin(x*1.9+1)
+            k = lim((x+17)/5)*lim((6.2-x)/3.2); k = .18+.82*suave(k); k *= 1+.06*math.sin(x*.7)+.04*math.sin(x*1.9+1)
             for j, p in enumerate(Q):
                 u = j/(n-1); w = .10*math.sin(x*2.3+j*.22)*u+.07*math.sin(x*5.1+j*.35); v.append((x+.35*math.sin(j*.13+x*.4)*u, 9.4-(9.4-p.y)*(.35+.65*k)+w, -.3+(p.z+.3)*k+w*.6)); r = .5+.5*math.sin(x*3.1+1.8*math.sin(j*.16)+j*.05); t = (.66 if r < .25 else 1.)*(.72+.40*u); es = u > .80+.07*math.sin(x*4); q = (1.25, 1.18, 1.10, 1) if es and lad == 0 else (t, t*1.0, min(1.1, t*1.05), 1); c.append(q)
     I = lambda l, i, j: l*nx*n+i*n+j; f = [(I(0, i, j), I(0, i, j+1), I(0, i+1, j+1), I(0, i+1, j)) for i in range(nx-1) for j in range(n-1)]+[(I(1, i, j), I(1, i+1, j), I(1, i+1, j+1), I(1, i, j+1)) for i in range(nx-1) for j in range(n-1)]+[(I(0, i, n-1), I(1, i, n-1), I(1, i+1, n-1), I(0, i+1, n-1)) for i in range(nx-1)]+[(I(0, i, j), I(1, i, j), I(1, i, j+1), I(0, i, j+1)) if i else (I(0, i, j), I(0, i, j+1), I(1, i, j+1), I(1, i, j)) for i in (0, nx-1) for j in range(n-1)]
@@ -96,13 +108,13 @@ def onda():
         p = V(v[I(0, i, n-1)]); q = V(v[I(1, i, n-1)]); m = (p+q)/2
         for _ in range(3): r = g.uniform(.16, .40); c0 = m+V((g.uniform(-.2, .2), g.normal(0, .16), g.normal(.05, .16))); bola(E, c0, r, (1.18, 1.16, 1.12, 1))
         for _ in range(2): a = p+V((g.uniform(-.17, .17), g.uniform(-.1, .25), .05)); L = g.uniform(.25, 1.25)*(1.2-.5*abs(math.sin(i))); P.tronco([a, a+V((g.normal(0, .03), g.normal(0, .03), -L))], [g.uniform(.05, .11), .004], (1.05, 1.05, 1.05, 1), 6)
-    for _ in range(34): x = g.uniform(-9, 5); p = V((x, g.uniform(2.6, 4.2), g.uniform(3.2, 6.4))); bola(E, p, g.uniform(.03, .10), (1.15, 1.15, 1.1, 1), 1)   # gotas paradas no ar
-    E.fim(); P.fim()
+    for _ in range(34): x = g.uniform(-9, 4.5); p = V((x, g.uniform(3.0, 4.4), g.uniform(3.4, 6.4))); bola(E, p, g.uniform(.03, .10), (1.15, 1.15, 1.1, 1), 1)   # gotas paradas no ar
+    for q_ in (o, E.fim(), P.fim()): q_.location.x = dx
 _ic = {}
 def bola(J, c, r, cor, det=2):
     if det not in _ic: bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=det, radius=1); o = bpy.context.object; _ic[det] = ([V(p.co) for p in o.data.vertices], [tuple(q.vertices) for q in o.data.polygons]); bpy.data.objects.remove(o)
     v, f = _ic[det]; c = V(c); J.poe([c+V((p.x*r, p.y*r, p.z*r*.9)) for p in v], f, cor)
-CASTELO = V((7.5, 21, 0))
+CASTELO = V((12.5, 23, 0))
 def castelo(sobe=1.):
     """torres de gelo em volta do portão, com ameias, pontas e janela acesa. sobe 0..1: nasce do chão"""
     g = np.random.default_rng(2); J = Junto('castelo', gelo('gelo_cast'), .05); A = Junto('janelas', aceso_('cast_luz', '#aef4ff'), 0); N = Junto('neve_cast', gelo('gelo_neve', 1.05, risca=False), .03); b = (1, 1, 1, 1)
@@ -140,16 +152,20 @@ def espregui(J, x, y, giro, cor, c2='#fff6e0'):
     for i in range(6): a, b = -.31+.62*i/6, -.31+.62*(i+1)/6; co = (cor, c2)[i % 2]; v = [L((u, p.y, p.z)) for p in P for u in (a, b)]; f = [(k*2, k*2+1, k*2+3, k*2+2) for k in range(16)]; J.poe(v, f, co); J.poe([p-V((0, 0, .008)) for p in v], [q[::-1] for q in f], MT_mul(co, .74))
 def tralha_praia(limpo=()):
     g = np.random.default_rng(4); J = Junto('tralha', pint('pano', None, 3., .05, 30., .03), .010)
-    for x, y, a, b, t in ((-3.7, 2.1, '#ff5a5a', '#fff4e0', .10), (3.9, 2.6, '#2fb0c8', '#ffe27a', -.08), (-7.0, -1., '#ffb02f', '#fff4e0', .05), (7.4, -.6, '#8a5ad8', '#ffe9f4', -.1), (-9.4, 3.0, '#3fc07a', '#fff4e0', .1), (10.4, 2.4, '#ff7ab0', '#fff4e0', .06), (-5.2, -5., '#3f8ae8', '#fff4e0', -.06), (5.6, -5.4, '#ff8a3a', '#fff4e0', .1), (-12, -3, '#ff5a5a', '#ffe27a', 0), (13, -3, '#2fb0c8', '#fff4e0', 0)): guardasol(J, x, y, a, b, g.uniform(0, 1), 2.1, tomba=t)
-    for x, y, q, a in ((-4.2, 1.5, 12, '#2fa0d8'), (4.4, 2.0, -16, '#ff7a4a'), (-7.6, -1.5, 30, '#8a5ad8'), (8.0, -1.1, -30, '#3fc07a'), (-9.9, 2.4, 20, '#ff5a8a')): espregui(J, x, y, q, a)
+    for x, y, a, b, t in ((-3.7, 2.1, '#ff5a5a', '#fff4e0', .10), (3.9, 2.6, '#2fb0c8', '#ffe27a', -.08), (-7.0, -1., '#ffb02f', '#fff4e0', .05), (7.4, -.6, '#8a5ad8', '#ffe9f4', -.1), (-9.4, 3.0, '#3fc07a', '#fff4e0', .1), (10.4, 2.4, '#ff7ab0', '#fff4e0', .06), (-5.2, -5., '#3f8ae8', '#fff4e0', -.06), (5.6, -5.4, '#ff8a3a', '#fff4e0', .1), (-12, -3, '#ff5a5a', '#ffe27a', 0), (13, -3, '#2fb0c8', '#fff4e0', 0)): longe_(x, y) and guardasol(J, x, y, a, b, g.uniform(0, 1), 2.1, tomba=t)
+    for x, y, q, a in ((-4.2, 1.5, 12, '#2fa0d8'), (4.4, 2.0, -16, '#ff7a4a'), (-7.6, -1.5, 30, '#8a5ad8'), (8.0, -1.1, -30, '#3fc07a'), (-9.9, 2.4, 20, '#ff5a8a')): longe_(x, y) and espregui(J, x, y, q, a)
     for x, y, q, a, b in ((-5.6, 1.2, 15, '#ffd23a', '#ff7a4a'), (6.0, 1.3, -20, '#ff9ac0', '#ffffff'), (-6.4, -4.4, 70, '#6ad0e0', '#ffffff'), (5.0, -4.2, 30, '#b8e07a', '#4aa85a')): # toalha listrada na areia
+        if not longe_(x, y): continue
         R = Matrix.Rotation(q*math.pi/180, 3, 'Z')
         for i in range(7): v = [V((x, y, 0))+R@V((u, w, 0)) for u, w in ((-.42, -.9+i*.257), (.42, -.9+i*.257), (.42, -.9+(i+1)*.257), (-.42, -.9+(i+1)*.257))]; J.poe([V((p.x, p.y, alt(p.x, p.y)+.022)) for p in v], [(0, 1, 2, 3)], (a, b)[i % 2])
     for x, y, c, d in ((-8.4, 1.0, '#ff5a5a', '#ffe27a'), (-8.0, .6, '#2fb0c8', '#ffffff'), (8.8, 1.6, '#ffb02f', '#ff5a8a')): # pranchas fincadas
+        if not longe_(x, y): continue
         o = V((x, y, alt(x, y)-.3)); n = 14; w = lambda u: .27*math.sin(math.pi*min(.97, .10+u*.90))**.6; v = [o+V((s_*w(i/n), e+.05*math.sin(i/n*3), i/n*2.3)) for e in (-.03, .03) for i in range(n+1) for s_ in (-1, 1)]; q = 2*(n+1); f = [(i*2, i*2+1, i*2+3, i*2+2) for i in range(n)]+[(q+i*2+1, q+i*2, q+i*2+2, q+i*2+3) for i in range(n)]+[(i*2, i*2+2, q+i*2+2, q+i*2) for i in range(n)]+[(i*2+3, i*2+1, q+i*2+1, q+i*2+3) for i in range(n)]; J.poe(v, f, [srgb(c if (i//2) % 15 not in (8, 9, 10) else d) for i in range(len(v))])
     for x, y, r, c in ((-2.9, 3.2, .24, '#ff5a5a'), (5.3, .2, .24, '#ffd23a'), (-6.2, 2.6, .2, '#3f8ae8')):
+        if not longe_(x, y): continue
         n, k = 12, 8; z = alt(x, y)+r; v = [V((x, y, z))+V((r*math.sin(b)*math.cos(a), r*math.sin(b)*math.sin(a), r*math.cos(b))) for b in np.linspace(0.01, 3.13, k+1) for a in np.linspace(0, 6.283, n, endpoint=False)]; [J.poe([v[i*n+j], v[(i+1)*n+j], v[(i+1)*n+(j+1) % n], v[i*n+(j+1) % n]], [(0, 1, 2, 3)], c if j//2 % 2 else '#fff6e8') for i in range(k) for j in range(n)]
     for x, y in ((-2.2, 4.0), (6.6, 3.4)): # castelinho de areia e balde
+        if not longe_(x, y): continue
         z = alt(x, y); [J.tronco([(x+a, y+b, z), (x+a, y+b, z+h)], [r, r*.82], '#e6bc7e', 10) for a, b, r, h in ((0, 0, .30, .30), (0, 0, .17, .56), (-.3, -.1, .12, .38), (.3, -.1, .12, .36), (.05, -.34, .11, .22))]; J.tronco([(x, y, z+.56), (x, y, z+.86)], [.008, .008], '#8a5a3a', 5); J.poe([(x, y, z+.86), (x, y, z+.72), (x+.20, y, z+.79)], [(0, 1, 2), (2, 1, 0)], '#ff4a4a'); J.tronco([(x+.7, y-.2, z), (x+.7, y-.2, z+.24)], [.10, .14], '#2fa0e8', 12)
     for i in range(70): x, y = g.uniform(-14, 14), g.uniform(-9, 4.4); abs(x) < 1.6 and y < 2 or J.tronco([(x, y, alt(x, y)-.02), (x+.01, y, alt(x, y)+g.uniform(.02, .07))], [g.uniform(.03, .09), .02], ('#fff0e0', '#ffc8b0', '#d8b8a8', '#c8a48c')[i % 4], 6)
     # posto do salva-vidas
@@ -183,8 +199,8 @@ def calcadao():
     M.fim()
 def astro():
     l = bpy.data.lights.new('astro', 'SUN'); l.energy = H['forca']; l.color = srgb(H['sol'])[:3]; l.angle = 0.; o = bpy.data.objects.new('astro', l); o.rotation_euler = V(H['dir']).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o); return o
-def monta(hora='sol', cast=None, geada=0., onda_=True, orla=True):
+def monta(hora='sol', cast=None, geada=0., onda_=True, orla=True, agua=False, arena=False):
     """tudo no lugar. cast = None (não existe ainda), 0..1 (quanto subiu). devolve dict com o castelo"""
-    H.clear(); H.update(HORAS[hora]); H['geada'] = geada; ceu(); astro(); areia(); mar(); onda_ and onda(); tralha_praia(); orla and calcadao(); c = castelo(cast) if cast is not None else None; luz_gente(H['ar']); MT.traco_sem_sombra(); [setattr(m.cycles, 'emission_sampling', 'NONE') for m in bpy.data.materials]; return dict(castelo=c)
+    H.clear(); H.update(HORAS[hora]); H['geada'] = geada; ceu(); astro(); ARENA[0] = arena; areia(); mar_agua() if agua else mar(); arena and rinque(); onda_ is not False and not agua and onda(0. if onda_ is True else onda_); tralha_praia(); orla and calcadao(); c = castelo(cast) if cast is not None else None; luz_gente(H['ar']); MT.traco_sem_sombra(); [setattr(m.cycles, 'emission_sampling', 'NONE') for m in bpy.data.materials]; return dict(castelo=c)
 if __name__ == '__main__':
     a = sys.argv; limpar(); cam = MT.camera(int(a[2])); import time; t = time.time(); monta(a[4], float(os.environ['CAST']) if 'CAST' in os.environ else None, float(os.environ.get('GEADA', 0))); q = [float(x) for x in a[5:]]; MT.mira(cam, q[:3], q[3:6], q[6]); sc = bpy.context.scene; sc.cycles.samples = int(a[3]); sc.render.filepath = a[1]; print('monta', round(time.time()-t, 1)); t = time.time(); bpy.ops.render.render(write_still=True); print('OK', round(time.time()-t, 1))

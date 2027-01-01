@@ -24,7 +24,7 @@ def regata(txt, cor2='#fff6e0', listra=False):
     return f
 def rr(h, **k): return troca_rosto(h, **k)
 def nina(): return rr(E.Enluvada('nina', pele='#c27d52', sombra='#cfc4c4', cabelo='#b8451c', risco='#7a3a20', iris='#1f9a86', cab=dict(semente=4, alto=(.02, 0), ondas=(8, .05), franja=.50, bico=0), penteado=E.abacaxi, rosto_=dict(cilios=1, sardas=True, labio='#a8503e'), extra=None, graxa=[(-.44, -.20, .12)], cinto='#2b2731', bota='#e2483a', biqueira='#f6efe0', cano=.205, kit=[E.bobes()], roupa=dict(tronco='#2f8fd0', manga='#2f8fd0', calca='#ffb02f', punho='#ffd23a', punho_liso=1, luva='#ffd23a', detalhe='#f6efe0'), arte=dict(tronco=florida(), manga=curta('#c27d52', .30), calca=curta('#c27d52', .44))), sobrancelha='#4e1a12', sujo=[(-.56, -.20, .11)], rubor=.10, iris_='#2c5a40')
-def guarda(): return rr(E.Morador('guarda', pele='#e6a582', sombra='#d2c6c8', cabelo='#cfc8c0', risco='#7a7480', iris='#4a6a8a', cab=dict(semente=5, alto=(-.10, 0), ondas=(6, .02), franja=.30, bico=0), penteado=E.gomalina, rosto_=dict(), extra=None, cinto='#fff6e0', bota='#4a3240', biqueira='#7a5a62', cano=.120, kit=[elmo(), bigode()], roupa=dict(tronco='#e8382e', manga='#e6a582', calca='#e8382e', punho='#e6a582', punho_liso=1, luva='#e6a582', detalhe='#fff6e0'), arte=dict(tronco=regata('GUARDA'), calca=curta('#e6a582', .36))), sobrancelha='#a9a2a0', rubor=.45)
+def guarda(): return rr(E.Morador('guarda', pele='#e6a582', sombra='#d2c6c8', cabelo='#cfc8c0', risco='#7a7480', iris='#4a6a8a', cab=dict(semente=5, alto=(-.10, 0), ondas=(6, .02), franja=.30, bico=0), penteado=E.gomalina, rosto_=dict(), extra=None, cinto='#fff6e0', bota='#4a3240', biqueira='#7a5a62', cano=.120, kit=[elmo(), bigode()], roupa=dict(tronco='#e8382e', manga='#e6a582', calca='#e8382e', punho='#e6a582', punho_liso=1, luva='#e6a582', detalhe='#fff6e0'), arte=dict(tronco=regata('GUARDA'), calca=curta('#e6a582', .36))), sobrancelha='#8a807e', rubor=.45)
 def boia_pato():
     """boia de pato na cintura do herói"""
     def cria(s):
@@ -40,14 +40,17 @@ POVO = (('#c98a62', '#3a2418', '#ff7a4a', '#2fa0d8', 'gomalina'), ('#f0c8a0', '#
 def banhista(i):
     p, c, t, b, pe = POVO[i % 6]; return rr(E.Morador('povo%d' % i, pele=p, sombra='#cfc4c4', cabelo=c, risco=E.mul_hex(c, .6) if hasattr(E, 'mul_hex') else MT_mul(c, .6), iris='#4a3a2a', cab=dict(semente=i, alto=(0, 0), ondas=(7, .04), franja=.46, bico=0), penteado=getattr(E, pe), rosto_=dict(), extra=None, cinto='#fff6e0', bota=p, biqueira=p, cano=.06, kit=[], roupa=dict(tronco=t, manga=t, calca=b, punho=p, punho_liso=1, luva=p, detalhe='#fff'), arte=dict(tronco=florida() if i % 2 else regata('SOL', listra=True), manga=curta(p, .30), calca=curta(p, .42))), sobrancelha=MT_mul(c, .7), rubor=.3, sono=0.)
 # ---------- gigante ----------
+def gelo_gig():
+    """gelo do gigante: mais escuro que o do castelo, para ele saltar do fundo"""
+    g = H['gelo']; H['gelo'] = dict(frio=('#1f58b8', '#4aa0ea', '#b4e6ff'), fim=('#4a50b8', '#8fa4ee', '#ffe0d0')).get('fim' if H['dir'][0] < 0 else 'frio'); m = gelo('gig_gelo', 1., risca=True, corte=(.48, .80)); H['gelo'] = g; return m
 class GiganteGelo(Monstro):
     """3 m: pedras de gelo encaixadas, ombros de cristal, punhos enormes, barba de pingentes, coroa torta, olhos acesos"""
     traco = .020; cor_luz = '#8fe8ff'; pot = 0.; foco = (0, -.8, 2.)
     def monta(s):
-        G = gelo('gig_gelo', 1., risca=True); N = gelo('gig_neve', 1.06, risca=False); K = tinta2('gig_esc', '#1c3f86', '#122a60'); s.osso('tr', (0, 0, .9)); s.osso('cab', (0, -.20, 2.25), 'tr'); s.osso('queixo', (0, -.35, 2.30), 'cab')
+        G = gelo_gig(); N = gelo('gig_neve', 1.06, risca=False); K = tinta2('gig_esc', '#1c3f86', '#122a60'); s.osso('tr', (0, 0, .9)); s.osso('cab', (0, -.20, 2.25), 'tr'); s.osso('queixo', (0, -.35, 2.30), 'cab')
         for l, k in ((1, 'D'), (-1, 'E')): s.osso('om'+k, (l*.95, -.05, 2.05), 'tr'); s.osso('an'+k, (l*1.40, -.15, 1.30), 'om'+k); s.osso('ma'+k, (l*1.50, -.35, .55), 'an'+k)
         R = lambda c, r, sd, o, q=1., n=30: s.rocha(G, c, r, sd, o, (q, q, q), n, 26)
-        R((0, .05, .12), (1.05, .85, .50), 1, 'r', .86); R((0, .05, .72), (.78, .62, .55), 2, 'tr', .93); R((0, 0, 1.52), (1.02, .74, .78), 3, 'tr'); R((.34, -.34, 1.66), (.46, .34, .42), 4, 'tr', 1.05); R((-.34, -.34, 1.66), (.46, .34, .42), 5, 'tr', 1.05); R((0, -.24, 2.66), (.50, .46, .50), 6, 'cab', 1.02); R((0, -.52, 2.36), (.34, .26, .17), 7, 'queixo', 1.08); R((0, -.56, 2.92), (.46, .20, .11), 8, 'cab', 1.12)
+        R((0, .05, .12), (1.05, .85, .50), 1, 'r', .86); R((0, .05, .72), (.78, .62, .55), 2, 'tr', .93); R((0, 0, 1.52), (1.02, .74, .78), 3, 'tr'); R((.34, -.34, 1.66), (.46, .34, .42), 4, 'tr', 1.05); R((-.34, -.34, 1.66), (.46, .34, .42), 5, 'tr', 1.05); R((0, -.24, 2.66), (.50, .46, .50), 6, 'cab', 1.02); s.bola(G, (0, -.50, 2.35), (.32, .24, .15), 'queixo', m=10); R((0, -.56, 2.92), (.46, .20, .11), 8, 'cab', 1.12)
         for l, k in ((1, 'D'), (-1, 'E')):
             R((l*.98, 0, 2.12), (.52, .50, .46), 9+l, 'om'+k, 1.04); R((l*1.24, -.06, 1.66), (.30, .30, .44), 12+l, 'om'+k, .92); R((l*1.44, -.20, 1.08), (.40, .40, .50), 15+l, 'an'+k); R((l*1.50, -.42, .46), (.52, .50, .44), 18+l, 'ma'+k, 1.03); [R((l*1.50+q*.24, -.80, .36), (.17, .22, .19), 30+q+l*4, 'ma'+k, 1.08, 20) for q in (-1, 0, 1)]
             for a, b, h, r in ((.98, .10, .95, .17), (1.25, .05, .75, .14), (.72, .18, .70, .13), (1.1, -.18, .5, .10)): s.pedra_cristal(G, (l*a, b, 2.36), (l*.45*(a-.4), .15, 1), h, r, 'om'+k, 5)
@@ -90,9 +93,9 @@ class Asas(Asas0):
             for i in range(9): u = i/8; o = malha('ping', [(math.cos(q)*.026, math.sin(q)*.026, 0) for q in np.linspace(0, 6.283, 5, endpoint=False)]+[(0, 0, -.20-.14*(i % 3))], [(j, 5, (j+1) % 5) for j in range(5)], mt, liso=False, cor=[(1, 1, 1, 1)]*6, pai=r_); tracar(o, TR(), .006); o.location = (l*(.18+1.05*u), 0, -.20+.48*u**2); s.pg.append((o, .3+.06*i))
     def gelada(s, k): [setattr(q, 'default_value', .28+.5*k if k > .01 else 0.) for q in s.K]; [(setattr(o, 'hide_render', k < a), setattr(o, 'scale', (1, 1, lim((k-a)/.3)))) for o, a in s.pg]
 # ---------- objetos ----------
-def _ponha(r, p, z=(0, 0, 1), face=(0, -1, 0)): from_ = __import__('objetos_cel').eixos; r.matrix_world = Matrix.Translation(V(p))@from_(z, face)
+def _ponha(r, p, z=(0, 0, 1), face=(0, -1, 0), k=1.): from_ = __import__('objetos_cel').eixos; r.matrix_world = Matrix.Translation(V(p))@from_(z, face)@Matrix.Scale(k, 4)
 class Peca3:
-    def poe(s, p, z=(0, 0, 1), face=(0, -1, 0)): _ponha(s.raiz, p, z, face)
+    def poe(s, p, z=(0, 0, 1), face=(0, -1, 0), k=1.): _ponha(s.raiz, p, z, face, k)
 class Picole(Peca3):
     def __init__(s): s.raiz = raiz('picole'); tubo_('pi_p', [(0, 0, -.07), (0, 0, .03)], [.010, .010], tinta2('pi_pau', '#e8c88a', '#b8905a'), 8, 2, .004, s.raiz, .6); tubo_('pi_a', [(0, 0, .02), (0, 0, .035), (0, 0, .085)], [.030, .036, .036], tinta2('pi_rosa', '#ff5a8a', '#c83a7a'), 16, 6, .0055, s.raiz, .55); tubo_('pi_b', [(0, 0, .085), (0, 0, .135), (0, 0, .158), (0, 0, .168)], [.036, .036, .026, .008], tinta2('pi_am', '#ffd23a', '#e8902a'), 16, 8, .0055, s.raiz, .55)
 class SacoSal(Peca3):
@@ -116,7 +119,7 @@ class Luva(Peca3):
         re = tinta2('luva_r', '#c8452e', '#8a2a2a'); malha('lu_rem', [(x, -.0315, z) for x, z in ((-.022, -.030), (.024, -.024), (.020, .022), (-.026, .016))], [(0, 1, 2, 3)], re, liso=False, pai=s.raiz); [tubo_('lu_pt', [(x, -.034, z), (x+.012, -.034, z+.004)], [.003, .003], tinta2('luva_l', '#fff6e0', '#fff6e0'), 5, 2, .0, s.raiz) for x, z in ((-.034, -.02), (-.036, .004), (.018, -.016), (.016, .008))]; malha('lu_ras', [(.03, -.031, -.15), (.052, -.027, -.13), (.036, -.031, -.10), (.040, -.030, -.13)], [(0, 1, 3), (3, 1, 2)], tinta2('luva_f', '#4a2a2a', '#4a2a2a'), liso=False, pai=s.raiz)
 class Lingua:
     """da boca até o gelo, esticando"""
-    def __init__(s): s.m = tinta2('lingua', '#f0607a', '#b83a5a'); s.o = None; s.raiz = raiz('lingua')
+    def __init__(s): s.m = tinta2('lingua', '#ff8a9c', '#ee5a78'); s.o = None; s.raiz = raiz('lingua')
     def poe(s, a, b, r=.034):
         for o in list(s.raiz.children): bpy.data.objects.remove(o)
         a, b = V(a), V(b); m = (a+b)/2+V((0, 0, -.25*(b-a).length)); tubo_('ling', [a, m, b], [r*.9, r*.75, r*1.25], s.m, 12, 14, .006, s.raiz, .6)
