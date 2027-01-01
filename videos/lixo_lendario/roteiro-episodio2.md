@@ -1,6 +1,6 @@
 # LIXO LENDÁRIO, episódio 2: "Gelo na praia"
 
-Aguardando aprovação e o poder que o público escolheu (FOGO ou ASAS). Cerca de 1 min 45 s, vertical, mesmo narrador e mesmas vozes.
+Aguardando aprovação e o poder que o público escolheu (FOGO ou ASAS). Cerca de 1 min 45 s, vertical. **Vozes:** Nina, Valente e guarda com as mesmas do episódio 1; narrador com a voz da série da escola de elementos (pedido do usuário, 2027-01-01).
 
 **Em uma frase:** uma masmorra de gelo brota na praia, o guarda está virando picolé, e o poder novo da Nina só piora tudo.
 
@@ -40,5 +40,5 @@ Aguardando aprovação e o poder que o público escolheu (FOGO ou ASAS). Cerca d
 - **Pergunta para o episódio 3:** quem limpou masmorra antes da Nina?
 
 ## O que já existe e o que é novo
-- Pronto: Nina, guarda, Valente, narrador, vozes, rodo e balde.
+- Pronto: Nina, guarda, Valente, as vozes dos três e a do narrador novo, rodo e balde.
 - Novo: praia, castelo de gelo, mar congelado, gigante de gelo, roupa de praia e o poder do público em uso.
