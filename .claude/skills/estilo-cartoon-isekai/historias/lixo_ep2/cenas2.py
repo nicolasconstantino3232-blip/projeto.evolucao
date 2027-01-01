@@ -37,10 +37,10 @@ class Ferias(Cn):
     def guar(s, n, f0):
         g = s.G = guarda(); F = s.g = em_pe(g, 1.28, .12, -62, .12); vive(F, n, 3, t=(14, 0, 0), c=(6, 0, 0)); salga(F, n); F.rosto((-99, D(boca='sorriso', sobry=.3, sono=0.))); s.larga = dict(guarda='riso'); I = s.I = Isopor(); I.raiz.location = (.78, -.18, 0); I.raiz.rotation_euler = (0, 0, .25); s.S = SacoSal(); s.sal = Graos('sal_g', '#ffffff', '#c4d4f6', 200, .005); s.L = Lata(); b = FL.bocas('guarda', s.nome); b and F.fala(b); F.assa(n); s.F.append(('guarda', F))
     def extra(s, f):
-        y = .16+.02*math.sin(f*.16); d = V(s.N.cb.matrix_world.to_3x3()@V((.10, -1, .12))); p = boca_pt(s.N, .172, -.125); hasattr(s, 'P') and s.P.poe(p+d*.02, d, (0, -.3, 1)); s.despeja(f)
+        y = .16+.02*math.sin(f*.16); d = V(s.N.cb.matrix_world.to_3x3()@V((.75, -.75, -.22))); p = boca_pt(s.N, .172, -.125); hasattr(s, 'P') and s.P.poe(p+d*.02, d, (0, -.3, 1)); s.despeja(f)
     def despeja(s, f):
         a, b = s_mao(s.g, 'E', f), s_mao(s.g, 'D', f); m = (a+b)/2; z = V((-.75, -.30, -.42-.12*math.sin(f*.35))); s.S.poe(m+V((0, 0, .03)), z, (0, -1, .2)); o = m+z.normalized()*.22; s.sal.em(jato(f % 60+60, 20, 130, o, (.78, -.18, .36), 60, 7., .035, .020, 0, 3, .6)); s.L.poe((.55, -.62, .07), (0, 0, 1))
-    def camera(s, f): return s.cam(f, (0, (-.52, -1.18, 1.16), (.02, .40, 1.16), 21.), (s.n, (.16, -1.34, 1.06), (.02, .40, 1.18), 21.))
+    def camera(s, f): return s.cam(f, (0, (-.46, -1.05, .74), (.03, .40, 1.34), 15.), (s.n, (.20, -1.16, .74), (.03, .40, 1.36), 15.5))
     def pontos(s, f): return dict(nina=s.cabeca(s.f))
 class Sal(Ferias):
     """o guarda despeja sal no gelo do isopor; aí ela abre um olho, olha para trás e vê a onda"""
